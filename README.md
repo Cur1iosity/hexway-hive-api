@@ -76,6 +76,26 @@ Certificate verification is on by default. `verify=False` (in the constructor or
 `cert=("client.crt", "client.key")` sets a client certificate. Both work the same
 for `RestClient` and `AsyncRestClient`.
 
+### Upgrading from 0.3
+
+0.4 runs both clients on one async implementation. Most scripts keep working;
+check these points:
+
+- **Python 3.11+.**
+- `RestClient` is `AsyncRestClient` made blocking (no more `requests`). It now has
+  `get_project_pages_metadata` and `get_project_page_metadata` too.
+- **Errors:** HTTP errors raise `HiveRestError` (`status_code`, `body`, `title`,
+  `detail`, ...), network errors `TransportError`, invalid JSON `ProtocolError`.
+  All three are `ClientError`s, so `except ClientError` still works. A refused
+  login raises `AuthenticationError`, an MFA-protected account `MfaRequiredError`
+  (both `RestConnectionError`s). `get_users()` no longer turns HTTP errors into
+  `RestConnectionError`. Requests before `connect()` raise `ClientNotConnected`.
+- `connect()` needs both `username` and `password`.
+- `get_file()` always returns `bytes`, also for JSON files.
+- `RestClient().http_client` and `hexway_hive_api.rest.HTTPClient` are gone;
+  `rest/error_handler.py` (unused) is removed. Extra constructor arguments go to
+  `aiohttp.ClientSession`; SOCKS proxies are not supported.
+
 ## Development
 
 ```bash

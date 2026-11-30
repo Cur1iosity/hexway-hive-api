@@ -322,7 +322,8 @@ CI runs the same suite on every pull request and on pushes to `main`/`dev`.
 
 Write it once, as an `async def` in `AsyncRestClient`. `RestClient` gets the
 blocking version by itself (synchronicity), but type checkers read the generated
-stub `hexway_hive_api/clients/rest_client.pyi`, so regenerate it and commit it:
+stub `hexway_hive_api/clients/rest_client.pyi`, so regenerate it **with Python 3.11**
+(the generated text depends on the Python version) and commit it:
 
 ```bash
 python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client
@@ -449,7 +450,7 @@ python -m hivecontract snapshot [--check] --server URL    # seed + record + writ
 pytest                                        # all tests
 pytest -m contract                            # contract tests only
 pytest -m snapshot                            # replay of recorded answers only
-python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client   # regenerate RestClient's .pyi
+python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client   # regenerate RestClient's .pyi (Python 3.11)
 python -m mypy --follow-imports=silent tests/typing/consumer.py         # type-check the public API
 HIVE_CONTRACT=contracts/hive-<v> pytest -m contract
 HIVE_FIXTURES=tests/fixtures/hive-<v> pytest -m snapshot

@@ -5,9 +5,16 @@ read ``hexway_hive_api/clients/rest_client.pyi``. Regenerate it after changing
 ``AsyncRestClient``::
 
     python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client
+
+with Python 3.11 (the minimum): the generator writes annotations the way the running
+Python prints them (3.14 prints ``str | None`` for ``Optional[str]``), so the
+stub is generated, and checked for drift, on 3.11 only.
 """
 
+import sys
 from pathlib import Path
+
+import pytest
 
 from synchronicity import overload_tracking
 from synchronicity.type_stubs import StubEmitter
@@ -17,13 +24,17 @@ from hexway_hive_api.clients import rest_client
 
 PACKAGE = Path(hexway_hive_api.__file__).parent
 STUB = PACKAGE / 'clients' / 'rest_client.pyi'
-REGENERATE = 'run `python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client` and commit the .pyi'
+REGENERATE = 'run `python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client` with Python 3.11 and commit the .pyi'
 
 
 def _lines(text: str) -> list:
     return text.replace('\r\n', '\n').rstrip('\n').split('\n')
 
 
+STUB_PYTHON = (3, 11)
+
+
+@pytest.mark.skipif(sys.version_info[:2] != STUB_PYTHON, reason='the stub is generated with Python 3.11')
 def test_stub_is_up_to_date():
     with overload_tracking.patched_overload():
         generated = StubEmitter.from_module(rest_client).get_source()
