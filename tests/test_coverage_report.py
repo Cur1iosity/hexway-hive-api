@@ -1,0 +1,49 @@
+"""api_coverage_info/ must match what the library calls (contracts/hive-<newest>/meta.json)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from hivecontract.__main__ import META, latest_contract_dir
+from hivecontract.coverage import library_version
+
+REPORT = Path(__file__).resolve().parent.parent / 'api_coverage_info'
+REGENERATE = 'run `python -m hivecontract coverage --public` (needs the full spec in .hive/specs/) and commit'
+
+pytestmark = pytest.mark.contract
+
+
+def _load(name):
+    return json.loads((REPORT / name).read_text(encoding='utf-8'))
+
+
+def test_report_covers_exactly_what_the_library_calls():
+    meta = json.loads((latest_contract_dir() / META).read_text(encoding='utf-8'))
+    report = _load('coverage.json')
+    assert report['hiveVersion'] == meta['productVersion'], f'report is for another Hive version; {REGENERATE}'
+    assert report['total'] == meta['specOperations'], REGENERATE
+    covered = sorted(item['operation'] for item in report['coveredOperations'])
+    assert covered == sorted(meta['operations']), f'api_coverage_info/ is out of date; {REGENERATE}'
+
+
+def test_history_has_the_current_numbers():
+    report = _load('coverage.json')
+    versions = {v['library']: v for v in _load('history.json')['versions']}
+    entry = versions.get(report['libraryVersion'])
+    assert entry is not None and entry['covered'] == report['covered'], REGENERATE
+
+
+def test_chart_is_embedded_from_the_assets_branch():
+    """The chart is not in the repo: the release workflow publishes it to the assets branch."""
+    from hivecontract.coverage import REPORT_NAME, chart_url
+
+    assert not (REPORT / 'coverage.svg').exists() and not (REPORT / 'README.md').exists()
+    readme = (REPORT.parent / 'README.md').read_text(encoding='utf-8')
+    assert chart_url() in (REPORT / REPORT_NAME).read_text(encoding='utf-8')
+    assert chart_url() in readme and f'api_coverage_info/{REPORT_NAME}' in readme
+
+
+def test_report_was_generated_for_this_library_version():
+    assert _load('coverage.json')['libraryVersion'] == library_version(), \
+        f'pyproject.toml version changed; {REGENERATE} so the history gets this version'

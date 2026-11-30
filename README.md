@@ -15,7 +15,7 @@
 It has a synchronous client (`requests`) and an asynchronous client (`aiohttp`) for working with projects,
 issues, files and users, so you can automate Hive from your own scripts.
 
-Tested on HexWay Hive 0.65.6.
+Tested on HexWay Hive 2026.11.1.
 
 ## Installation
 ```bash
@@ -30,7 +30,7 @@ from hexway_hive_api import RestClient
 
 def main() -> None:
     auth = {
-        "server": "https://demohive.hexway.io/",
+        "server": "https://hive.example.com/",
         "username": "someuser",
         "password": "somepassword",
     }
@@ -51,7 +51,7 @@ from hexway_hive_api import AsyncRestClient
 
 async def main() -> None:
     auth = {
-        "server": "https://demohive.hexway.io/",
+        "server": "https://hive.example.com/",
         "username": "someuser",
         "password": "somepassword",
     }
@@ -62,6 +62,8 @@ async def main() -> None:
 
 asyncio.run(main())
 ```
+
+All methods, their arguments and what Hive returns: [docs/methods.md](docs/methods.md).
 
 ### TLS configuration
 
@@ -84,6 +86,13 @@ Tests run without a Hive server. Requests the library sends are checked against
 the Hive OpenAPI contract in `contracts/`, which is extracted from the official
 offline installer. See [docs/testing.md](docs/testing.md) for the whole workflow
 and for what to do when a new Hive version comes out.
+
+## API coverage
+
+![API coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
+
+See [api_coverage_info/COVERAGE.md](api_coverage_info/COVERAGE.md) for what is covered,
+by API section, and what is not yet.
 
 ## License
 

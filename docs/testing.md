@@ -9,6 +9,8 @@ when Hexway ships a new Hive version.
 - [Where the contract comes from](#where-the-contract-comes-from)
 - [What is committed and what stays local](#what-is-committed-and-what-stays-local)
 - [How the contract tests work](#how-the-contract-tests-work)
+- [Recorded answers (snapshot fixtures)](#recorded-answers-snapshot-fixtures)
+- [API coverage report](#api-coverage-report)
 - [Workflows](#workflows)
 - [When a contract test fails](#when-a-contract-test-fails)
 - [Known spec quirks](#known-spec-quirks)
@@ -41,11 +43,13 @@ library already calls in its public source code.
 |---|---|---|---|
 | **unit**: models, URL building, TLS/proxy handling | `tests/test_*.py` | nothing | ✅ |
 | **contract**: every request the library sends fits the Hive OpenAPI contract | `tests/test_contract.py` | `contracts/` (committed) | ✅ |
-| **fake**: both clients against FakeHive, a static fake server whose answers are checked against the contract | `fakehive/` | nothing | planned (stage 2) |
-| **live**: the same scenarios against a real Hive started from the installer | local only | a running Hive | manual checks now; `pytest -m live` planned |
+| **snapshot**: real Hive answers, recorded from a local Hive, replayed to both clients | `tests/test_snapshot.py` | `tests/fixtures/` (committed) | ✅ |
+| **coverage report** is up to date with what the library calls | `tests/test_coverage_report.py` | `api_coverage_info/` (committed) | ✅ |
+| **fake**: both clients against FakeHive, a static fake server serving the recorded answers | `fakehive/` | nothing | planned |
+| **live**: the same scenarios against a real Hive started from the installer | local only | a running Hive | recorded by `snapshot`; manual checks |
 
-`pytest` runs the first two (and later the third) on every push and pull request,
-on Python 3.9–3.15. Live tests will never run in CI.
+`pytest` runs everything above "fake" on every push and pull request, on Python
+3.9–3.15, without a server. Talking to a real Hive (seeding, recording) never runs in CI.
 
 There are two cycles:
 
@@ -133,6 +137,9 @@ The Hive product version is used instead.
 | `.hive/specs/<version>/openapi.yaml` | ❌ (`.gitignore`) | the full spec describes all of Hive, not just what the library uses |
 | `contracts/hive-<version>/contract.yaml`, `meta.json` | ✅ | CI needs it; it covers only endpoints the library already calls in public code |
 | `.hive/` (whole directory) | ❌ (`.gitignore`) | everything local to Hive lives here: `installers/`, `specs/`, and the local dev stand (`devstack/`, `stack/`) |
+| `tests/fixtures/hive-<version>/` | ✅ | recorded answers on fictional seed data, normalized |
+| `api_coverage_info/` | ✅ | public coverage report: counts and `METHOD /path` only |
+| `coverage.svg` | branch `coverage-assets` | rendered by the release workflow, never committed to `dev`/`main` |
 | `hivecontract/`, `tests/` | ✅ | dev tooling; not part of the published wheel (`packages.find` includes only `hexway_hive_api*`) |
 
 The trimmed contract is still derived from Hexway's spec. If publishing even
@@ -189,11 +196,102 @@ HIVE_CONTRACT=contracts/hive-2026.11.1 pytest -m contract
 ### What the contract tests do not cover
 
 They check what the library **sends**. They don't check that the library
-understands what Hive **answers**. That is the job of the FakeHive tests
-(stage 2). They also can't tell whether a valid request does what the user
+understands what Hive **answers**. That is the job of the snapshot tests
+([below](#recorded-answers-snapshot-fixtures)). They also can't tell whether a valid request does what the user
 meant. For example, `update_project(fields={'name': ...})` used to send a valid
 request that kept the old `projectName`. Such bugs need behavior tests
 (`tests/test_shared.py`) or a real Hive.
+
+## Recorded answers (snapshot fixtures)
+
+`tests/fixtures/hive-<version>/` holds what a real Hive answered to every library
+call. CI replays it, so the library is tested against real answers without a server.
+
+### Where they come from
+
+`python -m hivecontract snapshot` (local Hive only; it refuses any other host):
+
+1. **Seed** - `hivecontract/seed.py` creates the test data described in
+   `hivecontract/seed_data.py` through the API: two groups, a project template with
+   a project schema (typed `data` fields), three projects (one with schema and data,
+   one without, one archived), four issues with different statuses, scores, assets
+   and an attached evidence file, a few graph nodes. All names start with `hc-seed`;
+   `python -m hivecontract unseed` removes them. The data is fictional, so the
+   fixtures can be published.
+2. **Record** - every public client method runs once or more (`CASES` in
+   `hivecontract/snapshot.py`: pagination, archived project, project without schema,
+   updates...) through the library's sync client, with the `requests` session tapped.
+   Async-only methods are recorded with the same request the async client sends.
+3. **Normalize** - `hivecontract/normalize.py` replaces what changes between runs:
+   UUIDs -> `00000000-0000-4000-8000-<n>`, integer graph ids -> 1001, 1002..., timestamps ->
+   `2026-01-01T00:00:00` (precision and zone kept), secrets -> `<redacted>`. Seed-set
+   values (project dates) are kept. `--check` records twice on freshly seeded data and
+   fails if anything differs, which proves the normalization is complete.
+4. **Unseed** and write the files. The stand must hold nothing but seed data, or the
+   snapshot refuses to run (it would otherwise leak other data into the repository).
+
+| File | Content |
+|---|---|
+| `calls/<method>.json` | per client method: cases with args and the exchanges (request: method, path, query, JSON body, form fields; response: status, content type, body) |
+| `index.json` | Hive version and the placeholder ids of the seeded objects |
+| `spec-deviations.json` | where real answers break the contract's response schemas (path, rule, expected); a value-free list, so it changes only when behavior changes |
+
+### The checks (`tests/test_snapshot.py`)
+
+| Test | Checks |
+|---|---|
+| `test_replay[<client>-<method>-<case>]` | `hivecontract/replay.py` stands in for the `requests`/`aiohttp` session: the client must send exactly the recorded requests (`<redacted>` matches anything, JSON inside form fields is compared parsed) and return the recorded answer. Both clients, every case |
+| models, pagination, files | real answers parse into `Project` and `Issue`, pages have `hasNext`, `get_file` returns bytes, typed project `data` survives `update_project` |
+| `test_spec_deviations_are_up_to_date` | `spec-deviations.json` matches the fixtures and the contract |
+| `test_every_client_call_has_fixtures` | no client method without recorded answers |
+
+`HIVE_FIXTURES=tests/fixtures/hive-<version> pytest -m snapshot` replays another version.
+
+### Refreshing them
+
+```bash
+export HIVE_PASSWORD=...   # root password of the local Hive
+python -m hivecontract snapshot --check --server http://localhost:8080
+pytest
+```
+
+After a new Hive version: `extract` first (the snapshot uses the newest contract's
+version), then the snapshot against a Hive of that version. Review the diff, in
+particular `spec-deviations.json`, and commit.
+
+## API coverage report
+
+`api_coverage_info/` is the public answer to "how much of the Hive API does the
+library wrap": `COVERAGE.md` with counts by API section, the covered operations
+with the library methods that call them and the not-covered operations
+(`METHOD /path` only); `coverage.json`; and `history.json`, the coverage of every
+library version. It has no descriptions or schemas from the spec.
+
+The chart is not stored in the repository. Like the demo GIF of gitlab-harvester,
+`.github/workflows/coverage-chart.yml` renders it on every published release (or by
+hand: *Actions → coverage chart → Run workflow*) with `python -m hivecontract.chart`
+(standard library only) from `history.json`, and force-pushes it as the only commit
+of the `coverage-assets` branch. `COVERAGE.md` and the root `README.md` embed
+`https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg`.
+The branch appears after the first run of the workflow (it must be on the default
+branch to be run by hand).
+
+```bash
+python -m hivecontract coverage                     # local report with spec summaries: .hive/specs/<v>/coverage.md
+python -m hivecontract coverage --public            # update api_coverage_info/ (needs the full spec)
+python -m hivecontract coverage --public --backfill # also rebuild history.json from the git tags
+python -m hivecontract.chart api_coverage_info/history.json out.svg   # render the chart (what CI runs)
+```
+
+`coverage --public` also writes a local chart preview to `.hive/specs/<version>/coverage.svg`.
+
+Released versions in the history come from their git tags: the client sources of
+each tag are scanned for `self.api_url` calls and matched against the current spec.
+The current version comes from running the library (`hivecontract.recorder`).
+`tests/test_coverage_report.py` fails when the report no longer matches what the
+library calls, when the `pyproject.toml` version has no entry yet, or when the README
+or `COVERAGE.md` stop embedding the chart from the assets branch: regenerate with
+`--public` before every release, so the release workflow draws the released version.
 
 ## Workflows
 
@@ -224,9 +322,15 @@ CI runs the same suite on every pull request and on pushes to `main`/`dev`.
    at all.
 3. Run `pytest`. The newest contract is picked up automatically. Failures point
    at the request and the field that no longer fits (see
-   [When a contract test fails](#when-a-contract-test-fails)).
-4. Fix the library if needed, update "Tested on Hive …" in `README.md`, and
-   commit the new `contracts/hive-<version>/` together with the fixes.
+   [When a contract test fails](#when-a-contract-test-fails)). The snapshot tests
+   fail too until the fixtures of the new version exist.
+4. Record the new version's answers from a local Hive of that version
+   ([Refreshing them](#refreshing-them)) and update the coverage report
+   (`python -m hivecontract coverage --public`). Read the diff of
+   `spec-deviations.json`: it shows how real answers changed.
+5. Fix the library if needed, update "Tested on Hive ..." in `README.md`, and
+   commit `contracts/hive-<version>/`, `tests/fixtures/hive-<version>/` and
+   `api_coverage_info/` together with the fixes.
 
 Old contract directories can stay as history or be deleted. Only the newest one
 is tested.
@@ -239,13 +343,18 @@ lists those calls instead of writing a contract.
 `SCENARIOS` and the contract have to follow the code:
 
 1. Add the new method to `SCENARIOS` in `hivecontract/recorder.py`
-   (`test_every_public_method_has_a_scenario` tells you to).
+   (`test_every_public_method_has_a_scenario` tells you to) and a `Case` to
+   `CASES` in `hivecontract/snapshot.py` (`test_every_client_call_has_fixtures`
+   tells you to). Extend `hivecontract/seed_data.py` if the call needs data that
+   isn't seeded yet.
 2. Rebuild the contract from the full spec you extracted earlier. The installer
    is not needed again:
    ```bash
    python -m hivecontract trim               # newest version in .hive/specs/
    ```
-3. Commit the updated `contracts/hive-<version>/`.
+3. Record the answers ([Refreshing them](#refreshing-them)) and update the coverage
+   report (`python -m hivecontract coverage --public`).
+4. Commit the updated `contracts/`, `tests/fixtures/` and `api_coverage_info/`.
 
 On a machine without `.hive/specs/` (for example a fresh clone), run `extract` with the
 installer first.
@@ -278,6 +387,21 @@ FakeHive (stage 2).
   unlike project, issue and file ids (UUID strings).
 - **`info.version` is always `0.1.0`**; use the product version from
   `defaults.ini`.
+- **Write rules for seed data** (details in `hivecontract/seed_data.py`): a project
+  schema is set by PATCHing a project template after creating it; issue `status` is a
+  code from `GET /settings/issues/statuses/` (`draft`, `verified`...); scores are 0..4;
+  files are attached to graph nodes with `POST /graph/file_node`, and `get_file` takes
+  that file node's uuid; an asset needs at least one non-empty field.
+- **`TEXT_SUGGESTED` comes back as a list.** A single-value field reads as
+  `['production']` but must be written as `'production'`. Hive validates `data` only
+  when it changes, so writing it back broke `update_project` as soon as any data
+  field changed. The library unwraps one-item lists for non-list schema fields.
+- **More deviations** are listed per operation in
+  `tests/fixtures/hive-<version>/spec-deviations.json`, for example: the statuses
+  answer is not the type the spec says, and graph node answers match none of the
+  spec's `oneOf` variants.
+- **Logout ends all sessions of the user.** After `DELETE /session` every other
+  session of that user gets 401 (a second login does not end the first one).
 - **`data` needs a project schema.** `PUT /project/{id}` rejects a non-empty `data`
   with 400 "Not allowed data without ProjectSchema" when the project has
   `projectSchema: null`. Empty `data` (`{}`) is accepted, so
@@ -292,9 +416,14 @@ FakeHive (stage 2).
 python -m hivecontract extract [INSTALLER]   # .run → .hive/specs/<v>/openapi.yaml + contracts/hive-<v>/
 python -m hivecontract trim [--version V]     # .hive/specs/<v>/openapi.yaml → contracts/hive-<v>/
 python -m hivecontract operations [--spec F]  # which operation each client method calls
+python -m hivecontract coverage [--public [--backfill]]   # coverage report (see above)
+python -m hivecontract seed|unseed --server URL           # test data on a LOCAL Hive ($HIVE_PASSWORD)
+python -m hivecontract snapshot [--check] --server URL    # seed + record + write tests/fixtures/hive-<v>/
 pytest                                        # all tests
 pytest -m contract                            # contract tests only
+pytest -m snapshot                            # replay of recorded answers only
 HIVE_CONTRACT=contracts/hive-<v> pytest -m contract
+HIVE_FIXTURES=tests/fixtures/hive-<v> pytest -m snapshot
 ```
 
 Global options: `--contracts-dir` (default `contracts/`), `--work-dir` (default `.hive/specs/`).
@@ -302,13 +431,12 @@ Global options: `--contracts-dir` (default `contracts/`), `--work-dir` (default 
 ## Roadmap
 
 1. **Contract** ✅: extraction, trimmed contract, contract tests.
-2. **FakeHive**: a small static server (like FakeGitlab in gitlab-harvester)
-   implementing the operations in the contract. It handles login and the session
-   cookie, keeps changes from `update_*`, paginates, and returns 404 for unknown
-   ids. Its answers come from JSON fixtures, and a test validates every fixture
-   against the contract's response schemas, with the known quirks above listed
-   explicitly. Both clients get integration tests against it. When a new contract
-   changes a response schema, these checks name the fixture and field to update.
-3. **Live** (local only, not part of this repository): the maintainers check
-   changes against a real Hive started locally from the installer. Planned:
-   `pytest -m live` scenarios and recording real responses into FakeHive fixtures.
+2. **Recorded answers** ✅: seed data, snapshot, replay tests, spec deviations,
+   public coverage report with history.
+3. **FakeHive** (optional now): a small static server (like FakeGitlab in
+   gitlab-harvester) serving the recorded answers with state (login cookie,
+   `update_*` changes, pagination, 404 for unknown ids), for end-to-end tests of
+   behavior the replay can't express.
+4. **Live** (local only, not part of this repository): the maintainers check
+   changes against a real Hive started locally from the installer; recording into
+   fixtures is covered by `snapshot`.
