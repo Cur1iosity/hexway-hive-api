@@ -22,7 +22,7 @@ Tested on Hexway Hive 2026.11.1.
 pip install hexway-hive-api
 ```
 
-Requires Python 3.11 or newer (version 1.0.0 dropped Python 3.9 and 3.10).
+Requires Python 3.11 or newer (version 0.4.0 dropped Python 3.9 and 3.10).
 
 ## Usage
 ### Synchronous client
