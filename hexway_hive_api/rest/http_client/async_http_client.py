@@ -5,8 +5,10 @@ Attributes:
     ssl (ssl.SSLContext | None): Default SSL context for requests.
 """
 
-from http import HTTPStatus, HTTPMethod
-from typing import Self, Union, MutableMapping, Any, Optional
+from http import HTTPStatus
+from typing import Union, MutableMapping, Any, Optional
+
+from hexway_hive_api._compat import Self
 import ssl
 import logging
 
@@ -39,7 +41,7 @@ class AsyncHTTPClient:
         self.ssl = ssl
         self.verify_ssl = verify_ssl
 
-    async def _send(self, method: HTTPMethod, url: str, **kwargs) -> Union[dict, bytes, list]:
+    async def _send(self, method: str, url: str, **kwargs) -> Union[dict, bytes, list]:
         """Internal helper performing HTTP request and parsing the response.
 
         The default SSL context is appended to ``kwargs`` if not specified.
@@ -114,27 +116,27 @@ class AsyncHTTPClient:
     async def get(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send HTTP ``GET`` request."""
 
-        return await self._send(HTTPMethod.GET, *args, **kwargs)
+        return await self._send("GET", *args, **kwargs)
 
     async def post(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send HTTP ``POST`` request."""
 
-        return await self._send(HTTPMethod.POST, *args, **kwargs)
+        return await self._send("POST", *args, **kwargs)
 
     async def put(self, *args, **kwargs) -> dict:
         """Send HTTP ``PUT`` request."""
 
-        return await self._send(HTTPMethod.PUT, *args, **kwargs)
+        return await self._send("PUT", *args, **kwargs)
 
     async def patch(self, *args, **kwargs) -> dict:
         """Send HTTP ``PATCH`` request."""
 
-        return await self._send(HTTPMethod.PATCH, *args, **kwargs)
+        return await self._send("PATCH", *args, **kwargs)
 
     async def delete(self, *args, **kwargs) -> dict:
         """Send HTTP ``DELETE`` request."""
 
-        return await self._send(HTTPMethod.DELETE, *args, **kwargs)
+        return await self._send("DELETE", *args, **kwargs)
 
 
     def update_params(self, **kwargs) -> Self:
@@ -155,7 +157,7 @@ class AsyncHTTPClient:
         return self._proxies
 
     @proxies.setter
-    def proxies(self, proxies: dict | None) -> None:
+    def proxies(self, proxies: Optional[dict]) -> None:
         """Set proxy configuration."""
 
         if not proxies or not isinstance(proxies, dict):

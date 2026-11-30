@@ -6,7 +6,9 @@ import ssl
 import aiohttp
 import logging
 from contextlib import asynccontextmanager
-from typing import Optional, MutableMapping, Union, Self, AsyncGenerator
+from typing import Optional, MutableMapping, Union, AsyncGenerator
+
+from hexway_hive_api._compat import Self
 from uuid import UUID
 
 from hexway_hive_api.rest import exceptions
