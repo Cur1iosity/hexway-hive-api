@@ -183,6 +183,31 @@ paths:
                 $ref: '#/components/schemas/inline_response_200_3'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/editable/:
+    get:
+      tags:
+      - project
+      summary: Get projects with id, name and path available for editing
+      operationId: project_get_available_for_edit
+      parameters:
+      - name: search
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/inline_response_200_5'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/archive:
     put:
       tags:
@@ -4205,6 +4230,29 @@ components:
         items:
         - ''
         - ''
+    inline_response_200_5:
+      properties:
+        projectId:
+          type: string
+          description: The project id.
+          format: uuid
+          readOnly: true
+          example: 00000000-0000-0000-0000-000000000000
+        projectName:
+          minLength: 1
+          type: string
+          description: The project name.
+          example: Best project
+        projectPath:
+          type: array
+          items:
+            type: string
+      example:
+        projectPath:
+        - projectPath
+        - projectPath
+        projectName: Best project
+        projectId: 00000000-0000-0000-0000-000000000000
     inline_response_200_7:
       oneOf:
       - $ref: '#/components/schemas/IpInfoDetails'

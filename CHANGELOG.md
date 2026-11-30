@@ -30,6 +30,12 @@ points to check.
 
 - `RestClient` gained `get_project_pages_metadata()` and `get_project_page_metadata()`,
   which only the async client had before.
+- `get_projects()` takes Hive's project filter as its first argument, e.g.
+  `get_projects({"isArchived": False, "search": "web"}, limit=-1)`: search, archive
+  state, ids, groups, users, name/description, dates and custom fields. Without it
+  the call sends the same empty filter as before.
+- `get_editable_projects(search=None)`: the projects the user may edit, as
+  `{projectId, projectName, projectPath}` (`GET /project/editable/`).
 - One exception hierarchy under `HiveApiError`:
   - `HiveRestError` for HTTP errors, with `status_code`, `method`, `path`, `body`,
     `title`, `detail`, `request_id` and `retry_after`;

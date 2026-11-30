@@ -22,6 +22,8 @@ def blocking() -> None:
         assert_type(connected, RestClient)
         assert_type(connected.get_project('p'), dict[str, Any])
         assert_type(connected.get_projects(offset=0, limit=10), dict[str, Any])
+        assert_type(connected.get_projects({'isArchived': False}, limit=-1), dict[str, Any])
+        assert_type(connected.get_editable_projects(search='web'), list[dict[str, Any]])
         assert_type(connected.get_issues('p', limit=5), dict[str, Any])
         assert_type(connected.get_users(), list[dict[str, Any]])
         assert_type(connected.get_file('p', 'f'), bytes)
@@ -40,6 +42,7 @@ async def native_async() -> None:
     async with AsyncRestClient().connection(**AUTH) as client:
         assert_type(await client.get_project('p'), dict[str, Any])
         assert_type(await client.get_file('p', 'f'), bytes)
+        assert_type(await client.get_editable_projects(), list[dict[str, Any]])
         assert_type(await client.get_statuses(), list[dict[str, Any]])
     plain = AsyncRestClient()
     await plain.connect(**AUTH)

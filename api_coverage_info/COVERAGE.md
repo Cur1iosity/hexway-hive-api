@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**13 of 296 operations (4.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.4.0.
+**14 of 296 operations (4.7%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.4.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,7 +12,7 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| Projects | 4 | 29 | 13.8 |
+| Projects | 5 | 29 | 17.2 |
 | Issues | 2 | 35 | 5.7 |
 | Session & login | 2 | 5 | 40.0 |
 | Graph (hosts, services, apps) | 1 | 37 | 2.7 |
@@ -33,6 +33,7 @@
 
 | Section | Operation | Library methods |
 |---|---|---|
+| Projects | `GET /project/editable/` | `get_editable_projects` |
 | Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
 | Projects | `POST /project/filter/` | `get_projects` |
 | Projects | `PUT /project/{projectId}` | `update_project` |
@@ -49,11 +50,10 @@
 
 ## Not covered yet
 
-<details><summary>Projects (25)</summary>
+<details><summary>Projects (24)</summary>
 
 - `POST /project`
 - `POST /project/data/{fieldName}/filter/`
-- `GET /project/editable/`
 - `POST /project/inner_field/{fieldName}/filter/`
 - `GET /project/suggested/hints/`
 - `POST /project/update/group/`

@@ -31,6 +31,7 @@ from hivecontract.replay import describe_request
 from hivecontract.spec import Operation
 
 FIXTURE_FORMAT = 1
+MISSING_ID = '00000000-0000-4000-8000-000000000000'  # no project has this id
 
 
 class DirtyStandError(RuntimeError):
@@ -44,6 +45,7 @@ class Case:
     call: str
     label: str
     args: Callable[[seed_mod.Seeded], Tuple[list, dict]]
+    fails: bool = False  # Hive answers with an error status (recorded, replayed as HiveRestError)
 
 
 # Reads first, writes last (they change the data the reads would see).
@@ -53,8 +55,19 @@ CASES: List[Case] = [
     Case('connect', 'login', lambda s: ([], {})),
     Case('get_projects', 'all', lambda s: ([], {'order': 'projectName'})),
     Case('get_projects', 'page-of-2', lambda s: ([], {'offset': 0, 'limit': 2, 'order': 'projectName'})),
+    Case('get_projects', 'search', lambda s: ([{'search': 'web'}], {})),
+    Case('get_projects', 'archived-in-group',
+         lambda s: ([{'isArchived': True, 'projectGroupIDs': [s.groups['red']]}], {})),
+    Case('get_projects', 'name-and-custom-data',
+         lambda s: ([{'projectName': {'ilike': 'pentest'}, 'data': {'budget': {'comparison': {'gte': 10000}}}}], {})),
+    Case('get_projects', 'started-since', lambda s: ([{'projectStartDate': {'gte': D.START}}], {'order': 'projectName'})),
+    Case('get_projects', 'no-match', lambda s: ([{'search': 'no such project'}], {})),
     Case('get_project', 'with-schema-and-data', lambda s: ([s.projects['web']], {})),
     Case('get_project', 'archived', lambda s: ([s.projects['archived']], {})),
+    Case('get_project', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_editable_projects', 'all', lambda s: ([], {})),
+    Case('get_editable_projects', 'search', lambda s: ([], {'search': 'web'})),
+    Case('get_editable_projects', 'no-match', lambda s: ([], {'search': 'no such project'})),
     Case('get_issues', 'three-issues', lambda s: ([s.projects['web']], {})),
     Case('get_issues', 'page-of-1', lambda s: ([s.projects['web']], {'offset': 1, 'limit': 1})),
     Case('get_issues', 'project-without-schema', lambda s: ([s.projects['internal']], {})),
@@ -155,7 +168,14 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
                 if case.call == 'connect':
                     await client.connect(server=server, username=login, password=password)
                 else:
-                    await getattr(client, case.call)(*args, **kwargs)
+                    try:
+                        await getattr(client, case.call)(*args, **kwargs)
+                    except HiveRestError:
+                        if not case.fails:
+                            raise
+                    else:
+                        if case.fails:
+                            raise AssertionError(f'{case.call}/{case.label}: Hive answered without an error')
             recording.append({'call': case.call, 'case': case.label, 'args': args, 'kwargs': kwargs,
                               'exchanges': tap.exchanges})
     finally:

@@ -16,6 +16,7 @@ from hexway_hive_api import AsyncRestClient, Issue, Project, RestClient
 from hivecontract import recorder, schema_check, spec as spec_mod
 from hivecontract.__main__ import CONTRACT, CONTRACTS_DIR
 from hexway_hive_api.clients.rest_client import _async_client_of
+from hexway_hive_api.rest.exceptions import HiveRestError
 from hivecontract.replay import AsyncReplaySession, Script, load_fixtures, newest_fixtures_dir, response_body
 from hivecontract.spec import Operation
 
@@ -64,15 +65,25 @@ def test_replay(param):
     """The client sends the recorded requests and returns what Hive answered."""
     client, call, case = param
     script = Script(case['exchanges'], API_URL)
-    if client == 'sync':
-        result = _run_sync(call, json.loads(json.dumps(case)), script)
+    answer = case['exchanges'][-1]['response']
+
+    def run():
+        if client == 'sync':
+            return _run_sync(call, json.loads(json.dumps(case)), script)
+        return asyncio.run(_run_async(call, json.loads(json.dumps(case)), script))
+
+    result = None
+    if answer['status'] >= 400:  # a recorded error answer: both clients raise it
+        with pytest.raises(HiveRestError) as error:
+            run()
+        assert error.value.status_code == answer['status'] and error.value.body == response_body(answer)
     else:
-        result = asyncio.run(_run_async(call, json.loads(json.dumps(case)), script))
+        result = run()
 
     assert not script.problems, f'{call}/{case["case"]} ({FIXTURES_DIR.name}):\n  ' + '\n  '.join(script.problems)
     assert script.done, f'{call}/{case["case"]}: only {script.position} of {len(script.exchanges)} requests sent'
-    if call not in ('connect', 'disconnect'):
-        assert result == response_body(case['exchanges'][-1]['response'])
+    if call not in ('connect', 'disconnect') and answer['status'] < 400:
+        assert result == response_body(answer)
 
 
 def test_every_client_call_has_fixtures():
@@ -127,6 +138,40 @@ def test_pagination_answers():
     assert _answer('get_projects', 'page-of-2')['hasNext'] is True
     page = _answer('get_issues', 'page-of-1')
     assert len(page['items']) == 1 and page['hasNext'] is True
+
+
+def _names(call, label):
+    answer = _answer(call, label)
+    return sorted(p['projectName'] for p in (answer['items'] if isinstance(answer, dict) else answer))
+
+
+def test_project_filters_on_real_hive():
+    assert _names('get_projects', 'search') == ['hc-seed Web application pentest']
+    assert _names('get_projects', 'archived-in-group') == ['hc-seed Archived engagement']
+    assert _names('get_projects', 'name-and-custom-data') == ['hc-seed Web application pentest']
+    assert _names('get_projects', 'started-since') == ['hc-seed Internal network', 'hc-seed Web application pentest']
+    sent = _cases('get_projects')['archived-in-group']['exchanges'][-1]['request']['json']
+    red_team = _answer('get_project', 'archived')['group']['id']
+    assert sent == {'isArchived': True, 'projectGroupIDs': [red_team]}  # wire keys as given
+
+
+def test_no_match_is_an_empty_answer():
+    assert _answer('get_projects', 'no-match') == {'items': [], 'hasNext': False, 'offset': 0, 'totalCount': 0}
+    assert _answer('get_editable_projects', 'no-match') == []
+
+
+def test_unknown_project_is_404():
+    answer = _cases('get_project')['not-found']['exchanges'][-1]['response']
+    assert answer['status'] == 404 and answer['json']['detail'] == 'A Project with the specified ID was not found.'
+
+
+def test_editable_projects_are_a_short_list():
+    projects = _answer('get_editable_projects', 'all')
+    assert len(projects) == 3  # archived projects included
+    assert all(set(p) == {'projectId', 'projectName', 'projectPath'} for p in projects)
+    web = next(p for p in projects if p['projectId'] == SEED['projects']['web'])
+    assert web['projectPath'] == ['default', 'hc-seed Red Team']
+    assert _names('get_editable_projects', 'search') == ['hc-seed Web application pentest']
 
 
 def test_file_download_is_bytes():

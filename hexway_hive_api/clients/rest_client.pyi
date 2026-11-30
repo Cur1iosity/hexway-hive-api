@@ -224,15 +224,42 @@ class RestClient:
     get_project_page_metadata: __get_project_page_metadata_spec
 
     class __get_projects_spec(typing_extensions.Protocol):
-        def __call__(self, /, **params: typing.Any) -> dict[str, typing.Any]:
-            """Return list of projects using provided filters."""
+        def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of projects that match ``filters``.
+
+            ``filters`` is Hive's filter body as is (camelCase keys: ``search``, ``isArchived``,
+            ``projectGroupIDs``, ``projectName``, ``data``, ...); ``None`` means all projects.
+            ``params`` go to the query string: ``offset``, ``limit`` (``-1`` for all), ``order``.
+            """
             ...
 
-        async def aio(self, /, **params: typing.Any) -> dict[str, typing.Any]:
-            """Return list of projects using provided filters."""
+        async def aio(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of projects that match ``filters``.
+
+            ``filters`` is Hive's filter body as is (camelCase keys: ``search``, ``isArchived``,
+            ``projectGroupIDs``, ``projectName``, ``data``, ...); ``None`` means all projects.
+            ``params`` go to the query string: ``offset``, ``limit`` (``-1`` for all), ``order``.
+            """
             ...
 
     get_projects: __get_projects_spec
+
+    class __get_editable_projects_spec(typing_extensions.Protocol):
+        def __call__(self, /, search: typing.Optional[str] = None) -> list[dict[str, typing.Any]]:
+            """Return the projects the user may edit: ``projectId``, ``projectName``, ``projectPath``.
+
+            ``search`` keeps the projects whose name contains it (case-insensitive).
+            """
+            ...
+
+        async def aio(self, /, search: typing.Optional[str] = None) -> list[dict[str, typing.Any]]:
+            """Return the projects the user may edit: ``projectId``, ``projectName``, ``projectPath``.
+
+            ``search`` keeps the projects whose name contains it (case-insensitive).
+            """
+            ...
+
+    get_editable_projects: __get_editable_projects_spec
 
     class __get_file_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:

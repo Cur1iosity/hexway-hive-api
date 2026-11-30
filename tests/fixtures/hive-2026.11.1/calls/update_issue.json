@@ -5,7 +5,7 @@
       "case": "rename-and-rescore",
       "args": [
         "00000000-0000-4000-8000-000000000006",
-        "00000000-0000-4000-8000-000000000012",
+        "00000000-0000-4000-8000-000000000013",
         {
           "criticalityScore": 3,
           "name": "SQL injection in login form (confirmed)"
@@ -16,7 +16,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000012",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000013",
             "json": {
               "criticalityScore": 3,
               "name": "SQL injection in login form (confirmed)"
@@ -41,7 +41,7 @@
                   "path": "/login",
                   "port": 443,
                   "protocol": "tcp",
-                  "uuid": "00000000-0000-4000-8000-000000000009"
+                  "uuid": "00000000-0000-4000-8000-000000000010"
                 },
                 {
                   "hostname": "app.example.test",
@@ -51,7 +51,7 @@
                   "path": "/login",
                   "port": null,
                   "protocol": null,
-                  "uuid": "00000000-0000-4000-8000-000000000010"
+                  "uuid": "00000000-0000-4000-8000-000000000011"
                 }
               ],
               "checkmarks": [],
@@ -70,7 +70,7 @@
                   "mimetype": "text/plain",
                   "postTime": "2026-01-01T00:00:00.000000Z",
                   "userUuid": "00000000-0000-4000-8000-000000000001",
-                  "uuid": "00000000-0000-4000-8000-000000000011"
+                  "uuid": "00000000-0000-4000-8000-000000000012"
                 }
               ],
               "hostnames": [],
@@ -90,7 +90,7 @@
               "status": "verified",
               "syncStatus": "new",
               "totalScore": 3,
-              "uuid": "00000000-0000-4000-8000-000000000012",
+              "uuid": "00000000-0000-4000-8000-000000000013",
               "weaknessType": "CWE-89"
             },
             "status": 200

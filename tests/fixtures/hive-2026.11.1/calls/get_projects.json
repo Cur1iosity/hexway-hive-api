@@ -266,6 +266,407 @@
           }
         }
       ]
+    },
+    {
+      "case": "search",
+      "args": [
+        {
+          "search": "web"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/filter/",
+            "json": {
+              "search": "web"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "applicationConnect": null,
+                  "connectionName": null,
+                  "data": {
+                    "budget": 12000,
+                    "customer": "Example Corp",
+                    "environment": [
+                      "production"
+                    ],
+                    "inScope": true,
+                    "kickoff": "2026-01-12",
+                    "notes": "**Prod only** after 18:00"
+                  },
+                  "defaultReportTemplateName": "",
+                  "group": {
+                    "description": null,
+                    "fullSlug": "/default/hc-seed-red-team",
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "name": "hc-seed Red Team",
+                    "slug": "hc-seed-red-team"
+                  },
+                  "lastIncomingPong": null,
+                  "lastOutgoingPing": null,
+                  "projectArchiveDate": null,
+                  "projectConnectionId": null,
+                  "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectDescription": "External web application assessment",
+                  "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                  "projectFullSlug": "/default/hc-seed-red-team/hc-seed-web-application-pentest",
+                  "projectId": "00000000-0000-4000-8000-000000000006",
+                  "projectIsArchived": false,
+                  "projectName": "hc-seed Web application pentest",
+                  "projectPermission": "ADMIN",
+                  "projectScope": null,
+                  "projectSlug": "hc-seed-web-application-pentest",
+                  "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                  "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectUsers": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    }
+                  ]
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "archived-in-group",
+      "args": [
+        {
+          "isArchived": true,
+          "projectGroupIDs": [
+            "00000000-0000-4000-8000-000000000002"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/filter/",
+            "json": {
+              "isArchived": true,
+              "projectGroupIDs": [
+                "00000000-0000-4000-8000-000000000002"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "applicationConnect": null,
+                  "connectionName": null,
+                  "data": {},
+                  "defaultReportTemplateName": "",
+                  "group": {
+                    "description": null,
+                    "fullSlug": "/default/hc-seed-red-team",
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "name": "hc-seed Red Team",
+                    "slug": "hc-seed-red-team"
+                  },
+                  "lastIncomingPong": null,
+                  "lastOutgoingPing": null,
+                  "projectArchiveDate": "2026-01-01T00:00:00.000000Z",
+                  "projectConnectionId": null,
+                  "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectDescription": "Finished last year",
+                  "projectEndDate": "2025-03-31T00:00:00.000000Z",
+                  "projectFullSlug": "/default/hc-seed-red-team/hc-seed-archived-engagement",
+                  "projectId": "00000000-0000-4000-8000-000000000003",
+                  "projectIsArchived": true,
+                  "projectName": "hc-seed Archived engagement",
+                  "projectPermission": "ADMIN",
+                  "projectScope": null,
+                  "projectSlug": "hc-seed-archived-engagement",
+                  "projectStartDate": "2025-03-01T00:00:00.000000Z",
+                  "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectUsers": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    }
+                  ]
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "name-and-custom-data",
+      "args": [
+        {
+          "data": {
+            "budget": {
+              "comparison": {
+                "gte": 10000
+              }
+            }
+          },
+          "projectName": {
+            "ilike": "pentest"
+          }
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/filter/",
+            "json": {
+              "data": {
+                "budget": {
+                  "comparison": {
+                    "gte": 10000
+                  }
+                }
+              },
+              "projectName": {
+                "ilike": "pentest"
+              }
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "applicationConnect": null,
+                  "connectionName": null,
+                  "data": {
+                    "budget": 12000,
+                    "customer": "Example Corp",
+                    "environment": [
+                      "production"
+                    ],
+                    "inScope": true,
+                    "kickoff": "2026-01-12",
+                    "notes": "**Prod only** after 18:00"
+                  },
+                  "defaultReportTemplateName": "",
+                  "group": {
+                    "description": null,
+                    "fullSlug": "/default/hc-seed-red-team",
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "name": "hc-seed Red Team",
+                    "slug": "hc-seed-red-team"
+                  },
+                  "lastIncomingPong": null,
+                  "lastOutgoingPing": null,
+                  "projectArchiveDate": null,
+                  "projectConnectionId": null,
+                  "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectDescription": "External web application assessment",
+                  "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                  "projectFullSlug": "/default/hc-seed-red-team/hc-seed-web-application-pentest",
+                  "projectId": "00000000-0000-4000-8000-000000000006",
+                  "projectIsArchived": false,
+                  "projectName": "hc-seed Web application pentest",
+                  "projectPermission": "ADMIN",
+                  "projectScope": null,
+                  "projectSlug": "hc-seed-web-application-pentest",
+                  "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                  "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectUsers": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    }
+                  ]
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "started-since",
+      "args": [
+        {
+          "projectStartDate": {
+            "gte": "2026-01-12T00:00:00.000000Z"
+          }
+        }
+      ],
+      "kwargs": {
+        "order": "projectName"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/filter/",
+            "query": {
+              "order": [
+                "projectName"
+              ]
+            },
+            "json": {
+              "projectStartDate": {
+                "gte": "2026-01-12T00:00:00.000000Z"
+              }
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "applicationConnect": null,
+                  "connectionName": null,
+                  "data": {},
+                  "defaultReportTemplateName": "",
+                  "group": {
+                    "description": null,
+                    "fullSlug": "/default/hc-seed-blue-team",
+                    "id": "00000000-0000-4000-8000-000000000004",
+                    "name": "hc-seed Blue Team",
+                    "slug": "hc-seed-blue-team"
+                  },
+                  "lastIncomingPong": null,
+                  "lastOutgoingPing": null,
+                  "projectArchiveDate": null,
+                  "projectConnectionId": null,
+                  "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectDescription": null,
+                  "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                  "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-internal-network",
+                  "projectId": "00000000-0000-4000-8000-000000000005",
+                  "projectIsArchived": false,
+                  "projectName": "hc-seed Internal network",
+                  "projectPermission": "ADMIN",
+                  "projectScope": null,
+                  "projectSlug": "hc-seed-internal-network",
+                  "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                  "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectUsers": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    }
+                  ]
+                },
+                {
+                  "applicationConnect": null,
+                  "connectionName": null,
+                  "data": {
+                    "budget": 12000,
+                    "customer": "Example Corp",
+                    "environment": [
+                      "production"
+                    ],
+                    "inScope": true,
+                    "kickoff": "2026-01-12",
+                    "notes": "**Prod only** after 18:00"
+                  },
+                  "defaultReportTemplateName": "",
+                  "group": {
+                    "description": null,
+                    "fullSlug": "/default/hc-seed-red-team",
+                    "id": "00000000-0000-4000-8000-000000000002",
+                    "name": "hc-seed Red Team",
+                    "slug": "hc-seed-red-team"
+                  },
+                  "lastIncomingPong": null,
+                  "lastOutgoingPing": null,
+                  "projectArchiveDate": null,
+                  "projectConnectionId": null,
+                  "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectDescription": "External web application assessment",
+                  "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                  "projectFullSlug": "/default/hc-seed-red-team/hc-seed-web-application-pentest",
+                  "projectId": "00000000-0000-4000-8000-000000000006",
+                  "projectIsArchived": false,
+                  "projectName": "hc-seed Web application pentest",
+                  "projectPermission": "ADMIN",
+                  "projectScope": null,
+                  "projectSlug": "hc-seed-web-application-pentest",
+                  "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                  "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+                  "projectUsers": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    }
+                  ]
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [
+        {
+          "search": "no such project"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/filter/",
+            "json": {
+              "search": "no such project"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

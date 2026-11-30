@@ -2,11 +2,11 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.4.0",
   "total": 296,
-  "covered": 13,
-  "percent": 4.4,
+  "covered": 14,
+  "percent": 4.7,
   "bySection": {
     "Projects": {
-      "covered": 4,
+      "covered": 5,
       "total": 29
     },
     "Issues": {
@@ -71,6 +71,13 @@
     }
   },
   "coveredOperations": [
+    {
+      "operation": "GET /project/editable/",
+      "section": "Projects",
+      "calls": [
+        "get_editable_projects"
+      ]
+    },
     {
       "operation": "POST /project/filter/",
       "section": "Projects",
@@ -169,7 +176,6 @@
     "Projects": [
       "POST /project",
       "POST /project/data/{fieldName}/filter/",
-      "GET /project/editable/",
       "POST /project/inner_field/{fieldName}/filter/",
       "GET /project/suggested/hints/",
       "POST /project/update/group/",

@@ -262,10 +262,25 @@ class AsyncRestClient:
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}')
 
-    async def get_projects(self, **params: Any) -> dict[str, Any]:
-        """Return list of projects using provided filters."""
+    async def get_projects(self, filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
+        """Return a page of projects that match ``filters``.
 
-        return await self.http_client.post(f'{self.api_url}/project/filter/', params=params, json={})
+        ``filters`` is Hive's filter body as is (camelCase keys: ``search``, ``isArchived``,
+        ``projectGroupIDs``, ``projectName``, ``data``, ...); ``None`` means all projects.
+        ``params`` go to the query string: ``offset``, ``limit`` (``-1`` for all), ``order``.
+        """
+
+        return await self.http_client.post(f'{self.api_url}/project/filter/', params=params,
+                                           json=dict(filters or {}))
+
+    async def get_editable_projects(self, search: Optional[str] = None) -> list[dict[str, Any]]:
+        """Return the projects the user may edit: ``projectId``, ``projectName``, ``projectPath``.
+
+        ``search`` keeps the projects whose name contains it (case-insensitive).
+        """
+
+        params = {'search': search} if search else {}
+        return await self.http_client.get(f'{self.api_url}/project/editable/', params=params)
 
     async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
         """Download raw file from project storage."""

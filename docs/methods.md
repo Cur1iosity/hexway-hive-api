@@ -19,6 +19,7 @@ What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE
 | [`connection`](#connection) | `connect` + `disconnect` | ✅ | ✅ |
 | [`get_projects`](#get_projects) | `POST /project/filter/` | ✅ | ✅ |
 | [`get_project`](#get_project) | `GET /project/{projectId}` | ✅ | ✅ |
+| [`get_editable_projects`](#get_editable_projects) | `GET /project/editable/` | ✅ | ✅ |
 | [`update_project`](#update_project) | `GET` + `PUT /project/{projectId}` | ✅ | ✅ |
 | [`archive_project`](#archive_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
 | [`activate_project`](#activate_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
@@ -126,19 +127,35 @@ so leaving the block logs the user out everywhere (see [`disconnect`](#disconnec
 ### `get_projects`
 
 ```python
-client.get_projects(**params) -> dict
+client.get_projects(filters=None, **params) -> dict
 ```
 
-`POST /project/filter/` with an empty filter; `params` go to the query string:
-`offset`, `limit` (`-1` for all), `order`.
+`POST /project/filter/`. `filters` is Hive's filter body, sent as is (Hive's
+camelCase keys; `None` = all projects); `params` go to the query string: `offset`,
+`limit` (`-1` for all), `order` (a project field, e.g. `projectName`). Hive returns
+projects in no guaranteed order unless `order` is given.
 
-Returns a page: `{"items": [project, ...], "totalCount", "offset", "hasNext"}`.
-Each item has the project fields listed under [`get_project`](#get_project), without
-`projectSchema` and `issueSettings`.
+| `filters` key | Keeps the projects |
+|---|---|
+| `search` | whose name, description or a custom field value contains the text (case-insensitive) |
+| `isArchived` | archived (`True`) or active (`False`) |
+| `projectIDs`, `projectGroupIDs`, `userIDs` | with one of these ids / in one of these groups / with one of these users |
+| `projectName`, `projectDescription` | `{"ilike": text}` contains the text (case-insensitive, no `%` wildcards); `{"in": [...]}` equals one of the values |
+| `projectCreateDate`, `projectUpdateDate`, `projectStartDate`, `projectEndDate` | `{"gte": date, "lte": date}`; Hive accepts only `2026-01-12T00:00:00.000000Z` (fractional seconds and `Z`; `...00Z`, `+00:00` and plain dates are rejected with 400) |
+| `data` | by custom fields: `{"budget": {"comparison": {"gte": 10000}}}`, `{"customer": {"in": ["Example Corp"]}}` (exact, case-sensitive), `{"customer": {"ilike": "example"}}` |
+
+Several keys must all match. An unknown key is rejected with 400
+(`HiveRestError`, `detail` names the field).
+
+Returns a page: `{"items": [project, ...], "totalCount", "offset", "hasNext"}`; no
+match gives `{"items": [], "totalCount": 0, ...}`. Each item has the project fields
+listed under [`get_project`](#get_project), without `projectSchema` and
+`issueSettings`.
 
 ```python
-page = client.get_projects(offset=0, limit=50)
-names = [p["projectName"] for p in page["items"]]
+page = client.get_projects(offset=0, limit=50, order="projectName")
+active = client.get_projects({"isArchived": False, "search": "web"}, limit=-1)
+names = [p["projectName"] for p in active["items"]]
 ```
 
 ### `get_project`
@@ -156,6 +173,20 @@ client.get_project(project_id) -> dict
 
 `hexway_hive_api.Project(**answer, id=answer["projectId"])` turns it into a model
 (`name`, `description`, `start_date`, `end_date`, `group_id`, `data`).
+
+An unknown id (or one that is not a UUID) raises `HiveRestError` with `status_code`
+404 and `detail` "A Project with the specified ID was not found.".
+
+### `get_editable_projects`
+
+```python
+client.get_editable_projects(search=None) -> list
+```
+
+`GET /project/editable/`: the projects the user may edit (archived ones included),
+as a short list for pickers: `[{"projectId", "projectName", "projectPath"}, ...]`,
+where `projectPath` is the group path, e.g. `["default", "Red Team"]`. `search` keeps
+the projects whose name contains the text (case-insensitive); no match gives `[]`.
 
 ### `update_project`
 

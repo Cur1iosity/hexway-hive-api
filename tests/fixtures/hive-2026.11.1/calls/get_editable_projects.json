@@ -1,0 +1,107 @@
+{
+  "call": "get_editable_projects",
+  "cases": [
+    {
+      "case": "all",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/editable/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "projectId": "00000000-0000-4000-8000-000000000003",
+                "projectName": "hc-seed Archived engagement",
+                "projectPath": [
+                  "default",
+                  "hc-seed Red Team"
+                ]
+              },
+              {
+                "projectId": "00000000-0000-4000-8000-000000000005",
+                "projectName": "hc-seed Internal network",
+                "projectPath": [
+                  "default",
+                  "hc-seed Blue Team"
+                ]
+              },
+              {
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "projectName": "hc-seed Web application pentest",
+                "projectPath": [
+                  "default",
+                  "hc-seed Red Team"
+                ]
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "search",
+      "args": [],
+      "kwargs": {
+        "search": "web"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/editable/",
+            "query": {
+              "search": [
+                "web"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "projectName": "hc-seed Web application pentest",
+                "projectPath": [
+                  "default",
+                  "hc-seed Red Team"
+                ]
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [],
+      "kwargs": {
+        "search": "no such project"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/editable/",
+            "query": {
+              "search": [
+                "no such project"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

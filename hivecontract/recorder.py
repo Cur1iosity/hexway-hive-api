@@ -44,7 +44,9 @@ GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
 # never be checked against the contract.
 SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_project': ((PROJECT_ID,), {}),
-    'get_projects': ((), {'offset': 0, 'limit': 10}),
+    'get_projects': (({'search': 'web', 'isArchived': False, 'projectGroupIDs': [GROUP_ID],
+                       'projectName': {'ilike': 'pentest'}},), {'offset': 0, 'limit': 10, 'order': 'projectName'}),
+    'get_editable_projects': ((), {'search': 'web'}),
     'get_file': ((PROJECT_ID, FILE_ID), {}),
     'get_issues': ((PROJECT_ID,), {'offset': 0, 'limit': 100}),
     'get_users': ((), {}),

@@ -106,6 +106,7 @@ class _AsyncResponse:
     def __init__(self, recorded: Dict[str, Any]) -> None:
         self.status = recorded['status']
         self.content_type = recorded.get('contentType', '')
+        self.headers = {'Content-Type': self.content_type} if self.content_type else {}
         self._recorded = recorded
         self.cookies = {'BSESSIONID': SimpleNamespace(value='replay-session')}
         self.request_info = SimpleNamespace(headers={}, real_url='replay', method='?', url='replay')
