@@ -42,7 +42,7 @@ library already calls in its public source code.
 | **unit**: models, URL building, TLS/proxy handling | `tests/test_*.py` | nothing | ✅ |
 | **contract**: every request the library sends fits the Hive OpenAPI contract | `tests/test_contract.py` | `contracts/` (committed) | ✅ |
 | **fake**: both clients against FakeHive, a static fake server whose answers are checked against the contract | `fakehive/` | nothing | planned (stage 2) |
-| **live**: the same scenarios against a real Hive started from the installer | local only | a running Hive | planned (stage 3) |
+| **live**: the same scenarios against a real Hive started from the installer | local only | a running Hive | manual checks now; `pytest -m live` planned |
 
 `pytest` runs the first two (and later the third) on every push and pull request,
 on Python 3.9–3.15. Live tests will never run in CI.
@@ -309,6 +309,6 @@ Global options: `--contracts-dir` (default `contracts/`), `--work-dir` (default 
    against the contract's response schemas, with the known quirks above listed
    explicitly. Both clients get integration tests against it. When a new contract
    changes a response schema, these checks name the fixture and field to update.
-3. **Live** (local only): a script to start Hive from the installer (Linux,
-   Docker; on Windows via WSL2 or a VM), `pytest -m live` against it, and a way
-   to record real responses into FakeHive fixtures.
+3. **Live** (local only, not part of this repository): the maintainers check
+   changes against a real Hive started locally from the installer. Planned:
+   `pytest -m live` scenarios and recording real responses into FakeHive fixtures.
