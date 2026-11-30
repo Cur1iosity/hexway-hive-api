@@ -1,0 +1,154 @@
+"""Create (``seed``) and remove (``unseed``) the test data of :mod:`hivecontract.seed_data`.
+
+Only for a local Hive (localhost / 127.0.0.1 / ::1): seeding writes data, and
+``unseed`` deletes everything whose name starts with the seed prefix.
+Requests go through the library's own client, so seeding also exercises it.
+"""
+
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional
+from urllib.parse import urlsplit
+
+from hexway_hive_api import RestClient
+from hexway_hive_api.rest.http_client.exceptions import ClientError
+from hivecontract import seed_data as D
+
+LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1'}
+DEFAULT_LOGIN = 'root@ro.ot'
+
+_FIELD_DEFAULTS = {'required': False, 'hidden': False, 'isList': False, 'allowedValues': [], 'metadata': {}}
+
+
+class NotLocalError(RuntimeError):
+    """The target is not a local Hive."""
+
+
+def require_local(server: str) -> None:
+    host = urlsplit(server).hostname or ''
+    if host not in LOCAL_HOSTS:
+        raise NotLocalError(f'{server}: seeding and snapshots run only against a local Hive '
+                            f'({", ".join(sorted(LOCAL_HOSTS))})')
+
+
+def connect(server: str, login: str, password: str) -> RestClient:
+    require_local(server)
+    client = RestClient()
+    client.connect(server=server, username=login, password=password)
+    return client
+
+
+@dataclass
+class Seeded:
+    """Real ids of the created objects, by the handles used in seed_data."""
+
+    groups: Dict[str, str] = field(default_factory=dict)
+    template: Optional[str] = None
+    projects: Dict[str, str] = field(default_factory=dict)
+    issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
+    files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
+    nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
+
+
+def _api(client: RestClient, path: str) -> str:
+    return f'{client.api_url}{path}'
+
+
+def unseed(client: RestClient) -> Dict[str, int]:
+    """Delete the seed data: seed groups with every project in them, seed-named projects, templates."""
+    removed = {'projects': 0, 'templates': 0, 'groups': 0}
+    root = client.http_client.get(_api(client, '/groups/'))
+    seed_groups = {g['id'] for g in root.get('children', []) if str(g.get('name', '')).startswith(D.PREFIX)}
+
+    projects = []
+    offset = 0
+    while True:
+        page = client.get_projects(offset=offset, limit=100)
+        items = page.get('items', [])
+        projects += items
+        if not page.get('hasNext') or not items:
+            break
+        offset += len(items)
+    for project in projects:
+        in_seed_group = (project.get('group') or {}).get('id') in seed_groups
+        if in_seed_group or str(project.get('projectName', '')).startswith(D.PREFIX):
+            client.http_client.delete(_api(client, f'/project/{project["projectId"]}'))
+            removed['projects'] += 1
+
+    templates = client.http_client.get(_api(client, '/project/templates/'), params={'limit': 1000})
+    for template in templates.get('items', templates) if isinstance(templates, dict) else templates:
+        if str(template.get('name', '')).startswith(D.PREFIX):
+            client.http_client.delete(_api(client, f'/project/templates/{template["id"]}/'))
+            removed['templates'] += 1
+
+    for group_id in sorted(seed_groups):
+        client.http_client.delete(_api(client, f'/groups/{group_id}'))
+        removed['groups'] += 1
+    return removed
+
+
+def _template_body() -> Dict[str, Any]:
+    body = copy.deepcopy({k: v for k, v in D.TEMPLATE.items() if k not in ('name', 'description')})
+    for settings in ('predefinedFieldsSettings', 'additionalFieldsSettings'):
+        body['projectSchema'][settings] = [dict(_FIELD_DEFAULTS, **f) for f in body['projectSchema'][settings]]
+    return body
+
+
+def seed(client: RestClient) -> Seeded:
+    """Create the seed data (removing leftovers of an earlier seed first)."""
+    unseed(client)
+    out = Seeded()
+    http = client.http_client
+
+    root = http.get(_api(client, '/groups/'))
+    for key, group in D.GROUPS.items():
+        out.groups[key] = http.post(_api(client, '/groups/'), json={'name': group['name'], 'parentId': root['id']})['id']
+
+    template = http.post(_api(client, '/project/templates/'),
+                         json={'name': D.TEMPLATE['name'], 'description': D.TEMPLATE['description']})
+    out.template = template['id']
+    http.patch(_api(client, f'/project/templates/{out.template}/'), json=_template_body())
+
+    for key, spec in D.PROJECTS.items():
+        form = {'projectGroupId': out.groups[spec['group']], 'projectName': spec['name'],
+                'projectStartDate': spec['start'], 'projectEndDate': spec['end']}
+        if spec.get('description'):
+            form['projectDescription'] = spec['description']
+        if spec.get('template'):
+            form['projectTemplateID'] = out.template
+        project = http.post(_api(client, '/project'), files={k: (None, v) for k, v in form.items()})
+        pid = out.projects[key] = project['projectId']
+        if spec.get('data'):
+            client.update_project(pid, {'data': spec['data']})
+        if spec.get('nodes'):
+            created = http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
+            out.nodes[key] = [node['id'] for node in created]
+
+    for key, spec in D.ISSUES.items():
+        pid = out.projects[spec['project']]
+        body = {k: v for k, v in spec.items() if k not in ('project', 'assets', 'file')}
+        issue = http.post(_api(client, f'/project/{pid}/graph/issues'), json=[body])[0]
+        out.issues[key] = {'uuid': issue['uuid'], 'id': issue['id']}
+        if spec.get('assets'):
+            http.post(_api(client, f'/project/{pid}/graph/issues/{issue["uuid"]}/assets/'), json=spec['assets'])
+        if spec.get('file'):
+            f = spec['file']
+            node = http.post(_api(client, f'/project/{pid}/graph/file_node'), files={
+                'file': (f['filename'], f['content'].encode(), 'text/plain'),
+                'filename': (None, f['filename']),
+                'caption': (None, f['caption']),
+                'nodeId': (None, str(issue['id'])),
+            })
+            out.files[key] = node['uuid']
+
+    for key, spec in D.PROJECTS.items():
+        if spec.get('archived'):
+            client.archive_project(out.projects[key])
+    return out
+
+
+def describe_error(exc: ClientError) -> str:
+    lines = str(exc).splitlines()
+    return ' | '.join(lines[:2])

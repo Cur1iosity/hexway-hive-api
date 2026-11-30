@@ -1,0 +1,503 @@
+{
+  "hiveVersion": "2026.11.1",
+  "libraryVersion": "0.3.0",
+  "total": 297,
+  "covered": 13,
+  "percent": 4.4,
+  "byTag": {
+    "project": {
+      "covered": 9,
+      "total": 135
+    },
+    "session": {
+      "covered": 2,
+      "total": 3
+    },
+    "issue": {
+      "covered": 1,
+      "total": 31
+    },
+    "user": {
+      "covered": 1,
+      "total": 19
+    },
+    "server": {
+      "covered": 0,
+      "total": 21
+    },
+    "component": {
+      "covered": 0,
+      "total": 17
+    },
+    "checklist": {
+      "covered": 0,
+      "total": 13
+    },
+    "groups": {
+      "covered": 0,
+      "total": 11
+    },
+    "application_connect": {
+      "covered": 0,
+      "total": 9
+    },
+    "project_template": {
+      "covered": 0,
+      "total": 7
+    },
+    "filters": {
+      "covered": 0,
+      "total": 5
+    },
+    "license": {
+      "covered": 0,
+      "total": 5
+    },
+    "project_schema": {
+      "covered": 0,
+      "total": 4
+    },
+    "report": {
+      "covered": 0,
+      "total": 4
+    },
+    "history": {
+      "covered": 0,
+      "total": 3
+    },
+    "convey": {
+      "covered": 0,
+      "total": 2
+    },
+    "notification": {
+      "covered": 0,
+      "total": 2
+    },
+    "oidc": {
+      "covered": 0,
+      "total": 2
+    },
+    "settings": {
+      "covered": 0,
+      "total": 2
+    },
+    "ai": {
+      "covered": 0,
+      "total": 1
+    },
+    "suggested": {
+      "covered": 0,
+      "total": 1
+    }
+  },
+  "coveredOperations": [
+    {
+      "operation": "POST /project/filter/",
+      "calls": [
+        "get_projects"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}",
+      "calls": [
+        "get_project",
+        "update_project"
+      ]
+    },
+    {
+      "operation": "PUT /project/{projectId}",
+      "calls": [
+        "update_project"
+      ]
+    },
+    {
+      "operation": "PUT /project/{projectId}/archive",
+      "calls": [
+        "activate_project",
+        "archive_project"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/description",
+      "calls": [
+        "get_project_pages_metadata"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/file/{fileId}",
+      "calls": [
+        "get_file"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issue_list",
+      "calls": [
+        "get_issues"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/issues/{issueId}",
+      "calls": [
+        "update_issue"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/{nodeId}",
+      "calls": [
+        "get_project_page_metadata"
+      ]
+    },
+    {
+      "operation": "DELETE /session",
+      "calls": [
+        "disconnect"
+      ]
+    },
+    {
+      "operation": "POST /session",
+      "calls": [
+        "connect"
+      ]
+    },
+    {
+      "operation": "GET /settings/issues/statuses/",
+      "calls": [
+        "get_statuses"
+      ]
+    },
+    {
+      "operation": "GET /user/",
+      "calls": [
+        "get_users"
+      ]
+    }
+  ],
+  "notCovered": {
+    "project": [
+      "GET /files/{fileId}/",
+      "GET /issues/export/csv/meta/",
+      "POST /project",
+      "POST /project/data/{fieldName}/filter/",
+      "GET /project/editable/",
+      "POST /project/inner_field/{fieldName}/filter/",
+      "POST /project/update/group/",
+      "DELETE /project/{projectId}",
+      "PATCH /project/{projectId}",
+      "GET /project/{projectId}/attachment/{attachmentId}/",
+      "GET /project/{projectId}/checklist/statuses/statistics/",
+      "DELETE /project/{projectId}/components/{projectComponentValueId}/",
+      "DELETE /project/{projectId}/connections",
+      "POST /project/{projectId}/connections",
+      "GET /project/{projectId}/connections/status/",
+      "GET /project/{projectId}/dashboard/",
+      "POST /project/{projectId}/description/list/",
+      "GET /project/{projectId}/feed",
+      "HEAD /project/{projectId}/feed",
+      "DELETE /project/{projectId}/graph",
+      "GET /project/{projectId}/graph",
+      "POST /project/{projectId}/graph",
+      "POST /project/{projectId}/graph/api",
+      "GET /project/{projectId}/graph/apps",
+      "GET /project/{projectId}/graph/apps/{appId}/requests",
+      "POST /project/{projectId}/graph/apps/{appId}/uris",
+      "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests",
+      "POST /project/{projectId}/graph/assets/filter/",
+      "GET /project/{projectId}/graph/checklist",
+      "POST /project/{projectId}/graph/checklist/connections/",
+      "POST /project/{projectId}/graph/checklist/connections/issues/",
+      "GET /project/{projectId}/graph/checklist/dashboard/",
+      "POST /project/{projectId}/graph/checklist/delete_items/",
+      "POST /project/{projectId}/graph/checklist/export_items/",
+      "POST /project/{projectId}/graph/checklist/import_items/",
+      "PATCH /project/{projectId}/graph/checklist/items",
+      "POST /project/{projectId}/graph/checklist/items",
+      "DELETE /project/{projectId}/graph/checklist/items/{itemId}",
+      "PATCH /project/{projectId}/graph/checklist/items/{itemId}",
+      "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}",
+      "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
+      "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
+      "POST /project/{projectId}/graph/checklist/send",
+      "PUT /project/{projectId}/graph/checklist/set_assignee/",
+      "PUT /project/{projectId}/graph/checklist/unset_assignee/",
+      "POST /project/{projectId}/graph/custom",
+      "POST /project/{projectId}/graph/custom/direct",
+      "POST /project/{projectId}/graph/custom/parse",
+      "POST /project/{projectId}/graph/file",
+      "POST /project/{projectId}/graph/file_node",
+      "PATCH /project/{projectId}/graph/issues",
+      "POST /project/{projectId}/graph/issues",
+      "POST /project/{projectId}/graph/issues/export_items/",
+      "POST /project/{projectId}/graph/issues/import_items/",
+      "POST /project/{projectId}/graph/issues/mass_delete/",
+      "GET /project/{projectId}/graph/issues/sources/",
+      "DELETE /project/{projectId}/graph/issues/{issueId}",
+      "GET /project/{projectId}/graph/issues/{issueId}",
+      "GET /project/{projectId}/graph/issues/{issueId}/assets/",
+      "POST /project/{projectId}/graph/issues/{issueId}/assets/",
+      "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
+      "GET /project/{projectId}/graph/issues/{issueId}/messages",
+      "POST /project/{projectId}/graph/issues/{issueId}/messages",
+      "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/",
+      "POST /project/{projectId}/graph/issues/{issueId}/send",
+      "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
+      "GET /project/{projectId}/graph/issues_id_list",
+      "GET /project/{projectId}/graph/issues_uuid_list",
+      "POST /project/{projectId}/graph/nodes",
+      "POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/",
+      "POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/",
+      "DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/",
+      "GET /project/{projectId}/graph/nodes/credentials/",
+      "POST /project/{projectId}/graph/nodes/credentials/",
+      "POST /project/{projectId}/graph/nodes/credentials/custom/parse",
+      "POST /project/{projectId}/graph/nodes/get-multiple/",
+      "DELETE /project/{projectId}/graph/nodes/hostname/",
+      "DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/",
+      "GET /project/{projectId}/graph/nodes/info",
+      "DELETE /project/{projectId}/graph/nodes/ip/",
+      "DELETE /project/{projectId}/graph/nodes/port/",
+      "POST /project/{projectId}/graph/nodes/tag/",
+      "GET /project/{projectId}/graph/nodes/uuid/{nodeId}",
+      "GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/",
+      "DELETE /project/{projectId}/graph/nodes/{nodeId}",
+      "PATCH /project/{projectId}/graph/nodes/{nodeId}",
+      "GET /project/{projectId}/graph/paginated/",
+      "POST /project/{projectId}/graph/relationships",
+      "DELETE /project/{projectId}/graph/relationships/{nodeId}",
+      "POST /project/{projectId}/graph/search",
+      "POST /project/{projectId}/graph/search/paginated/",
+      "GET /project/{projectId}/graph/search/quick",
+      "GET /project/{projectId}/graph/snapshots/",
+      "POST /project/{projectId}/graph/snapshots/",
+      "GET /project/{projectId}/graph/snapshots/compare/",
+      "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "GET /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/",
+      "DELETE /project/{projectId}/graph/tag/{tagUuid}/",
+      "POST /project/{projectId}/issues/export/csv/",
+      "GET /project/{projectId}/issues_filter",
+      "GET /project/{projectId}/settings/issues/",
+      "PUT /project/{projectId}/settings/issues/",
+      "GET /project/{projectId}/settings/issues/statuses/",
+      "POST /project/{projectId}/settings/issues/statuses/",
+      "DELETE /project/{projectId}/settings/issues/statuses/{statusName}",
+      "PATCH /project/{projectId}/settings/issues/statuses/{statusName}",
+      "DELETE /project/{projectId}/status-mapping/",
+      "GET /project/{projectId}/status-mapping/",
+      "PATCH /project/{projectId}/status-mapping/",
+      "POST /project/{projectId}/status-mapping/",
+      "GET /project/{projectId}/tasks",
+      "GET /project/{projectId}/tasks/{taskId}",
+      "GET /project/{projectId}/tasks/{taskId}/result/",
+      "GET /project/{projectId}/users",
+      "POST /project/{projectId}/users",
+      "GET /project/{projectId}/users/timeline/",
+      "DELETE /project/{projectId}/users/{userId}",
+      "PATCH /project/{projectId}/users/{userId}",
+      "POST /user/{userId}/add-permission/projects/",
+      "GET /user/{userId}/projects/",
+      "POST /user/{userId}/remove-permission/projects/"
+    ],
+    "session": [
+      "GET /session"
+    ],
+    "issue": [
+      "GET /customization/issues/",
+      "POST /customization/issues/",
+      "GET /customization/issues/fields/",
+      "DELETE /customization/issues/{customizationId}/",
+      "GET /customization/issues/{customizationId}/",
+      "PUT /customization/issues/{customizationId}/",
+      "GET /issues_filter/",
+      "GET /issues_filter/{technicalFieldName}/allowed_values/",
+      "POST /issues_list/",
+      "GET /issues_schema/",
+      "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "POST /settings/issues/statuses/",
+      "DELETE /settings/issues/statuses/{statusName}",
+      "PATCH /settings/issues/statuses/{statusName}",
+      "GET /templates/issues",
+      "POST /templates/issues",
+      "GET /templates/issues/fields/",
+      "GET /templates/issues/packs",
+      "POST /templates/issues/packs",
+      "POST /templates/issues/packs/export/",
+      "POST /templates/issues/packs/import/",
+      "GET /templates/issues/packs/{packId}",
+      "POST /templates/issues/packs/{packId}",
+      "DELETE /templates/issues/packs/{packId}/info",
+      "GET /templates/issues/packs/{packId}/info",
+      "PATCH /templates/issues/packs/{packId}/info",
+      "DELETE /templates/issues/packs/{packId}/{templateId}",
+      "GET /templates/issues/packs/{packId}/{templateId}",
+      "PUT /templates/issues/packs/{packId}/{templateId}"
+    ],
+    "user": [
+      "POST /user/",
+      "GET /user/me/",
+      "GET /user/settings/notifications/",
+      "PATCH /user/settings/notifications/",
+      "GET /user/settings/project/",
+      "PUT /user/settings/project/",
+      "DELETE /user/{userId}/",
+      "GET /user/{userId}/",
+      "PATCH /user/{userId}/",
+      "PUT /user/{userId}/admin-status",
+      "PUT /user/{userId}/confirm",
+      "POST /user/{userId}/feed/",
+      "DELETE /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/confirm/",
+      "POST /users/add-permission/projects/",
+      "PATCH /users/block/",
+      "PATCH /users/unblock/"
+    ],
+    "server": [
+      "POST /cvss",
+      "GET /health/",
+      "GET /info/issues/score_methods",
+      "GET /info/issues/scores",
+      "GET /ping",
+      "GET /service/hawser_statuses/{hawserID}/",
+      "GET /service/info/",
+      "DELETE /service/ldap/",
+      "GET /service/ldap/",
+      "PATCH /service/ldap/",
+      "POST /service/ldap/",
+      "POST /service/ldap/test/",
+      "GET /service/oidc/",
+      "POST /service/oidc/",
+      "DELETE /service/oidc/{configID}/",
+      "GET /service/oidc/{configID}/",
+      "PATCH /service/oidc/{configID}/",
+      "GET /service/oidc/{provider}/defaults/",
+      "POST /service/oidc/{provider}/test_connect/",
+      "GET /service/user_roles/",
+      "GET /transport-protocols/"
+    ],
+    "component": [
+      "GET /settings/components/",
+      "POST /settings/components/",
+      "POST /settings/components/export_items/",
+      "POST /settings/components/import_items/",
+      "DELETE /settings/components/{componentSettingsId}/",
+      "PATCH /settings/components/{componentSettingsId}/",
+      "POST /settings/components/{componentSettingsId}/export_value/",
+      "POST /settings/components/{componentSettingsId}/file/",
+      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
+      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
+      "POST /settings/components/{componentSettingsId}/import_value/",
+      "GET /settings/components/{componentSettingsId}/task/{taskId}/",
+      "GET /settings/components/{componentSettingsId}/task/{taskId}/result/",
+      "GET /settings/components/{componentSettingsId}/values/",
+      "POST /settings/components/{componentSettingsId}/values/",
+      "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
+      "PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/"
+    ],
+    "checklist": [
+      "DELETE /project/{projectId}/checklist/status/{name}/",
+      "PATCH /project/{projectId}/checklist/status/{name}/",
+      "GET /project/{projectId}/checklist/statuses/",
+      "POST /project/{projectId}/checklist/statuses/",
+      "DELETE /settings/checklist/status/{name}/",
+      "PATCH /settings/checklist/status/{name}/",
+      "GET /settings/checklist/statuses/",
+      "POST /settings/checklist/statuses/",
+      "GET /templates/checklists",
+      "POST /templates/checklists",
+      "DELETE /templates/checklists/{templateId}",
+      "GET /templates/checklists/{templateId}",
+      "PATCH /templates/checklists/{templateId}"
+    ],
+    "groups": [
+      "GET /groups/",
+      "POST /groups/",
+      "GET /groups/editable/",
+      "GET /groups/list/",
+      "DELETE /groups/{groupId}",
+      "GET /groups/{groupId}",
+      "PATCH /groups/{groupId}",
+      "GET /groups/{groupId}/users/",
+      "POST /groups/{groupId}/users/",
+      "DELETE /groups/{groupId}/users/{userId}",
+      "PATCH /groups/{groupId}/users/{userId}"
+    ],
+    "application_connect": [
+      "GET /application_connects/",
+      "POST /application_connects/",
+      "DELETE /application_connects/{applicationConnectID}/",
+      "PATCH /application_connects/{applicationConnectID}/",
+      "GET /application_connects/{applicationConnectID}/projects/",
+      "POST /application_connects/{applicationConnectID}/projects/",
+      "GET /application_connects/{applicationConnectID}/resources/groups/",
+      "GET /application_connects/{applicationConnectID}/resources/statuses/",
+      "GET /application_connects/{applicationConnectID}/resources/users/"
+    ],
+    "project_template": [
+      "GET /project/templates/",
+      "POST /project/templates/",
+      "POST /project/templates/import/",
+      "DELETE /project/templates/{projectTemplateID}/",
+      "GET /project/templates/{projectTemplateID}/",
+      "PATCH /project/templates/{projectTemplateID}/",
+      "GET /project/templates/{projectTemplateID}/export/"
+    ],
+    "filters": [
+      "GET /filters",
+      "POST /filters",
+      "DELETE /filters/{filterId}",
+      "GET /filters/{filterId}",
+      "PATCH /filters/{filterId}"
+    ],
+    "license": [
+      "DELETE /license/",
+      "GET /license/",
+      "POST /license/",
+      "GET /license/counter/",
+      "GET /license/counter/expired/"
+    ],
+    "project_schema": [
+      "GET /project/schema/accessible/fields/",
+      "GET /project/schema/fields/",
+      "GET /project/schema/user/settings/",
+      "PUT /project/schema/user/settings/"
+    ],
+    "report": [
+      "GET /templates/report",
+      "POST /templates/report",
+      "DELETE /templates/report/{templateName}",
+      "GET /templates/report/{templateName}"
+    ],
+    "history": [
+      "GET /project/{projectId}/checklists/{checklistId}/history/",
+      "GET /project/{projectId}/issues/{issueId}/history/",
+      "GET /project/{projectId}/wiki_pages/{wikiPageId}/history/"
+    ],
+    "convey": [
+      "POST /convey/message/",
+      "POST /convey/report/"
+    ],
+    "notification": [
+      "GET /notifications/",
+      "POST /notifications/{notificationID}/read/"
+    ],
+    "oidc": [
+      "GET /oidc/{provider}/callback/",
+      "GET /oidc/{provider}/redirect/"
+    ],
+    "settings": [
+      "GET /settings/system/",
+      "PATCH /settings/system/"
+    ],
+    "ai": [
+      "POST /ai/help/"
+    ],
+    "suggested": [
+      "GET /project/suggested/hints/"
+    ]
+  }
+}

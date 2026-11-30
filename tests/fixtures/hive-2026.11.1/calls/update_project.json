@@ -1,0 +1,1968 @@
+{
+  "call": "update_project",
+  "cases": [
+    {
+      "case": "rename-and-merge-data",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "data": {
+            "budget": 15000
+          },
+          "name": "hc-seed Web application pentest (retest)"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "applicationConnect": null,
+              "connectionName": null,
+              "data": {
+                "budget": 12000,
+                "customer": "Example Corp",
+                "environment": [
+                  "production"
+                ],
+                "inScope": true,
+                "kickoff": "2026-01-12",
+                "notes": "**Prod only** after 18:00"
+              },
+              "defaultReportTemplateName": "",
+              "group": {
+                "description": null,
+                "fullSlug": "/default/hc-seed-red-team",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "name": "hc-seed Red Team",
+                "slug": "hc-seed-red-team"
+              },
+              "issueSettings": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "General description..."
+                    },
+                    "name": "generalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Risks",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Risk description..."
+                    },
+                    "name": "risksDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Technical description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Technical description..."
+                    },
+                    "name": "technicalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Recommendations",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Recommendations..."
+                    },
+                    "name": "recommendations",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Steps to reproduce",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "placeholder": "Steps to reproduce..."
+                    },
+                    "name": "reproduceDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  }
+                ],
+                "assetVersion": "SIMPLE",
+                "description": "default",
+                "id": "00000000-0000-4000-8000-000000000007",
+                "isDefault": true,
+                "name": "default",
+                "order": [
+                  "name",
+                  "status",
+                  "postTime",
+                  "editTime",
+                  "probabilityScore",
+                  "criticalityScore",
+                  "totalScore",
+                  "weaknessType",
+                  "ips",
+                  "hostnames",
+                  "assets",
+                  "generalDescription",
+                  "risksDescription",
+                  "technicalDescription",
+                  "recommendations",
+                  "reproduceDescription",
+                  "requests",
+                  "issueSourceType"
+                ],
+                "predefinedFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Title",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Issue title here..."
+                    },
+                    "name": "name",
+                    "required": true,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "uuid",
+                    "hidden": true,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "uuid",
+                    "required": false,
+                    "type": "UUID"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Created",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "postTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Edited",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "editTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "IP addresses",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "ips",
+                    "required": false,
+                    "type": "IP"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Hostnames",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "hostnames",
+                    "required": false,
+                    "type": "HOSTNAME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Assets",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true,
+                      "structure": "assetStructure"
+                    },
+                    "name": "assets",
+                    "required": false,
+                    "type": "ASSET"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "HTTP requests",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "requestLabel": "HTTP request",
+                      "responseLabel": "HTTP response"
+                    },
+                    "name": "requests",
+                    "required": false,
+                    "type": "REQUEST"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Criticality",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "criticalityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Probability",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "probabilityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Info",
+                        "value": 0
+                      },
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      },
+                      {
+                        "displayValue": "Critical",
+                        "value": 4
+                      }
+                    ],
+                    "displayName": "Total risk",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "totalScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS vector",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+                    },
+                    "name": "cvssVector",
+                    "required": false,
+                    "type": "CVSS_BASE_VECTOR"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS score",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "5.5"
+                    },
+                    "name": "cvssScore",
+                    "required": false,
+                    "type": "CVSS_BASE_SCORE"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Weakness type",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "CWE-79"
+                    },
+                    "name": "weaknessType",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Status",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "status",
+                    "required": true,
+                    "type": "STATUS"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Datasource",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "issueSourceType",
+                    "required": false,
+                    "type": "DATASOURCE"
+                  }
+                ],
+                "scoreMethod": "SIMPLE",
+                "structures": [
+                  {
+                    "fields": [
+                      {
+                        "allowedValues": [],
+                        "displayName": "IP",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "IP"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Hostname",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "HOSTNAME"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Port",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "INTEGER"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Path",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Optional",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      }
+                    ],
+                    "name": "assetStructure"
+                  }
+                ],
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              },
+              "lastIncomingPong": null,
+              "lastOutgoingPing": null,
+              "projectArchiveDate": null,
+              "projectConnectionId": null,
+              "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+              "projectDescription": "External web application assessment",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectFullSlug": "/default/hc-seed-red-team/hc-seed-web-application-pentest",
+              "projectId": "00000000-0000-4000-8000-000000000006",
+              "projectIsArchived": false,
+              "projectName": "hc-seed Web application pentest",
+              "projectPermission": "ADMIN",
+              "projectSchema": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Customer",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "customer",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Budget",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "budget",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "In scope",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "inScope",
+                    "required": false,
+                    "type": "BOOLEAN"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Kickoff",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "kickoff",
+                    "required": false,
+                    "type": "DATE"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Production",
+                        "value": "production"
+                      },
+                      {
+                        "displayValue": "Staging",
+                        "value": "staging"
+                      }
+                    ],
+                    "displayName": "Environment",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "environment",
+                    "required": false,
+                    "type": "TEXT_SUGGESTED"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Notes",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "notes",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  }
+                ],
+                "created": "2026-01-01T00:00:00.000000",
+                "fieldsOrder": [
+                  "customer",
+                  "budget",
+                  "inScope",
+                  "kickoff",
+                  "environment",
+                  "notes"
+                ],
+                "id": "00000000-0000-4000-8000-000000000008",
+                "predefinedFieldsSettings": [],
+                "updated": null,
+                "version": 1
+              },
+              "projectScope": null,
+              "projectSlug": "hc-seed-web-application-pentest",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z",
+              "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+              "projectUsers": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                }
+              ]
+            },
+            "status": 200
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/project/00000000-0000-4000-8000-000000000006",
+            "form": {
+              "data": "{\"budget\": 15000, \"customer\": \"Example Corp\", \"environment\": \"production\", \"inScope\": true, \"kickoff\": \"2026-01-12\", \"notes\": \"**Prod only** after 18:00\"}",
+              "projectDescription": "External web application assessment",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectGroupId": "00000000-0000-4000-8000-000000000002",
+              "projectName": "hc-seed Web application pentest (retest)",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "applicationConnect": null,
+              "connectionName": null,
+              "data": {
+                "budget": 15000,
+                "customer": "Example Corp",
+                "environment": [
+                  "production"
+                ],
+                "inScope": true,
+                "kickoff": "2026-01-12",
+                "notes": "**Prod only** after 18:00"
+              },
+              "defaultReportTemplateName": "",
+              "group": {
+                "description": null,
+                "fullSlug": "/default/hc-seed-red-team",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "name": "hc-seed Red Team",
+                "slug": "hc-seed-red-team"
+              },
+              "issueSettings": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "General description..."
+                    },
+                    "name": "generalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Risks",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Risk description..."
+                    },
+                    "name": "risksDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Technical description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Technical description..."
+                    },
+                    "name": "technicalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Recommendations",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Recommendations..."
+                    },
+                    "name": "recommendations",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Steps to reproduce",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "placeholder": "Steps to reproduce..."
+                    },
+                    "name": "reproduceDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  }
+                ],
+                "assetVersion": "SIMPLE",
+                "description": "default",
+                "id": "00000000-0000-4000-8000-000000000007",
+                "isDefault": true,
+                "name": "default",
+                "order": [
+                  "name",
+                  "status",
+                  "postTime",
+                  "editTime",
+                  "probabilityScore",
+                  "criticalityScore",
+                  "totalScore",
+                  "weaknessType",
+                  "ips",
+                  "hostnames",
+                  "assets",
+                  "generalDescription",
+                  "risksDescription",
+                  "technicalDescription",
+                  "recommendations",
+                  "reproduceDescription",
+                  "requests",
+                  "issueSourceType"
+                ],
+                "predefinedFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Title",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Issue title here..."
+                    },
+                    "name": "name",
+                    "required": true,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "uuid",
+                    "hidden": true,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "uuid",
+                    "required": false,
+                    "type": "UUID"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Created",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "postTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Edited",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "editTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "IP addresses",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "ips",
+                    "required": false,
+                    "type": "IP"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Hostnames",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "hostnames",
+                    "required": false,
+                    "type": "HOSTNAME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Assets",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true,
+                      "structure": "assetStructure"
+                    },
+                    "name": "assets",
+                    "required": false,
+                    "type": "ASSET"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "HTTP requests",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "requestLabel": "HTTP request",
+                      "responseLabel": "HTTP response"
+                    },
+                    "name": "requests",
+                    "required": false,
+                    "type": "REQUEST"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Criticality",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "criticalityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Probability",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "probabilityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Info",
+                        "value": 0
+                      },
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      },
+                      {
+                        "displayValue": "Critical",
+                        "value": 4
+                      }
+                    ],
+                    "displayName": "Total risk",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "totalScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS vector",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+                    },
+                    "name": "cvssVector",
+                    "required": false,
+                    "type": "CVSS_BASE_VECTOR"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS score",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "5.5"
+                    },
+                    "name": "cvssScore",
+                    "required": false,
+                    "type": "CVSS_BASE_SCORE"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Weakness type",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "CWE-79"
+                    },
+                    "name": "weaknessType",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Status",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "status",
+                    "required": true,
+                    "type": "STATUS"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Datasource",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "issueSourceType",
+                    "required": false,
+                    "type": "DATASOURCE"
+                  }
+                ],
+                "scoreMethod": "SIMPLE",
+                "structures": [
+                  {
+                    "fields": [
+                      {
+                        "allowedValues": [],
+                        "displayName": "IP",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "IP"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Hostname",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "HOSTNAME"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Port",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "INTEGER"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Path",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Optional",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      }
+                    ],
+                    "name": "assetStructure"
+                  }
+                ],
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              },
+              "lastIncomingPong": null,
+              "lastOutgoingPing": null,
+              "projectArchiveDate": null,
+              "projectConnectionId": null,
+              "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+              "projectDescription": "External web application assessment",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectFullSlug": "/default/hc-seed-red-team/hc-seed-web-application-pentest",
+              "projectId": "00000000-0000-4000-8000-000000000006",
+              "projectIsArchived": false,
+              "projectName": "hc-seed Web application pentest (retest)",
+              "projectPermission": "ADMIN",
+              "projectSchema": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Customer",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "customer",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Budget",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "budget",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "In scope",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "inScope",
+                    "required": false,
+                    "type": "BOOLEAN"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Kickoff",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "kickoff",
+                    "required": false,
+                    "type": "DATE"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Production",
+                        "value": "production"
+                      },
+                      {
+                        "displayValue": "Staging",
+                        "value": "staging"
+                      }
+                    ],
+                    "displayName": "Environment",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "environment",
+                    "required": false,
+                    "type": "TEXT_SUGGESTED"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Notes",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "notes",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  }
+                ],
+                "created": "2026-01-01T00:00:00.000000",
+                "fieldsOrder": [
+                  "customer",
+                  "budget",
+                  "inScope",
+                  "kickoff",
+                  "environment",
+                  "notes"
+                ],
+                "id": "00000000-0000-4000-8000-000000000008",
+                "predefinedFieldsSettings": [],
+                "updated": null,
+                "version": 1
+              },
+              "projectScope": null,
+              "projectSlug": "hc-seed-web-application-pentest",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z",
+              "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+              "projectUsers": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "project-without-schema",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        {
+          "description": "Internal network, phase 2"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "applicationConnect": null,
+              "connectionName": null,
+              "data": {},
+              "defaultReportTemplateName": "",
+              "group": {
+                "description": null,
+                "fullSlug": "/default/hc-seed-blue-team",
+                "id": "00000000-0000-4000-8000-000000000004",
+                "name": "hc-seed Blue Team",
+                "slug": "hc-seed-blue-team"
+              },
+              "issueSettings": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "General description..."
+                    },
+                    "name": "generalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Risks",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Risk description..."
+                    },
+                    "name": "risksDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Technical description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Technical description..."
+                    },
+                    "name": "technicalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Recommendations",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Recommendations..."
+                    },
+                    "name": "recommendations",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Steps to reproduce",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "placeholder": "Steps to reproduce..."
+                    },
+                    "name": "reproduceDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  }
+                ],
+                "assetVersion": "SIMPLE",
+                "description": "default",
+                "id": "00000000-0000-4000-8000-000000000007",
+                "isDefault": true,
+                "name": "default",
+                "order": [
+                  "name",
+                  "status",
+                  "postTime",
+                  "editTime",
+                  "probabilityScore",
+                  "criticalityScore",
+                  "totalScore",
+                  "weaknessType",
+                  "ips",
+                  "hostnames",
+                  "assets",
+                  "generalDescription",
+                  "risksDescription",
+                  "technicalDescription",
+                  "recommendations",
+                  "reproduceDescription",
+                  "requests",
+                  "issueSourceType"
+                ],
+                "predefinedFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Title",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Issue title here..."
+                    },
+                    "name": "name",
+                    "required": true,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "uuid",
+                    "hidden": true,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "uuid",
+                    "required": false,
+                    "type": "UUID"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Created",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "postTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Edited",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "editTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "IP addresses",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "ips",
+                    "required": false,
+                    "type": "IP"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Hostnames",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "hostnames",
+                    "required": false,
+                    "type": "HOSTNAME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Assets",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true,
+                      "structure": "assetStructure"
+                    },
+                    "name": "assets",
+                    "required": false,
+                    "type": "ASSET"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "HTTP requests",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "requestLabel": "HTTP request",
+                      "responseLabel": "HTTP response"
+                    },
+                    "name": "requests",
+                    "required": false,
+                    "type": "REQUEST"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Criticality",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "criticalityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Probability",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "probabilityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Info",
+                        "value": 0
+                      },
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      },
+                      {
+                        "displayValue": "Critical",
+                        "value": 4
+                      }
+                    ],
+                    "displayName": "Total risk",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "totalScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS vector",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+                    },
+                    "name": "cvssVector",
+                    "required": false,
+                    "type": "CVSS_BASE_VECTOR"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS score",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "5.5"
+                    },
+                    "name": "cvssScore",
+                    "required": false,
+                    "type": "CVSS_BASE_SCORE"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Weakness type",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "CWE-79"
+                    },
+                    "name": "weaknessType",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Status",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "status",
+                    "required": true,
+                    "type": "STATUS"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Datasource",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "issueSourceType",
+                    "required": false,
+                    "type": "DATASOURCE"
+                  }
+                ],
+                "scoreMethod": "SIMPLE",
+                "structures": [
+                  {
+                    "fields": [
+                      {
+                        "allowedValues": [],
+                        "displayName": "IP",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "IP"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Hostname",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "HOSTNAME"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Port",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "INTEGER"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Path",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Optional",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      }
+                    ],
+                    "name": "assetStructure"
+                  }
+                ],
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              },
+              "lastIncomingPong": null,
+              "lastOutgoingPing": null,
+              "projectArchiveDate": null,
+              "projectConnectionId": null,
+              "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+              "projectDescription": null,
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-internal-network",
+              "projectId": "00000000-0000-4000-8000-000000000005",
+              "projectIsArchived": false,
+              "projectName": "hc-seed Internal network",
+              "projectPermission": "ADMIN",
+              "projectSchema": null,
+              "projectScope": null,
+              "projectSlug": "hc-seed-internal-network",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z",
+              "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+              "projectUsers": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                }
+              ]
+            },
+            "status": 200
+          }
+        },
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/project/00000000-0000-4000-8000-000000000005",
+            "form": {
+              "data": "{}",
+              "projectDescription": "Internal network, phase 2",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectGroupId": "00000000-0000-4000-8000-000000000004",
+              "projectName": "hc-seed Internal network",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "applicationConnect": null,
+              "connectionName": null,
+              "data": {},
+              "defaultReportTemplateName": "",
+              "group": {
+                "description": null,
+                "fullSlug": "/default/hc-seed-blue-team",
+                "id": "00000000-0000-4000-8000-000000000004",
+                "name": "hc-seed Blue Team",
+                "slug": "hc-seed-blue-team"
+              },
+              "issueSettings": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "General description..."
+                    },
+                    "name": "generalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Risks",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Risk description..."
+                    },
+                    "name": "risksDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Technical description",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Technical description..."
+                    },
+                    "name": "technicalDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Recommendations",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Recommendations..."
+                    },
+                    "name": "recommendations",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Steps to reproduce",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "placeholder": "Steps to reproduce..."
+                    },
+                    "name": "reproduceDescription",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  }
+                ],
+                "assetVersion": "SIMPLE",
+                "description": "default",
+                "id": "00000000-0000-4000-8000-000000000007",
+                "isDefault": true,
+                "name": "default",
+                "order": [
+                  "name",
+                  "status",
+                  "postTime",
+                  "editTime",
+                  "probabilityScore",
+                  "criticalityScore",
+                  "totalScore",
+                  "weaknessType",
+                  "ips",
+                  "hostnames",
+                  "assets",
+                  "generalDescription",
+                  "risksDescription",
+                  "technicalDescription",
+                  "recommendations",
+                  "reproduceDescription",
+                  "requests",
+                  "issueSourceType"
+                ],
+                "predefinedFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Title",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "Issue title here..."
+                    },
+                    "name": "name",
+                    "required": true,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "uuid",
+                    "hidden": true,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "uuid",
+                    "required": false,
+                    "type": "UUID"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Created",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "postTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Edited",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "editTime",
+                    "required": false,
+                    "type": "DATETIME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "IP addresses",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "ips",
+                    "required": false,
+                    "type": "IP"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Hostnames",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true
+                    },
+                    "name": "hostnames",
+                    "required": false,
+                    "type": "HOSTNAME"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Assets",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "fieldset": "affectedAssets",
+                      "fieldsetDisplayName": "Affected assets",
+                      "select": true,
+                      "structure": "assetStructure"
+                    },
+                    "name": "assets",
+                    "required": false,
+                    "type": "ASSET"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "HTTP requests",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {
+                      "initiallyCollapsed": true,
+                      "requestLabel": "HTTP request",
+                      "responseLabel": "HTTP response"
+                    },
+                    "name": "requests",
+                    "required": false,
+                    "type": "REQUEST"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Criticality",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "criticalityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      }
+                    ],
+                    "displayName": "Probability",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "probabilityScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Info",
+                        "value": 0
+                      },
+                      {
+                        "displayValue": "Low",
+                        "value": 1
+                      },
+                      {
+                        "displayValue": "Medium",
+                        "value": 2
+                      },
+                      {
+                        "displayValue": "High",
+                        "value": 3
+                      },
+                      {
+                        "displayValue": "Critical",
+                        "value": 4
+                      }
+                    ],
+                    "displayName": "Total risk",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "fieldsetDisplayName": "Total score"
+                    },
+                    "name": "totalScore",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS vector",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+                    },
+                    "name": "cvssVector",
+                    "required": false,
+                    "type": "CVSS_BASE_VECTOR"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "CVSS score",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "fieldset": "totalScore",
+                      "placeholder": "5.5"
+                    },
+                    "name": "cvssScore",
+                    "required": false,
+                    "type": "CVSS_BASE_SCORE"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Weakness type",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {
+                      "placeholder": "CWE-79"
+                    },
+                    "name": "weaknessType",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Status",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "status",
+                    "required": true,
+                    "type": "STATUS"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Datasource",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "issueSourceType",
+                    "required": false,
+                    "type": "DATASOURCE"
+                  }
+                ],
+                "scoreMethod": "SIMPLE",
+                "structures": [
+                  {
+                    "fields": [
+                      {
+                        "allowedValues": [],
+                        "displayName": "IP",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "IP"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Hostname",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "HOSTNAME"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Port",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "INTEGER"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Path",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      },
+                      {
+                        "allowedValues": [],
+                        "displayName": "Optional",
+                        "hidden": false,
+                        "isList": false,
+                        "metadata": {},
+                        "type": "TEXT"
+                      }
+                    ],
+                    "name": "assetStructure"
+                  }
+                ],
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              },
+              "lastIncomingPong": null,
+              "lastOutgoingPing": null,
+              "projectArchiveDate": null,
+              "projectConnectionId": null,
+              "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+              "projectDescription": "Internal network, phase 2",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-internal-network",
+              "projectId": "00000000-0000-4000-8000-000000000005",
+              "projectIsArchived": false,
+              "projectName": "hc-seed Internal network",
+              "projectPermission": "ADMIN",
+              "projectSchema": null,
+              "projectScope": null,
+              "projectSlug": "hc-seed-internal-network",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z",
+              "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+              "projectUsers": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

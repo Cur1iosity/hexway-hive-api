@@ -5,8 +5,11 @@ Attributes:
     ssl (ssl.SSLContext | None): Default SSL context for requests.
 """
 
-from http import HTTPStatus, HTTPMethod
-from typing import Self, Union, MutableMapping, Any, Optional
+from http import HTTPStatus
+from typing import Union, MutableMapping, Any, Optional
+
+from hexway_hive_api._compat import Self
+from hexway_hive_api._meta import USER_AGENT
 import ssl
 import logging
 
@@ -21,7 +24,8 @@ SUCCESSFUL_STATUS_CODES = [status for status in HTTPStatus if 200 <= status < 30
 
 class AsyncHTTPClient:
     """Asynchronous implementation of the HTTP client."""
-    def __init__(self, *, ssl: Optional[ssl.SSLContext] = None, verify_ssl: bool = True) -> None:
+    def __init__(self, *, ssl: Optional[ssl.SSLContext] = None, verify_ssl: bool = True,
+                 user_agent: Optional[str] = None) -> None:
         """Create ``aiohttp`` session used for all requests.
 
         Parameters
@@ -30,16 +34,20 @@ class AsyncHTTPClient:
             Default SSL context applied to all requests.
         verify_ssl : bool, optional
             Flag controlling TLS certificate verification. ``True`` by default.
+        user_agent : str | None
+            User-Agent header (default ``pypi/hexway-hive-api/<version>``).
         """
 
+        self.user_agent: str = user_agent or USER_AGENT
         self.session: aiohttp.ClientSession = aiohttp.ClientSession(
-            skip_auto_headers={"Accept-Encoding", "User-Agent"}
+            skip_auto_headers={"Accept-Encoding", "User-Agent"},
+            headers={"User-Agent": self.user_agent},
         )
         self._proxies: MutableMapping[str, str] = {}
         self.ssl = ssl
         self.verify_ssl = verify_ssl
 
-    async def _send(self, method: HTTPMethod, url: str, **kwargs) -> Union[dict, bytes, list]:
+    async def _send(self, method: str, url: str, **kwargs) -> Union[dict, bytes, list]:
         """Internal helper performing HTTP request and parsing the response.
 
         The default SSL context is appended to ``kwargs`` if not specified.
@@ -101,9 +109,10 @@ class AsyncHTTPClient:
         return self
 
     async def clear_session(self) -> bool:
-        """Remove all custom headers from the session."""
+        """Remove all custom headers from the session (the User-Agent is kept)."""
 
         self.session.headers.clear()
+        self.session.headers["User-Agent"] = self.user_agent
         return True
 
     async def close(self) -> bool:
@@ -114,31 +123,35 @@ class AsyncHTTPClient:
     async def get(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send HTTP ``GET`` request."""
 
-        return await self._send(HTTPMethod.GET, *args, **kwargs)
+        return await self._send("GET", *args, **kwargs)
 
     async def post(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send HTTP ``POST`` request."""
 
-        return await self._send(HTTPMethod.POST, *args, **kwargs)
+        return await self._send("POST", *args, **kwargs)
 
     async def put(self, *args, **kwargs) -> dict:
         """Send HTTP ``PUT`` request."""
 
-        return await self._send(HTTPMethod.PUT, *args, **kwargs)
+        return await self._send("PUT", *args, **kwargs)
 
     async def patch(self, *args, **kwargs) -> dict:
         """Send HTTP ``PATCH`` request."""
 
-        return await self._send(HTTPMethod.PATCH, *args, **kwargs)
+        return await self._send("PATCH", *args, **kwargs)
 
     async def delete(self, *args, **kwargs) -> dict:
         """Send HTTP ``DELETE`` request."""
 
-        return await self._send(HTTPMethod.DELETE, *args, **kwargs)
+        return await self._send("DELETE", *args, **kwargs)
 
 
     def update_params(self, **kwargs) -> Self:
-        """Update session parameters and store ``ssl`` for later use."""
+        """Update session parameters; store ``ssl`` for later use; ``user_agent`` replaces the User-Agent."""
+        user_agent = kwargs.pop("user_agent", None)
+        if user_agent:
+            self.user_agent = user_agent
+            self.session.headers["User-Agent"] = user_agent
         if "ssl" in kwargs:
             self.ssl = kwargs["ssl"]
         if "verify" in kwargs or "verify_ssl" in kwargs:
@@ -155,7 +168,7 @@ class AsyncHTTPClient:
         return self._proxies
 
     @proxies.setter
-    def proxies(self, proxies: dict | None) -> None:
+    def proxies(self, proxies: Optional[dict]) -> None:
         """Set proxy configuration."""
 
         if not proxies or not isinstance(proxies, dict):

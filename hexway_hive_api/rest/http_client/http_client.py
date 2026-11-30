@@ -4,8 +4,11 @@ Attributes:
     session (Session): Underlying requests session used for all HTTP calls.
 """
 
-from http import HTTPStatus, HTTPMethod
-from typing import Self, Union, MutableMapping, Any
+from http import HTTPStatus
+from typing import Union, MutableMapping, Any, Optional
+
+from hexway_hive_api._compat import Self
+from hexway_hive_api._meta import USER_AGENT
 
 import requests.utils
 from requests import Session, Response
@@ -18,8 +21,18 @@ SUCCESSFUL_STATUS_CODES = [status for status in HTTPStatus if 200 <= status < 30
 class HTTPClient:
     """Base implementation of the HTTP client."""
     session: Session = Session()
+    user_agent: str = USER_AGENT
 
-    def _send(self, method: HTTPMethod, *args, **kwargs) -> Union[dict, bytes]:
+    def __init__(self, *, user_agent: Optional[str] = None) -> None:
+        """Set the User-Agent (default ``pypi/hexway-hive-api/<version>``)."""
+        if user_agent:
+            self.user_agent = user_agent
+        self._apply_user_agent()
+
+    def _apply_user_agent(self) -> None:
+        self.session.headers['User-Agent'] = self.user_agent
+
+    def _send(self, method: str, *args, **kwargs) -> Union[dict, bytes]:
         """Universal method for sending requests."""
         try:
             response: Response = self.session.request(method, *args, **kwargs)
@@ -50,29 +63,30 @@ class HTTPClient:
         return self
 
     def clear_session(self) -> bool:
-        """Method to clear session headers."""
+        """Clear session headers (the User-Agent is kept)."""
         self.session.headers.clear()
+        self._apply_user_agent()
         return True
 
     def get(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send GET request."""
-        return self._send(HTTPMethod.GET, *args, **kwargs)
+        return self._send("GET", *args, **kwargs)
 
     def post(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send POST request."""
-        return self._send(HTTPMethod.POST, *args, **kwargs)
+        return self._send("POST", *args, **kwargs)
 
     def put(self, *args, **kwargs) -> dict:
         """Send PUT request."""
-        return self._send(HTTPMethod.PUT, *args, **kwargs)
+        return self._send("PUT", *args, **kwargs)
 
     def patch(self, *args, **kwargs) -> dict:
         """Send PATCH request."""
-        return self._send(HTTPMethod.PATCH, *args, **kwargs)
+        return self._send("PATCH", *args, **kwargs)
 
     def delete(self, *args, **kwargs) -> dict:
         """Send DELETE request."""
-        return self._send(HTTPMethod.DELETE, *args, **kwargs)
+        return self._send("DELETE", *args, **kwargs)
 
     def add_headers(self, headers: dict) -> Self:
         """Merge provided headers into the session without duplicates."""
@@ -84,7 +98,11 @@ class HTTPClient:
         return self
 
     def update_params(self, **kwargs) -> Self:
-        """Method updates session parameters."""
+        """Update session parameters; ``user_agent`` replaces the User-Agent."""
+        user_agent = kwargs.pop('user_agent', None)
+        if user_agent:
+            self.user_agent = user_agent
+            self._apply_user_agent()
         self._update_params(**kwargs)
         return self
 
@@ -94,7 +112,7 @@ class HTTPClient:
         return self.session.proxies
 
     @proxies.setter
-    def proxies(self, proxies: dict | None) -> None:
+    def proxies(self, proxies: Optional[dict]) -> None:
         """Set session proxies."""
         if not proxies and not isinstance(proxies, dict):
             proxies = {}

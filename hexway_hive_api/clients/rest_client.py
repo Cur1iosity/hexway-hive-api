@@ -1,14 +1,15 @@
 """Synchronous client used for interacting with the Hive REST API."""
 
-import json
 from contextlib import contextmanager
-from typing import Optional, MutableMapping, Union, Self, ContextManager
+from typing import Optional, MutableMapping, Union, ContextManager
+
+from hexway_hive_api._compat import Self
 from uuid import UUID
 
 from hexway_hive_api.rest import exceptions
 from hexway_hive_api.rest.enums import ClientState
 from hexway_hive_api.rest.http_client import HTTPClient
-from hexway_hive_api.rest.models.project import Project
+from hexway_hive_api.clients import _shared
 
 
 class RestClient:
@@ -43,6 +44,8 @@ class RestClient:
             Optional mapping with HTTP and HTTPS proxy definitions.
         other: dict
             Additional parameters passed directly to :class:`requests.Session`.
+            ``user_agent`` replaces the default User-Agent
+            (``pypi/hexway-hive-api/<version>``).
         """
         self.http_client: HTTPClient = HTTPClient()
         self.state: ClientState = ClientState.NOT_CONNECTED
@@ -132,33 +135,16 @@ class RestClient:
         Parameters
         ----------
         server: str
-            Server address in ``protocol://host[:port]`` format.
+            Server address in ``protocol://host[:port][/path]`` format.
         port: int | None
-            Optional port override.
+            Port to use when the URL has none (default: 443 for https, 80 for http).
 
         Returns
         -------
         str
             Full API endpoint URL.
         """
-        try:
-            proto, hostname, *str_port = server.split(':')
-        except ValueError:
-            raise exceptions.IncorrectServerUrl('Protocol not defined in server URL.')
-
-        if not proto:
-            raise exceptions.IncorrectServerUrl('Protocol not defined in server URL.')
-
-        if str_port:
-            port = int(str_port[0])
-            server = f'{proto}://{hostname}'
-
-        if server.startswith('https') and not port:
-            port = 443
-        elif server.startswith('http') and not port:
-            port = 80
-
-        return f'{server.strip("/")}:{port}/api'
+        return _shared.make_api_url_from(server, port)
 
     def get_project(self, project_id: str) -> dict[str, Union[str, list, dict]]:
         """Retrieve project information.
@@ -196,13 +182,8 @@ class RestClient:
         merged to avoid removing existing values.
         """
         project = self.get_project(project_id)
-        # We need to merge data from project and fields to safely update project
-        # We also need model to adapt data because of its specific serialized structure ¯\_(ツ)_/¯
-        merged_data = project.pop('data', {}) | fields.pop('data', {})
-        merged_project = project | fields | {'data': merged_data}
-        merged_project = Project(**merged_project | {'id': project_id}).model_dump()
-        merged_project['data'] = json.dumps(merged_project['data'])
-        files = {k: (None, v) for k, v in merged_project.items()}
+        form = _shared.project_update_form(project, project_id, fields)
+        files = {k: (None, v) for k, v in form.items()}
         return self.http_client.put(f'{self.api_url}/project/{project_id}', files=files)
 
     def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID], fields: dict) -> dict[str, str]:

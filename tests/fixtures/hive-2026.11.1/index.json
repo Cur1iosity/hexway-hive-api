@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "hiveVersion": "2026.11.1",
+  "generatedBy": "python -m hivecontract snapshot (do not edit by hand; see docs/testing.md)",
+  "seed": {
+    "projects": {
+      "web": "00000000-0000-4000-8000-000000000006",
+      "internal": "00000000-0000-4000-8000-000000000005",
+      "archived": "00000000-0000-4000-8000-000000000003"
+    },
+    "issues": {
+      "sqli": {
+        "uuid": "00000000-0000-4000-8000-000000000012",
+        "id": 1004
+      },
+      "xss": {
+        "uuid": "00000000-0000-4000-8000-000000000014",
+        "id": 1006
+      },
+      "tls": {
+        "uuid": "00000000-0000-4000-8000-000000000016",
+        "id": 1008
+      },
+      "smb": {
+        "uuid": "00000000-0000-4000-8000-000000000018",
+        "id": 1010
+      }
+    },
+    "files": {
+      "sqli": "00000000-0000-4000-8000-000000000011"
+    }
+  },
+  "calls": {
+    "connect": [
+      "login"
+    ],
+    "get_projects": [
+      "all",
+      "page-of-2"
+    ],
+    "get_project": [
+      "with-schema-and-data",
+      "archived"
+    ],
+    "get_issues": [
+      "three-issues",
+      "page-of-1",
+      "project-without-schema"
+    ],
+    "get_users": [
+      "root-only"
+    ],
+    "get_statuses": [
+      "defaults"
+    ],
+    "get_file": [
+      "issue-evidence"
+    ],
+    "get_project_pages_metadata": [
+      "template-wiki"
+    ],
+    "get_project_page_metadata": [
+      "issue-node"
+    ],
+    "update_project": [
+      "rename-and-merge-data",
+      "project-without-schema"
+    ],
+    "update_issue": [
+      "rename-and-rescore"
+    ],
+    "archive_project": [
+      "internal"
+    ],
+    "activate_project": [
+      "internal"
+    ],
+    "disconnect": [
+      "logout"
+    ]
+  }
+}

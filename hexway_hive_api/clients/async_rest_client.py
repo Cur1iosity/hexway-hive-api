@@ -1,19 +1,20 @@
 """Asynchronous version of the Hive REST client."""
 
-import json
 import ssl
 
 import aiohttp
 import logging
 from contextlib import asynccontextmanager
-from typing import Optional, MutableMapping, Union, Self, AsyncGenerator
+from typing import Optional, MutableMapping, Union, AsyncGenerator
+
+from hexway_hive_api._compat import Self
 from uuid import UUID
 
 from hexway_hive_api.rest import exceptions
 from hexway_hive_api.rest.enums import ClientState
 from hexway_hive_api.rest.http_client.async_http_client import AsyncHTTPClient
 from hexway_hive_api.rest.http_client.exceptions import ClientError
-from hexway_hive_api.rest.models.project import Project
+from hexway_hive_api.clients import _shared
 
 
 logger = logging.getLogger('AsyncRestClient')
@@ -51,7 +52,8 @@ class AsyncRestClient:
         other: dict
             Additional parameters forwarded to :class:`aiohttp.ClientSession`.
             The ``cert`` key may specify a certificate path or ``(cert, key)``
-            tuple for TLS authentication.
+            tuple for TLS authentication. ``user_agent`` replaces the default
+            User-Agent (``pypi/hexway-hive-api/<version>``).
         """
 
         self.http_client: AsyncHTTPClient = AsyncHTTPClient()
@@ -100,8 +102,9 @@ class AsyncRestClient:
         if self.http_client.session.closed:
             proxies = self.http_client.proxies
             ssl_context = self.http_client.ssl
+            user_agent = self.http_client.user_agent
             await self.http_client.close()
-            self.http_client = AsyncHTTPClient(ssl=ssl_context)
+            self.http_client = AsyncHTTPClient(ssl=ssl_context, user_agent=user_agent)
             self.http_client.proxies = proxies
 
         self.server = server or self.server
@@ -184,34 +187,16 @@ class AsyncRestClient:
         Parameters
         ----------
         server: str
-            Server address in ``protocol://host[:port]`` format.
+            Server address in ``protocol://host[:port][/path]`` format.
         port: int | None
-            Optional port override.
+            Port to use when the URL has none (default: 443 for https, 80 for http).
 
         Returns
         -------
         str
             Full API endpoint URL.
         """
-
-        try:
-            proto, hostname, *str_port = server.split(':')
-        except ValueError:
-            raise exceptions.IncorrectServerUrl('Protocol not defined in server URL.')
-
-        if not proto:
-            raise exceptions.IncorrectServerUrl('Protocol not defined in server URL.')
-
-        if str_port:
-            port = int(str_port[0])
-            server = f'{proto}://{hostname}'
-
-        if server.startswith('https') and not port:
-            port = 443
-        elif server.startswith('http') and not port:
-            port = 80
-
-        return f'{server.strip("/")}:{port}/api'
+        return _shared.make_api_url_from(server, port)
 
     async def get_project(self, project_id: str) -> dict[str, Union[str, list, dict]]:
         """Retrieve project information."""
@@ -260,12 +245,23 @@ class AsyncRestClient:
         """Update project fields while preserving existing ``data`` section."""
 
         project = await self.get_project(project_id)
-        merged_data = project.pop('data', {}) | fields.pop('data', {})
-        merged_project = project | fields | {'data': merged_data}
-        merged_project = Project(**merged_project | {'id': project_id}).model_dump()
-        merged_project['data'] = json.dumps(merged_project['data'])
-        files = {k: (None, v) for k, v in merged_project.items()}
-        return await self.http_client.put(f'{self.api_url}/project/{project_id}', files=files)
+        form = _shared.project_update_form(project, project_id, fields)
+        return await self.http_client.put(f'{self.api_url}/project/{project_id}',
+                                          data=self._make_form(form))
+
+    @staticmethod
+    def _make_form(fields: dict) -> aiohttp.MultipartWriter:
+        """Build a ``multipart/form-data`` body like ``requests`` does for ``files``.
+
+        Fields with ``None`` values are skipped, as ``requests`` skips them.
+        """
+        form = aiohttp.MultipartWriter('form-data')
+        for name, value in fields.items():
+            if value is None:
+                continue
+            part = form.append(value if isinstance(value, str) else str(value))
+            part.set_content_disposition('form-data', name=name)
+        return form
 
     async def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID], fields: dict) -> dict[str, str]:
         """Update issue data within a project."""
