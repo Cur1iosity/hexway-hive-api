@@ -1,0 +1,318 @@
+"""Record the HTTP requests the library sends, without a server.
+
+Every public method of :class:`RestClient` and :class:`AsyncRestClient` is
+called once (see :data:`SCENARIOS`) with the transport session replaced by an
+in-memory fake. The fake records each request and rejects keyword arguments
+that the real ``requests`` / ``aiohttp`` request method does not accept, so a
+call that would raise ``TypeError`` against a real server fails here too.
+
+The recorded requests are what the contract tests check against
+``contracts/hive-<version>/contract.yaml`` and what ``python -m hivecontract``
+uses to decide which operations to keep in the trimmed contract.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import inspect
+import json
+import re
+from dataclasses import dataclass, field
+from types import SimpleNamespace
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
+from urllib.parse import parse_qs, urlsplit
+
+import aiohttp
+import requests
+
+from hexway_hive_api import AsyncRestClient, RestClient
+from hivecontract.spec import Operation
+
+SERVER = 'https://hive.invalid'  # .invalid is reserved and never resolves
+API_URL = 'https://hive.invalid:443/api'
+USERNAME = 'contract'
+PASSWORD = 'contract-password'
+PROJECT_ID = '3f2b6a3e-1d7c-4b8e-9a51-2c4d6e8f0a11'
+ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
+FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
+NODE_ID = 42  # graph node ids are integers in Hive
+GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
+
+# How each public client method is called. A new public method must be added
+# here (tests/test_contract.py fails until it is), otherwise its requests would
+# never be checked against the contract.
+SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
+    'get_project': ((PROJECT_ID,), {}),
+    'get_projects': ((), {'offset': 0, 'limit': 10}),
+    'get_file': ((PROJECT_ID, FILE_ID), {}),
+    'get_issues': ((PROJECT_ID,), {'offset': 0, 'limit': 100}),
+    'get_users': ((), {}),
+    'update_project': ((PROJECT_ID, {'name': 'Renamed project', 'data': {'scope': 'new'}}), {}),
+    'update_issue': ((PROJECT_ID, ISSUE_ID, {'name': 'Renamed issue'}), {}),
+    'archive_project': ((PROJECT_ID,), {}),
+    'activate_project': ((PROJECT_ID,), {}),
+    'get_statuses': ((), {}),
+    'get_project_pages_metadata': ((PROJECT_ID,), {}),
+    'get_project_page_metadata': ((PROJECT_ID, NODE_ID), {}),
+}
+
+# Public members that are not API calls of their own. connect/disconnect are
+# recorded around every run; connection() is a wrapper around them.
+NOT_API_CALLS = frozenset({'connect', 'disconnect', 'connection', 'make_api_url_from', 'proxies'})
+
+# Minimal GET /project/{projectId} answer: update_project reads the project first.
+_PROJECT = {
+    'id': PROJECT_ID,
+    'group': {'id': GROUP_ID},
+    'projectName': 'Contract project',
+    'projectDescription': None,
+    'projectStartDate': '2026-01-01T00:00:00.000000Z',
+    'projectEndDate': '2026-01-31T00:00:00.000000Z',
+    'data': {'scope': 'old', 'keep': 'me'},
+}
+
+
+@dataclass
+class RecordedRequest:
+    """One HTTP request the library sent."""
+
+    client: str  # 'sync' or 'async'
+    call: str  # client method that sent it
+    method: str
+    url: str
+    path: Optional[str]  # URL path relative to API_URL; None if the URL is elsewhere
+    query: Dict[str, List[str]]
+    json_body: Any = None
+    has_json: bool = False
+    form: Optional[Dict[str, str]] = None
+    kwargs: Tuple[str, ...] = ()
+    errors: List[str] = field(default_factory=list)
+
+    def normalized(self) -> tuple:
+        """What must be equal between the sync and async client."""
+        return (self.call, self.method, self.path, self.query,
+                json.dumps(self.json_body, sort_keys=True) if self.has_json else None,
+                tuple(sorted(self.form.items())) if self.form is not None else None)
+
+
+def public_methods(cls: type) -> Set[str]:
+    """Public API members of a client class (methods and properties)."""
+    return {name for name in dir(cls) if not name.startswith('_')}
+
+
+def api_calls(cls: type) -> Set[str]:
+    return public_methods(cls) - NOT_API_CALLS
+
+
+def _accepted_kwargs(func: Callable) -> Optional[Set[str]]:
+    params = inspect.signature(func).parameters.values()
+    if any(p.kind is inspect.Parameter.VAR_KEYWORD for p in params):
+        return None  # accepts anything
+    return {p.name for p in params}
+
+
+_REQUESTS_KWARGS = _accepted_kwargs(requests.Session.request)
+_AIOHTTP_KWARGS = _accepted_kwargs(aiohttp.ClientSession._request)
+
+
+def _response_body(method: str, path: Optional[str]) -> Any:
+    if method == 'GET' and path is not None and re.fullmatch(r'/project/[^/]+', path):
+        return dict(_PROJECT, data=dict(_PROJECT['data']))
+    return {}
+
+
+def _form_from_requests_files(files: Any) -> Dict[str, str]:
+    form = {}
+    for name, value in dict(files).items():
+        content = value[1] if isinstance(value, tuple) else value
+        if content is None:
+            continue  # requests skips None values
+        form[name] = content if isinstance(content, str) else str(content)
+    return form
+
+
+def _form_from_aiohttp(data: Any) -> Optional[Dict[str, str]]:
+    if not isinstance(data, aiohttp.MultipartWriter):
+        return None
+    form = {}
+    for part, _encoding, _te in data:
+        disposition = part.headers.get('Content-Disposition', '')
+        match = re.search(r'name="([^"]*)"', disposition)
+        value = getattr(part, '_value', b'')
+        if isinstance(value, (bytes, bytearray)):
+            value = value.decode(part.encoding or 'utf-8')
+        form[match.group(1) if match else '?'] = value
+    return form
+
+
+class _Recorder:
+    def __init__(self, client: str) -> None:
+        self.client = client
+        self.call = '?'
+        self.requests: List[RecordedRequest] = []
+
+    def record(self, method: str, url: str, kwargs: Dict[str, Any], accepted: Optional[Set[str]]) -> RecordedRequest:
+        split = urlsplit(str(url))
+        base = f'{split.scheme}://{split.netloc}{split.path}'
+        path = base[len(API_URL):] if base.startswith(API_URL) else None
+        query = {k: v for k, v in parse_qs(split.query, keep_blank_values=True).items()}
+        for key, value in (kwargs.get('params') or {}).items():
+            query.setdefault(key, []).append(str(value))
+        request = RecordedRequest(
+            client=self.client, call=self.call, method=method.upper(), url=str(url), path=path,
+            query=query, json_body=kwargs.get('json'), has_json='json' in kwargs,
+            kwargs=tuple(sorted(kwargs)),
+        )
+        if 'files' in kwargs:
+            request.form = _form_from_requests_files(kwargs['files'])
+        elif 'data' in kwargs:
+            request.form = _form_from_aiohttp(kwargs['data'])
+            if request.form is None:
+                request.errors.append(f'unsupported data= payload: {type(kwargs["data"]).__name__}')
+        if accepted is not None:
+            unknown = sorted(set(kwargs) - accepted)
+            if unknown:
+                request.errors.append(f'{self.client} transport does not accept: {", ".join(unknown)}')
+        if path is None:
+            request.errors.append(f'URL is outside {API_URL}: {url}')
+        self.requests.append(request)
+        return request
+
+
+class _SyncResponse:
+    def __init__(self, body: Any) -> None:
+        self.status_code = 200
+        self._body = body
+        self.content = json.dumps(body).encode()
+        self.cookies = {'BSESSIONID': 'contract-session'}
+
+    def json(self) -> Any:
+        return self._body
+
+
+class _SyncSession:
+    """Stands in for ``requests.Session`` inside ``HTTPClient``."""
+
+    def __init__(self, recorder: _Recorder) -> None:
+        self._recorder = recorder
+        self.headers: Dict[str, str] = {}
+        self.proxies: Dict[str, str] = {}
+
+    def request(self, method: str, url: str, **kwargs: Any) -> _SyncResponse:
+        request = self._recorder.record(method, url, kwargs, _REQUESTS_KWARGS)
+        return _SyncResponse(_response_body(request.method, request.path))
+
+    def post(self, url: str, **kwargs: Any) -> _SyncResponse:
+        return self.request('POST', url, **kwargs)
+
+    def delete(self, url: str, **kwargs: Any) -> _SyncResponse:
+        return self.request('DELETE', url, **kwargs)
+
+
+class _AsyncResponse:
+    def __init__(self, body: Any) -> None:
+        self.status = 200
+        self._body = body
+        self.cookies = {'BSESSIONID': SimpleNamespace(value='contract-session')}
+        self.request_info = SimpleNamespace(headers={})
+
+    async def json(self) -> Any:
+        return self._body
+
+    async def read(self) -> bytes:
+        return json.dumps(self._body).encode()
+
+    async def __aenter__(self) -> '_AsyncResponse':
+        return self
+
+    async def __aexit__(self, *exc: Any) -> None:
+        return None
+
+
+class _AsyncSession:
+    """Stands in for ``aiohttp.ClientSession`` inside ``AsyncHTTPClient``."""
+
+    def __init__(self, recorder: _Recorder) -> None:
+        self._recorder = recorder
+        self.headers: Dict[str, str] = {}
+        self.closed = False
+
+    def _respond(self, method: str, url: str, kwargs: Dict[str, Any]) -> _AsyncResponse:
+        request = self._recorder.record(method, url, kwargs, _AIOHTTP_KWARGS)
+        return _AsyncResponse(_response_body(request.method, request.path))
+
+    def request(self, method: str, url: str, **kwargs: Any) -> _AsyncResponse:
+        return self._respond(method, url, kwargs)
+
+    async def post(self, url: str, **kwargs: Any) -> _AsyncResponse:
+        return self._respond('POST', url, kwargs)
+
+    async def delete(self, url: str, **kwargs: Any) -> _AsyncResponse:
+        return self._respond('DELETE', url, kwargs)
+
+    async def close(self) -> None:
+        self.closed = True
+
+
+def _scenario_names(cls: type) -> List[str]:
+    return sorted(name for name in SCENARIOS if hasattr(cls, name))
+
+
+def record_sync() -> List[RecordedRequest]:
+    recorder = _Recorder('sync')
+    client = RestClient(server=SERVER, username=USERNAME, password=PASSWORD)
+    client.http_client.session = _SyncSession(recorder)  # shadows the class-level Session
+    recorder.call = 'connect'
+    client.connect()
+    for name in _scenario_names(RestClient):
+        args, kwargs = SCENARIOS[name]
+        recorder.call = name
+        getattr(client, name)(*_copy(args), **_copy(kwargs))
+    recorder.call = 'disconnect'
+    client.disconnect()
+    return recorder.requests
+
+
+async def _record_async() -> List[RecordedRequest]:
+    recorder = _Recorder('async')
+    client = AsyncRestClient(server=SERVER, username=USERNAME, password=PASSWORD)
+    await client.http_client.session.close()  # drop the real aiohttp session
+    client.http_client.session = _AsyncSession(recorder)
+    recorder.call = 'connect'
+    await client.connect()
+    for name in _scenario_names(AsyncRestClient):
+        args, kwargs = SCENARIOS[name]
+        recorder.call = name
+        await getattr(client, name)(*_copy(args), **_copy(kwargs))
+    recorder.call = 'disconnect'
+    await client.disconnect()
+    return recorder.requests
+
+
+def record_async() -> List[RecordedRequest]:
+    return asyncio.run(_record_async())
+
+
+def record_all() -> List[RecordedRequest]:
+    return record_sync() + record_async()
+
+
+def used_operations(spec: Dict[str, Any], recorded: List[RecordedRequest]) -> Tuple[Set[Operation], List[RecordedRequest]]:
+    """Map recorded requests to spec operations; also return the ones that match nothing."""
+    from hivecontract.spec import get_operation, match_path
+
+    found: Set[Operation] = set()
+    unmatched: List[RecordedRequest] = []
+    for request in recorded:
+        matched = match_path(spec, request.path) if request.path is not None else None
+        operation = Operation(matched[0], request.method) if matched else None
+        if operation is None or get_operation(spec, operation) is None:
+            unmatched.append(request)
+        else:
+            found.add(operation)
+    return found, unmatched
+
+
+def _copy(value: Any) -> Any:
+    # Client methods mutate their arguments (update_project pops 'data').
+    return json.loads(json.dumps(value))

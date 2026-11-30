@@ -34,7 +34,18 @@ dependencies = [
 Homepage = "https://github.com/Cur1iosity/hexway-hive-api"
 
 [project.optional-dependencies]
-dev = ["pytest"]
+dev = [
+  "pytest>=7",
+  "pyyaml>=6",
+  "openapi-schema-validator>=0.6",
+]
 
 [tool.setuptools.packages.find]
 include = ["hexway_hive_api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+  "contract: requests the library sends, checked offline against contracts/hive-*/contract.yaml",
+]
