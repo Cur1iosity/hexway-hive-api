@@ -1,0 +1,101 @@
+"""Server URL parsing and the update_project payload, for both clients."""
+
+import json
+
+import pytest
+
+from hexway_hive_api import AsyncRestClient, Project, RestClient
+from hexway_hive_api.clients import _shared
+from hexway_hive_api.rest import exceptions
+from hivecontract import recorder
+
+CLIENTS = [RestClient, AsyncRestClient]
+
+
+@pytest.mark.parametrize('client', CLIENTS, ids=lambda c: c.__name__)
+@pytest.mark.parametrize('server, port, expected', [
+    # unchanged behavior
+    ('https://hive.local', None, 'https://hive.local:443/api'),
+    ('http://hive.local', None, 'http://hive.local:80/api'),
+    ('https://hive.local/', None, 'https://hive.local:443/api'),
+    ('https://hive.local', 8443, 'https://hive.local:8443/api'),
+    # used to produce 'http:////host:port/api' or raise ValueError
+    ('http://localhost:8080', None, 'http://localhost:8080/api'),
+    ('http://localhost:8080/', None, 'http://localhost:8080/api'),
+    ('https://10.0.0.1:8443', None, 'https://10.0.0.1:8443/api'),
+    ('https://hive.local:8443', 9999, 'https://hive.local:8443/api'),  # the URL's port wins
+    ('http://[::1]:8080', None, 'http://[::1]:8080/api'),
+    ('https://example.com/hive/', None, 'https://example.com:443/hive/api'),
+    ('HTTPS://Hive.Local', None, 'https://hive.local:443/api'),
+])
+def test_make_api_url_from(client, server, port, expected):
+    assert client.make_api_url_from(server, port) == expected
+
+
+@pytest.mark.parametrize('client', CLIENTS, ids=lambda c: c.__name__)
+@pytest.mark.parametrize('server', ['hive.local', 'hive.local:8080', '://hive.local', 'ftp://hive.local',
+                                    'http://', 'http://hive.local:notaport'])
+def test_make_api_url_from_rejects_bad_urls(client, server):
+    with pytest.raises(exceptions.IncorrectServerUrl):
+        client.make_api_url_from(server)
+
+
+def _project(get_project):
+    return dict(get_project, data={'scope': 'old', 'keep': 'me'})
+
+
+@pytest.mark.parametrize('fields', [{'name': 'Renamed'}, {'projectName': 'Renamed'}])
+def test_update_form_renames_with_field_or_hive_name(get_project, fields):
+    form = _shared.project_update_form(_project(get_project), 'p-1', fields)
+    assert form['projectName'] == 'Renamed'
+
+
+def test_update_form_maps_every_model_field(get_project):
+    form = _shared.project_update_form(_project(get_project), 'p-1', {
+        'description': 'D', 'start_date': '2026-01-01T00:00:00.000000Z',
+        'end_date': '2026-02-01T00:00:00.000000Z', 'group_id': 'g-2'})
+    assert form['projectDescription'] == 'D'
+    assert form['projectStartDate'] == '2026-01-01T00:00:00.000000Z'
+    assert form['projectEndDate'] == '2026-02-01T00:00:00.000000Z'
+    assert form['projectGroupId'] == 'g-2'
+
+
+def test_update_form_keeps_unchanged_fields(get_project):
+    form = _shared.project_update_form(_project(get_project), 'p-1', {'name': 'Renamed'})
+    assert form['projectGroupId'] == get_project['group']['id']
+    assert form['projectStartDate'] == get_project['projectStartDate']
+
+
+def test_update_form_merges_data_and_does_not_touch_arguments(get_project):
+    project = _project(get_project)
+    fields = {'data': {'scope': 'new'}}
+    before = (json.dumps(project, sort_keys=True), json.dumps(fields, sort_keys=True))
+    form = _shared.project_update_form(project, 'p-1', fields)
+    assert json.loads(form['data']) == {'scope': 'new', 'keep': 'me'}
+    assert (json.dumps(project, sort_keys=True), json.dumps(fields, sort_keys=True)) == before
+
+
+def test_update_form_handles_project_without_data(get_project):
+    form = _shared.project_update_form(dict(get_project, data=None), 'p-1', {'data': {'a': 1}})
+    assert json.loads(form['data']) == {'a': 1}
+
+
+def test_project_model_explicit_group_id_wins(get_project):
+    assert Project(**dict(get_project, id='p-1', projectGroupId='g-2')).group_id == 'g-2'
+    assert Project(**dict(get_project, id='p-1')).group_id == get_project['group']['id']
+
+
+def test_project_model_without_group():
+    project = Project(id='p-1', projectGroupId='g-1', projectName='n',
+                      projectStartDate='s', projectEndDate='e')
+    assert project.group_id == 'g-1'
+
+
+@pytest.mark.parametrize('client', ['sync', 'async'])
+def test_update_project_sends_the_new_name(client):
+    """The README example: update_project(fields={'name': ...}) renames the project."""
+    put = [r for r in recorder.record_all()
+           if r.client == client and r.call == 'update_project' and r.method == 'PUT']
+    assert len(put) == 1
+    assert put[0].form['projectName'] == 'Renamed project'
+    assert json.loads(put[0].form['data']) == {'scope': 'new', 'keep': 'me'}

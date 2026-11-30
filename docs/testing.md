@@ -191,8 +191,9 @@ HIVE_CONTRACT=contracts/hive-2026.11.1 pytest -m contract
 They check what the library **sends**. They don't check that the library
 understands what Hive **answers**. That is the job of the FakeHive tests
 (stage 2). They also can't tell whether a valid request does what the user
-meant. For example, `update_project(fields={'name': ...})` sends a valid request
-but keeps the old `projectName` (see [Roadmap](#roadmap)).
+meant. For example, `update_project(fields={'name': ...})` used to send a valid
+request that kept the old `projectName`. Such bugs need behavior tests
+(`tests/test_shared.py`) or a real Hive.
 
 ## Workflows
 
@@ -277,6 +278,10 @@ FakeHive (stage 2).
   unlike project, issue and file ids (UUID strings).
 - **`info.version` is always `0.1.0`**; use the product version from
   `defaults.ini`.
+- **`data` needs a project schema.** `PUT /project/{id}` rejects a non-empty `data`
+  with 400 "Not allowed data without ProjectSchema" when the project has
+  `projectSchema: null`. Empty `data` (`{}`) is accepted, so
+  `update_project` without `data` works on any project.
 - The spec has no `securitySchemes`. Authentication is the `BSESSIONID` cookie set
   by `POST /session`, and the default root login is `root@ro.ot` (that's why the
   library appends `@ro.ot` to logins without a domain).
@@ -307,8 +312,3 @@ Global options: `--contracts-dir` (default `contracts/`), `--work-dir` (default 
 3. **Live** (local only): a script to start Hive from the installer (Linux,
    Docker; on Windows via WSL2 or a VM), `pytest -m live` against it, and a way
    to record real responses into FakeHive fixtures.
-
-Open issue found by the tooling: `update_project(fields={'name': ...})` (the
-README example) doesn't rename the project. The fields are merged with the
-project as read from Hive, which already has `projectName`, and the model takes
-the alias over the field name. Passing `{'projectName': ...}` works.

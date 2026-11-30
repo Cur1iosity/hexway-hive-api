@@ -18,9 +18,12 @@ class Project(pydantic.BaseModel):
     model_config = pydantic.ConfigDict(populate_by_name=True)
 
     @pydantic.model_validator(mode='before')
-    def preparing(cls, values: dict[str, Any]) -> dict[str, Any]:
-        """Prepare project model before validation."""
-        values['projectGroupId'] = values.get('group').get('id')
+    def preparing(cls, values: Any) -> Any:
+        """Take ``projectGroupId`` from Hive's nested ``group`` unless it is given explicitly."""
+        if isinstance(values, dict) and 'projectGroupId' not in values and 'group_id' not in values:
+            group = values.get('group')
+            if isinstance(group, dict) and 'id' in group:
+                values = {**values, 'projectGroupId': group['id']}
         return values
 
     @pydantic.model_serializer(when_used='always')
