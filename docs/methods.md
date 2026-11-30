@@ -29,12 +29,25 @@ What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE
 | [`make_api_url_from`](#make_api_url_from) | — | ✅ | ✅ |
 | [`proxies`](#proxies) | — | ✅ | ✅ |
 
-**Errors.** Any non-2xx answer raises
-`hexway_hive_api.rest.http_client.exceptions.ClientError`; its message has the
-status code and Hive's error body (`{"title", "detail", "status"}`), and in the async
-client `e.details` also has the URL, method and status. Network problems raise
-`ClientConnectionError` (`SocksProxyError` for a broken SOCKS proxy). Login problems
-raise `hexway_hive_api.rest.exceptions.RestConnectionError`.
+**Errors.** Everything the library raises derives from
+`hexway_hive_api.rest.exceptions.HiveApiError`:
+
+- `HiveRestError`: Hive answered with a non-2xx status. `status_code` (also `status`),
+  `method`, `path` (no query), `body` (parsed JSON, else text, cut to 10 000
+  characters), and `title`, `detail`, `type`, `code`, `request_id`, `retry_after`
+  when Hive sends them. Nothing is retried; check `status_code` (404, 409, 425 for
+  a file that is not ready yet, ...).
+- `TransportError` (old name `ClientConnectionError`): no answer at all: connection
+  refused, DNS, TLS, timeout, connection dropped. The aiohttp error is the `__cause__`.
+- `ProtocolError` (also a `ValueError`): the answer is not valid JSON where JSON was
+  expected.
+- `RestConnectionError`: login and configuration problems; `ClientNotConnected` for
+  a request without a session.
+
+`HiveRestError`, `TransportError` and `ProtocolError` are `ClientError`s, so old
+`except ClientError` code still catches them. Messages contain no credentials,
+cookies or request headers. (The sync client raises these after it moves onto the
+async core; until then it raises a plain `ClientError` for HTTP errors.)
 
 **Answers.** JSON answers are returned parsed (`dict`, `list`, ...; an empty JSON
 body is `None`); other answers as `bytes`.

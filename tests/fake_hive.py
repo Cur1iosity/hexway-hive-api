@@ -32,6 +32,20 @@ RAW = {
     'malformed-json': (200, 'application/json', b'{"a": '),
 }
 
+# kind -> (status, content type, body, headers)
+ERRORS = {
+    'not-found': (404, 'application/json',
+                  b'{"detail": "Project not found", "status": 404, "title": "Not Found", "type": "about:blank"}', {}),
+    'validation-list': (400, 'application/json', b'[{"loc": ["name"], "msg": "required"}]', {}),
+    'text': (500, 'text/plain', b'Internal Server Error', {}),
+    'empty': (403, 'application/octet-stream', b'', {}),
+    'unknown-status': (499, 'application/json', b'{"title": "Odd"}', {}),
+    'not-ready': (425, 'application/json', b'{"title": "Too Early"}', {'Retry-After': '3'}),
+    'rate-limited': (429, 'application/json', b'{"title": "Slow down", "code": "RATE"}', {'X-Request-Id': 'req-1'}),
+    'huge-html': (502, 'text/html', b'<html>' + b'x' * 50_000 + b'</html>', {}),
+    'malformed-json': (500, 'application/json', b'{"title": ', {}),
+}
+
 
 class FakeHive:
     def __init__(self) -> None:
@@ -46,6 +60,8 @@ class FakeHive:
             web.get('/api/slow', self.slow),
             web.route('*', '/api/echo', self.echo),
             web.get('/api/raw/{kind}', self.raw),
+            web.route('*', '/api/error/{kind}', self.error),
+            web.route('*', '/api/drop', self.drop),
         ])
 
     def _log(self, request: web.Request) -> None:
@@ -98,6 +114,19 @@ class FakeHive:
         self._log(request)
         status, content_type, body = RAW[request.match_info['kind']]
         return web.Response(status=status, body=body, content_type=content_type)
+
+    async def error(self, request: web.Request) -> web.Response:
+        """Error answers: ``/api/error/<kind>``, see ERRORS."""
+        self._log(request)
+        status, content_type, body, headers = ERRORS[request.match_info['kind']]
+        return web.Response(status=status, body=body, content_type=content_type, headers=headers)
+
+    async def drop(self, request: web.Request) -> web.Response:
+        """Close the connection without an answer."""
+        self._log(request)
+        request.transport.close()
+        await asyncio.sleep(1)
+        return web.json_response({})
 
     async def slow(self, request: web.Request) -> web.Response:
         self._log(request)

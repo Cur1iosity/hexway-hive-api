@@ -13,12 +13,13 @@ import re
 import ssl
 from http import HTTPStatus
 from typing import Any, MutableMapping, Optional, Self, Union
+from urllib.parse import urlsplit
 
 import aiohttp
 
 from hexway_hive_api._meta import USER_AGENT
-from hexway_hive_api.rest.exceptions import ClientNotConnected
-from hexway_hive_api.rest.http_client.exceptions import *
+from hexway_hive_api.rest.exceptions import (ClientNotConnected, HiveRestError, ProtocolError, TransportError,
+                                             error_body)
 
 
 logger = logging.getLogger("AsyncHTTPClient")
@@ -124,26 +125,19 @@ class AsyncHTTPClient:
         kwargs.setdefault("ssl", self.ssl_context(kwargs.get("ssl"), verify))
         try:
             async with self.session.request(method, url, **kwargs) as response:
-                if response.status not in SUCCESSFUL_STATUS_CODES:
-                    try:
-                        message = await response.json()
-                    except aiohttp.ContentTypeError:
-                        message = await response.text()
-                    raise ClientError(f'Request failed with status code {response.status}\n{message}', details={
-                        'url': url,
-                        'method': method,
-                        'status': response.status,
-                        'headers': response.request_info.headers,
-                        'content': message
-                    })
                 body = await response.read()
-                return _decode(body, response.content_type, expect)
-        except aiohttp.ClientConnectionError as e:
-            if 'SOCKSHTTPSConnectionPool' in str(e):
-                proxy = self._proxies.get('https')
-                raise SocksProxyError(f'Couldn\'t connect via "{proxy}". Check it.')
-            else:
-                raise ClientConnectionError(e)
+                if response.status not in SUCCESSFUL_STATUS_CODES:
+                    raise HiveRestError(response.status, method=method, url=url,
+                                        body=error_body(body, response.content_type),
+                                        headers=response.headers)
+                try:
+                    return _decode(body, response.content_type, expect)
+                except ValueError as e:
+                    raise ProtocolError(f'{method} {urlsplit(url).path}: the answer is not valid JSON ({e})',
+                                        method=method, url=url, status_code=response.status) from e
+        except (aiohttp.ClientError, TimeoutError) as e:
+            # connection refused, DNS, TLS, timeouts, a connection broken mid-answer
+            raise TransportError(f'{method} {urlsplit(url).path}: {type(e).__name__}: {e}') from e
 
     def ssl_context(self, context: Optional[ssl.SSLContext] = None,
                     verify: Optional[bool] = None) -> Optional[ssl.SSLContext]:
