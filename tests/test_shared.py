@@ -80,6 +80,24 @@ def test_update_form_handles_project_without_data(get_project):
     assert json.loads(form['data']) == {'a': 1}
 
 
+def test_update_form_unwraps_single_value_fields(get_project):
+    """Hive reads TEXT_SUGGESTED as ['x'] but rejects ['x'] on write (Hive 2026.11.1)."""
+    schema = {'additionalFieldsSettings': [
+        {'name': 'environment', 'type': 'TEXT_SUGGESTED', 'isList': False},
+        {'name': 'tags', 'type': 'TEXT_SUGGESTED', 'isList': True},
+    ]}
+    project = dict(get_project, projectSchema=schema,
+                   data={'environment': ['production'], 'tags': ['a'], 'budget': 1})
+    form = _shared.project_update_form(project, 'p-1', {'data': {'budget': 2}})
+    assert json.loads(form['data']) == {'environment': 'production', 'tags': ['a'], 'budget': 2}
+
+
+def test_update_form_without_schema_keeps_lists(get_project):
+    project = dict(get_project, projectSchema=None, data={'environment': ['production']})
+    form = _shared.project_update_form(project, 'p-1', {})
+    assert json.loads(form['data']) == {'environment': ['production']}
+
+
 def test_project_model_explicit_group_id_wins(get_project):
     assert Project(**dict(get_project, id='p-1', projectGroupId='g-2')).group_id == 'g-2'
     assert Project(**dict(get_project, id='p-1')).group_id == get_project['group']['id']
