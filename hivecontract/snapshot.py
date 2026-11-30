@@ -47,10 +47,12 @@ class Case:
 
 
 # Reads first, writes last (they change the data the reads would see).
+# Hive returns projects in no stable order unless ``order`` is given; the
+# normalizer numbers ids by first appearance, so list cases sort by name.
 CASES: List[Case] = [
     Case('connect', 'login', lambda s: ([], {})),
-    Case('get_projects', 'all', lambda s: ([], {})),
-    Case('get_projects', 'page-of-2', lambda s: ([], {'offset': 0, 'limit': 2})),
+    Case('get_projects', 'all', lambda s: ([], {'order': 'projectName'})),
+    Case('get_projects', 'page-of-2', lambda s: ([], {'offset': 0, 'limit': 2, 'order': 'projectName'})),
     Case('get_project', 'with-schema-and-data', lambda s: ([s.projects['web']], {})),
     Case('get_project', 'archived', lambda s: ([s.projects['archived']], {})),
     Case('get_issues', 'three-issues', lambda s: ([s.projects['web']], {})),
