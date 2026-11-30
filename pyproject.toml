@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hexway-hive-api"
-version = "0.3.0"
+version = "0.3.1"
 description = "Small wrapper for HexWay Hive API"
 readme = "README.md"
 requires-python = ">=3.9"
 authors = [
-  {name = "@Cur1iosity", email = "Cur1iosity@protonmail.com"}
+  {name = "Cur1iosity", email = "cur1iosity@protonmail.com"}
 ]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -32,6 +32,9 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/Cur1iosity/hexway-hive-api"
+Documentation = "https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md"
+Changelog = "https://github.com/Cur1iosity/hexway-hive-api/releases"
+Issues = "https://github.com/Cur1iosity/hexway-hive-api/issues"
 
 [project.optional-dependencies]
 dev = [

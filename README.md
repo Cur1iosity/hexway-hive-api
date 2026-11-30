@@ -11,11 +11,11 @@
 
 </div>
 
-**Hexway Hive API** is an unofficial Python client for the [HexWay Hive](https://hexway.io/hive/) REST API.
+**Hexway Hive API** is an unofficial Python client for the Hexway Hive REST API.
 It has a synchronous client (`requests`) and an asynchronous client (`aiohttp`) for working with projects,
 issues, files and users, so you can automate Hive from your own scripts.
 
-Tested on HexWay Hive 2026.11.1.
+Tested on Hexway Hive 2026.11.1.
 
 ## Installation
 ```bash
@@ -63,7 +63,7 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-All methods, their arguments and what Hive returns: [docs/methods.md](docs/methods.md).
+All methods, their arguments and what Hive returns: [docs/methods.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md).
 
 ### TLS configuration
 
@@ -84,16 +84,16 @@ pytest
 
 Tests run without a Hive server. Requests the library sends are checked against
 the Hive OpenAPI contract in `contracts/`, which is extracted from the official
-offline installer. See [docs/testing.md](docs/testing.md) for the whole workflow
+offline installer. See [docs/testing.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/testing.md) for the whole workflow
 and for what to do when a new Hive version comes out.
 
 ## API coverage
 
 ![API coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
-See [api_coverage_info/COVERAGE.md](api_coverage_info/COVERAGE.md) for what is covered,
+See [api_coverage_info/COVERAGE.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/api_coverage_info/COVERAGE.md) for what is covered,
 by API section, and what is not yet.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/Cur1iosity/hexway-hive-api/blob/main/LICENSE).
