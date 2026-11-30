@@ -141,6 +141,32 @@ paths:
           description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: Delete existing project
+      operationId: project_project_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to delete.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /groups/:
     get:
       tags:
@@ -225,6 +251,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inline_response_200_3'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/update/group/:
+    post:
+      tags:
+      - project
+      summary: Projects batch update group
+      operationId: project_batch_update_group
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/body_2'
+      responses:
+        '200':
+          description: OK
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project:
+    post:
+      tags:
+      - project
+      summary: Post new project on a server
+      operationId: project_post
+      requestBody:
+        description: Uploaded project object
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/body_3'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponseSchema'
+        '400':
+          description: Wrong date format.
+        '403':
+          description: Project limit exceeded for the current edition.
+        '409':
+          description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/archive:
@@ -4509,6 +4579,68 @@ components:
         items:
         - ''
         - ''
+    body_2:
+      properties:
+        idList:
+          minItems: 1
+          type: array
+          description: List of project id. Should be minimum one id
+          items:
+            $ref: '#/components/schemas/UUIDSchema'
+        groupID:
+          $ref: '#/components/schemas/UUIDSchema'
+    body_3:
+      required:
+      - projectGroupId
+      - projectName
+      type: object
+      properties:
+        projectName:
+          minLength: 1
+          type: string
+          description: The project name.
+          example: Best project
+        projectGroupId:
+          type: string
+          description: id of a group to put project into
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000000
+        projectStartDate:
+          type: string
+          description: The date of project starting.
+          format: date-time
+          example: 2017-11-25 14:11:23+00:00
+        projectEndDate:
+          type: string
+          description: The date of project finishing.
+          format: date-time
+          example: 2017-11-26 14:11:23+00:00
+        projectDescription:
+          type: string
+          description: The project name.
+          example: This is great project
+        projectScope:
+          type: string
+          description: Scope of a project
+          example: 127.0.0.0:80-400
+        projectSlug:
+          type: string
+          description: Slug based on name of a project
+        data:
+          type: string
+          description: json-ed custom data
+          default: '{}'
+        defaultReportTemplateName:
+          type: string
+          example: template.docx
+        projectTemplateID:
+          type: string
+          format: uuid
+        attachments:
+          type: array
+          items:
+            type: string
+            format: binary
     inline_response_200_7:
       oneOf:
       - $ref: '#/components/schemas/IpInfoDetails'

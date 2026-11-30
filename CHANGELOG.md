@@ -13,6 +13,11 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - `get_project_templates(**params)`, `get_project_template(template_id)`: project
   templates (paginated, `search`) and one template with its project schema;
   `get_project_fields()`: the custom project fields of all templates.
+- `create_project(fields)`, `delete_project(project_id)` and
+  `move_projects(project_ids, group_id)`: create a project (from a template, with
+  custom data), delete one, move several to another group in one request.
+- `update_project()` also changes `projectScope`, `projectSlug` and
+  `defaultReportTemplateName` when `fields` sets them.
 
 ## [0.4.0] - 2026-11-30
 

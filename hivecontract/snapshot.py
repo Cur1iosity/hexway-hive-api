@@ -97,8 +97,21 @@ CASES: List[Case] = [
     Case('update_issue', 'rename-and-rescore',
          lambda s: ([s.projects['web'], s.issues['sqli']['uuid'],
                      {'name': 'SQL injection in login form (confirmed)', 'criticalityScore': 3}], {})),
+    Case('update_project', 'set-scope', lambda s: ([s.projects['web'], {'projectScope': 'app.example.com'}], {})),
     Case('archive_project', 'internal', lambda s: ([s.projects['internal']], {})),
     Case('activate_project', 'internal', lambda s: ([s.projects['internal']], {})),
+    Case('move_projects', 'internal-to-red', lambda s: ([[s.projects['internal']], s.groups['red']], {})),
+    Case('move_projects', 'unknown-project', lambda s: ([[MISSING_ID], s.groups['red']], {}), fails=True),
+    # The stand's Hive edition allows 3 projects and the seed has 3: delete one before creating.
+    Case('delete_project', 'archived', lambda s: ([s.projects['archived']], {})),
+    Case('delete_project', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('create_project', 'data-without-template',
+         lambda s: ([{'name': f'{D.PREFIX} No template', 'group_id': s.groups['blue'], 'data': {'budget': 1}}], {}),
+         fails=True),
+    Case('create_project', 'from-template-with-data',
+         lambda s: ([{'name': f'{D.PREFIX} Created project', 'group_id': s.groups['blue'], 'start_date': D.START,
+                      'end_date': D.END, 'description': 'Created by the snapshot', 'projectScope': '10.0.0.0/24',
+                      'projectTemplateID': s.template, 'data': {'customer': 'Example Corp', 'budget': 5000}}], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 

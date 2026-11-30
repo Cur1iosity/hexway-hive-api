@@ -570,7 +570,8 @@ class RestClient:
                 project_id: Project UUID.
                 fields: New values of ``name``, ``description``, ``start_date``,
                     ``end_date``, ``group_id`` (Hive's names such as ``projectName``
-                    work too) and ``data``. Other keys are not sent.
+                    work too), ``data``, and of ``projectScope``, ``projectSlug``,
+                    ``defaultReportTemplateName``. Other keys are not sent.
             """
             ...
 
@@ -585,7 +586,8 @@ class RestClient:
                 project_id: Project UUID.
                 fields: New values of ``name``, ``description``, ``start_date``,
                     ``end_date``, ``group_id`` (Hive's names such as ``projectName``
-                    work too) and ``data``. Other keys are not sent.
+                    work too), ``data``, and of ``projectScope``, ``projectSlug``,
+                    ``defaultReportTemplateName``. Other keys are not sent.
             """
             ...
 
@@ -679,6 +681,89 @@ class RestClient:
             ...
 
     activate_project: __activate_project_spec
+
+    class __create_project_spec(typing_extensions.Protocol):
+        def __call__(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a project.
+
+            ``POST /project``. Returns the new project. Hive allows two projects with
+            the same name.
+
+            Args:
+                fields: ``name`` and ``group_id`` are required; ``description``,
+                    ``start_date``, ``end_date``, ``data`` and Hive's names such as
+                    ``projectTemplateID`` or ``projectScope`` are optional. ``data``
+                    needs a template with a project schema (``projectTemplateID``).
+            """
+            ...
+
+        async def aio(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a project.
+
+            ``POST /project``. Returns the new project. Hive allows two projects with
+            the same name.
+
+            Args:
+                fields: ``name`` and ``group_id`` are required; ``description``,
+                    ``start_date``, ``end_date``, ``data`` and Hive's names such as
+                    ``projectTemplateID`` or ``projectScope`` are optional. ``data``
+                    needs a template with a project schema (``projectTemplateID``).
+            """
+            ...
+
+    create_project: __create_project_spec
+
+    class __delete_project_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a project.
+
+            ``DELETE /project/{projectId}``. This cannot be undone; ``archive_project``
+            hides a project and keeps it. Returns the deleted project.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a project.
+
+            ``DELETE /project/{projectId}``. This cannot be undone; ``archive_project``
+            hides a project and keeps it. Returns the deleted project.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+    delete_project: __delete_project_spec
+
+    class __move_projects_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_ids: typing.Iterable[typing.Union[str, uuid.UUID]], group_id: typing.Union[str, uuid.UUID]) -> None:
+            """Move projects to another group.
+
+            ``POST /project/update/group/``, one request for all projects. Hive
+            moves none of them if one is unknown or the user may not edit it (400).
+
+            Args:
+                project_ids: Project UUIDs, at least one.
+                group_id: UUID of the target group.
+            """
+            ...
+
+        async def aio(self, /, project_ids: typing.Iterable[typing.Union[str, uuid.UUID]], group_id: typing.Union[str, uuid.UUID]) -> None:
+            """Move projects to another group.
+
+            ``POST /project/update/group/``, one request for all projects. Hive
+            moves none of them if one is unknown or the user may not edit it (400).
+
+            Args:
+                project_ids: Project UUIDs, at least one.
+                group_id: UUID of the target group.
+            """
+            ...
+
+    move_projects: __move_projects_spec
 
     class __get_statuses_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:

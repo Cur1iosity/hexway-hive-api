@@ -108,7 +108,8 @@
     ],
     "update_project": [
       "rename-and-merge-data",
-      "project-without-schema"
+      "project-without-schema",
+      "set-scope"
     ],
     "update_issue": [
       "rename-and-rescore"
@@ -118,6 +119,18 @@
     ],
     "activate_project": [
       "internal"
+    ],
+    "move_projects": [
+      "internal-to-red",
+      "unknown-project"
+    ],
+    "delete_project": [
+      "archived",
+      "not-found"
+    ],
+    "create_project": [
+      "data-without-template",
+      "from-template-with-data"
     ],
     "disconnect": [
       "logout"

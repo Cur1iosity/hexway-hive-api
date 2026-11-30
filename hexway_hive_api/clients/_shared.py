@@ -62,6 +62,8 @@ PROJECT_FIELD_ALIASES = {
 }
 #: Form fields of ``PUT /project/{projectId}`` that ``update_project`` sends, in this order.
 PROJECT_FORM_FIELDS = ('projectName', 'projectDescription', 'projectStartDate', 'projectEndDate', 'projectGroupId')
+#: Form fields of ``PUT /project/{projectId}`` sent only when ``fields`` sets them; Hive keeps them otherwise.
+PROJECT_OPTIONAL_FORM_FIELDS = ('projectScope', 'projectSlug', 'defaultReportTemplateName')
 
 
 def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], fields: Dict[str, Any]) -> Dict[str, Any]:
@@ -71,7 +73,9 @@ def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], f
     ``end_date``, ``group_id``) or Hive's names (``projectName``, ...). ``data`` is
     merged key by key, so custom fields missing from it keep their values.
     ``projectGroupId`` comes from ``fields``, else from the project's ``group.id``.
-    Other keys are not sent. Works on plain dicts and changes neither argument.
+    ``projectScope``, ``projectSlug`` and ``defaultReportTemplateName`` are sent only
+    when ``fields`` sets them. Other keys are not sent. Works on plain dicts and
+    changes neither argument.
     ``project_id`` is not used (the id is in the URL); it stays for compatibility.
     """
     changes = {PROJECT_FIELD_ALIASES.get(key, key): value for key, value in fields.items()}
@@ -83,7 +87,22 @@ def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], f
     if 'projectGroupId' not in current and isinstance(current.get('group'), dict) and 'id' in current['group']:
         current['projectGroupId'] = current['group']['id']
     form = {name: changes[name] if name in changes else current.get(name) for name in PROJECT_FORM_FIELDS}
+    form.update({name: changes[name] for name in PROJECT_OPTIONAL_FORM_FIELDS if name in changes})
     form['data'] = json.dumps(data)
+    return form
+
+
+def project_create_form(fields: Dict[str, Any]) -> Dict[str, Any]:
+    """Build the form of ``POST /project`` from the fields of a new project.
+
+    ``fields`` may use the model names (``name``, ``description``, ``start_date``,
+    ``end_date``, ``group_id``) or Hive's names (``projectName``,
+    ``projectTemplateID``, ...). A ``data`` dict is sent as JSON. Other keys are
+    sent as they are. The argument is not changed.
+    """
+    form = {PROJECT_FIELD_ALIASES.get(key, key): value for key, value in fields.items()}
+    if isinstance(form.get('data'), dict):
+        form['data'] = json.dumps(form['data'])
     return form
 
 

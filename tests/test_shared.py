@@ -138,7 +138,7 @@ def _model_form(project, project_id, fields):
 @pytest.mark.parametrize('fields', [
     {}, {'name': 'N'}, {'projectName': 'N', 'data': {'scope': 'x'}}, {'description': None},
     {'group_id': 'g-9'}, {'projectGroupId': 'g-9', 'start_date': '2026-03-01T00:00:00.000000Z'},
-    {'end_date': '2026-04-01T00:00:00.000000Z', 'unknown': 1, 'projectScope': 'ignored'},
+    {'end_date': '2026-04-01T00:00:00.000000Z', 'unknown': 1, 'projectCode': 'ignored'},
 ])
 def test_update_form_is_what_the_model_produced(get_project, fields):
     """The dict mapper sends exactly what the Project model round-trip sent."""
@@ -161,3 +161,20 @@ def test_query_params_send_booleans_as_hive_reads_them_and_drop_none():
     params = {'confirmed': True, 'mfa': False, 'search': 'x', 'limit': 5, 'role': None}
     assert _shared.query_params(params) == {'confirmed': 'true', 'mfa': 'false', 'search': 'x', 'limit': 5}
     assert params['confirmed'] is True  # the caller's dict is not changed
+
+
+def test_create_form_maps_model_names_and_encodes_data():
+    fields = {'name': 'P', 'group_id': 'g', 'projectTemplateID': 't', 'data': {'a': 1}, 'start_date': None}
+    assert _shared.project_create_form(fields) == {
+        'projectName': 'P', 'projectGroupId': 'g', 'projectTemplateID': 't', 'data': '{"a": 1}',
+        'projectStartDate': None}  # None values are skipped when the form is built
+    assert fields['data'] == {'a': 1}  # the caller's dict is not changed
+
+
+def test_update_form_sends_scope_slug_and_report_template_only_when_given():
+    project = {'projectName': 'P', 'group': {'id': 'g'}, 'projectScope': 'old', 'projectSlug': 'p',
+               'defaultReportTemplateName': 'r', 'data': {}}
+    form = _shared.project_update_form(project, 'p', {'name': 'N'})
+    assert not set(_shared.PROJECT_OPTIONAL_FORM_FIELDS) & set(form)  # Hive keeps them when they are not sent
+    form = _shared.project_update_form(project, 'p', {'projectScope': 'new'})
+    assert form['projectScope'] == 'new' and 'projectSlug' not in form

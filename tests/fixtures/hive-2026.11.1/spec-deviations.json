@@ -1,4 +1,31 @@
 {
+  "DELETE /project/{projectId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "GET /groups/ 200": [
     {
       "at": "parentId",
@@ -167,6 +194,33 @@
       "at": "userLastConfirmed",
       "rule": "format",
       "expected": "date-time"
+    }
+  ],
+  "POST /project 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
     }
   ],
   "POST /project/filter/ 200": [

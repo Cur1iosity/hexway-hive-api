@@ -3,7 +3,7 @@
 import ssl
 
 import aiohttp
-from typing import Any, AsyncGenerator, MutableMapping, Optional, Self, Union
+from typing import Any, AsyncGenerator, Iterable, MutableMapping, Optional, Self, Union
 from uuid import UUID
 
 from synchronicity.async_wrap import asynccontextmanager
@@ -419,7 +419,8 @@ class AsyncRestClient:
             project_id: Project UUID.
             fields: New values of ``name``, ``description``, ``start_date``,
                 ``end_date``, ``group_id`` (Hive's names such as ``projectName``
-                work too) and ``data``. Other keys are not sent.
+                work too), ``data``, and of ``projectScope``, ``projectSlug``,
+                ``defaultReportTemplateName``. Other keys are not sent.
         """
         project = await self.get_project(project_id)
         form = _shared.project_update_form(project, project_id, fields)
@@ -476,6 +477,46 @@ class AsyncRestClient:
             project_id: Project UUID.
         """
         return await self.http_client.put(f'{self.api_url}/project/{project_id}/archive', json={'archived': False})
+
+    async def create_project(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Create a project.
+
+        ``POST /project``. Returns the new project. Hive allows two projects with
+        the same name.
+
+        Args:
+            fields: ``name`` and ``group_id`` are required; ``description``,
+                ``start_date``, ``end_date``, ``data`` and Hive's names such as
+                ``projectTemplateID`` or ``projectScope`` are optional. ``data``
+                needs a template with a project schema (``projectTemplateID``).
+        """
+        return await self.http_client.post(f'{self.api_url}/project',
+                                           data=self._make_form(_shared.project_create_form(fields)))
+
+    async def delete_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a project.
+
+        ``DELETE /project/{projectId}``. This cannot be undone; ``archive_project``
+        hides a project and keeps it. Returns the deleted project.
+
+        Args:
+            project_id: Project UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}')
+
+    async def move_projects(self, project_ids: Iterable[Union[str, UUID]], group_id: Union[str, UUID]) -> None:
+        """Move projects to another group.
+
+        ``POST /project/update/group/``, one request for all projects. Hive
+        moves none of them if one is unknown or the user may not edit it (400).
+
+        Args:
+            project_ids: Project UUIDs, at least one.
+            group_id: UUID of the target group.
+        """
+        await self.http_client.post(f'{self.api_url}/project/update/group/',
+                                    json={'idList': [str(i) for i in project_ids], 'groupID': str(group_id)},
+                                    expect='empty')
 
     async def get_statuses(self) -> list[dict[str, Any]]:
         """Return the issue statuses.
