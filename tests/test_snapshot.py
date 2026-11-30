@@ -15,8 +15,8 @@ import pytest
 from hexway_hive_api import AsyncRestClient, Issue, Project, RestClient
 from hivecontract import recorder, schema_check, spec as spec_mod
 from hivecontract.__main__ import CONTRACT, CONTRACTS_DIR
-from hivecontract.replay import (AsyncReplaySession, Script, SyncReplaySession, load_fixtures,
-                                 newest_fixtures_dir, response_body)
+from hexway_hive_api.clients.rest_client import _async_client_of
+from hivecontract.replay import AsyncReplaySession, Script, load_fixtures, newest_fixtures_dir, response_body
 from hivecontract.spec import Operation
 
 pytestmark = pytest.mark.snapshot
@@ -42,8 +42,8 @@ def _id(param):
 
 
 def _run_sync(call, case, script):
-    client = RestClient()
-    client.http_client.session = SyncReplaySession(script)  # shadows the class-level Session
+    client = RestClient()  # through the real blocking facade
+    _async_client_of(client).http_client.session = AsyncReplaySession(script)
     if call == 'connect':
         return client.connect(server='https://hive.invalid', username='root@ro.ot', password='replay')
     client.api_url = API_URL

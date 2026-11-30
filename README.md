@@ -12,8 +12,10 @@
 </div>
 
 **Hexway Hive API** is an unofficial Python client for the Hexway Hive REST API.
-It has a synchronous client (`requests`) and an asynchronous client (`aiohttp`) for working with projects,
-issues, files and users, so you can automate Hive from your own scripts.
+It has an asynchronous client (`aiohttp`) and a blocking client with exactly the same methods for working
+with projects, issues, files and users, so you can automate Hive from your own scripts or async applications.
+The blocking `RestClient` is the async implementation wrapped with
+[synchronicity](https://github.com/modal-labs/synchronicity): one implementation, two interfaces.
 
 Tested on Hexway Hive 2026.11.1.
 
@@ -69,13 +71,10 @@ All methods, their arguments and what Hive returns: [docs/methods.md](https://gi
 
 ### TLS configuration
 
-``AsyncHTTPClient`` accepts an optional ``ssl`` context in its constructor or
-through :meth:`update_params`. This context will be passed to all requests if no
-``ssl`` argument is provided explicitly. Verification of server certificates can
-be toggled via the ``verify_ssl`` flag or ``verify`` parameter in
-:meth:`update_params` and individual request methods. Disabling verification will
-still keep TLS encryption enabled. ``AsyncRestClient.connect`` also respects the
-``verify`` / ``verify_ssl`` options when establishing the session.
+Certificate verification is on by default. `verify=False` (in the constructor or
+`connect`) turns it off explicitly; TLS encryption stays on. `cert="client.pem"` or
+`cert=("client.crt", "client.key")` sets a client certificate. Both work the same
+for `RestClient` and `AsyncRestClient`.
 
 ## Development
 

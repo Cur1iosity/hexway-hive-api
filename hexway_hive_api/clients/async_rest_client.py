@@ -3,11 +3,10 @@
 import ssl
 
 import aiohttp
-from contextlib import asynccontextmanager
-from typing import Optional, MutableMapping, Union, AsyncGenerator
-
-from typing import Self
+from typing import AsyncGenerator, MutableMapping, Optional, Self, Union
 from uuid import UUID
+
+from synchronicity.async_wrap import asynccontextmanager
 
 from hexway_hive_api.rest import exceptions
 from hexway_hive_api.rest.exceptions import ClientError, HiveRestError, TransportError
@@ -19,9 +18,12 @@ from hexway_hive_api.clients import _shared
 class AsyncRestClient:
     """Asynchronous REST client used to communicate with Hive.
 
+    This is the only implementation of the API methods; :class:`RestClient` is
+    the same class made blocking by synchronicity.
+
     Attributes:
-        http_client (AsyncHTTPClient): HTTP client used for requests.
-        state (ClientState): Current state of the client.
+        http_client (AsyncHTTPClient): HTTP client used for requests (native async
+            use only; bound to the event loop the client connected on).
     """
     def __init__(self,
                  *,
@@ -54,20 +56,64 @@ class AsyncRestClient:
         """
 
         self.http_client: AsyncHTTPClient = AsyncHTTPClient()
-        self.state: ClientState = ClientState.NOT_CONNECTED
+        self._state: ClientState = ClientState.NOT_CONNECTED
 
-        self.server: Optional[str] = server
-        self.api_url: Optional[str] = api_url
-        self.username: Optional[str] = username
+        self._server: Optional[str] = server
+        self._api_url: Optional[str] = api_url  # In case server uses not standard api-route
+        self._username: Optional[str] = username
         self.__password: Optional[str] = password
         self.proxies = proxies
 
         cert = other.pop('cert', None)
-        self.cert: Optional[Union[str, tuple[str, str]]] = cert
+        self._cert: Optional[Union[str, tuple[str, str]]] = cert
         self.http_client.update_params(**other)
         if cert:
             context = self._make_ssl_context(cert)
             self.http_client.update_params(ssl=context)
+
+    # Public state is exposed as properties: the blocking RestClient (a synchronicity
+    # wrapper of this class) only reaches properties and methods, not plain attributes.
+
+    @property
+    def state(self) -> ClientState:
+        """Connection state: ``not_connected``, ``connected`` or ``disconnected``."""
+        return self._state
+
+    @property
+    def server(self) -> Optional[str]:
+        """Server address given to the constructor or ``connect``."""
+        return self._server
+
+    @server.setter
+    def server(self, value: Optional[str]) -> None:
+        self._server = value
+
+    @property
+    def api_url(self) -> Optional[str]:
+        """API URL the requests go to (``scheme://host:port[/path]/api``)."""
+        return self._api_url
+
+    @api_url.setter
+    def api_url(self, value: Optional[str]) -> None:
+        self._api_url = value
+
+    @property
+    def username(self) -> Optional[str]:
+        """Login given to the constructor or ``connect``."""
+        return self._username
+
+    @username.setter
+    def username(self, value: Optional[str]) -> None:
+        self._username = value
+
+    @property
+    def cert(self) -> Optional[Union[str, tuple[str, str]]]:
+        """Client certificate (path or ``(cert, key)``) for TLS client authentication."""
+        return self._cert
+
+    @cert.setter
+    def cert(self, value: Optional[Union[str, tuple[str, str]]]) -> None:
+        self._cert = value
 
     async def connect(self,
                       *,
@@ -121,7 +167,7 @@ class AsyncRestClient:
 
         if self.state is ClientState.CONNECTED:
             await self.http_client.close()  # reconnect: never log in over a live session
-        self.state = ClientState.NOT_CONNECTED
+        self._state = ClientState.NOT_CONNECTED
         await self.http_client.open()
         try:
             answer = await self.http_client.exchange(
@@ -140,7 +186,7 @@ class AsyncRestClient:
         except BaseException:
             await self.http_client.close()
             raise
-        self.state = ClientState.CONNECTED
+        self._state = ClientState.CONNECTED
 
     async def disconnect(self) -> bool:
         """Log out (``DELETE /session``) and close the client's session.
@@ -155,7 +201,7 @@ class AsyncRestClient:
         except ClientError:
             pass  # already logged out, or the connection is gone
         finally:
-            self.state = ClientState.DISCONNECTED
+            self._state = ClientState.DISCONNECTED
             await self.http_client.close()
         return True
 

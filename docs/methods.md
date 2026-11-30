@@ -1,8 +1,11 @@
 # Client methods
 
-`RestClient` (sync, `requests`) and `AsyncRestClient` (async, `aiohttp`) have the
-same methods with the same arguments; in the async client they are coroutines
-(`await client.get_project(...)`). Two methods exist only in the async client.
+`AsyncRestClient` (async, `aiohttp`) is the implementation; `RestClient` is the same
+class made blocking with [synchronicity](https://github.com/modal-labs/synchronicity).
+They have exactly the same methods with the same arguments and return the same
+values; in the async client the methods are coroutines (`await client.get_project(...)`).
+A `RestClient` runs its requests on an event loop in a background thread and blocks
+until each answer is there; each client has its own HTTP session.
 
 Return values are Hive's JSON as Python `dict`/`list` (or `bytes` for files).
 The shapes below are what Hive 2026.11.1 returns; real recorded answers are in
@@ -24,10 +27,11 @@ What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
-| [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | — | ✅ |
-| [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | — | ✅ |
+| [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
+| [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`make_api_url_from`](#make_api_url_from) | — | ✅ | ✅ |
 | [`proxies`](#proxies) | — | ✅ | ✅ |
+| [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
 
 **Errors.** Everything the library raises derives from
 `hexway_hive_api.rest.exceptions.HiveApiError`:
@@ -46,8 +50,7 @@ What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE
 
 `HiveRestError`, `TransportError` and `ProtocolError` are `ClientError`s, so old
 `except ClientError` code still catches them. Messages contain no credentials,
-cookies or request headers. (The sync client raises these after it moves onto the
-async core; until then it raises a plain `ClientError` for HTTP errors.)
+cookies or request headers.
 
 **Answers.** JSON answers are returned parsed (`dict`, `list`, ...; an empty JSON
 body is `None`); other answers as `bytes`.
@@ -75,7 +78,7 @@ from the constructor (`RestClient(server=..., username=..., password=...)`).
 - `other`: passed to the HTTP session, e.g. `verify=False`, `cert=...` (async),
   `user_agent="..."`.
 
-Raises (async client; the sync one follows when it moves onto the async core):
+Raises:
 
 - `ServerNotFound` without a server; `RestConnectionError` without both `username`
   and `password` (nothing is sent), or when Hive cannot be reached (the
@@ -88,8 +91,8 @@ Raises (async client; the sync one follows when it moves onto the async core):
 
 The login is sent once, never retried.
 
-The async client opens its own `aiohttp` session here, on the running event loop
-(the constructor opens nothing). A failed login closes it again. Calling `connect`
+The client opens its own `aiohttp` session here, on the event loop it runs on (the
+constructor opens nothing). A failed login closes it again. Calling `connect`
 while connected drops the old local session and logs in on a new one. Requests
 before `connect` or after `disconnect` raise `ClientNotConnected`. `connect`,
 `disconnect` and requests of one client must not run concurrently with each other;
@@ -101,9 +104,8 @@ independent requests (e.g. `asyncio.gather` of reads) share the session.
 client.disconnect() -> bool
 ```
 
-`DELETE /session`, then clears the session headers (the User-Agent stays). Returns
-`True`. The async client also closes its `aiohttp` session, even if the logout
-fails; `connect` opens a new one. Calling it again, or before `connect`, sends nothing.
+`DELETE /session`, then closes the client's `aiohttp` session, even if the logout
+fails; `connect` opens a new one. Returns `True`. Calling it again, or before `connect`, sends nothing.
 
 > Hive ends **every** session of the user on logout, not only this one: other
 > clients, scripts and browser tabs logged in as the same user get 401 afterwards.
@@ -261,8 +263,7 @@ client.get_file(project_id, file_id) -> bytes
 
 Downloads a file attached to a project node. `file_id` is the file's `uuid`, e.g.
 from an issue's `files`. The content is returned as is, never parsed, also for
-JSON files (the async client; the sync one parses JSON files until it moves onto
-the async core).
+JSON files.
 
 ```python
 for f in issue["files"]:
@@ -279,7 +280,7 @@ client.get_users() -> list
 
 `GET /user/`. Each user: `userId`, `userLogin`, `userEmail`, `userName`, `role`,
 `userIsAdmin`, `userType` (`LOCAL`, ...), `userIsConfirmed`, `mfaConfirmed`,
-`lastLoginDate`, `permissions`. The async client raises `RestConnectionError` on errors.
+`lastLoginDate`, `permissions`.
 
 ### `get_statuses`
 
@@ -291,12 +292,12 @@ client.get_statuses() -> list
 `draft`, `verified`, `ready`, `retest_required`, `fix_confirmed`, `fix_unconfirmed`),
 `displayName`, `color`, `icon`, `listOrder`, `system`, `author`, `syncing`.
 
-## Async only
+## Wiki and graph nodes
 
 ### `get_project_pages_metadata`
 
 ```python
-await client.get_project_pages_metadata(project_id) -> list
+client.get_project_pages_metadata(project_id) -> list
 ```
 
 `GET /project/{projectId}/description`: the project's description (wiki) pages,
@@ -305,7 +306,7 @@ each with `_id` (node id), `name`, `order`, `uuid`.
 ### `get_project_page_metadata`
 
 ```python
-await client.get_project_page_metadata(project_id, node_id) -> dict
+client.get_project_page_metadata(project_id, node_id) -> dict
 ```
 
 `GET /project/{projectId}/graph/nodes/{nodeId}`: any graph node by its integer id
@@ -328,8 +329,32 @@ wins over `port`; raises `IncorrectServerUrl` without `http://`/`https://` or a 
 ### `proxies`
 
 ```python
-client.proxies = {"https": "socks5://127.0.0.1:1080"}
+client.proxies = {"https": "http://proxy.example.com:3128"}
 ```
 
-Proxies for all requests (`{"http": ..., "https": ...}`), also accepted as
-`RestClient(proxies=...)`.
+HTTP proxies for all requests (`{"http": ..., "https": ...}`, chosen by the URL's
+scheme), also accepted as `RestClient(proxies=...)`. aiohttp has no SOCKS support:
+SOCKS proxy URLs, which the `requests`-based sync client of 0.3 accepted, don't work.
+
+### `state`
+
+Read-only connection state: `ClientState.NOT_CONNECTED`, `CONNECTED` or
+`DISCONNECTED` (a `str` enum: `"connected"`, ...).
+
+### `server`
+
+The server address from the constructor or `connect` (settable).
+
+### `api_url`
+
+The API URL the requests go to, built from `server` by `connect` unless set
+(settable, for a Hive whose API is not at `/api`).
+
+### `username`
+
+The login from the constructor or `connect` (settable). The password is not readable.
+
+### `cert`
+
+Client certificate for TLS client authentication: a path, or `(cert, key)` paths
+(settable; `connect(cert=...)` sets it too).

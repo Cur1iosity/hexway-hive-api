@@ -2,9 +2,10 @@
 
 Every public method of :class:`RestClient` and :class:`AsyncRestClient` is
 called once (see :data:`SCENARIOS`) with the transport session replaced by an
-in-memory fake. The fake records each request and rejects keyword arguments
-that the real ``requests`` / ``aiohttp`` request method does not accept, so a
-call that would raise ``TypeError`` against a real server fails here too.
+in-memory fake of ``aiohttp.ClientSession``. The fake records each request and
+rejects keyword arguments that the real aiohttp request method does not accept,
+so a call that would raise ``TypeError`` against a real server fails here too.
+``RestClient`` is called through its real blocking facade.
 
 The recorded requests are what the contract tests check against
 ``contracts/hive-<version>/contract.yaml`` and what ``python -m hivecontract``
@@ -23,9 +24,9 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from urllib.parse import parse_qs, urlsplit
 
 import aiohttp
-import requests
 
 from hexway_hive_api import AsyncRestClient, RestClient
+from hexway_hive_api.clients.rest_client import _async_client_of
 from hivecontract.spec import Operation
 
 SERVER = 'https://hive.invalid'  # .invalid is reserved and never resolves
@@ -58,7 +59,8 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
 
 # Public members that are not API calls of their own. connect/disconnect are
 # recorded around every run; connection() is a wrapper around them.
-NOT_API_CALLS = frozenset({'connect', 'disconnect', 'connection', 'make_api_url_from', 'proxies'})
+NOT_API_CALLS = frozenset({'connect', 'disconnect', 'connection', 'make_api_url_from', 'proxies',
+                           'state', 'server', 'api_url', 'username', 'cert'})
 
 # Minimal GET /project/{projectId} answer: update_project reads the project first.
 _PROJECT = {
@@ -111,7 +113,6 @@ def _accepted_kwargs(func: Callable) -> Optional[Set[str]]:
     return {p.name for p in params}
 
 
-_REQUESTS_KWARGS = _accepted_kwargs(requests.Session.request)
 _AIOHTTP_KWARGS = _accepted_kwargs(aiohttp.ClientSession._request)
 
 
@@ -179,36 +180,6 @@ class _Recorder:
         return request
 
 
-class _SyncResponse:
-    def __init__(self, body: Any) -> None:
-        self.status_code = 200
-        self._body = body
-        self.content = json.dumps(body).encode()
-        self.cookies = {'BSESSIONID': 'contract-session'}
-
-    def json(self) -> Any:
-        return self._body
-
-
-class _SyncSession:
-    """Stands in for ``requests.Session`` inside ``HTTPClient``."""
-
-    def __init__(self, recorder: _Recorder) -> None:
-        self._recorder = recorder
-        self.headers: Dict[str, str] = {}
-        self.proxies: Dict[str, str] = {}
-
-    def request(self, method: str, url: str, **kwargs: Any) -> _SyncResponse:
-        request = self._recorder.record(method, url, kwargs, _REQUESTS_KWARGS)
-        return _SyncResponse(_response_body(request.method, request.path))
-
-    def post(self, url: str, **kwargs: Any) -> _SyncResponse:
-        return self.request('POST', url, **kwargs)
-
-    def delete(self, url: str, **kwargs: Any) -> _SyncResponse:
-        return self.request('DELETE', url, **kwargs)
-
-
 class _AsyncResponse:
     def __init__(self, body: Any) -> None:
         self.status = 200
@@ -260,9 +231,10 @@ def _scenario_names(cls: type) -> List[str]:
 
 
 def record_sync() -> List[RecordedRequest]:
+    """Through the real blocking facade: RestClient -> synchronicity -> AsyncRestClient."""
     recorder = _Recorder('sync')
     client = RestClient(server=SERVER, username=USERNAME, password=PASSWORD)
-    client.http_client.session = _SyncSession(recorder)  # shadows the class-level Session
+    _async_client_of(client).http_client.session = _AsyncSession(recorder)  # connect() keeps an open session
     recorder.call = 'connect'
     client.connect()
     for name in _scenario_names(RestClient):

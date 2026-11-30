@@ -38,9 +38,7 @@ METHODS = {
     'get_project_pages_metadata': _ID,
     'get_project_page_metadata': _ID + [('node_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
 }
-PROPERTIES = {'proxies'}
-# Methods the sync client did not have in 0.3.1 (it gets them from the async core).
-ASYNC_ONLY_IN_0_3_1 = {'get_project_pages_metadata', 'get_project_page_metadata'}
+PROPERTIES = {'proxies', 'state', 'server', 'api_url', 'username', 'cert'}
 
 CONSTRUCTOR = _AUTH + [('proxies', P.KEYWORD_ONLY, None), ('other', P.VAR_KEYWORD, P.empty)]
 
@@ -74,8 +72,6 @@ def test_import_paths(module, names):
 @pytest.mark.parametrize('cls', [RestClient, AsyncRestClient], ids=lambda c: c.__name__)
 def test_public_members(cls):
     expected = set(METHODS) | PROPERTIES
-    if cls is RestClient:
-        expected -= ASYNC_ONLY_IN_0_3_1
     missing = expected - recorder.public_methods(cls)
     assert not missing, f'{cls.__name__} lost public members: {sorted(missing)}'
 
@@ -83,8 +79,6 @@ def test_public_members(cls):
 @pytest.mark.parametrize('cls', [RestClient, AsyncRestClient], ids=lambda c: c.__name__)
 @pytest.mark.parametrize('name', sorted(METHODS))
 def test_method_parameters(cls, name):
-    if not hasattr(cls, name):
-        pytest.skip(f'{cls.__name__} has no {name}')
     assert _params(getattr(cls, name)) == METHODS[name]
 
 
