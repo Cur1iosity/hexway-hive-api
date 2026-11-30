@@ -157,3 +157,4 @@ dmypy.json
 cython_debug/
 client.py
 .DS_Store
+/hive_installer/
