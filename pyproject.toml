@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hexway-hive-api"
 version = "0.4.0"
-description = "Small wrapper for HexWay Hive API"
+description = "API wrapper for Hexway Hive"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
