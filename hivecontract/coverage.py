@@ -26,13 +26,13 @@ from html import escape
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-from hivecontract import recorder, spec as spec_mod
+from hivecontract import recorder, sections, spec as spec_mod
 from hivecontract.chart import chart_svg  # noqa: F401 (used for the local preview)
 from hivecontract.spec import Operation
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_DIR = ROOT / 'api_coverage_info'
-TAG_PREFIX = 'hexway-hive-api_v'
+TAG_PREFIXES = ('hexway-hive-api_v', 'v')  # release tags: old style, then vX.Y.Z
 ASSETS_BRANCH = 'coverage-assets'  # written by .github/workflows/coverage-chart.yml
 REPORT_NAME = 'COVERAGE.md'
 _HOMEPAGE_RE = re.compile(r'^Homepage\s*=\s*"https://github\.com/([^/"]+/[^/"]+?)/?"', re.M)
@@ -56,8 +56,20 @@ def version_key(version: str) -> tuple:
     return tuple(int(p) if p.isdigit() else p for p in re.split(r'[.\-]', version))
 
 
-def _tag_of(spec: Dict[str, Any], op: Operation) -> str:
-    return ((spec_mod.get_operation(spec, op) or {}).get('tags') or ['(untagged)'])[0]
+def _release_tags() -> Dict[str, str]:
+    """{library version: tag} for every release tag (hexway-hive-api_vX.Y.Z or vX.Y.Z)."""
+    try:
+        tags = _git('tag', '--list').split()
+    except (OSError, subprocess.CalledProcessError):
+        return {}
+    found = {}
+    for tag in tags:
+        for prefix in TAG_PREFIXES:
+            version = tag[len(prefix):]
+            if tag.startswith(prefix) and re.fullmatch(r'\d+(\.\d+)*([.\-]?\w+)?', version):
+                found.setdefault(version, tag)
+                break
+    return found
 
 
 def current_calls(spec: Dict[str, Any]) -> Dict[Operation, Set[str]]:
@@ -96,24 +108,34 @@ def _git(*args: str) -> str:
 
 def history_from_tags(spec: Dict[str, Any]) -> List[Dict[str, Any]]:
     entries = []
-    for tag in _git('tag', '--list', f'{TAG_PREFIX}*').split():
+    for version, tag in _release_tags().items():
         files = [f for f in _git('ls-tree', '-r', '--name-only', tag).split()
                  if f.startswith('hexway_hive_api/') and f.endswith('.py') and 'client' in f]
         sources = [_git('show', f'{tag}:{f}') for f in files]
-        ops = static_operations(spec, sources)
-        entries.append({'library': tag[len(TAG_PREFIX):], 'covered': len(ops), 'source': f'git tag {tag}'})
+        ops = {op for op in static_operations(spec, sources) if op.method in sections.COUNTED_METHODS}
+        entries.append({'library': version, 'covered': len(ops), 'source': f'git tag {tag}'})
     return entries
 
 
 def build(spec: Dict[str, Any], hive_version: str) -> Dict[str, Any]:
+    """Coverage of the counted operations (method + path of the spec), grouped by URL section.
+
+    Raises :class:`hivecontract.sections.UnknownPath` for a path no section rule knows.
+    """
     calls = current_calls(spec)
-    by_tag: Dict[str, Dict[str, Any]] = {}
+    by_section: Dict[str, Dict[str, List[Operation]]] = {s: {'covered': [], 'missing': []} for s in sections.SECTIONS}
+    excluded = []
     for op in spec_mod.operations(spec):
-        tag = by_tag.setdefault(_tag_of(spec, op), {'covered': [], 'missing': []})
-        (tag['covered'] if op in calls else tag['missing']).append(op)
-    total = sum(len(t['covered']) + len(t['missing']) for t in by_tag.values())
-    return {'hive': hive_version, 'library': library_version(), 'total': total, 'covered': len(calls),
-            'calls': calls, 'by_tag': by_tag}
+        if op.method not in sections.COUNTED_METHODS:
+            excluded.append(op)
+            continue
+        group = by_section[sections.section_of(op.path)]
+        (group['covered'] if op in calls else group['missing']).append(op)
+    by_section = {s: g for s, g in by_section.items() if g['covered'] or g['missing']}
+    total = sum(len(g['covered']) + len(g['missing']) for g in by_section.values())
+    covered = {op: names for op, names in calls.items() if op.method in sections.COUNTED_METHODS}
+    return {'hive': hive_version, 'library': library_version(), 'total': total, 'covered': len(covered),
+            'calls': covered, 'by_section': by_section, 'excluded': excluded}
 
 
 # --------------------------------------------------------------------------- local report
@@ -122,13 +144,14 @@ def local_markdown(spec: Dict[str, Any], report: Dict[str, Any]) -> str:
     lines = [f'# Hive {report["hive"]}: library coverage (local, with spec summaries)', '',
              f'{report["covered"]} of {report["total"]} operations are called by hexway-hive-api '
              f'{report["library"]}. Do not commit this file.', '']
-    for tag in sorted(report['by_tag']):
-        lines += [f'## {tag}', '']
-        ops = report['by_tag'][tag]['covered'] + report['by_tag'][tag]['missing']
-        for op in sorted(ops, key=lambda o: (o.path, o.method)):
-            summary = (spec_mod.get_operation(spec, op) or {}).get('summary', '').strip()
+    for section, group in report['by_section'].items():
+        lines += [f'## {section}', '']
+        for op in sorted(group['covered'] + group['missing'], key=lambda o: (o.path, o.method)):
+            info = spec_mod.get_operation(spec, op) or {}
+            summary = info.get('summary', '').strip()
+            tag = (info.get('tags') or ['-'])[0]
             via = f' — `{", ".join(sorted(report["calls"][op]))}`' if op in report['calls'] else ''
-            lines.append(f'- [{"x" if op in report["calls"] else " "}] `{op}` {summary}{via}')
+            lines.append(f'- [{"x" if op in report["calls"] else " "}] `{op}` {summary} _(tag: {tag})_{via}')
         lines.append('')
     return '\n'.join(lines)
 
@@ -144,8 +167,9 @@ def update_history(path: Path, report: Dict[str, Any], backfill: Optional[List[D
     entries = {e['library']: e for e in history.get('versions', [])}
     if backfill is not None:
         entries.update({e['library']: e for e in backfill})
-    entries[report['library']] = {'library': report['library'], 'covered': report['covered'],
-                                  'source': 'current' if report['library'] not in _released() else f'git tag {TAG_PREFIX}{report["library"]}'}
+    tags = _release_tags()
+    source = f'git tag {tags[report["library"]]}' if report['library'] in tags else 'current'
+    entries[report['library']] = {'library': report['library'], 'covered': report['covered'], 'source': source}
     versions = []
     for entry in sorted(entries.values(), key=lambda e: version_key(e['library'])):
         entry = dict(entry, hive=report['hive'], total=report['total'],
@@ -156,16 +180,23 @@ def update_history(path: Path, report: Dict[str, Any], backfill: Optional[List[D
             'versions': versions}
 
 
-def _released() -> Set[str]:
-    try:
-        return {t[len(TAG_PREFIX):] for t in _git('tag', '--list', f'{TAG_PREFIX}*').split()}
-    except (OSError, subprocess.CalledProcessError):
-        return set()
+HOW_COUNTED = [
+    '## How it is counted',
+    '',
+    '- **Operation**: an HTTP method + path template of the Hive OpenAPI spec of that version '
+    '(`GET /project/{projectId}`). `HEAD` is not counted (it only duplicates a `GET`).',
+    '- **Covered**: the library sends a request that matches the operation. The current version is measured '
+    'by running every client method against a fake transport (`hivecontract.recorder`), the same requests the '
+    'contract tests check; released versions in the chart by scanning the client code of their git tag.',
+    "- **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags "
+    'are not consistent, so they are not used.',
+]
 
 
 def public_files(report: Dict[str, Any], history: Dict[str, Any]) -> Dict[str, str]:
-    by_tag = report['by_tag']
-    order = sorted(by_tag, key=lambda t: (-len(by_tag[t]['covered']), -(len(by_tag[t]['covered']) + len(by_tag[t]['missing'])), t))
+    by_section = report['by_section']
+    order = sorted(by_section, key=lambda s: (-len(by_section[s]['covered']),
+                                              -(len(by_section[s]['covered']) + len(by_section[s]['missing'])), s))
     percent = _percent(report['covered'], report['total'])
     data = {
         'hiveVersion': report['hive'],
@@ -173,12 +204,14 @@ def public_files(report: Dict[str, Any], history: Dict[str, Any]) -> Dict[str, s
         'total': report['total'],
         'covered': report['covered'],
         'percent': percent,
-        'byTag': {t: {'covered': len(by_tag[t]['covered']), 'total': len(by_tag[t]['covered']) + len(by_tag[t]['missing'])}
-                  for t in order},
-        'coveredOperations': [{'operation': str(op), 'calls': sorted(report['calls'][op])}
+        'bySection': {s: {'covered': len(by_section[s]['covered']),
+                          'total': len(by_section[s]['covered']) + len(by_section[s]['missing'])} for s in order},
+        'coveredOperations': [{'operation': str(op), 'section': sections.section_of(op.path),
+                               'calls': sorted(report['calls'][op])}
                               for op in sorted(report['calls'], key=lambda o: (o.path, o.method))],
-        'notCovered': {t: [str(op) for op in sorted(by_tag[t]['missing'], key=lambda o: (o.path, o.method))]
-                       for t in order if by_tag[t]['missing']},
+        'notCovered': {s: [str(op) for op in sorted(by_section[s]['missing'], key=lambda o: (o.path, o.method))]
+                       for s in order if by_section[s]['missing']},
+        'notCounted': [str(op) for op in sorted(report['excluded'], key=lambda o: (o.path, o.method))],
     }
     md = [
         '# Hive API coverage',
@@ -197,15 +230,20 @@ def public_files(report: Dict[str, Any], history: Dict[str, Any]) -> Dict[str, s
         '| Section | Covered | Total | % |',
         '|---|---:|---:|---:|',
     ]
-    for tag in order:
-        c, n = len(by_tag[tag]['covered']), len(by_tag[tag]['covered']) + len(by_tag[tag]['missing'])
-        md.append(f'| {tag} | {c} | {n} | {_percent(c, n)} |')
-    md += ['', '## Covered operations', '', '| Operation | Library methods |', '|---|---|']
-    for item in data['coveredOperations']:
-        md.append(f'| `{item["operation"]}` | {", ".join(f"`{c}`" for c in item["calls"])} |')
+    for section in order:
+        c = len(by_section[section]['covered'])
+        n = c + len(by_section[section]['missing'])
+        md.append(f'| {section} | {c} | {n} | {_percent(c, n)} |')
+    md += ['', '## Covered operations', '', '| Section | Operation | Library methods |', '|---|---|---|']
+    for item in sorted(data['coveredOperations'], key=lambda i: (order.index(i['section']), i['operation'])):
+        md.append(f'| {item["section"]} | `{item["operation"]}` | {", ".join(f"`{c}`" for c in item["calls"])} |')
     md += ['', '## Not covered yet', '']
-    for tag, ops in data['notCovered'].items():
-        md += [f'<details><summary>{escape(tag)} ({len(ops)})</summary>', '', *[f'- `{op}`' for op in ops], '', '</details>', '']
+    for section, ops in data['notCovered'].items():
+        md += [f'<details><summary>{escape(section)} ({len(ops)})</summary>', '', *[f'- `{op}`' for op in ops], '',
+               '</details>', '']
+    md += [''] + HOW_COUNTED
+    if data['notCounted']:
+        md += ['', 'Not counted: ' + ', '.join(f'`{op}`' for op in data['notCounted']) + '.']
     return {
         REPORT_NAME: '\n'.join(md).rstrip() + '\n',
         'coverage.json': json.dumps(data, indent=2) + '\n',

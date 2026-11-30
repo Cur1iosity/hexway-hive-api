@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**13 of 297 operations (4.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.3.0.
+**13 of 296 operations (4.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.3.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,100 +12,84 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| project | 9 | 135 | 6.7 |
-| session | 2 | 3 | 66.7 |
-| issue | 1 | 31 | 3.2 |
-| user | 1 | 19 | 5.3 |
-| server | 0 | 21 | 0.0 |
-| component | 0 | 17 | 0.0 |
-| checklist | 0 | 13 | 0.0 |
-| groups | 0 | 11 | 0.0 |
-| application_connect | 0 | 9 | 0.0 |
-| project_template | 0 | 7 | 0.0 |
-| filters | 0 | 5 | 0.0 |
-| license | 0 | 5 | 0.0 |
-| project_schema | 0 | 4 | 0.0 |
-| report | 0 | 4 | 0.0 |
-| history | 0 | 3 | 0.0 |
-| convey | 0 | 2 | 0.0 |
-| notification | 0 | 2 | 0.0 |
-| oidc | 0 | 2 | 0.0 |
-| settings | 0 | 2 | 0.0 |
-| ai | 0 | 1 | 0.0 |
-| suggested | 0 | 1 | 0.0 |
+| Projects | 4 | 29 | 13.8 |
+| Issues | 2 | 35 | 5.7 |
+| Session & login | 2 | 5 | 40.0 |
+| Graph (hosts, services, apps) | 1 | 37 | 2.7 |
+| Users & groups | 1 | 35 | 2.9 |
+| Issue settings & templates | 1 | 33 | 3.0 |
+| Files | 1 | 5 | 20.0 |
+| Wiki & description | 1 | 3 | 33.3 |
+| Checklists | 0 | 32 | 0.0 |
+| Server & administration | 0 | 26 | 0.0 |
+| Components | 0 | 18 | 0.0 |
+| Integrations | 0 | 11 | 0.0 |
+| Project templates & schemas | 0 | 11 | 0.0 |
+| Snapshots | 0 | 7 | 0.0 |
+| Saved filters | 0 | 5 | 0.0 |
+| Reports | 0 | 4 | 0.0 |
 
 ## Covered operations
 
-| Operation | Library methods |
-|---|---|
-| `POST /project/filter/` | `get_projects` |
-| `GET /project/{projectId}` | `get_project`, `update_project` |
-| `PUT /project/{projectId}` | `update_project` |
-| `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
-| `GET /project/{projectId}/description` | `get_project_pages_metadata` |
-| `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
-| `POST /project/{projectId}/graph/issue_list` | `get_issues` |
-| `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
-| `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
-| `DELETE /session` | `disconnect` |
-| `POST /session` | `connect` |
-| `GET /settings/issues/statuses/` | `get_statuses` |
-| `GET /user/` | `get_users` |
+| Section | Operation | Library methods |
+|---|---|---|
+| Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
+| Projects | `POST /project/filter/` | `get_projects` |
+| Projects | `PUT /project/{projectId}` | `update_project` |
+| Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
+| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
+| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
+| Session & login | `DELETE /session` | `disconnect` |
+| Session & login | `POST /session` | `connect` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
+| Users & groups | `GET /user/` | `get_users` |
+| Issue settings & templates | `GET /settings/issues/statuses/` | `get_statuses` |
+| Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
+| Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 
 ## Not covered yet
 
-<details><summary>project (126)</summary>
+<details><summary>Projects (25)</summary>
 
-- `GET /files/{fileId}/`
-- `GET /issues/export/csv/meta/`
 - `POST /project`
 - `POST /project/data/{fieldName}/filter/`
 - `GET /project/editable/`
 - `POST /project/inner_field/{fieldName}/filter/`
+- `GET /project/suggested/hints/`
 - `POST /project/update/group/`
 - `DELETE /project/{projectId}`
 - `PATCH /project/{projectId}`
-- `GET /project/{projectId}/attachment/{attachmentId}/`
-- `GET /project/{projectId}/checklist/statuses/statistics/`
-- `DELETE /project/{projectId}/components/{projectComponentValueId}/`
 - `DELETE /project/{projectId}/connections`
 - `POST /project/{projectId}/connections`
 - `GET /project/{projectId}/connections/status/`
 - `GET /project/{projectId}/dashboard/`
-- `POST /project/{projectId}/description/list/`
 - `GET /project/{projectId}/feed`
-- `HEAD /project/{projectId}/feed`
-- `DELETE /project/{projectId}/graph`
-- `GET /project/{projectId}/graph`
-- `POST /project/{projectId}/graph`
-- `POST /project/{projectId}/graph/api`
-- `GET /project/{projectId}/graph/apps`
-- `GET /project/{projectId}/graph/apps/{appId}/requests`
-- `POST /project/{projectId}/graph/apps/{appId}/uris`
-- `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests`
+- `DELETE /project/{projectId}/status-mapping/`
+- `GET /project/{projectId}/status-mapping/`
+- `PATCH /project/{projectId}/status-mapping/`
+- `POST /project/{projectId}/status-mapping/`
+- `GET /project/{projectId}/tasks`
+- `GET /project/{projectId}/tasks/{taskId}`
+- `GET /project/{projectId}/tasks/{taskId}/result/`
+- `GET /project/{projectId}/users`
+- `POST /project/{projectId}/users`
+- `GET /project/{projectId}/users/timeline/`
+- `DELETE /project/{projectId}/users/{userId}`
+- `PATCH /project/{projectId}/users/{userId}`
+
+</details>
+
+<details><summary>Issues (33)</summary>
+
+- `POST /ai/help/`
+- `GET /issues/export/csv/meta/`
+- `GET /issues_filter/`
+- `GET /issues_filter/{technicalFieldName}/allowed_values/`
+- `POST /issues_list/`
+- `GET /issues_schema/`
+- `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+- `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /project/{projectId}/graph/assets/filter/`
-- `GET /project/{projectId}/graph/checklist`
-- `POST /project/{projectId}/graph/checklist/connections/`
-- `POST /project/{projectId}/graph/checklist/connections/issues/`
-- `GET /project/{projectId}/graph/checklist/dashboard/`
-- `POST /project/{projectId}/graph/checklist/delete_items/`
-- `POST /project/{projectId}/graph/checklist/export_items/`
-- `POST /project/{projectId}/graph/checklist/import_items/`
-- `PATCH /project/{projectId}/graph/checklist/items`
-- `POST /project/{projectId}/graph/checklist/items`
-- `DELETE /project/{projectId}/graph/checklist/items/{itemId}`
-- `PATCH /project/{projectId}/graph/checklist/items/{itemId}`
-- `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}`
-- `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
-- `PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
-- `POST /project/{projectId}/graph/checklist/send`
-- `PUT /project/{projectId}/graph/checklist/set_assignee/`
-- `PUT /project/{projectId}/graph/checklist/unset_assignee/`
-- `POST /project/{projectId}/graph/custom`
-- `POST /project/{projectId}/graph/custom/direct`
-- `POST /project/{projectId}/graph/custom/parse`
-- `POST /project/{projectId}/graph/file`
-- `POST /project/{projectId}/graph/file_node`
 - `PATCH /project/{projectId}/graph/issues`
 - `POST /project/{projectId}/graph/issues`
 - `POST /project/{projectId}/graph/issues/export_items/`
@@ -127,6 +111,33 @@
 - `GET /project/{projectId}/graph/issues/{issueId}/status_changes`
 - `GET /project/{projectId}/graph/issues_id_list`
 - `GET /project/{projectId}/graph/issues_uuid_list`
+- `POST /project/{projectId}/issues/export/csv/`
+- `GET /project/{projectId}/issues/{issueId}/history/`
+- `GET /project/{projectId}/issues_filter`
+
+</details>
+
+<details><summary>Session &amp; login (3)</summary>
+
+- `GET /oidc/{provider}/callback/`
+- `GET /oidc/{provider}/redirect/`
+- `GET /session`
+
+</details>
+
+<details><summary>Graph (hosts, services, apps) (36)</summary>
+
+- `DELETE /project/{projectId}/graph`
+- `GET /project/{projectId}/graph`
+- `POST /project/{projectId}/graph`
+- `POST /project/{projectId}/graph/api`
+- `GET /project/{projectId}/graph/apps`
+- `GET /project/{projectId}/graph/apps/{appId}/requests`
+- `POST /project/{projectId}/graph/apps/{appId}/uris`
+- `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests`
+- `POST /project/{projectId}/graph/custom`
+- `POST /project/{projectId}/graph/custom/direct`
+- `POST /project/{projectId}/graph/custom/parse`
 - `POST /project/{projectId}/graph/nodes`
 - `POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/`
 - `POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/`
@@ -151,47 +162,50 @@
 - `POST /project/{projectId}/graph/search`
 - `POST /project/{projectId}/graph/search/paginated/`
 - `GET /project/{projectId}/graph/search/quick`
-- `GET /project/{projectId}/graph/snapshots/`
-- `POST /project/{projectId}/graph/snapshots/`
-- `GET /project/{projectId}/graph/snapshots/compare/`
-- `DELETE /project/{projectId}/graph/snapshots/{snapshotId}/`
-- `GET /project/{projectId}/graph/snapshots/{snapshotId}/`
-- `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/`
-- `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/`
 - `DELETE /project/{projectId}/graph/tag/{tagUuid}/`
-- `POST /project/{projectId}/issues/export/csv/`
-- `GET /project/{projectId}/issues_filter`
-- `GET /project/{projectId}/settings/issues/`
-- `PUT /project/{projectId}/settings/issues/`
-- `GET /project/{projectId}/settings/issues/statuses/`
-- `POST /project/{projectId}/settings/issues/statuses/`
-- `DELETE /project/{projectId}/settings/issues/statuses/{statusName}`
-- `PATCH /project/{projectId}/settings/issues/statuses/{statusName}`
-- `DELETE /project/{projectId}/status-mapping/`
-- `GET /project/{projectId}/status-mapping/`
-- `PATCH /project/{projectId}/status-mapping/`
-- `POST /project/{projectId}/status-mapping/`
-- `GET /project/{projectId}/tasks`
-- `GET /project/{projectId}/tasks/{taskId}`
-- `GET /project/{projectId}/tasks/{taskId}/result/`
-- `GET /project/{projectId}/users`
-- `POST /project/{projectId}/users`
-- `GET /project/{projectId}/users/timeline/`
-- `DELETE /project/{projectId}/users/{userId}`
-- `PATCH /project/{projectId}/users/{userId}`
+
+</details>
+
+<details><summary>Users &amp; groups (34)</summary>
+
+- `GET /groups/`
+- `POST /groups/`
+- `GET /groups/editable/`
+- `GET /groups/list/`
+- `DELETE /groups/{groupId}`
+- `GET /groups/{groupId}`
+- `PATCH /groups/{groupId}`
+- `GET /groups/{groupId}/users/`
+- `POST /groups/{groupId}/users/`
+- `DELETE /groups/{groupId}/users/{userId}`
+- `PATCH /groups/{groupId}/users/{userId}`
+- `GET /notifications/`
+- `POST /notifications/{notificationID}/read/`
+- `POST /user/`
+- `GET /user/me/`
+- `GET /user/settings/notifications/`
+- `PATCH /user/settings/notifications/`
+- `GET /user/settings/project/`
+- `PUT /user/settings/project/`
+- `DELETE /user/{userId}/`
+- `GET /user/{userId}/`
+- `PATCH /user/{userId}/`
 - `POST /user/{userId}/add-permission/projects/`
+- `PUT /user/{userId}/admin-status`
+- `PUT /user/{userId}/confirm`
+- `POST /user/{userId}/feed/`
+- `DELETE /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/confirm/`
 - `GET /user/{userId}/projects/`
 - `POST /user/{userId}/remove-permission/projects/`
+- `POST /users/add-permission/projects/`
+- `PATCH /users/block/`
+- `PATCH /users/unblock/`
 
 </details>
 
-<details><summary>session (1)</summary>
-
-- `GET /session`
-
-</details>
-
-<details><summary>issue (30)</summary>
+<details><summary>Issue settings &amp; templates (32)</summary>
 
 - `GET /customization/issues/`
 - `POST /customization/issues/`
@@ -199,12 +213,14 @@
 - `DELETE /customization/issues/{customizationId}/`
 - `GET /customization/issues/{customizationId}/`
 - `PUT /customization/issues/{customizationId}/`
-- `GET /issues_filter/`
-- `GET /issues_filter/{technicalFieldName}/allowed_values/`
-- `POST /issues_list/`
-- `GET /issues_schema/`
-- `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
-- `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+- `GET /info/issues/score_methods`
+- `GET /info/issues/scores`
+- `GET /project/{projectId}/settings/issues/`
+- `PUT /project/{projectId}/settings/issues/`
+- `GET /project/{projectId}/settings/issues/statuses/`
+- `POST /project/{projectId}/settings/issues/statuses/`
+- `DELETE /project/{projectId}/settings/issues/statuses/{statusName}`
+- `PATCH /project/{projectId}/settings/issues/statuses/{statusName}`
 - `POST /settings/issues/statuses/`
 - `DELETE /settings/issues/statuses/{statusName}`
 - `PATCH /settings/issues/statuses/{statusName}`
@@ -226,35 +242,68 @@
 
 </details>
 
-<details><summary>user (18)</summary>
+<details><summary>Files (4)</summary>
 
-- `POST /user/`
-- `GET /user/me/`
-- `GET /user/settings/notifications/`
-- `PATCH /user/settings/notifications/`
-- `GET /user/settings/project/`
-- `PUT /user/settings/project/`
-- `DELETE /user/{userId}/`
-- `GET /user/{userId}/`
-- `PATCH /user/{userId}/`
-- `PUT /user/{userId}/admin-status`
-- `PUT /user/{userId}/confirm`
-- `POST /user/{userId}/feed/`
-- `DELETE /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/confirm/`
-- `POST /users/add-permission/projects/`
-- `PATCH /users/block/`
-- `PATCH /users/unblock/`
+- `GET /files/{fileId}/`
+- `GET /project/{projectId}/attachment/{attachmentId}/`
+- `POST /project/{projectId}/graph/file`
+- `POST /project/{projectId}/graph/file_node`
 
 </details>
 
-<details><summary>server (21)</summary>
+<details><summary>Wiki &amp; description (2)</summary>
+
+- `POST /project/{projectId}/description/list/`
+- `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/`
+
+</details>
+
+<details><summary>Checklists (32)</summary>
+
+- `DELETE /project/{projectId}/checklist/status/{name}/`
+- `PATCH /project/{projectId}/checklist/status/{name}/`
+- `GET /project/{projectId}/checklist/statuses/`
+- `POST /project/{projectId}/checklist/statuses/`
+- `GET /project/{projectId}/checklist/statuses/statistics/`
+- `GET /project/{projectId}/checklists/{checklistId}/history/`
+- `GET /project/{projectId}/graph/checklist`
+- `POST /project/{projectId}/graph/checklist/connections/`
+- `POST /project/{projectId}/graph/checklist/connections/issues/`
+- `GET /project/{projectId}/graph/checklist/dashboard/`
+- `POST /project/{projectId}/graph/checklist/delete_items/`
+- `POST /project/{projectId}/graph/checklist/export_items/`
+- `POST /project/{projectId}/graph/checklist/import_items/`
+- `PATCH /project/{projectId}/graph/checklist/items`
+- `POST /project/{projectId}/graph/checklist/items`
+- `DELETE /project/{projectId}/graph/checklist/items/{itemId}`
+- `PATCH /project/{projectId}/graph/checklist/items/{itemId}`
+- `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}`
+- `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
+- `PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
+- `POST /project/{projectId}/graph/checklist/send`
+- `PUT /project/{projectId}/graph/checklist/set_assignee/`
+- `PUT /project/{projectId}/graph/checklist/unset_assignee/`
+- `DELETE /settings/checklist/status/{name}/`
+- `PATCH /settings/checklist/status/{name}/`
+- `GET /settings/checklist/statuses/`
+- `POST /settings/checklist/statuses/`
+- `GET /templates/checklists`
+- `POST /templates/checklists`
+- `DELETE /templates/checklists/{templateId}`
+- `GET /templates/checklists/{templateId}`
+- `PATCH /templates/checklists/{templateId}`
+
+</details>
+
+<details><summary>Server &amp; administration (26)</summary>
 
 - `POST /cvss`
 - `GET /health/`
-- `GET /info/issues/score_methods`
-- `GET /info/issues/scores`
+- `DELETE /license/`
+- `GET /license/`
+- `POST /license/`
+- `GET /license/counter/`
+- `GET /license/counter/expired/`
 - `GET /ping`
 - `GET /service/hawser_statuses/{hawserID}/`
 - `GET /service/info/`
@@ -271,12 +320,15 @@
 - `GET /service/oidc/{provider}/defaults/`
 - `POST /service/oidc/{provider}/test_connect/`
 - `GET /service/user_roles/`
+- `GET /settings/system/`
+- `PATCH /settings/system/`
 - `GET /transport-protocols/`
 
 </details>
 
-<details><summary>component (17)</summary>
+<details><summary>Components (18)</summary>
 
+- `DELETE /project/{projectId}/components/{projectComponentValueId}/`
 - `GET /settings/components/`
 - `POST /settings/components/`
 - `POST /settings/components/export_items/`
@@ -297,41 +349,7 @@
 
 </details>
 
-<details><summary>checklist (13)</summary>
-
-- `DELETE /project/{projectId}/checklist/status/{name}/`
-- `PATCH /project/{projectId}/checklist/status/{name}/`
-- `GET /project/{projectId}/checklist/statuses/`
-- `POST /project/{projectId}/checklist/statuses/`
-- `DELETE /settings/checklist/status/{name}/`
-- `PATCH /settings/checklist/status/{name}/`
-- `GET /settings/checklist/statuses/`
-- `POST /settings/checklist/statuses/`
-- `GET /templates/checklists`
-- `POST /templates/checklists`
-- `DELETE /templates/checklists/{templateId}`
-- `GET /templates/checklists/{templateId}`
-- `PATCH /templates/checklists/{templateId}`
-
-</details>
-
-<details><summary>groups (11)</summary>
-
-- `GET /groups/`
-- `POST /groups/`
-- `GET /groups/editable/`
-- `GET /groups/list/`
-- `DELETE /groups/{groupId}`
-- `GET /groups/{groupId}`
-- `PATCH /groups/{groupId}`
-- `GET /groups/{groupId}/users/`
-- `POST /groups/{groupId}/users/`
-- `DELETE /groups/{groupId}/users/{userId}`
-- `PATCH /groups/{groupId}/users/{userId}`
-
-</details>
-
-<details><summary>application_connect (9)</summary>
+<details><summary>Integrations (11)</summary>
 
 - `GET /application_connects/`
 - `POST /application_connects/`
@@ -342,11 +360,17 @@
 - `GET /application_connects/{applicationConnectID}/resources/groups/`
 - `GET /application_connects/{applicationConnectID}/resources/statuses/`
 - `GET /application_connects/{applicationConnectID}/resources/users/`
+- `POST /convey/message/`
+- `POST /convey/report/`
 
 </details>
 
-<details><summary>project_template (7)</summary>
+<details><summary>Project templates &amp; schemas (11)</summary>
 
+- `GET /project/schema/accessible/fields/`
+- `GET /project/schema/fields/`
+- `GET /project/schema/user/settings/`
+- `PUT /project/schema/user/settings/`
 - `GET /project/templates/`
 - `POST /project/templates/`
 - `POST /project/templates/import/`
@@ -357,7 +381,19 @@
 
 </details>
 
-<details><summary>filters (5)</summary>
+<details><summary>Snapshots (7)</summary>
+
+- `GET /project/{projectId}/graph/snapshots/`
+- `POST /project/{projectId}/graph/snapshots/`
+- `GET /project/{projectId}/graph/snapshots/compare/`
+- `DELETE /project/{projectId}/graph/snapshots/{snapshotId}/`
+- `GET /project/{projectId}/graph/snapshots/{snapshotId}/`
+- `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/`
+- `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/`
+
+</details>
+
+<details><summary>Saved filters (5)</summary>
 
 - `GET /filters`
 - `POST /filters`
@@ -367,26 +403,7 @@
 
 </details>
 
-<details><summary>license (5)</summary>
-
-- `DELETE /license/`
-- `GET /license/`
-- `POST /license/`
-- `GET /license/counter/`
-- `GET /license/counter/expired/`
-
-</details>
-
-<details><summary>project_schema (4)</summary>
-
-- `GET /project/schema/accessible/fields/`
-- `GET /project/schema/fields/`
-- `GET /project/schema/user/settings/`
-- `PUT /project/schema/user/settings/`
-
-</details>
-
-<details><summary>report (4)</summary>
+<details><summary>Reports (4)</summary>
 
 - `GET /templates/report`
 - `POST /templates/report`
@@ -395,50 +412,11 @@
 
 </details>
 
-<details><summary>history (3)</summary>
 
-- `GET /project/{projectId}/checklists/{checklistId}/history/`
-- `GET /project/{projectId}/issues/{issueId}/history/`
-- `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/`
+## How it is counted
 
-</details>
+- **Operation**: an HTTP method + path template of the Hive OpenAPI spec of that version (`GET /project/{projectId}`). `HEAD` is not counted (it only duplicates a `GET`).
+- **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
+- **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>convey (2)</summary>
-
-- `POST /convey/message/`
-- `POST /convey/report/`
-
-</details>
-
-<details><summary>notification (2)</summary>
-
-- `GET /notifications/`
-- `POST /notifications/{notificationID}/read/`
-
-</details>
-
-<details><summary>oidc (2)</summary>
-
-- `GET /oidc/{provider}/callback/`
-- `GET /oidc/{provider}/redirect/`
-
-</details>
-
-<details><summary>settings (2)</summary>
-
-- `GET /settings/system/`
-- `PATCH /settings/system/`
-
-</details>
-
-<details><summary>ai (1)</summary>
-
-- `POST /ai/help/`
-
-</details>
-
-<details><summary>suggested (1)</summary>
-
-- `GET /project/suggested/hints/`
-
-</details>
+Not counted: `HEAD /project/{projectId}/feed`.
