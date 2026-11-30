@@ -34,8 +34,6 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
-| [`make_api_url_from`](#make_api_url_from) | — | ✅ | ✅ |
-| [`proxies`](#proxies) | — | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
 
 **Errors.** Everything the library raises derives from
@@ -82,6 +80,9 @@ from the constructor (`RestClient(server=..., username=..., password=...)`).
   is `root@ro.ot`).
 - `other`: passed to the HTTP session, e.g. `verify=False`, `cert=...` (async),
   `user_agent="..."`.
+
+HTTP proxies are set in the constructor: `RestClient(proxies={"https": "http://proxy:3128"})`
+(chosen by the URL's scheme). SOCKS proxies are not supported.
 
 Raises:
 
@@ -430,27 +431,7 @@ client.get_project_page_metadata(project_id, node_id) -> dict
 node type: a description page has `name`, `pageText` (Markdown), `children`, `files`;
 an issue node has the issue fields plus `components`, `checkmarks`, `notes`.
 
-## Helpers
-
-### `make_api_url_from`
-
-```python
-RestClient.make_api_url_from(server, port=None) -> str
-```
-
-The API URL `connect` uses: `"http://localhost:8080"` → `"http://localhost:8080/api"`,
-`"https://hive.example.com/"` → `"https://hive.example.com:443/api"`. The URL's port
-wins over `port`; raises `IncorrectServerUrl` without `http://`/`https://` or a host.
-
-### `proxies`
-
-```python
-client.proxies = {"https": "http://proxy.example.com:3128"}
-```
-
-HTTP proxies for all requests (`{"http": ..., "https": ...}`, chosen by the URL's
-scheme), also accepted as `RestClient(proxies=...)`. aiohttp has no SOCKS support:
-SOCKS proxy URLs, which the `requests`-based sync client of 0.3 accepted, don't work.
+## Client properties
 
 ### `state`
 

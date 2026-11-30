@@ -10,10 +10,13 @@ from hivecontract import recorder
 ROOT = Path(__file__).resolve().parent.parent
 DOC = (ROOT / 'docs' / 'methods.md').read_text(encoding='utf-8')
 SECTIONS = set(re.findall(r'^### `([a-z_]+)`$', DOC, re.M))
+# Public for technical reasons, not part of the documented API: connect() builds the
+# API URL, proxies are set in the constructor.
+INTERNAL = {'make_api_url_from', 'proxies'}
 
 
 def test_every_public_method_has_a_section():
-    public = recorder.public_methods(RestClient) | recorder.public_methods(AsyncRestClient)
+    public = (recorder.public_methods(RestClient) | recorder.public_methods(AsyncRestClient)) - INTERNAL
     assert not public - SECTIONS, f'docs/methods.md: add a "### `name`" section for {sorted(public - SECTIONS)}'
     assert not SECTIONS - public, f'docs/methods.md documents methods that no longer exist: {sorted(SECTIONS - public)}'
 
