@@ -266,8 +266,22 @@ class AsyncRestClient:
         merged_project = project | fields | {'data': merged_data}
         merged_project = Project(**merged_project | {'id': project_id}).model_dump()
         merged_project['data'] = json.dumps(merged_project['data'])
-        files = {k: (None, v) for k, v in merged_project.items()}
-        return await self.http_client.put(f'{self.api_url}/project/{project_id}', files=files)
+        return await self.http_client.put(f'{self.api_url}/project/{project_id}',
+                                          data=self._make_form(merged_project))
+
+    @staticmethod
+    def _make_form(fields: dict) -> aiohttp.MultipartWriter:
+        """Build a ``multipart/form-data`` body like ``requests`` does for ``files``.
+
+        Fields with ``None`` values are skipped, as ``requests`` skips them.
+        """
+        form = aiohttp.MultipartWriter('form-data')
+        for name, value in fields.items():
+            if value is None:
+                continue
+            part = form.append(value if isinstance(value, str) else str(value))
+            part.set_content_disposition('form-data', name=name)
+        return form
 
     async def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID], fields: dict) -> dict[str, str]:
         """Update issue data within a project."""
