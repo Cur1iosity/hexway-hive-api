@@ -1,0 +1,153 @@
+{
+  "call": "get_project_templates",
+  "cases": [
+    {
+      "case": "all",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "defaultIssueSchemaID": null,
+                  "defaultReportTemplateName": "",
+                  "description": "",
+                  "id": "00000000-0000-4000-8000-000000000021",
+                  "isDefault": true,
+                  "name": "Default template"
+                },
+                {
+                  "defaultIssueSchemaID": null,
+                  "defaultReportTemplateName": "",
+                  "description": "Template with a project schema for the seed data",
+                  "id": "00000000-0000-4000-8000-000000000022",
+                  "isDefault": false,
+                  "name": "hc-seed Pentest template"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "search",
+      "args": [],
+      "kwargs": {
+        "search": "PROJECT Schema"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/",
+            "query": {
+              "search": [
+                "PROJECT Schema"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "defaultIssueSchemaID": null,
+                  "defaultReportTemplateName": "",
+                  "description": "Template with a project schema for the seed data",
+                  "id": "00000000-0000-4000-8000-000000000022",
+                  "isDefault": false,
+                  "name": "hc-seed Pentest template"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "page-of-1",
+      "args": [],
+      "kwargs": {
+        "limit": 1
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/",
+            "query": {
+              "limit": [
+                "1"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": true,
+              "items": [
+                {
+                  "defaultIssueSchemaID": null,
+                  "defaultReportTemplateName": "",
+                  "description": "",
+                  "id": "00000000-0000-4000-8000-000000000021",
+                  "isDefault": true,
+                  "name": "Default template"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [],
+      "kwargs": {
+        "search": "no such template"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/",
+            "query": {
+              "search": [
+                "no such template"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

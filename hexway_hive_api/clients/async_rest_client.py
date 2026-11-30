@@ -273,6 +273,22 @@ class AsyncRestClient:
         return await self.http_client.post(f'{self.api_url}/project/filter/', params=params,
                                            json=dict(filters or {}))
 
+    async def get_project_templates(self, **params: Any) -> dict[str, Any]:
+        """Return a page of project templates.
+
+        ``params`` go to the query string: ``offset``, ``limit``, ``search`` (in the name
+        and the description).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/templates/', params=_shared.query_params(params))
+
+    async def get_project_template(self, template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return one project template with its ``projectSchema``, ``checklists`` and ``wikiPages``."""
+        return await self.http_client.get(f'{self.api_url}/project/templates/{template_id}/')
+
+    async def get_project_fields(self) -> list[dict[str, Any]]:
+        """Return the custom project fields of all project templates (``name``, ``type``, ...)."""
+        return await self.http_client.get(f'{self.api_url}/project/schema/fields/')
+
     async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
         """Download raw file from project storage."""
 

@@ -45,6 +45,8 @@ NOT_COUNTED: Dict[str, str] = {
     'GET /session': 'duplicate: the same answer as GET /user/me/ (get_me)',
     'GET /groups/list/': 'duplicate: the groups of GET /groups/ (get_groups) as a flat list',
     'GET /groups/editable/': 'duplicate: the groups of GET /groups/ (get_groups) the user may edit',
+    'GET /project/schema/accessible/fields/': 'duplicate: the fields of GET /project/schema/fields/ '
+                                              '(get_project_fields)',
     'GET /project/editable/': 'duplicate: the projects of POST /project/filter/ (get_projects) the user may edit',
     'GET /project/{projectId}/graph': 'deprecated in the spec',
     'POST /project/{projectId}/graph/search': 'deprecated in the spec',

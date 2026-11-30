@@ -244,6 +244,47 @@ class RestClient:
 
     get_projects: __get_projects_spec
 
+    class __get_project_templates_spec(typing_extensions.Protocol):
+        def __call__(self, /, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of project templates.
+
+            ``params`` go to the query string: ``offset``, ``limit``, ``search`` (in the name
+            and the description).
+            """
+            ...
+
+        async def aio(self, /, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of project templates.
+
+            ``params`` go to the query string: ``offset``, ``limit``, ``search`` (in the name
+            and the description).
+            """
+            ...
+
+    get_project_templates: __get_project_templates_spec
+
+    class __get_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one project template with its ``projectSchema``, ``checklists`` and ``wikiPages``."""
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one project template with its ``projectSchema``, ``checklists`` and ``wikiPages``."""
+            ...
+
+    get_project_template: __get_project_template_spec
+
+    class __get_project_fields_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """Return the custom project fields of all project templates (``name``, ``type``, ...)."""
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """Return the custom project fields of all project templates (``name``, ``type``, ...)."""
+            ...
+
+    get_project_fields: __get_project_fields_spec
+
     class __get_file_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
             """Download raw file from project storage."""

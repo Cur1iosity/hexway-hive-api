@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [0.5.0] - Unreleased
+
+### Added
+
+- `get_project_templates(**params)`, `get_project_template(template_id)`: project
+  templates (paginated, `search`) and one template with its project schema;
+  `get_project_fields()`: the custom project fields of all templates.
+
 ## [0.4.0] - 2026-11-30
 
 Both clients now run on one asynchronous implementation: `AsyncRestClient`
@@ -239,6 +247,7 @@ points to check.
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
+[0.5.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
 [0.4.0]: https://pypi.org/project/hexway-hive-api/0.4.0/
 [0.3.1]: https://pypi.org/project/hexway-hive-api/0.3.1/
 [0.3.0]: https://pypi.org/project/hexway-hive-api/0.3.0/

@@ -1,9 +1,9 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.4.0",
-  "total": 276,
-  "covered": 17,
-  "percent": 6.2,
+  "libraryVersion": "0.5.0",
+  "total": 275,
+  "covered": 20,
+  "percent": 7.3,
   "bySection": {
     "Users & groups": {
       "covered": 5,
@@ -12,6 +12,10 @@
     "Projects": {
       "covered": 4,
       "total": 25
+    },
+    "Project templates & schemas": {
+      "covered": 3,
+      "total": 8
     },
     "Issues": {
       "covered": 2,
@@ -53,10 +57,6 @@
       "covered": 0,
       "total": 9
     },
-    "Project templates & schemas": {
-      "covered": 0,
-      "total": 9
-    },
     "Snapshots": {
       "covered": 0,
       "total": 7
@@ -90,6 +90,27 @@
       "section": "Projects",
       "calls": [
         "get_projects"
+      ]
+    },
+    {
+      "operation": "GET /project/schema/fields/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "get_project_fields"
+      ]
+    },
+    {
+      "operation": "GET /project/templates/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "get_project_templates"
+      ]
+    },
+    {
+      "operation": "GET /project/templates/{projectTemplateID}/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "get_project_template"
       ]
     },
     {
@@ -244,6 +265,13 @@
       "GET /project/{projectId}/users/timeline/",
       "DELETE /project/{projectId}/users/{userId}",
       "PATCH /project/{projectId}/users/{userId}"
+    ],
+    "Project templates & schemas": [
+      "POST /project/templates/",
+      "POST /project/templates/import/",
+      "DELETE /project/templates/{projectTemplateID}/",
+      "PATCH /project/templates/{projectTemplateID}/",
+      "GET /project/templates/{projectTemplateID}/export/"
     ],
     "Issues": [
       "GET /issues/export/csv/meta/",
@@ -450,17 +478,6 @@
       "GET /application_connects/{applicationConnectID}/resources/statuses/",
       "GET /application_connects/{applicationConnectID}/resources/users/"
     ],
-    "Project templates & schemas": [
-      "GET /project/schema/accessible/fields/",
-      "GET /project/schema/fields/",
-      "GET /project/templates/",
-      "POST /project/templates/",
-      "POST /project/templates/import/",
-      "DELETE /project/templates/{projectTemplateID}/",
-      "GET /project/templates/{projectTemplateID}/",
-      "PATCH /project/templates/{projectTemplateID}/",
-      "GET /project/templates/{projectTemplateID}/export/"
-    ],
     "Snapshots": [
       "GET /project/{projectId}/graph/snapshots/",
       "POST /project/{projectId}/graph/snapshots/",
@@ -496,6 +513,7 @@
     "POST /project/data/{fieldName}/filter/": "web UI helper: values for input autocomplete",
     "GET /project/editable/": "duplicate: the projects of POST /project/filter/ (get_projects) the user may edit",
     "POST /project/inner_field/{fieldName}/filter/": "web UI helper: values for input autocomplete",
+    "GET /project/schema/accessible/fields/": "duplicate: the fields of GET /project/schema/fields/ (get_project_fields)",
     "GET /project/schema/user/settings/": "web UI helper: the user's field order in the UI",
     "PUT /project/schema/user/settings/": "web UI helper: the user's field order in the UI",
     "GET /project/suggested/hints/": "web UI helper: values for input autocomplete",

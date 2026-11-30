@@ -7,6 +7,7 @@
       "red": "00000000-0000-4000-8000-000000000002",
       "blue": "00000000-0000-4000-8000-000000000004"
     },
+    "template": "00000000-0000-4000-8000-000000000022",
     "users": {
       "analyst": "00000000-0000-4000-8000-000000000020"
     },
@@ -72,6 +73,19 @@
     ],
     "get_me": [
       "root"
+    ],
+    "get_project_templates": [
+      "all",
+      "search",
+      "page-of-1",
+      "no-match"
+    ],
+    "get_project_template": [
+      "with-schema",
+      "not-found"
+    ],
+    "get_project_fields": [
+      "seed-template"
     ],
     "get_groups": [
       "tree"

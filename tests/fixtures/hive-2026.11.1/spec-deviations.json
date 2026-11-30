@@ -13,6 +13,40 @@
       "expected": "array"
     }
   ],
+  "GET /project/templates/ 200": [
+    {
+      "at": "items/*/defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    }
+  ],
+  "GET /project/templates/{projectTemplateID}/ 200": [
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    },
+    {
+      "at": "projectSchema/created",
+      "rule": "format",
+      "expected": "date-time"
+    },
+    {
+      "at": "projectSchema/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "GET /project/{projectId} 200": [
     {
       "at": "connectionName",

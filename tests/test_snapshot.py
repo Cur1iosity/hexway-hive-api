@@ -164,10 +164,35 @@ def test_no_match_is_an_empty_answer():
     ('get_project', 'A Project with the specified ID was not found.'),
     ('get_user', 'A User with the specified ID was not found.'),
     ('get_group', 'No project group with such id found'),
+    ('get_project_template', "ProjectTemplate with '{id}' was not found."),
 ])
 def test_unknown_id_is_404(call, detail):
-    answer = _cases(call)['not-found']['exchanges'][-1]['response']
-    assert answer['status'] == 404 and answer['json']['detail'] == detail
+    case = _cases(call)['not-found']
+    answer = case['exchanges'][-1]['response']
+    assert answer['status'] == 404 and answer['json']['detail'] == detail.format(id=case['args'][0])
+
+
+def test_project_templates_on_real_hive():
+    page = _answer('get_project_templates', 'all')
+    assert {t['name']: t['isDefault'] for t in page['items']} == {'Default template': True,
+                                                                 'hc-seed Pentest template': False}
+    assert [t['name'] for t in _answer('get_project_templates', 'search')['items']] == ['hc-seed Pentest template']
+    assert _answer('get_project_templates', 'page-of-1')['hasNext'] is True
+    assert _answer('get_project_templates', 'no-match')['items'] == []
+    template = _answer('get_project_template', 'with-schema')
+    assert template['id'] == SEED['template']
+    assert {k: v for k, v in template.items() if k in page['items'][0]} in page['items']  # list item = detail subset
+    schema = template['projectSchema']
+    assert schema['fieldsOrder'] == ['customer', 'budget', 'inScope', 'kickoff', 'environment', 'notes']
+    project_schema = _answer('get_project', 'with-schema-and-data')['projectSchema']
+    assert project_schema['id'] == schema['id']  # created from the template, which was not edited since
+
+
+def test_project_fields_are_the_template_fields():
+    fields = {f['name']: f for f in _answer('get_project_fields', 'seed-template')}
+    schema = _answer('get_project_template', 'with-schema')['projectSchema']
+    assert set(fields) == {f['name'] for f in schema['additionalFieldsSettings']}
+    assert fields['environment']['allowedValues'] == [{'value': 'production'}, {'value': 'staging'}]
 
 
 def test_user_filters_on_real_hive():
