@@ -1,32 +1,36 @@
 """Asynchronous HTTP client built on top of :mod:`aiohttp`.
 
-Attributes:
-    session (aiohttp.ClientSession): Session used for all outgoing requests.
-    ssl (ssl.SSLContext | None): Default SSL context for requests.
+The client owns at most one :class:`aiohttp.ClientSession`. It is not created in
+the constructor (that may run outside any event loop) but by :meth:`open`, on the
+event loop that then sends the requests; :meth:`close` closes it. Requests while
+no session is open raise :class:`~hexway_hive_api.rest.exceptions.ClientNotConnected`.
 """
 
-from http import HTTPStatus
-from typing import Union, MutableMapping, Any, Optional
-
-from typing import Self
-from hexway_hive_api._meta import USER_AGENT
-import ssl
+import inspect
 import logging
+import ssl
+from http import HTTPStatus
+from typing import Any, MutableMapping, Optional, Self, Union
 
 import aiohttp
 
+from hexway_hive_api._meta import USER_AGENT
+from hexway_hive_api.rest.exceptions import ClientNotConnected
 from hexway_hive_api.rest.http_client.exceptions import *
 
 
 logger = logging.getLogger("AsyncHTTPClient")
 SUCCESSFUL_STATUS_CODES = [status for status in HTTPStatus if 200 <= status < 300]
 
+# Keyword arguments aiohttp.ClientSession accepts; other ``update_params`` keys are ignored.
+_SESSION_KWARGS = frozenset(inspect.signature(aiohttp.ClientSession.__init__).parameters) - {'self', 'loop'}
+
 
 class AsyncHTTPClient:
     """Asynchronous implementation of the HTTP client."""
     def __init__(self, *, ssl: Optional[ssl.SSLContext] = None, verify_ssl: bool = True,
                  user_agent: Optional[str] = None) -> None:
-        """Create ``aiohttp`` session used for all requests.
+        """Store the configuration; the ``aiohttp`` session is created later by :meth:`open`.
 
         Parameters
         ----------
@@ -39,19 +43,45 @@ class AsyncHTTPClient:
         """
 
         self.user_agent: str = user_agent or USER_AGENT
-        self.session: aiohttp.ClientSession = aiohttp.ClientSession(
-            skip_auto_headers={"Accept-Encoding", "User-Agent"},
-            headers={"User-Agent": self.user_agent},
-        )
+        self.session: Optional[aiohttp.ClientSession] = None
+        self._session_kwargs: dict[str, Any] = {}
         self._proxies: MutableMapping[str, str] = {}
         self.ssl = ssl
         self.verify_ssl = verify_ssl
+
+    @property
+    def is_open(self) -> bool:
+        """Whether a session is open."""
+        return self.session is not None and not self.session.closed
+
+    async def open(self) -> aiohttp.ClientSession:
+        """Create the session on the running event loop, unless one is open already."""
+        if not self.is_open:
+            kwargs = dict(self._session_kwargs)
+            # The default jar drops cookies of servers addressed by IP (https://10.0.0.1),
+            # so the session cookie would never come back. The jar belongs to this client only.
+            kwargs.setdefault('cookie_jar', aiohttp.CookieJar(unsafe=True))
+            self.session = aiohttp.ClientSession(
+                **kwargs,
+                skip_auto_headers={"Accept-Encoding", "User-Agent"},
+                headers={"User-Agent": self.user_agent},
+            )
+        return self.session
+
+    async def close(self) -> bool:
+        """Close the session (if any). Safe to call more than once."""
+        session, self.session = self.session, None
+        if session is not None and not session.closed:
+            await session.close()
+        return True
 
     async def _send(self, method: str, url: str, **kwargs) -> Union[dict, bytes, list]:
         """Internal helper performing HTTP request and parsing the response.
 
         The default SSL context is appended to ``kwargs`` if not specified.
         """
+        if not self.is_open:
+            raise ClientNotConnected()
 
         proxy = self._proxies.get('https' if url.startswith('https') else 'http')
         if proxy:
@@ -64,18 +94,7 @@ class AsyncHTTPClient:
         kwargs["headers"] = headers
 
         verify = kwargs.pop("verify", kwargs.pop("verify_ssl", self.verify_ssl))
-
-        if not verify:
-            base_context = kwargs.get("ssl") or self.ssl
-            if base_context is not None:
-                context = ssl.SSLContext(base_context.protocol)
-            else:
-                context = ssl.create_default_context()
-            context.check_hostname = False
-            context.verify_mode = ssl.CERT_NONE
-            kwargs.setdefault("ssl", context)
-        else:
-            kwargs.setdefault("ssl", self.ssl)
+        kwargs.setdefault("ssl", self.ssl_context(kwargs.get("ssl"), verify))
         try:
             async with self.session.request(method, url, **kwargs) as response:
                 if response.status not in SUCCESSFUL_STATUS_CODES:
@@ -101,23 +120,24 @@ class AsyncHTTPClient:
             else:
                 raise ClientConnectionError(e)
 
-    def _update_params(self, **kwargs) -> Self:
-        """Update ``aiohttp`` session parameters in-place."""
-
-        [setattr(self.session, key, value) for key, value in kwargs.items()
-         if value is not None and hasattr(self.session, key)]
-        return self
+    def ssl_context(self, context: Optional[ssl.SSLContext] = None,
+                    verify: Optional[bool] = None) -> Optional[ssl.SSLContext]:
+        """The SSL context for a request: ``context`` or the default one, without verification if ``verify`` is false."""
+        context = context or self.ssl
+        if verify is None:
+            verify = self.verify_ssl
+        if verify:
+            return context
+        unverified = ssl.SSLContext(context.protocol) if context is not None else ssl.create_default_context()
+        unverified.check_hostname = False
+        unverified.verify_mode = ssl.CERT_NONE
+        return unverified
 
     async def clear_session(self) -> bool:
         """Remove all custom headers from the session (the User-Agent is kept)."""
-
-        self.session.headers.clear()
-        self.session.headers["User-Agent"] = self.user_agent
-        return True
-
-    async def close(self) -> bool:
-        """Close underlying ``aiohttp`` session."""
-        await self.session.close()
+        if self.session is not None:
+            self.session.headers.clear()
+            self.session.headers["User-Agent"] = self.user_agent
         return True
 
     async def get(self, *args, **kwargs) -> Union[dict, list, bytes]:
@@ -145,20 +165,33 @@ class AsyncHTTPClient:
 
         return await self._send("DELETE", *args, **kwargs)
 
-
     def update_params(self, **kwargs) -> Self:
-        """Update session parameters; store ``ssl`` for later use; ``user_agent`` replaces the User-Agent."""
+        """Update the configuration.
+
+        ``user_agent`` replaces the User-Agent, ``ssl`` the default SSL context,
+        ``verify``/``verify_ssl`` turn certificate verification on or off. Other
+        keys accepted by :class:`aiohttp.ClientSession` are used when the session
+        is created (by the next :meth:`open`); ``None`` values and unknown keys
+        are ignored.
+        """
         user_agent = kwargs.pop("user_agent", None)
         if user_agent:
             self.user_agent = user_agent
-            self.session.headers["User-Agent"] = user_agent
+            if self.session is not None:
+                self.session.headers["User-Agent"] = user_agent
         if "ssl" in kwargs:
-            self.ssl = kwargs["ssl"]
+            self.ssl = kwargs.pop("ssl")
         if "verify" in kwargs or "verify_ssl" in kwargs:
             self.verify_ssl = bool(kwargs.get("verify", kwargs.get("verify_ssl")))
             kwargs.pop("verify", None)
             kwargs.pop("verify_ssl", None)
-        self._update_params(**kwargs)
+        for key, value in kwargs.items():
+            if value is None:
+                continue
+            if key in _SESSION_KWARGS and key not in ('headers', 'skip_auto_headers'):
+                self._session_kwargs[key] = value
+            else:
+                logger.debug('ignoring unknown HTTP client parameter %r', key)
         return self
 
     @property
@@ -177,6 +210,6 @@ class AsyncHTTPClient:
 
     @property
     def params(self) -> MutableMapping[str, Any]:
-        """Return current ``aiohttp`` session parameters."""
+        """Parameters the session is (or will be) created with."""
 
-        return self.session.__dict__
+        return dict(self._session_kwargs)

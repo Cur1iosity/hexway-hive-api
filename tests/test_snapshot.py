@@ -52,7 +52,6 @@ def _run_sync(call, case, script):
 
 async def _run_async(call, case, script):
     client = AsyncRestClient()
-    await client.http_client.session.close()
     client.http_client.session = AsyncReplaySession(script)
     if call == 'connect':
         return await client.connect(server='https://hive.invalid', username='root@ro.ot', password='replay')

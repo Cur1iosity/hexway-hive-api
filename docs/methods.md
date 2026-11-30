@@ -62,6 +62,13 @@ from the constructor (`RestClient(server=..., username=..., password=...)`).
 Raises `ServerNotFound` without a server, `RestConnectionError` when Hive sets no
 session cookie (wrong credentials) or (async) the connection fails.
 
+The async client opens its own `aiohttp` session here, on the running event loop
+(the constructor opens nothing). A failed login closes it again. Calling `connect`
+while connected drops the old local session and logs in on a new one. Requests
+before `connect` or after `disconnect` raise `ClientNotConnected`. `connect`,
+`disconnect` and requests of one client must not run concurrently with each other;
+independent requests (e.g. `asyncio.gather` of reads) share the session.
+
 ### `disconnect`
 
 ```python
@@ -69,7 +76,8 @@ client.disconnect() -> bool
 ```
 
 `DELETE /session`, then clears the session headers (the User-Agent stays). Returns
-`True`. The async client also closes its `aiohttp` session; `connect` opens a new one.
+`True`. The async client also closes its `aiohttp` session, even if the logout
+fails; `connect` opens a new one. Calling it again, or before `connect`, sends nothing.
 
 > Hive ends **every** session of the user on logout, not only this one: other
 > clients, scripts and browser tabs logged in as the same user get 401 afterwards.

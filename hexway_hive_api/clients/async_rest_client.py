@@ -82,7 +82,14 @@ class AsyncRestClient:
                       ) -> None:
         """Authenticate asynchronously with the Hive server.
 
-        ``cert`` may be supplied in ``other`` for client TLS configuration.
+        Opens the client's own ``aiohttp`` session on the running event loop. A
+        client that is connected already drops its local session first and logs
+        in again on a new one. If the login fails, the session is closed again
+        and the client is not connected. ``cert`` may be supplied in ``other``
+        for client TLS configuration.
+
+        Connecting, disconnecting and requests of one client must not overlap:
+        lifecycle calls are not meant to run concurrently.
         """
 
         if not any([server, self.server]) and not any([api_url, self.api_url]):
@@ -99,14 +106,6 @@ class AsyncRestClient:
             context = self._make_ssl_context(cert)
             self.http_client.update_params(ssl=context)
 
-        if self.http_client.session.closed:
-            proxies = self.http_client.proxies
-            ssl_context = self.http_client.ssl
-            user_agent = self.http_client.user_agent
-            await self.http_client.close()
-            self.http_client = AsyncHTTPClient(ssl=ssl_context, user_agent=user_agent)
-            self.http_client.proxies = proxies
-
         self.server = server or self.server
         self.api_url = api_url or self.api_url or self.make_api_url_from(self.server)
 
@@ -116,47 +115,46 @@ class AsyncRestClient:
         if '@' not in username:
             username = f'{username}@ro.ot'
 
+        if self.state is ClientState.CONNECTED:
+            await self.http_client.close()  # reconnect: never log in over a live session
+        self.state = ClientState.NOT_CONNECTED
+        session = await self.http_client.open()
         try:
-            ssl_context = self.http_client.ssl
-            if verify is False:
-                if ssl_context is not None:
-                    ssl_context = ssl.SSLContext(ssl_context.protocol)
-                else:
-                    ssl_context = ssl.create_default_context()
-                ssl_context.check_hostname = False
-                ssl_context.verify_mode = ssl.CERT_NONE
-            response = await self.http_client.session.post(
+            response = await session.post(
                 f"{self.api_url}/session",
                 json={
                     'userLogin': username,
                     'userPassword': password,
                 },
-                ssl=ssl_context,
+                ssl=self.http_client.ssl_context(verify=verify),
             )
+            cookie = response.cookies.get('BSESSIONID').value if response.cookies else None
+            if not cookie:
+                raise exceptions.RestConnectionError(
+                    'Could not get authentication cookie. Something wrong with credentials or server.')
         except aiohttp.ClientError as e:
             await self.http_client.close()
             raise exceptions.RestConnectionError(f'Failed to connect: {e}') from e
-
-        cookie = response.cookies.get('BSESSIONID').value if response.cookies else None
-        if not cookie:
-            raise exceptions.RestConnectionError('Could not get authentication cookie. Something wrong with credentials or server.')
+        except BaseException:
+            await self.http_client.close()
+            raise
         self.state = ClientState.CONNECTED
 
     async def disconnect(self) -> bool:
-        """Close connection and clean up client session."""
+        """Log out (``DELETE /session``) and close the client's session.
+
+        The local session is closed even if the logout fails. Calling it again,
+        or before ``connect``, is safe and sends nothing.
+        """
         try:
-            await self.http_client.session.delete(f"{self.api_url}/session")
+            if self.http_client.is_open:
+                await self.http_client.session.delete(f"{self.api_url}/session")
         except aiohttp.ClientError:
             # connection may already be closed by the server
             pass
         finally:
             self.state = ClientState.DISCONNECTED
-            await self.http_client.clear_session()
-            proxies = self.http_client.proxies
-            ssl_context = self.http_client.ssl
             await self.http_client.close()
-            self.http_client.proxies = proxies
-            self.http_client.ssl = ssl_context
         return True
 
     @asynccontextmanager

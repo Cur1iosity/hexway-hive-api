@@ -2,8 +2,9 @@
 
 import asyncio
 
-import aiohttp
 import pytest
+
+from fake_hive import running
 
 import hexway_hive_api
 from hexway_hive_api import AsyncRestClient, RestClient
@@ -42,31 +43,26 @@ def test_sync_client_custom_user_agent(reset_sync_session):
 
 def test_async_client_sends_the_user_agent():
     async def run():
-        client = AsyncRestClient()
-        try:
+        async with running() as (hive, url):
+            client = AsyncRestClient()
+            await client.http_client.open()
             assert client.http_client.session.headers['User-Agent'] == USER_AGENT
             await client.http_client.clear_session()
             assert client.http_client.session.headers['User-Agent'] == USER_AGENT
-        finally:
             await client.http_client.close()
+            async with client.connection(server=url, username='user', password='pw'):
+                await client.get_project('p')
+            assert {r['user_agent'] for r in hive.requests} == {USER_AGENT}
     asyncio.run(run())
 
 
-def test_async_client_keeps_a_custom_user_agent_after_reconnect(monkeypatch):
-    async def refuse(self, *args, **kwargs):  # no network: fail right where the login would go out
-        raise aiohttp.ClientError('offline test')
-
-    monkeypatch.setattr(aiohttp.ClientSession, 'post', refuse)
-
+def test_async_client_keeps_a_custom_user_agent_after_reconnect():
     async def run():
-        client = AsyncRestClient(user_agent='my-tool/1.0')
-        try:
-            assert client.http_client.session.headers['User-Agent'] == 'my-tool/1.0'
-            await client.http_client.close()  # connect() rebuilds a closed HTTP client
-            with pytest.raises(exceptions.RestConnectionError):
-                await client.connect(server='https://hive.invalid', username='u', password='p')
+        async with running() as (hive, url):
+            client = AsyncRestClient(user_agent='my-tool/1.0')
+            for _ in range(2):  # every connect() opens a new session with the same User-Agent
+                async with client.connection(server=url, username='user', password='pw'):
+                    await client.get_project('p')
             assert client.http_client.user_agent == 'my-tool/1.0'
-            assert client.http_client.session.headers['User-Agent'] == 'my-tool/1.0'
-        finally:
-            await client.http_client.close()
+            assert [r['user_agent'] for r in hive.requests] == ['my-tool/1.0'] * 6
     asyncio.run(run())

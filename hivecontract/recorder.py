@@ -276,8 +276,7 @@ def record_sync() -> List[RecordedRequest]:
 async def _record_async() -> List[RecordedRequest]:
     recorder = _Recorder('async')
     client = AsyncRestClient(server=SERVER, username=USERNAME, password=PASSWORD)
-    await client.http_client.session.close()  # drop the real aiohttp session
-    client.http_client.session = _AsyncSession(recorder)
+    client.http_client.session = _AsyncSession(recorder)  # connect() keeps an open session
     recorder.call = 'connect'
     await client.connect()
     for name in _scenario_names(AsyncRestClient):
