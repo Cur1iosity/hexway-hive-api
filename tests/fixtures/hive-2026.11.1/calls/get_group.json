@@ -1,0 +1,75 @@
+{
+  "call": "get_group",
+  "cases": [
+    {
+      "case": "with-member",
+      "args": [
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/groups/00000000-0000-4000-8000-000000000002"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [],
+              "createDate": "2026-01-01T00:00:00.000000Z",
+              "description": null,
+              "fullSlug": "/default/hc-seed-red-team",
+              "id": "00000000-0000-4000-8000-000000000002",
+              "lastUpdated": "2026-01-01T00:00:00.000000Z",
+              "name": "hc-seed Red Team",
+              "parentId": "00000000-0000-4000-8000-000000000021",
+              "permissionType": "OWNER",
+              "slug": "hc-seed-red-team",
+              "users": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                },
+                {
+                  "permissionType": "READONLY",
+                  "userEmail": "hc-seed.analyst@example.invalid",
+                  "userId": "00000000-0000-4000-8000-000000000020",
+                  "userName": "hc-seed Analyst"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/groups/00000000-0000-4000-8000-000000000009"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No project group with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

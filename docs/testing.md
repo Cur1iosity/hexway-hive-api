@@ -42,6 +42,7 @@ library already calls in its public source code.
 | Layer | Where | Needs | Status |
 |---|---|---|---|
 | **unit**: models, URL building, TLS/proxy handling | `tests/test_*.py` | nothing | ✅ |
+| **transport/lifecycle**: real aiohttp sessions, both interfaces (sync through the real synchronicity bridge), login outcomes, errors, cleanup | `tests/test_rest_client.py`, `test_async_*.py`, `test_errors.py` against `tests/fake_hive.py` (in-process aiohttp server on 127.0.0.1, not a model of Hive) | nothing | ✅ |
 | **contract**: every request the library sends fits the Hive OpenAPI contract | `tests/test_contract.py` | `contracts/` (committed) | ✅ |
 | **snapshot**: real Hive answers, recorded from a local Hive, replayed to both clients | `tests/test_snapshot.py` | `tests/fixtures/` (committed) | ✅ |
 | **coverage report** is up to date with what the library calls | `tests/test_coverage_report.py` | `api_coverage_info/` (committed) | ✅ |
@@ -49,7 +50,7 @@ library already calls in its public source code.
 | **live**: the same scenarios against a real Hive started from the installer | local only | a running Hive | recorded by `snapshot`; manual checks |
 
 `pytest` runs everything above "fake" on every push and pull request, on Python
-3.9–3.15, without a server. Talking to a real Hive (seeding, recording) never runs in CI.
+3.11–3.15, without a server. Talking to a real Hive (seeding, recording) never runs in CI.
 
 There are two cycles:
 
@@ -152,17 +153,16 @@ on a machine that has it.
 
 `hivecontract/recorder.py` calls every public method of `RestClient` and
 `AsyncRestClient` once, in a full session: `connect()`, each method from
-`SCENARIOS`, then `disconnect()`. The transport session inside the HTTP client
-(`requests.Session` / `aiohttp.ClientSession`) is swapped for an in-memory fake
-that:
+`SCENARIOS`, then `disconnect()`. `RestClient` is driven through its real blocking
+facade (synchronicity); both clients end in the same `AsyncHTTPClient`, whose
+`aiohttp.ClientSession` is swapped for an in-memory fake that:
 
 - records method, URL path (relative to `/api`), query parameters, JSON body or
   multipart form fields;
 - answers `200` with a minimal body: a project for `GET /project/{id}`
   (because `update_project` reads the project before writing it), `{}` otherwise;
 - returns a `BSESSIONID` cookie on login, like Hive;
-- **rejects keyword arguments the real `requests` / `aiohttp` request method
-  does not accept.** A call that would raise `TypeError` before reaching Hive
+- **rejects keyword arguments the real `aiohttp` request method does not accept.** A call that would raise `TypeError` before reaching Hive
   fails here too. This is how the `files=` bug in `AsyncRestClient.update_project`
   was found: `aiohttp` has no `files` parameter.
 
@@ -176,11 +176,11 @@ integer for graph nodes.
 |---|---|
 | `test_every_public_method_has_a_scenario` | every public client method is in `SCENARIOS`, so a new method can't skip the contract check; and `SCENARIOS` has no leftovers |
 | `test_every_call_sends_a_request` | each scenario really reaches the transport |
-| `test_transport_accepts_the_arguments` | per request: `requests`/`aiohttp` accept every keyword argument |
+| `test_transport_accepts_the_arguments` | per request: `aiohttp` accepts every keyword argument |
 | `test_request_fits_the_contract` | per request: the operation exists in the contract, path and query parameters are declared and valid, the JSON body or form fields match the request body schema, required bodies and query parameters are present |
 | `test_contract_has_no_unused_operations` | the contract holds nothing the library no longer calls |
 | `test_meta_matches_the_contract` | `meta.json` and `contract.yaml` were generated together and the directory name matches the version |
-| `test_sync_and_async_clients_send_the_same_requests` | both clients send identical requests for the same method (they are meant to mirror each other) |
+| `test_sync_and_async_clients_send_the_same_requests` | both interfaces send identical requests for the same method (one implementation; this catches a facade that alters arguments) |
 
 Schemas are validated with `openapi-schema-validator` (OpenAPI 3.0 rules such as
 `nullable`, `readOnly`, formats like `date-time`). Path and query values arrive as
@@ -220,8 +220,8 @@ call. CI replays it, so the library is tested against real answers without a ser
    fixtures can be published.
 2. **Record** - every public client method runs once or more (`CASES` in
    `hivecontract/snapshot.py`: pagination, archived project, project without schema,
-   updates...) through the library's sync client, with the `requests` session tapped.
-   Async-only methods are recorded with the same request the async client sends.
+   updates...) through `AsyncRestClient` (the implementation behind both clients),
+   with `AsyncHTTPClient.exchange` tapped to record each request and answer.
 3. **Normalize** - `hivecontract/normalize.py` replaces what changes between runs:
    UUIDs -> `00000000-0000-4000-8000-<n>`, integer graph ids -> 1001, 1002..., timestamps ->
    `2026-01-01T00:00:00` (precision and zone kept), secrets -> `<redacted>`. Seed-set
@@ -240,7 +240,7 @@ call. CI replays it, so the library is tested against real answers without a ser
 
 | Test | Checks |
 |---|---|
-| `test_replay[<client>-<method>-<case>]` | `hivecontract/replay.py` stands in for the `requests`/`aiohttp` session: the client must send exactly the recorded requests (`<redacted>` matches anything, JSON inside form fields is compared parsed) and return the recorded answer. Both clients, every case |
+| `test_replay[<client>-<method>-<case>]` | `hivecontract/replay.py` stands in for the `aiohttp` session (sync client through its real facade): the client must send exactly the recorded requests (`<redacted>` matches anything, JSON inside form fields is compared parsed) and return the recorded answer. Both clients, every case |
 | models, pagination, files | real answers parse into `Project` and `Issue`, pages have `hasNext`, `get_file` returns bytes, typed project `data` survives `update_project` |
 | `test_spec_deviations_are_up_to_date` | `spec-deviations.json` matches the fixtures and the contract |
 | `test_every_client_call_has_fixtures` | no client method without recorded answers |
@@ -288,7 +288,12 @@ python -m hivecontract.chart api_coverage_info/history.json out.svg   # render t
 How it is counted:
 
 - **Operation** = HTTP method + path template of the Hive OpenAPI spec (`GET /project/{projectId}`).
-  `HEAD` is not counted: it only duplicates a `GET` (listed as "not counted").
+  Not counted (listed with the reason as "not counted"): `HEAD`, which only duplicates a `GET`,
+  and the operations in `NOT_COUNTED` of `hivecontract/sections.py`: helpers of Hive's own web
+  UI (input autocomplete, the user's field order, the AI text assistant), duplicates of a wrapped
+  operation (listed with the alternative in `docs/methods.md`), browser-only and internal endpoints,
+  deprecated ones. Add an operation there only when no library user would call it; `coverage`
+  fails if the library calls one, and `tests/test_coverage_report.py` if one leaves the spec.
 - **Covered** = the library sends a request matching the operation. The current version is
   measured with `hivecontract.recorder` (the requests the contract tests check).
 - **Sections** come from the URL path, by the ordered rules in `hivecontract/sections.py`
@@ -317,6 +322,21 @@ pytest -m contract        # only the contract tests
 ```
 
 CI runs the same suite on every pull request and on pushes to `main`/`dev`.
+
+### Adding or changing a client method
+
+Write it once, as an `async def` in `AsyncRestClient`. `RestClient` gets the
+blocking version by itself (synchronicity), but type checkers read the generated
+stub `hexway_hive_api/clients/rest_client.pyi`, so regenerate it **with Python 3.11**
+(the generated text depends on the Python version) and commit it:
+
+```bash
+python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client
+python -m mypy --follow-imports=silent tests/typing/consumer.py   # what users' type checkers see
+```
+
+`tests/test_stubs.py` fails while the stub is out of date. Then follow
+[The library starts or stops using an endpoint](#the-library-starts-or-stops-using-an-endpoint).
 
 ### A new Hive installer arrived
 
@@ -377,13 +397,13 @@ installer first.
 | Failure | Meaning | What to do |
 |---|---|---|
 | `add [...] to hivecontract/recorder.py SCENARIOS` | a new public client method | add a scenario |
-| `<client> transport does not accept: <kw>` | the client passes an argument `requests`/`aiohttp` doesn't have; it would crash on a real call | fix the client |
+| `<client> transport does not accept: <kw>` | the client passes an argument `aiohttp` doesn't have; it would crash on a real call | fix the client |
 | `<METHOD> <path> is not in .../contract.yaml` | the library calls an operation that isn't in the contract | if Hive has it: `python -m hivecontract trim`; if not: the library is wrong |
 | `query parameter 'x' is not declared` | Hive doesn't know this parameter and ignores it (or rejects it) | fix the client |
 | `json …` / `form …` / `path …` errors | the body or a parameter doesn't match Hive's schema (missing required field, wrong type or format) | fix the client, or the scenario data if the test data is unrealistic |
 | `not called by the library any more` | the contract has operations nothing calls | `python -m hivecontract trim` |
 | `meta.json is out of date` | the contract was edited by hand or only one file was committed | regenerate |
-| `sync and async clients send different requests` | the clients drifted apart | make them send the same request |
+| `sync and async clients send different requests` | the blocking facade changed an argument on the way | check `clients/rest_client.py` and the synchronicity version |
 
 ## Known spec quirks
 
@@ -435,6 +455,8 @@ python -m hivecontract snapshot [--check] --server URL    # seed + record + writ
 pytest                                        # all tests
 pytest -m contract                            # contract tests only
 pytest -m snapshot                            # replay of recorded answers only
+python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client   # regenerate RestClient's .pyi (Python 3.11)
+python -m mypy --follow-imports=silent tests/typing/consumer.py         # type-check the public API
 HIVE_CONTRACT=contracts/hive-<v> pytest -m contract
 HIVE_FIXTURES=tests/fixtures/hive-<v> pytest -m snapshot
 ```

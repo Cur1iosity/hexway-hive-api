@@ -2,7 +2,9 @@
 
 Only for a local Hive (localhost / 127.0.0.1 / ::1): seeding writes data, and
 ``unseed`` deletes everything whose name starts with the seed prefix.
-Requests go through the library's own client, so seeding also exercises it.
+Requests go through the library's own client (``AsyncRestClient`` and its HTTP
+client), so seeding also exercises it. The functions are coroutines; the CLI runs
+them with ``asyncio.run``.
 """
 
 from __future__ import annotations
@@ -12,8 +14,10 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
 
-from hexway_hive_api import RestClient
-from hexway_hive_api.rest.http_client.exceptions import ClientError
+import aiohttp
+
+from hexway_hive_api import AsyncRestClient
+from hexway_hive_api.rest.exceptions import ClientError
 from hivecontract import seed_data as D
 
 LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1'}
@@ -33,10 +37,10 @@ def require_local(server: str) -> None:
                             f'({", ".join(sorted(LOCAL_HOSTS))})')
 
 
-def connect(server: str, login: str, password: str) -> RestClient:
+async def connect(server: str, login: str, password: str) -> AsyncRestClient:
     require_local(server)
-    client = RestClient()
-    client.connect(server=server, username=login, password=password)
+    client = AsyncRestClient()
+    await client.connect(server=server, username=login, password=password)
     return client
 
 
@@ -45,6 +49,7 @@ class Seeded:
     """Real ids of the created objects, by the handles used in seed_data."""
 
     groups: Dict[str, str] = field(default_factory=dict)
+    users: Dict[str, str] = field(default_factory=dict)
     template: Optional[str] = None
     projects: Dict[str, str] = field(default_factory=dict)
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
@@ -52,20 +57,24 @@ class Seeded:
     nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
 
 
-def _api(client: RestClient, path: str) -> str:
+def _api(client: AsyncRestClient, path: str) -> str:
     return f'{client.api_url}{path}'
 
 
-def unseed(client: RestClient) -> Dict[str, int]:
-    """Delete the seed data: seed groups with every project in them, seed-named projects, templates."""
-    removed = {'projects': 0, 'templates': 0, 'groups': 0}
-    root = client.http_client.get(_api(client, '/groups/'))
+async def unseed(client: AsyncRestClient) -> Dict[str, int]:
+    """Delete the seed data: seed users, seed groups with every project in them, seed-named projects, templates."""
+    removed = {'users': 0, 'projects': 0, 'templates': 0, 'groups': 0}
+    for user in await client.get_users():
+        if str(user.get('userName', '')).startswith(D.PREFIX):
+            await client.http_client.delete(_api(client, f'/user/{user["userId"]}/'))
+            removed['users'] += 1
+    root = await client.http_client.get(_api(client, '/groups/'))
     seed_groups = {g['id'] for g in root.get('children', []) if str(g.get('name', '')).startswith(D.PREFIX)}
 
     projects = []
     offset = 0
     while True:
-        page = client.get_projects(offset=offset, limit=100)
+        page = await client.get_projects(offset=offset, limit=100)
         items = page.get('items', [])
         projects += items
         if not page.get('hasNext') or not items:
@@ -74,17 +83,17 @@ def unseed(client: RestClient) -> Dict[str, int]:
     for project in projects:
         in_seed_group = (project.get('group') or {}).get('id') in seed_groups
         if in_seed_group or str(project.get('projectName', '')).startswith(D.PREFIX):
-            client.http_client.delete(_api(client, f'/project/{project["projectId"]}'))
+            await client.http_client.delete(_api(client, f'/project/{project["projectId"]}'))
             removed['projects'] += 1
 
-    templates = client.http_client.get(_api(client, '/project/templates/'), params={'limit': 1000})
+    templates = await client.http_client.get(_api(client, '/project/templates/'), params={'limit': 1000})
     for template in templates.get('items', templates) if isinstance(templates, dict) else templates:
         if str(template.get('name', '')).startswith(D.PREFIX):
-            client.http_client.delete(_api(client, f'/project/templates/{template["id"]}/'))
+            await client.http_client.delete(_api(client, f'/project/templates/{template["id"]}/'))
             removed['templates'] += 1
 
     for group_id in sorted(seed_groups):
-        client.http_client.delete(_api(client, f'/groups/{group_id}'))
+        await client.http_client.delete(_api(client, f'/groups/{group_id}'))
         removed['groups'] += 1
     return removed
 
@@ -96,20 +105,38 @@ def _template_body() -> Dict[str, Any]:
     return body
 
 
-def seed(client: RestClient) -> Seeded:
+def _file_form(fields: Dict[str, str], filename: str, content: bytes, content_type: str) -> aiohttp.MultipartWriter:
+    """``multipart/form-data`` with the file first, then the plain fields."""
+    form = aiohttp.MultipartWriter('form-data')
+    part = form.append(content, {'Content-Type': content_type})
+    part.set_content_disposition('form-data', name='file', filename=filename)
+    for name, value in fields.items():
+        form.append(value).set_content_disposition('form-data', name=name)
+    return form
+
+
+async def seed(client: AsyncRestClient) -> Seeded:
     """Create the seed data (removing leftovers of an earlier seed first)."""
-    unseed(client)
+    await unseed(client)
     out = Seeded()
     http = client.http_client
 
-    root = http.get(_api(client, '/groups/'))
+    root = await http.get(_api(client, '/groups/'))
     for key, group in D.GROUPS.items():
-        out.groups[key] = http.post(_api(client, '/groups/'), json={'name': group['name'], 'parentId': root['id']})['id']
+        out.groups[key] = (await http.post(_api(client, '/groups/'), json={'name': group['name'], 'parentId': root['id']}))['id']
 
-    template = http.post(_api(client, '/project/templates/'),
+    for key, user in D.USERS.items():
+        created = await http.post(_api(client, '/user/'), json={
+            'userName': user['name'], 'userEmail': user['email'], 'userPassword': user['password'], 'role': user['role']})
+        out.users[key] = created['userId']
+        for group, permission in user['groups'].items():
+            await http.post(_api(client, f'/groups/{out.groups[group]}/users/'),
+                            json=[{'userId': out.users[key], 'permissionType': permission}])
+
+    template = await http.post(_api(client, '/project/templates/'),
                          json={'name': D.TEMPLATE['name'], 'description': D.TEMPLATE['description']})
     out.template = template['id']
-    http.patch(_api(client, f'/project/templates/{out.template}/'), json=_template_body())
+    await http.patch(_api(client, f'/project/templates/{out.template}/'), json=_template_body())
 
     for key, spec in D.PROJECTS.items():
         form = {'projectGroupId': out.groups[spec['group']], 'projectName': spec['name'],
@@ -118,34 +145,31 @@ def seed(client: RestClient) -> Seeded:
             form['projectDescription'] = spec['description']
         if spec.get('template'):
             form['projectTemplateID'] = out.template
-        project = http.post(_api(client, '/project'), files={k: (None, v) for k, v in form.items()})
+        project = await http.post(_api(client, '/project'), data=AsyncRestClient._make_form(form))
         pid = out.projects[key] = project['projectId']
         if spec.get('data'):
-            client.update_project(pid, {'data': spec['data']})
+            await client.update_project(pid, {'data': spec['data']})
         if spec.get('nodes'):
-            created = http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
+            created = await http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
             out.nodes[key] = [node['id'] for node in created]
 
     for key, spec in D.ISSUES.items():
         pid = out.projects[spec['project']]
         body = {k: v for k, v in spec.items() if k not in ('project', 'assets', 'file')}
-        issue = http.post(_api(client, f'/project/{pid}/graph/issues'), json=[body])[0]
+        issue = (await http.post(_api(client, f'/project/{pid}/graph/issues'), json=[body]))[0]
         out.issues[key] = {'uuid': issue['uuid'], 'id': issue['id']}
         if spec.get('assets'):
-            http.post(_api(client, f'/project/{pid}/graph/issues/{issue["uuid"]}/assets/'), json=spec['assets'])
+            await http.post(_api(client, f'/project/{pid}/graph/issues/{issue["uuid"]}/assets/'), json=spec['assets'])
         if spec.get('file'):
             f = spec['file']
-            node = http.post(_api(client, f'/project/{pid}/graph/file_node'), files={
-                'file': (f['filename'], f['content'].encode(), 'text/plain'),
-                'filename': (None, f['filename']),
-                'caption': (None, f['caption']),
-                'nodeId': (None, str(issue['id'])),
-            })
+            node = await http.post(_api(client, f'/project/{pid}/graph/file_node'), data=_file_form(
+                {'filename': f['filename'], 'caption': f['caption'], 'nodeId': str(issue['id'])},
+                f['filename'], f['content'].encode(), 'text/plain'))
             out.files[key] = node['uuid']
 
     for key, spec in D.PROJECTS.items():
         if spec.get('archived'):
-            client.archive_project(out.projects[key])
+            await client.archive_project(out.projects[key])
     return out
 
 

@@ -2,9 +2,10 @@
 
 Every public method of :class:`RestClient` and :class:`AsyncRestClient` is
 called once (see :data:`SCENARIOS`) with the transport session replaced by an
-in-memory fake. The fake records each request and rejects keyword arguments
-that the real ``requests`` / ``aiohttp`` request method does not accept, so a
-call that would raise ``TypeError`` against a real server fails here too.
+in-memory fake of ``aiohttp.ClientSession``. The fake records each request and
+rejects keyword arguments that the real aiohttp request method does not accept,
+so a call that would raise ``TypeError`` against a real server fails here too.
+``RestClient`` is called through its real blocking facade.
 
 The recorded requests are what the contract tests check against
 ``contracts/hive-<version>/contract.yaml`` and what ``python -m hivecontract``
@@ -23,9 +24,9 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 from urllib.parse import parse_qs, urlsplit
 
 import aiohttp
-import requests
 
 from hexway_hive_api import AsyncRestClient, RestClient
+from hexway_hive_api.clients.rest_client import _async_client_of
 from hivecontract.spec import Operation
 
 SERVER = 'https://hive.invalid'  # .invalid is reserved and never resolves
@@ -37,16 +38,22 @@ ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
 FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
+USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 
 # How each public client method is called. A new public method must be added
 # here (tests/test_contract.py fails until it is), otherwise its requests would
 # never be checked against the contract.
 SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_project': ((PROJECT_ID,), {}),
-    'get_projects': ((), {'offset': 0, 'limit': 10}),
+    'get_projects': (({'search': 'web', 'isArchived': False, 'projectGroupIDs': [GROUP_ID],
+                       'projectName': {'ilike': 'pentest'}},), {'offset': 0, 'limit': 10, 'order': 'projectName'}),
     'get_file': ((PROJECT_ID, FILE_ID), {}),
     'get_issues': ((PROJECT_ID,), {'offset': 0, 'limit': 100}),
-    'get_users': ((), {}),
+    'get_users': ((), {'search': 'analyst', 'role': 'EDITOR', 'confirmed': True, 'order': 'userName'}),
+    'get_user': ((USER_ID,), {}),
+    'get_me': ((), {}),
+    'get_groups': ((), {}),
+    'get_group': ((GROUP_ID,), {}),
     'update_project': ((PROJECT_ID, {'name': 'Renamed project', 'data': {'scope': 'new'}}), {}),
     'update_issue': ((PROJECT_ID, ISSUE_ID, {'name': 'Renamed issue'}), {}),
     'archive_project': ((PROJECT_ID,), {}),
@@ -58,7 +65,8 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
 
 # Public members that are not API calls of their own. connect/disconnect are
 # recorded around every run; connection() is a wrapper around them.
-NOT_API_CALLS = frozenset({'connect', 'disconnect', 'connection', 'make_api_url_from', 'proxies'})
+NOT_API_CALLS = frozenset({'connect', 'disconnect', 'connection', 'make_api_url_from', 'proxies',
+                           'state', 'server', 'api_url', 'username', 'cert'})
 
 # Minimal GET /project/{projectId} answer: update_project reads the project first.
 _PROJECT = {
@@ -111,7 +119,6 @@ def _accepted_kwargs(func: Callable) -> Optional[Set[str]]:
     return {p.name for p in params}
 
 
-_REQUESTS_KWARGS = _accepted_kwargs(requests.Session.request)
 _AIOHTTP_KWARGS = _accepted_kwargs(aiohttp.ClientSession._request)
 
 
@@ -119,16 +126,6 @@ def _response_body(method: str, path: Optional[str]) -> Any:
     if method == 'GET' and path is not None and re.fullmatch(r'/project/[^/]+', path):
         return dict(_PROJECT, data=dict(_PROJECT['data']))
     return {}
-
-
-def _form_from_requests_files(files: Any) -> Dict[str, str]:
-    form = {}
-    for name, value in dict(files).items():
-        content = value[1] if isinstance(value, tuple) else value
-        if content is None:
-            continue  # requests skips None values
-        form[name] = content if isinstance(content, str) else str(content)
-    return form
 
 
 def _form_from_aiohttp(data: Any) -> Optional[Dict[str, str]]:
@@ -163,9 +160,7 @@ class _Recorder:
             query=query, json_body=kwargs.get('json'), has_json='json' in kwargs,
             kwargs=tuple(sorted(kwargs)),
         )
-        if 'files' in kwargs:
-            request.form = _form_from_requests_files(kwargs['files'])
-        elif 'data' in kwargs:
+        if 'data' in kwargs:
             request.form = _form_from_aiohttp(kwargs['data'])
             if request.form is None:
                 request.errors.append(f'unsupported data= payload: {type(kwargs["data"]).__name__}')
@@ -179,39 +174,10 @@ class _Recorder:
         return request
 
 
-class _SyncResponse:
-    def __init__(self, body: Any) -> None:
-        self.status_code = 200
-        self._body = body
-        self.content = json.dumps(body).encode()
-        self.cookies = {'BSESSIONID': 'contract-session'}
-
-    def json(self) -> Any:
-        return self._body
-
-
-class _SyncSession:
-    """Stands in for ``requests.Session`` inside ``HTTPClient``."""
-
-    def __init__(self, recorder: _Recorder) -> None:
-        self._recorder = recorder
-        self.headers: Dict[str, str] = {}
-        self.proxies: Dict[str, str] = {}
-
-    def request(self, method: str, url: str, **kwargs: Any) -> _SyncResponse:
-        request = self._recorder.record(method, url, kwargs, _REQUESTS_KWARGS)
-        return _SyncResponse(_response_body(request.method, request.path))
-
-    def post(self, url: str, **kwargs: Any) -> _SyncResponse:
-        return self.request('POST', url, **kwargs)
-
-    def delete(self, url: str, **kwargs: Any) -> _SyncResponse:
-        return self.request('DELETE', url, **kwargs)
-
-
 class _AsyncResponse:
     def __init__(self, body: Any) -> None:
         self.status = 200
+        self.content_type = 'application/json'
         self._body = body
         self.cookies = {'BSESSIONID': SimpleNamespace(value='contract-session')}
         self.request_info = SimpleNamespace(headers={})
@@ -259,9 +225,10 @@ def _scenario_names(cls: type) -> List[str]:
 
 
 def record_sync() -> List[RecordedRequest]:
+    """Through the real blocking facade: RestClient -> synchronicity -> AsyncRestClient."""
     recorder = _Recorder('sync')
     client = RestClient(server=SERVER, username=USERNAME, password=PASSWORD)
-    client.http_client.session = _SyncSession(recorder)  # shadows the class-level Session
+    _async_client_of(client).http_client.session = _AsyncSession(recorder)  # connect() keeps an open session
     recorder.call = 'connect'
     client.connect()
     for name in _scenario_names(RestClient):
@@ -276,8 +243,7 @@ def record_sync() -> List[RecordedRequest]:
 async def _record_async() -> List[RecordedRequest]:
     recorder = _Recorder('async')
     client = AsyncRestClient(server=SERVER, username=USERNAME, password=PASSWORD)
-    await client.http_client.session.close()  # drop the real aiohttp session
-    client.http_client.session = _AsyncSession(recorder)
+    client.http_client.session = _AsyncSession(recorder)  # connect() keeps an open session
     recorder.call = 'connect'
     await client.connect()
     for name in _scenario_names(AsyncRestClient):

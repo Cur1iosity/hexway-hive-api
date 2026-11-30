@@ -3,28 +3,27 @@
 import ssl
 
 import aiohttp
-import logging
-from contextlib import asynccontextmanager
-from typing import Optional, MutableMapping, Union, AsyncGenerator
-
-from hexway_hive_api._compat import Self
+from typing import Any, AsyncGenerator, MutableMapping, Optional, Self, Union
 from uuid import UUID
 
+from synchronicity.async_wrap import asynccontextmanager
+
 from hexway_hive_api.rest import exceptions
+from hexway_hive_api.rest.exceptions import ClientError, HiveRestError, TransportError
 from hexway_hive_api.rest.enums import ClientState
 from hexway_hive_api.rest.http_client.async_http_client import AsyncHTTPClient
-from hexway_hive_api.rest.http_client.exceptions import ClientError
 from hexway_hive_api.clients import _shared
 
-
-logger = logging.getLogger('AsyncRestClient')
 
 class AsyncRestClient:
     """Asynchronous REST client used to communicate with Hive.
 
+    This is the only implementation of the API methods; :class:`RestClient` is
+    the same class made blocking by synchronicity.
+
     Attributes:
-        http_client (AsyncHTTPClient): HTTP client used for requests.
-        state (ClientState): Current state of the client.
+        http_client (AsyncHTTPClient): HTTP client used for requests (native async
+            use only; bound to the event loop the client connected on).
     """
     def __init__(self,
                  *,
@@ -57,20 +56,64 @@ class AsyncRestClient:
         """
 
         self.http_client: AsyncHTTPClient = AsyncHTTPClient()
-        self.state: ClientState = ClientState.NOT_CONNECTED
+        self._state: ClientState = ClientState.NOT_CONNECTED
 
-        self.server: Optional[str] = server
-        self.api_url: Optional[str] = api_url
-        self.username: Optional[str] = username
+        self._server: Optional[str] = server
+        self._api_url: Optional[str] = api_url  # In case server uses not standard api-route
+        self._username: Optional[str] = username
         self.__password: Optional[str] = password
         self.proxies = proxies
 
         cert = other.pop('cert', None)
-        self.cert: Optional[Union[str, tuple[str, str]]] = cert
+        self._cert: Optional[Union[str, tuple[str, str]]] = cert
         self.http_client.update_params(**other)
         if cert:
             context = self._make_ssl_context(cert)
             self.http_client.update_params(ssl=context)
+
+    # Public state is exposed as properties: the blocking RestClient (a synchronicity
+    # wrapper of this class) only reaches properties and methods, not plain attributes.
+
+    @property
+    def state(self) -> ClientState:
+        """Connection state: ``not_connected``, ``connected`` or ``disconnected``."""
+        return self._state
+
+    @property
+    def server(self) -> Optional[str]:
+        """Server address given to the constructor or ``connect``."""
+        return self._server
+
+    @server.setter
+    def server(self, value: Optional[str]) -> None:
+        self._server = value
+
+    @property
+    def api_url(self) -> Optional[str]:
+        """API URL the requests go to (``scheme://host:port[/path]/api``)."""
+        return self._api_url
+
+    @api_url.setter
+    def api_url(self, value: Optional[str]) -> None:
+        self._api_url = value
+
+    @property
+    def username(self) -> Optional[str]:
+        """Login given to the constructor or ``connect``."""
+        return self._username
+
+    @username.setter
+    def username(self, value: Optional[str]) -> None:
+        self._username = value
+
+    @property
+    def cert(self) -> Optional[Union[str, tuple[str, str]]]:
+        """Client certificate (path or ``(cert, key)``) for TLS client authentication."""
+        return self._cert
+
+    @cert.setter
+    def cert(self, value: Optional[Union[str, tuple[str, str]]]) -> None:
+        self._cert = value
 
     async def connect(self,
                       *,
@@ -80,88 +123,94 @@ class AsyncRestClient:
                       password: Optional[str] = None,
                       **other,
                       ) -> None:
-        """Authenticate asynchronously with the Hive server.
+        """Log in to Hive (``POST /session``).
 
-        ``cert`` may be supplied in ``other`` for client TLS configuration.
+        Opens the client's own ``aiohttp`` session on the running event loop and
+        logs in; the session cookie is kept for the following requests. A client
+        that is connected already drops its local session first and logs in again
+        on a new one. If the login fails, the session is closed again and the
+        client is not connected. ``cert`` may be supplied in ``other`` for client
+        TLS configuration.
+
+        Raises:
+            ServerNotFound: neither ``server`` nor ``api_url`` is known.
+            RestConnectionError: ``username`` or ``password`` is missing, or Hive
+                cannot be reached (the :class:`TransportError` is the ``__cause__``).
+            AuthenticationError: Hive refused the login (``status_code`` 401 for
+                wrong credentials, 403 for a blocked user).
+            MfaRequiredError: the user needs an MFA token (not supported).
+
+        Connecting, disconnecting and requests of one client must not overlap:
+        lifecycle calls are not meant to run concurrently.
         """
 
         if not any([server, self.server]) and not any([api_url, self.api_url]):
             raise exceptions.ServerNotFound()
 
-        if not any([username, self.username]) and not any([password, self.__password]):
+        username = username or self.username
+        password = password or self.__password
+        if not username or not password:
             raise exceptions.RestConnectionError('You must provide username and password.')
 
         cert = other.pop('cert', None) or self.cert
-        verify = other.get("verify", other.get("verify_ssl", self.http_client.verify_ssl))
         self.http_client.update_params(**other)
         if cert:
             self.cert = cert
             context = self._make_ssl_context(cert)
             self.http_client.update_params(ssl=context)
 
-        if self.http_client.session.closed:
-            proxies = self.http_client.proxies
-            ssl_context = self.http_client.ssl
-            user_agent = self.http_client.user_agent
-            await self.http_client.close()
-            self.http_client = AsyncHTTPClient(ssl=ssl_context, user_agent=user_agent)
-            self.http_client.proxies = proxies
-
         self.server = server or self.server
         self.api_url = api_url or self.api_url or self.make_api_url_from(self.server)
-
-        username = username or self.username
-        password = password or self.__password
 
         if '@' not in username:
             username = f'{username}@ro.ot'
 
+        if self.state is ClientState.CONNECTED:
+            await self.http_client.close()  # reconnect: never log in over a live session
+        self._state = ClientState.NOT_CONNECTED
+        await self.http_client.open()
         try:
-            ssl_context = self.http_client.ssl
-            if verify is False:
-                if ssl_context is not None:
-                    ssl_context = ssl.SSLContext(ssl_context.protocol)
-                else:
-                    ssl_context = ssl.create_default_context()
-                ssl_context.check_hostname = False
-                ssl_context.verify_mode = ssl.CERT_NONE
-            response = await self.http_client.session.post(
-                f"{self.api_url}/session",
-                json={
-                    'userLogin': username,
-                    'userPassword': password,
-                },
-                ssl=ssl_context,
-            )
-        except aiohttp.ClientError as e:
+            answer = await self.http_client.exchange(
+                'POST', f'{self.api_url}/session', json={'userLogin': username, 'userPassword': password})
+            if answer.status == 204:
+                raise exceptions.MfaRequiredError()
+            if not answer.cookies.get('BSESSIONID'):
+                raise exceptions.AuthenticationError(
+                    f'Hive answered {answer.status} but set no session cookie.', answer.status)
+        except HiveRestError as e:
+            await self.http_client.close()
+            raise exceptions.AuthenticationError(f'Login refused: {e}', e.status_code) from e
+        except TransportError as e:
             await self.http_client.close()
             raise exceptions.RestConnectionError(f'Failed to connect: {e}') from e
-
-        cookie = response.cookies.get('BSESSIONID').value if response.cookies else None
-        if not cookie:
-            raise exceptions.RestConnectionError('Could not get authentication cookie. Something wrong with credentials or server.')
-        self.state = ClientState.CONNECTED
+        except BaseException:
+            await self.http_client.close()
+            raise
+        self._state = ClientState.CONNECTED
 
     async def disconnect(self) -> bool:
-        """Close connection and clean up client session."""
+        """Log out (``DELETE /session``) and close the client's session.
+
+        The local session is closed even if the logout fails (an error answer or
+        no answer is ignored). Calling it again, or before ``connect``, is safe
+        and sends nothing.
+        """
         try:
-            await self.http_client.session.delete(f"{self.api_url}/session")
-        except aiohttp.ClientError:
-            # connection may already be closed by the server
-            pass
+            if self.http_client.is_open:
+                await self.http_client.delete(f"{self.api_url}/session", expect='empty')
+        except ClientError:
+            pass  # already logged out, or the connection is gone
         finally:
-            self.state = ClientState.DISCONNECTED
-            await self.http_client.clear_session()
-            proxies = self.http_client.proxies
-            ssl_context = self.http_client.ssl
+            self._state = ClientState.DISCONNECTED
             await self.http_client.close()
-            self.http_client.proxies = proxies
-            self.http_client.ssl = ssl_context
         return True
 
     @asynccontextmanager
     async def connection(self, **kwargs) -> AsyncGenerator[Self, None]:
-        """Asynchronous context manager for automatic connect/disconnect."""
+        """Context manager: ``connect(**kwargs)`` on enter, ``disconnect()`` on exit (also on errors).
+
+        ``async with`` on ``AsyncRestClient``, ``with`` on ``RestClient``.
+        """
 
         await self.connect(**kwargs)
         try:
@@ -198,32 +247,38 @@ class AsyncRestClient:
         """
         return _shared.make_api_url_from(server, port)
 
-    async def get_project(self, project_id: str) -> dict[str, Union[str, list, dict]]:
+    async def get_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Retrieve project information."""
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}')
 
-    async def get_project_pages_metadata(self, project_id: str) -> list[dict]:
+    async def get_project_pages_metadata(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Retrieve list of wiki pages for the given project."""
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/description')
 
-    async def get_project_page_metadata(self, project_id: str, node_id: str) -> dict[str, Union[str, list, dict]]:
+    async def get_project_page_metadata(self, project_id: Union[str, UUID], node_id: Union[int, str]) -> dict[str, Any]:
         """Retrieve wiki page metadata for the given project."""
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}')
 
-    async def get_projects(self, **params) -> dict[str, Union[str, dict]]:
-        """Return list of projects using provided filters."""
+    async def get_projects(self, filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
+        """Return a page of projects that match ``filters``.
 
-        return await self.http_client.post(f'{self.api_url}/project/filter/', params=params, json={})
+        ``filters`` is Hive's filter body as is (camelCase keys: ``search``, ``isArchived``,
+        ``projectGroupIDs``, ``projectName``, ``data``, ...); ``None`` means all projects.
+        ``params`` go to the query string: ``offset``, ``limit`` (``-1`` for all), ``order``.
+        """
 
-    async def get_file(self, project_id: str, file_id: str) -> bytes:
+        return await self.http_client.post(f'{self.api_url}/project/filter/', params=params,
+                                           json=dict(filters or {}))
+
+    async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
         """Download raw file from project storage."""
 
-        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}')
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}', expect='bytes')
 
-    async def get_issues(self, project_id: str, offset: int = 0, limit: int = 100) -> dict[str, str]:
+    async def get_issues(self, project_id: Union[str, UUID], offset: int = 0, limit: int = 100) -> dict[str, Any]:
         """Retrieve paginated issues list for the given project."""
 
         response = await self.http_client.post(
@@ -231,17 +286,33 @@ class AsyncRestClient:
             json={})
         return response
 
-    async def get_users(self) -> list[dict]:
-        """Return list of users registered in Hive."""
-        try:
-            return await self.http_client.get(f'{self.api_url}/user/')
-        except ClientError as e:
-            logger.error(f'Failed to fetch users: {e}')
-            logger.error(f'Details: {e.details if hasattr(e, "details") else "No details available"}')
-            raise exceptions.RestConnectionError(f'Failed to fetch users: {e}') from e
+    async def get_users(self, **params: Any) -> list[dict[str, Any]]:
+        """Return the users of Hive that match the filters in ``params`` (all without any).
 
+        ``params`` go to the query string under Hive's names: ``search``, ``role``
+        (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
+        ``createDateGte``, ``loginDateLte``, ... Booleans are sent as ``true``/``false``,
+        ``None`` values are left out.
+        """
+        return await self.http_client.get(f'{self.api_url}/user/', params=_shared.query_params(params))
 
-    async def update_project(self, project_id: Union[str, UUID], fields: dict) -> dict[str, str]:
+    async def get_user(self, user_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return one user by id."""
+        return await self.http_client.get(f'{self.api_url}/user/{user_id}/')
+
+    async def get_me(self) -> dict[str, Any]:
+        """Return the logged-in user."""
+        return await self.http_client.get(f'{self.api_url}/user/me/')
+
+    async def get_groups(self) -> dict[str, Any]:
+        """Return the group tree the user can see: the root group with nested ``children``."""
+        return await self.http_client.get(f'{self.api_url}/groups/')
+
+    async def get_group(self, group_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return one group by id, with its ``users`` and ``children``."""
+        return await self.http_client.get(f'{self.api_url}/groups/{group_id}')
+
+    async def update_project(self, project_id: Union[str, UUID], fields: dict[str, Any]) -> dict[str, Any]:
         """Update project fields while preserving existing ``data`` section."""
 
         project = await self.get_project(project_id)
@@ -251,9 +322,9 @@ class AsyncRestClient:
 
     @staticmethod
     def _make_form(fields: dict) -> aiohttp.MultipartWriter:
-        """Build a ``multipart/form-data`` body like ``requests`` does for ``files``.
+        """Build a ``multipart/form-data`` body of plain text fields.
 
-        Fields with ``None`` values are skipped, as ``requests`` skips them.
+        Fields with ``None`` values are skipped; other values are sent as ``str(value)``.
         """
         form = aiohttp.MultipartWriter('form-data')
         for name, value in fields.items():
@@ -263,22 +334,23 @@ class AsyncRestClient:
             part.set_content_disposition('form-data', name=name)
         return form
 
-    async def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID], fields: dict) -> dict[str, str]:
+    async def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                           fields: dict[str, Any]) -> dict[str, Any]:
         """Update issue data within a project."""
 
         return await self.http_client.patch(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}', json=fields)
 
-    async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, str]:
+    async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Move project to archive."""
 
         return await self.http_client.put(f'{self.api_url}/project/{project_id}/archive', json={'archived': True})
 
-    async def activate_project(self, project_id: Union[str, UUID]) -> dict[str, str]:
+    async def activate_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Restore archived project."""
 
         return await self.http_client.put(f'{self.api_url}/project/{project_id}/archive', json={'archived': False})
 
-    async def get_statuses(self) -> list[dict]:
+    async def get_statuses(self) -> list[dict[str, Any]]:
         """Return available issue statuses."""
 
         return await self.http_client.get(f'{self.api_url}/settings/issues/statuses/')

@@ -11,7 +11,7 @@ here instead of silently landing in a wrong section.
 from __future__ import annotations
 
 import re
-from typing import List, Pattern, Tuple
+from typing import Dict, List, Optional, Pattern, Tuple
 
 P = r'\{[^/}]+\}'  # any path parameter: {projectId}, {issueId}, ...
 PROJECT = rf'/project/{P}'
@@ -19,6 +19,47 @@ GRAPH = rf'/project/{P}/graph'
 
 # Operations that are not counted: HEAD only duplicates a GET.
 COUNTED_METHODS = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
+
+_AUTOCOMPLETE = 'web UI helper: values for input autocomplete'
+_UI_LAYOUT = "web UI helper: the user's field order in the UI"
+# Operations a library user has no use for, with the reason: helpers of Hive's own
+# web UI, duplicates of a wrapped operation, browser-only and internal endpoints,
+# deprecated ones. Not counted either. `coverage` fails if the library calls one,
+# tests/test_coverage_report.py if one leaves the spec, tests/test_methods_doc.py if
+# docs/methods.md does not list it (with what to use instead).
+NOT_COUNTED: Dict[str, str] = {
+    'POST /project/data/{fieldName}/filter/': _AUTOCOMPLETE,
+    'POST /project/inner_field/{fieldName}/filter/': _AUTOCOMPLETE,
+    'GET /project/suggested/hints/': _AUTOCOMPLETE,
+    'GET /issues_filter/{technicalFieldName}/allowed_values/': _AUTOCOMPLETE,
+    'GET /project/{projectId}/graph/search/quick': _AUTOCOMPLETE,
+    'GET /project/schema/user/settings/': _UI_LAYOUT,
+    'PUT /project/schema/user/settings/': _UI_LAYOUT,
+    'GET /user/settings/project/': _UI_LAYOUT,
+    'PUT /user/settings/project/': _UI_LAYOUT,
+    'POST /ai/help/': "web UI helper: the editor's AI text assistant (ChatGPT)",
+    'GET /oidc/{provider}/redirect/':'browser-only: OIDC login redirect',
+    'GET /oidc/{provider}/callback/': 'browser-only: OIDC login redirect',
+    'POST /convey/message/': 'internal: Hive-to-Hive transport ("internal use only")',
+    'POST /convey/report/': 'internal: Hive-to-Hive transport ("internal use only")',
+    'GET /session': 'duplicate: the same answer as GET /user/me/ (get_me)',
+    'GET /groups/list/': 'duplicate: the groups of GET /groups/ (get_groups) as a flat list',
+    'GET /groups/editable/': 'duplicate: the groups of GET /groups/ (get_groups) the user may edit',
+    'GET /project/editable/': 'duplicate: the projects of POST /project/filter/ (get_projects) the user may edit',
+    'GET /project/{projectId}/graph': 'deprecated in the spec',
+    'POST /project/{projectId}/graph/search': 'deprecated in the spec',
+}
+
+
+def not_counted_reason(method: str, path: str) -> Optional[str]:
+    """Why an operation is left out of the coverage count, or ``None`` if it is counted."""
+    if method not in COUNTED_METHODS:
+        return f'{method} only duplicates a GET'
+    return NOT_COUNTED.get(f'{method} {path}')
+
+
+def is_counted(method: str, path: str) -> bool:
+    return not_counted_reason(method, path) is None
 
 _RULES: List[Tuple[str, List[str]]] = [
     ('Session & login', [r'/session', r'/oidc']),

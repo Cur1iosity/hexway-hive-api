@@ -1,0 +1,93 @@
+{
+  "call": "get_groups",
+  "cases": [
+    {
+      "case": "tree",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/groups/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [
+                {
+                  "children": [],
+                  "createDate": "2026-01-01T00:00:00.000000Z",
+                  "description": null,
+                  "fullSlug": "/default/hc-seed-blue-team",
+                  "id": "00000000-0000-4000-8000-000000000004",
+                  "lastUpdated": "2026-01-01T00:00:00.000000Z",
+                  "name": "hc-seed Blue Team",
+                  "parentId": "00000000-0000-4000-8000-000000000021",
+                  "slug": "hc-seed-blue-team",
+                  "users": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    }
+                  ]
+                },
+                {
+                  "children": [],
+                  "createDate": "2026-01-01T00:00:00.000000Z",
+                  "description": null,
+                  "fullSlug": "/default/hc-seed-red-team",
+                  "id": "00000000-0000-4000-8000-000000000002",
+                  "lastUpdated": "2026-01-01T00:00:00.000000Z",
+                  "name": "hc-seed Red Team",
+                  "parentId": "00000000-0000-4000-8000-000000000021",
+                  "slug": "hc-seed-red-team",
+                  "users": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    },
+                    {
+                      "permissionType": "READONLY",
+                      "userEmail": "hc-seed.analyst@example.invalid",
+                      "userId": "00000000-0000-4000-8000-000000000020",
+                      "userName": "hc-seed Analyst"
+                    }
+                  ]
+                }
+              ],
+              "createDate": "2026-01-01T00:00:00.000000Z",
+              "description": "default group",
+              "fullSlug": "/default",
+              "id": "00000000-0000-4000-8000-000000000021",
+              "lastUpdated": "2026-01-01T00:00:00.000000Z",
+              "name": "default",
+              "parentId": null,
+              "permissionType": "EDIT",
+              "slug": "default",
+              "users": [
+                {
+                  "permissionType": "EDIT",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                },
+                {
+                  "permissionType": "EDIT",
+                  "userEmail": "hc-seed.analyst@example.invalid",
+                  "userId": "00000000-0000-4000-8000-000000000020",
+                  "userName": "hc-seed Analyst"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

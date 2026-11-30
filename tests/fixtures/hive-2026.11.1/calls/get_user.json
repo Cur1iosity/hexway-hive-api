@@ -1,0 +1,86 @@
+{
+  "call": "get_user",
+  "cases": [
+    {
+      "case": "seed-user",
+      "args": [
+        "00000000-0000-4000-8000-000000000020"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/00000000-0000-4000-8000-000000000020/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalInfo": null,
+              "lastLoginDate": null,
+              "mfaConfirmed": false,
+              "passwordChangeRequired": false,
+              "permissions": [
+                "KNOWLEDGE_BASE_WRITE",
+                "PROJECT_WIKI_WRITE",
+                "ISSUE_SCHEMA_WRITE",
+                "PROJECT_APP_READ",
+                "PROJECT_DATA_WRITE",
+                "ISSUE_TEMPLATE_WRITE",
+                "PROJECT_APP_WRITE",
+                "PROJECT_CREDENTIALS_WRITE",
+                "PROJECT_WIKI_READ",
+                "PROJECT_ISSUES_READ",
+                "COMPONENT_READ",
+                "PROJECT_CREATE",
+                "PROJECT_CHECKLIST_READ",
+                "PROJECT_DATA_READ",
+                "PROJECT_CREDENTIALS_READ",
+                "PROJECT_CHECKLIST_WRITE",
+                "PROJECT_GROUP_CREATE",
+                "PROJECT_ISSUES_WRITE"
+              ],
+              "role": "EDITOR",
+              "sessionRefreshDate": null,
+              "userCreateDate": "2026-01-01T00:00:00.000000Z",
+              "userEmail": "hc-seed.analyst@example.invalid",
+              "userId": "00000000-0000-4000-8000-000000000020",
+              "userIsAdmin": false,
+              "userIsConfirmed": true,
+              "userLastConfirmed": "2026-01-01T00:00:00.000000",
+              "userLogin": "hc-seed.analyst",
+              "userName": "hc-seed Analyst",
+              "userType": "LOCAL"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/00000000-0000-4000-8000-000000000009/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A User with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

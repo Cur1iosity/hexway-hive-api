@@ -19,12 +19,12 @@ env:
 jobs:
   build:
     name: py${{ matrix.python-version }}
-    runs-on: ubuntu-24.04  # ubuntu-latest (26.04) has no Python 3.9 builds
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
 
     steps:
       - uses: actions/checkout@v7
@@ -38,3 +38,5 @@ jobs:
         run: python -m pip install ".[dev]"
       - name: Test with pytest
         run: python -m pytest tests/
+      - name: Type-check the public API as a user sees it
+        run: python -m mypy --follow-imports=silent tests/typing/consumer.py

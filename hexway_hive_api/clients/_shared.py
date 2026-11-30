@@ -6,7 +6,6 @@ from urllib.parse import urlsplit
 from uuid import UUID
 
 from hexway_hive_api.rest import exceptions
-from hexway_hive_api.rest.models.project import Project
 
 _DEFAULT_PORTS = {'http': 80, 'https': 443}
 
@@ -40,27 +39,47 @@ def make_api_url_from(server: str, port: Optional[int] = None) -> str:
     return f'{scheme}://{host}:{port}{parts.path.rstrip("/")}/api'
 
 
+#: Model-style names accepted by ``update_project`` and the Hive form fields they stand for.
+def query_params(params: Dict[str, Any]) -> Dict[str, Any]:
+    """Query parameters as Hive reads them: booleans as ``true``/``false``, ``None`` left out.
+
+    aiohttp rejects ``bool`` values in ``params``.
+    """
+    return {name: ('true' if value else 'false') if isinstance(value, bool) else value
+            for name, value in params.items() if value is not None}
+
+
+PROJECT_FIELD_ALIASES = {
+    'name': 'projectName',
+    'description': 'projectDescription',
+    'start_date': 'projectStartDate',
+    'end_date': 'projectEndDate',
+    'group_id': 'projectGroupId',
+}
+#: Form fields of ``PUT /project/{projectId}`` that ``update_project`` sends, in this order.
+PROJECT_FORM_FIELDS = ('projectName', 'projectDescription', 'projectStartDate', 'projectEndDate', 'projectGroupId')
+
+
 def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], fields: Dict[str, Any]) -> Dict[str, Any]:
     """Merge ``fields`` into the project as read from Hive and return the PUT form fields.
 
     ``fields`` may use the model's field names (``name``, ``description``,
     ``start_date``, ``end_date``, ``group_id``) or Hive's names (``projectName``, ...).
-    ``data`` is merged key by key, so existing values are kept. The caller's dict is
-    not modified.
+    ``data`` is merged key by key, so existing values are kept. ``projectGroupId``
+    comes from ``fields``, else from the project's nested ``group.id``. Other keys
+    are not sent. Plain dicts only: no model is involved, and neither argument is
+    modified. ``project_id`` is kept for compatibility; the id travels in the URL.
     """
-    aliases = {name: field.alias for name, field in Project.model_fields.items() if field.alias}
-    changes = {aliases.get(key, key): value for key, value in fields.items()}
-    merged_data = dict(project.get('data') or {})
-    merged_data.update(changes.pop('data', None) or {})
-    _unwrap_single_values(merged_data, project.get('projectSchema'))
+    changes = {PROJECT_FIELD_ALIASES.get(key, key): value for key, value in fields.items()}
+    data = dict(project.get('data') or {})
+    data.update(changes.pop('data', None) or {})
+    _unwrap_single_values(data, project.get('projectSchema'))
 
-    merged = {key: value for key, value in project.items() if key != 'data'}
-    merged.update(changes)
-    merged['data'] = merged_data
-    merged['id'] = project_id
-
-    form = Project(**merged).model_dump()
-    form['data'] = json.dumps(form['data'])
+    current = dict(project)
+    if 'projectGroupId' not in current and isinstance(current.get('group'), dict) and 'id' in current['group']:
+        current['projectGroupId'] = current['group']['id']
+    form = {name: changes[name] if name in changes else current.get(name) for name in PROJECT_FORM_FIELDS}
+    form['data'] = json.dumps(data)
     return form
 
 

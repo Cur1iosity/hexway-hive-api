@@ -13,6 +13,7 @@ snapshot    Seed a LOCAL Hive, record every library call, write tests/fixtures/h
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import os
 import re
@@ -189,21 +190,26 @@ def _password(args: argparse.Namespace) -> str:
 
 def cmd_seed(args: argparse.Namespace) -> None:
     from hivecontract import seed as seed_mod
-    client = seed_mod.connect(args.server, args.login, _password(args))
-    try:
-        seeded = seed_mod.seed(client)
-    finally:
-        client.disconnect()
-    print(json.dumps(seeded.__dict__, indent=2))
+
+    async def run() -> Any:
+        client = await seed_mod.connect(args.server, args.login, _password(args))
+        try:
+            return await seed_mod.seed(client)
+        finally:
+            await client.disconnect()
+    print(json.dumps(asyncio.run(run()).__dict__, indent=2))
 
 
 def cmd_unseed(args: argparse.Namespace) -> None:
     from hivecontract import seed as seed_mod
-    client = seed_mod.connect(args.server, args.login, _password(args))
-    try:
-        print('removed:', seed_mod.unseed(client))
-    finally:
-        client.disconnect()
+
+    async def run() -> Any:
+        client = await seed_mod.connect(args.server, args.login, _password(args))
+        try:
+            return await seed_mod.unseed(client)
+        finally:
+            await client.disconnect()
+    print('removed:', asyncio.run(run()))
 
 
 def cmd_snapshot(args: argparse.Namespace) -> None:
@@ -221,7 +227,7 @@ def cmd_snapshot(args: argparse.Namespace) -> None:
     built = []
     for run in range(runs):
         print(f'recording against {args.server} (Hive {version}){" - run %d of %d" % (run + 1, runs) if runs > 1 else ""} ...')
-        recording, seeded = snapshot.record(args.server, args.login, password)
+        recording, seeded = asyncio.run(snapshot.record(args.server, args.login, password))
         built.append(snapshot.build_fixtures(recording, seeded, contract, version))
     if args.check and built[0] != built[1]:
         changed = sorted(k for k in built[0] if built[0][k] != built[1].get(k))

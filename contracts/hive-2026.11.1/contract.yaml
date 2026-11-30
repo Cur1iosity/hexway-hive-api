@@ -137,6 +137,46 @@ paths:
           description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /groups/:
+    get:
+      tags:
+      - groups
+      summary: Get all first level groups from a server
+      operationId: groups_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupProject'
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
+  /groups/{groupId}:
+    get:
+      tags:
+      - groups
+      summary: Get specific group from a server
+      operationId: groups_group_id_get
+      parameters:
+      - name: groupId
+        in: path
+        description: UUID of a group to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupProject'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
   /project/filter/:
     post:
       tags:
@@ -532,6 +572,49 @@ paths:
                   $ref: '#/components/schemas/UserOutput'
                 x-content-type: application/json
       x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/me/:
+    get:
+      tags:
+      - user
+      summary: Get current user information
+      operationId: user_current
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutput'
+        '401':
+          description: User not authorized
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/{userId}/:
+    get:
+      tags:
+      - user
+      summary: Gets user by id
+      operationId: user_user_id_get
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutput'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A User with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.user_controller
 components:
   schemas:
     AnyValue:
@@ -672,6 +755,31 @@ components:
         id: id
         slug: slug
         fullSlug: fullSlug
+    GroupProject:
+      required:
+      - name
+      - parentId
+      allOf:
+      - $ref: '#/components/schemas/GroupBase'
+      - type: object
+        properties:
+          lastUpdated:
+            type: string
+            description: last time group was edited
+            readOnly: true
+          createDate:
+            type: string
+            description: time of group creation
+            readOnly: true
+          parentId:
+            type: string
+            description: id of parent group
+          children:
+            type: array
+            description: list of children groups
+            readOnly: true
+            items:
+              type: object
     IssueStatusPatch:
       properties:
         displayName:

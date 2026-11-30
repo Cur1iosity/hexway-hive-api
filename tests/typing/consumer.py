@@ -1,0 +1,53 @@
+"""What a type checker sees as a user of the library. Checked by mypy in CI, never run.
+
+    python -m mypy tests/typing/consumer.py
+
+``assert_type`` fails the check when an inferred type differs.
+"""
+
+from typing import Any, assert_type
+
+from hexway_hive_api import AsyncRestClient, RestClient
+from hexway_hive_api.rest.enums import ClientState
+from hexway_hive_api.rest.exceptions import HiveRestError
+
+AUTH = {'server': 'https://hive.example.com', 'username': 'u', 'password': 'p'}
+
+
+def blocking() -> None:
+    client = RestClient(server='https://hive.example.com', username='u', password='p', verify=False)
+    assert_type(client.state, ClientState)
+    assert_type(client.api_url, str | None)
+    with RestClient().connection(**AUTH) as connected:
+        assert_type(connected, RestClient)
+        assert_type(connected.get_project('p'), dict[str, Any])
+        assert_type(connected.get_projects(offset=0, limit=10), dict[str, Any])
+        assert_type(connected.get_projects({'isArchived': False}, limit=-1), dict[str, Any])
+        assert_type(connected.get_issues('p', limit=5), dict[str, Any])
+        assert_type(connected.get_users(), list[dict[str, Any]])
+        assert_type(connected.get_users(role='EDITOR', confirmed=True), list[dict[str, Any]])
+        assert_type(connected.get_user('u'), dict[str, Any])
+        assert_type(connected.get_me(), dict[str, Any])
+        assert_type(connected.get_groups(), dict[str, Any])
+        assert_type(connected.get_group('g'), dict[str, Any])
+        assert_type(connected.get_file('p', 'f'), bytes)
+        assert_type(connected.get_project_page_metadata('p', 42), dict[str, Any])
+        assert_type(connected.update_project('p', {'name': 'n'}), dict[str, Any])
+    client.connect(server='https://hive.example.com', username='u', password='p')
+    assert_type(client.disconnect(), bool)
+    assert_type(RestClient.make_api_url_from('https://hive.example.com'), str)
+    try:
+        client.get_statuses()
+    except HiveRestError as error:
+        assert_type(error.status_code, int | None)
+
+
+async def native_async() -> None:
+    async with AsyncRestClient().connection(**AUTH) as client:
+        assert_type(await client.get_project('p'), dict[str, Any])
+        assert_type(await client.get_file('p', 'f'), bytes)
+        assert_type(await client.get_me(), dict[str, Any])
+        assert_type(await client.get_statuses(), list[dict[str, Any]])
+    plain = AsyncRestClient()
+    await plain.connect(**AUTH)
+    assert_type(await plain.disconnect(), bool)

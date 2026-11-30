@@ -3,6 +3,13 @@
   "hiveVersion": "2026.11.1",
   "generatedBy": "python -m hivecontract snapshot (do not edit by hand; see docs/testing.md)",
   "seed": {
+    "groups": {
+      "red": "00000000-0000-4000-8000-000000000002",
+      "blue": "00000000-0000-4000-8000-000000000004"
+    },
+    "users": {
+      "analyst": "00000000-0000-4000-8000-000000000020"
+    },
     "projects": {
       "web": "00000000-0000-4000-8000-000000000006",
       "internal": "00000000-0000-4000-8000-000000000005",
@@ -10,24 +17,24 @@
     },
     "issues": {
       "sqli": {
-        "uuid": "00000000-0000-4000-8000-000000000012",
+        "uuid": "00000000-0000-4000-8000-000000000013",
         "id": 1004
       },
       "xss": {
-        "uuid": "00000000-0000-4000-8000-000000000014",
+        "uuid": "00000000-0000-4000-8000-000000000015",
         "id": 1006
       },
       "tls": {
-        "uuid": "00000000-0000-4000-8000-000000000016",
+        "uuid": "00000000-0000-4000-8000-000000000017",
         "id": 1008
       },
       "smb": {
-        "uuid": "00000000-0000-4000-8000-000000000018",
+        "uuid": "00000000-0000-4000-8000-000000000019",
         "id": 1010
       }
     },
     "files": {
-      "sqli": "00000000-0000-4000-8000-000000000011"
+      "sqli": "00000000-0000-4000-8000-000000000012"
     }
   },
   "calls": {
@@ -36,11 +43,17 @@
     ],
     "get_projects": [
       "all",
-      "page-of-2"
+      "page-of-2",
+      "search",
+      "archived-in-group",
+      "name-and-custom-data",
+      "started-since",
+      "no-match"
     ],
     "get_project": [
       "with-schema-and-data",
-      "archived"
+      "archived",
+      "not-found"
     ],
     "get_issues": [
       "three-issues",
@@ -48,7 +61,24 @@
       "project-without-schema"
     ],
     "get_users": [
-      "root-only"
+      "all",
+      "search",
+      "admins",
+      "unconfirmed"
+    ],
+    "get_user": [
+      "seed-user",
+      "not-found"
+    ],
+    "get_me": [
+      "root"
+    ],
+    "get_groups": [
+      "tree"
+    ],
+    "get_group": [
+      "with-member",
+      "not-found"
     ],
     "get_statuses": [
       "defaults"

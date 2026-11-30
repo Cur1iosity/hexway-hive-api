@@ -1,13 +1,17 @@
 # Client methods
 
-`RestClient` (sync, `requests`) and `AsyncRestClient` (async, `aiohttp`) have the
-same methods with the same arguments; in the async client they are coroutines
-(`await client.get_project(...)`). Two methods exist only in the async client.
+`AsyncRestClient` (async, `aiohttp`) is the implementation; `RestClient` is the same
+class made blocking with [synchronicity](https://github.com/modal-labs/synchronicity).
+They have exactly the same methods with the same arguments and return the same
+values; in the async client the methods are coroutines (`await client.get_project(...)`).
+A `RestClient` runs its requests on an event loop in a background thread and blocks
+until each answer is there; each client has its own HTTP session.
 
 Return values are Hive's JSON as Python `dict`/`list` (or `bytes` for files).
 The shapes below are what Hive 2026.11.1 returns; real recorded answers are in
 [`tests/fixtures/hive-2026.11.1/calls/`](../tests/fixtures/hive-2026.11.1/calls/).
-What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE.md).
+What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE.md);
+what it leaves out on purpose, and what to use instead: [Not wrapped on purpose](#not-wrapped-on-purpose).
 
 | Method | Hive operation | Sync | Async |
 |---|---|:-:|:-:|
@@ -23,18 +27,36 @@ What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
+| [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
+| [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
+| [`get_groups`](#get_groups) | `GET /groups/` | ✅ | ✅ |
+| [`get_group`](#get_group) | `GET /groups/{groupId}` | ✅ | ✅ |
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
-| [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | — | ✅ |
-| [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | — | ✅ |
-| [`make_api_url_from`](#make_api_url_from) | — | ✅ | ✅ |
-| [`proxies`](#proxies) | — | ✅ | ✅ |
+| [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
+| [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
+| [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
 
-**Errors.** Any non-2xx answer raises
-`hexway_hive_api.rest.http_client.exceptions.ClientError`; its message has the
-status code and Hive's error body (`{"title", "detail", "status"}`), and in the async
-client `e.details` also has the URL, method and status. Network problems raise
-`ClientConnectionError` (`SocksProxyError` for a broken SOCKS proxy). Login problems
-raise `hexway_hive_api.rest.exceptions.RestConnectionError`.
+**Errors.** Everything the library raises derives from
+`hexway_hive_api.rest.exceptions.HiveApiError`:
+
+- `HiveRestError`: Hive answered with a non-2xx status. `status_code` (also `status`),
+  `method`, `path` (no query), `body` (parsed JSON, else text, cut to 10 000
+  characters), and `title`, `detail`, `type`, `code`, `request_id`, `retry_after`
+  when Hive sends them. Nothing is retried; check `status_code` (404, 409, 425 for
+  a file that is not ready yet, ...).
+- `TransportError` (old name `ClientConnectionError`): no answer at all: connection
+  refused, DNS, TLS, timeout, connection dropped. The aiohttp error is the `__cause__`.
+- `ProtocolError` (also a `ValueError`): the answer is not valid JSON where JSON was
+  expected.
+- `RestConnectionError`: login and configuration problems; `ClientNotConnected` for
+  a request without a session.
+
+`HiveRestError`, `TransportError` and `ProtocolError` are `ClientError`s, so old
+`except ClientError` code still catches them. Messages contain no credentials,
+cookies or request headers.
+
+**Answers.** JSON answers are returned parsed (`dict`, `list`, ...; an empty JSON
+body is `None`); other answers as `bytes`.
 
 **Ids.** Projects, issues and files are UUID strings. Graph nodes (`nodeId`, the
 `id` of issues and other nodes) are integers.
@@ -59,8 +81,28 @@ from the constructor (`RestClient(server=..., username=..., password=...)`).
 - `other`: passed to the HTTP session, e.g. `verify=False`, `cert=...` (async),
   `user_agent="..."`.
 
-Raises `ServerNotFound` without a server, `RestConnectionError` when Hive sets no
-session cookie (wrong credentials) or (async) the connection fails.
+HTTP proxies are set in the constructor: `RestClient(proxies={"https": "http://proxy:3128"})`
+(chosen by the URL's scheme). SOCKS proxies are not supported.
+
+Raises:
+
+- `ServerNotFound` without a server; `RestConnectionError` without both `username`
+  and `password` (nothing is sent), or when Hive cannot be reached (the
+  `TransportError` is the `__cause__`);
+- `AuthenticationError` (a `RestConnectionError`) when Hive refuses the login:
+  `status_code` 401 for wrong credentials, 403 for a blocked user, or the 2xx status
+  when Hive set no session cookie;
+- `MfaRequiredError` (an `AuthenticationError`) when Hive answers 204: the user
+  needs an MFA token. The library has no MFA login; use an account without MFA.
+
+The login is sent once, never retried.
+
+The client opens its own `aiohttp` session here, on the event loop it runs on (the
+constructor opens nothing). A failed login closes it again. Calling `connect`
+while connected drops the old local session and logs in on a new one. Requests
+before `connect` or after `disconnect` raise `ClientNotConnected`. `connect`,
+`disconnect` and requests of one client must not run concurrently with each other;
+independent requests (e.g. `asyncio.gather` of reads) share the session.
 
 ### `disconnect`
 
@@ -68,8 +110,8 @@ session cookie (wrong credentials) or (async) the connection fails.
 client.disconnect() -> bool
 ```
 
-`DELETE /session`, then clears the session headers (the User-Agent stays). Returns
-`True`. The async client also closes its `aiohttp` session; `connect` opens a new one.
+`DELETE /session`, then closes the client's `aiohttp` session, even if the logout
+fails; `connect` opens a new one. Returns `True`. Calling it again, or before `connect`, sends nothing.
 
 > Hive ends **every** session of the user on logout, not only this one: other
 > clients, scripts and browser tabs logged in as the same user get 401 afterwards.
@@ -90,19 +132,44 @@ so leaving the block logs the user out everywhere (see [`disconnect`](#disconnec
 ### `get_projects`
 
 ```python
-client.get_projects(**params) -> dict
+client.get_projects(filters=None, **params) -> dict
 ```
 
-`POST /project/filter/` with an empty filter; `params` go to the query string:
-`offset`, `limit` (`-1` for all), `order`.
+`POST /project/filter/`. `filters` is Hive's filter body, sent as is (Hive's
+camelCase keys; `None` = all projects); `params` go to the query string: `offset`,
+`limit` (`-1` for all), `order` (a project field, e.g. `projectName`). Hive returns
+projects in no guaranteed order unless `order` is given.
 
-Returns a page: `{"items": [project, ...], "totalCount", "offset", "hasNext"}`.
-Each item has the project fields listed under [`get_project`](#get_project), without
-`projectSchema` and `issueSettings`.
+| `filters` key | Keeps the projects |
+|---|---|
+| `search` | whose name, description or a custom field value contains the text (case-insensitive) |
+| `isArchived` | archived (`True`) or active (`False`) |
+| `projectIDs`, `projectGroupIDs`, `userIDs` | with one of these ids / in one of these groups / with one of these users |
+| `projectName`, `projectDescription` | `{"ilike": text}` contains the text (case-insensitive, no `%` wildcards); `{"in": [...]}` equals one of the values |
+| `projectCreateDate`, `projectUpdateDate`, `projectStartDate`, `projectEndDate` | `{"gte": date, "lte": date}`; Hive accepts only `2026-01-12T00:00:00.000000Z` (fractional seconds and `Z`; `...00Z`, `+00:00` and plain dates are rejected with 400) |
+| `data` | by custom fields: `{"budget": {"comparison": {"gte": 10000}}}`, `{"customer": {"in": ["Example Corp"]}}` (exact, case-sensitive), `{"customer": {"ilike": "example"}}` |
+
+Several keys must all match. An unknown key is rejected with 400
+(`HiveRestError`, `detail` names the field).
+
+Returns a page: `{"items": [project, ...], "totalCount", "offset", "hasNext"}`; no
+match gives `{"items": [], "totalCount": 0, ...}`. Each item has the project fields
+listed under [`get_project`](#get_project), without `projectSchema` and
+`issueSettings`.
 
 ```python
-page = client.get_projects(offset=0, limit=50)
-names = [p["projectName"] for p in page["items"]]
+page = client.get_projects(offset=0, limit=50, order="projectName")
+active = client.get_projects({"isArchived": False, "search": "web"}, limit=-1)
+names = [p["projectName"] for p in active["items"]]
+```
+
+`projectPermission` is the user's right on the project: `ADMIN` (Hive admin),
+`OWNER`, `EDIT` or `READONLY`. The projects the user may edit (what Hive's
+`GET /project/editable/` lists) are those with `ADMIN`, `OWNER` or `EDIT`:
+
+```python
+items = client.get_projects(limit=-1)["items"]
+editable = [p for p in items if p["projectPermission"] in ("ADMIN", "OWNER", "EDIT")]
 ```
 
 ### `get_project`
@@ -120,6 +187,9 @@ client.get_project(project_id) -> dict
 
 `hexway_hive_api.Project(**answer, id=answer["projectId"])` turns it into a model
 (`name`, `description`, `start_date`, `end_date`, `group_id`, `data`).
+
+An unknown id (or one that is not a UUID) raises `HiveRestError` with `status_code`
+404 and `detail` "A Project with the specified ID was not found.".
 
 ### `update_project`
 
@@ -226,24 +296,108 @@ client.get_file(project_id, file_id) -> bytes
 ```
 
 Downloads a file attached to a project node. `file_id` is the file's `uuid`, e.g.
-from an issue's `files`.
+from an issue's `files`. The content is returned as is, never parsed, also for
+JSON files.
 
 ```python
 for f in issue["files"]:
     Path(f["filename"]).write_bytes(client.get_file(project_id, f["uuid"]))
 ```
 
-## Users and settings
+## Users and groups
+
+User ids and group ids are both UUID strings; they are different objects (a group
+id is never a user id). Any logged-in user can list users and read users and
+groups by id; the group tree shows only the groups the user is a member of.
 
 ### `get_users`
 
 ```python
-client.get_users() -> list
+client.get_users(**params) -> list
 ```
 
-`GET /user/`. Each user: `userId`, `userLogin`, `userEmail`, `userName`, `role`,
-`userIsAdmin`, `userType` (`LOCAL`, ...), `userIsConfirmed`, `mfaConfirmed`,
-`lastLoginDate`, `permissions`. The async client raises `RestConnectionError` on errors.
+`GET /user/`; `params` are filters for the query string, under Hive's names.
+Booleans are sent as `true`/`false`, `None` values are left out; several filters
+must all match. No match gives `[]`.
+
+| Parameter | Keeps the users |
+|---|---|
+| `search` | whose name or e-mail (the login) contains the text (case-insensitive) |
+| `role` | with this role: `ADMIN`, `EDITOR` or `READONLY` (upper case; anything else is a 400) |
+| `confirmed` | confirmed (`True`) or not (`False`) |
+| `createDateGte`, `createDateLte`, `loginDateGte`, `loginDateLte`, `sessionRefreshDateGte`, `sessionRefreshDateLte` | created / last logged in / last active in the range; dates as `2026-01-12T00:00:00.000000Z` (other forms are a 400) |
+| `order` | sorted by a field, e.g. `userName`; `-userName` for descending |
+
+`mfaConfirmed` is in the spec, but Hive 2026.11.1 rejects it with 400 ("Unknown field").
+
+Each user: `userId`, `userName`, `userLogin` (the e-mail for users created in Hive),
+`userEmail`, `role`, `userIsAdmin`, `permissions` (`["ALL"]` for admins, else the
+role's permissions), `userType` (`LOCAL`, `LDAP`, `OPENID`), `userIsConfirmed`,
+`userLastConfirmed` (no `Z`, unlike the other dates), `userCreateDate`, `lastLoginDate` and `sessionRefreshDate`
+(`null` until the first login), `mfaConfirmed` (`null` or a boolean),
+`passwordChangeRequired`, `additionalInfo` (`null` when not set).
+
+```python
+editors = client.get_users(role="EDITOR", confirmed=True, order="userName")
+```
+
+### `get_user`
+
+```python
+client.get_user(user_id) -> dict
+```
+
+`GET /user/{userId}/`: one user, the same fields as in [`get_users`](#get_users).
+An unknown id raises `HiveRestError` with `status_code` 404 ("A User with the
+specified ID was not found.").
+
+### `get_me`
+
+```python
+client.get_me() -> dict
+```
+
+`GET /user/me/`: the logged-in user, the same fields as in [`get_users`](#get_users).
+
+### `get_groups`
+
+```python
+client.get_groups() -> dict
+```
+
+`GET /groups/`: the group tree, as the root group (`default`) with nested `children`.
+Each group: `id`, `name`, `description` (`null` when not set), `slug`, `fullSlug`
+(`/default/red-team`), `parentId` (`null` for the root), `createDate`, `lastUpdated`,
+`users` (`[{"userId", "userName", "userEmail", "permissionType"}]`, the members:
+`OWNER`, `EDIT` or `READONLY`) and `children`. `permissionType` is the user's own
+right on the group; for an admin it is set on the root only.
+
+An admin sees every group. Other users see the root and the groups they are members
+of. The groups a user may edit (Hive's `GET /groups/editable/`) are, for a non-admin,
+those with `permissionType` `OWNER` or `EDIT`; for an admin, all of them.
+
+```python
+def walk(group, path=()):
+    yield group, path
+    for child in group["children"]:
+        yield from walk(child, path + (group["name"],))
+
+flat = {g["id"]: g["name"] for g, _ in walk(client.get_groups())}  # Hive's GET /groups/list/
+```
+
+### `get_group`
+
+```python
+client.get_group(group_id) -> dict
+```
+
+`GET /groups/{groupId}`: one group (a `dict`, although the spec says a list), with
+the fields of [`get_groups`](#get_groups) and `permissionType`, the user's right on
+it (`null` when the user has none: a user can read any group by id, also one the
+tree does not show them). An unknown id raises `HiveRestError` with `status_code`
+404 ("No project group with such id found").
+
+## Settings
 
 ### `get_statuses`
 
@@ -255,12 +409,12 @@ client.get_statuses() -> list
 `draft`, `verified`, `ready`, `retest_required`, `fix_confirmed`, `fix_unconfirmed`),
 `displayName`, `color`, `icon`, `listOrder`, `system`, `author`, `syncing`.
 
-## Async only
+## Wiki and graph nodes
 
 ### `get_project_pages_metadata`
 
 ```python
-await client.get_project_pages_metadata(project_id) -> list
+client.get_project_pages_metadata(project_id) -> list
 ```
 
 `GET /project/{projectId}/description`: the project's description (wiki) pages,
@@ -269,7 +423,7 @@ each with `_id` (node id), `name`, `order`, `uuid`.
 ### `get_project_page_metadata`
 
 ```python
-await client.get_project_page_metadata(project_id, node_id) -> dict
+client.get_project_page_metadata(project_id, node_id) -> dict
 ```
 
 `GET /project/{projectId}/graph/nodes/{nodeId}`: any graph node by its integer id
@@ -277,23 +431,52 @@ await client.get_project_page_metadata(project_id, node_id) -> dict
 node type: a description page has `name`, `pageText` (Markdown), `children`, `files`;
 an issue node has the issue fields plus `components`, `checkmarks`, `notes`.
 
-## Helpers
+## Client properties
 
-### `make_api_url_from`
+### `state`
 
-```python
-RestClient.make_api_url_from(server, port=None) -> str
-```
+Read-only connection state: `ClientState.NOT_CONNECTED`, `CONNECTED` or
+`DISCONNECTED` (a `str` enum: `"connected"`, ...).
 
-The API URL `connect` uses: `"http://localhost:8080"` → `"http://localhost:8080/api"`,
-`"https://hive.example.com/"` → `"https://hive.example.com:443/api"`. The URL's port
-wins over `port`; raises `IncorrectServerUrl` without `http://`/`https://` or a host.
+### `server`
 
-### `proxies`
+The server address from the constructor or `connect` (settable).
 
-```python
-client.proxies = {"https": "socks5://127.0.0.1:1080"}
-```
+### `api_url`
 
-Proxies for all requests (`{"http": ..., "https": ...}`), also accepted as
-`RestClient(proxies=...)`.
+The API URL the requests go to, built from `server` by `connect` unless set
+(settable, for a Hive whose API is not at `/api`).
+
+### `username`
+
+The login from the constructor or `connect` (settable). The password is not readable.
+
+### `cert`
+
+Client certificate for TLS client authentication: a path, or `(cert, key)` paths
+(settable; `connect(cert=...)` sets it too).
+
+## Not wrapped on purpose
+
+These Hive operations have no method, and none is planned: they repeat what a
+wrapped operation returns, or only serve Hive's own web UI. They are not counted in
+the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
+`NOT_COUNTED` in `hivecontract/sections.py`).
+
+| Hive operation | Why | Use instead |
+|---|---|---|
+| `GET /session` | the same answer as `GET /user/me/` | [`get_me`](#get_me) |
+| `GET /groups/list/` | the groups of the tree as a flat list | [`get_groups`](#get_groups) (flatten the tree, see there) |
+| `GET /groups/editable/` | the groups the user may edit | [`get_groups`](#get_groups): `permissionType` `OWNER`/`EDIT` (admins: all) |
+| `GET /project/editable/` | the projects the user may edit | [`get_projects`](#get_projects): `projectPermission` `ADMIN`/`OWNER`/`EDIT` |
+| `POST /project/data/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `data` filter |
+| `POST /project/inner_field/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `projectName`/`projectDescription` filter |
+| `GET /project/suggested/hints/` | input autocomplete of the web UI | [`get_projects`](#get_projects) (values are in `data`) |
+| `GET /issues_filter/{technicalFieldName}/allowed_values/` | input autocomplete of the web UI | — |
+| `GET /project/{projectId}/graph/search/quick` | input autocomplete of the web UI | — |
+| `GET`, `PUT /project/schema/user/settings/` | the user's field order in the web UI | — |
+| `GET`, `PUT /user/settings/project/` | the user's field order in the web UI | — |
+| `POST /ai/help/` | the web UI editor's AI text assistant | — |
+| `GET /oidc/{provider}/redirect/`, `GET /oidc/{provider}/callback/` | browser-only OIDC login | — |
+| `POST /convey/message/`, `POST /convey/report/` | internal Hive-to-Hive transport | — |
+| `GET /project/{projectId}/graph`, `POST /project/{projectId}/graph/search` | deprecated in the spec | — |

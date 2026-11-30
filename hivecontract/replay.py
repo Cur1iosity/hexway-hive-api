@@ -1,6 +1,7 @@
 """Replay recorded Hive traffic (tests/fixtures/hive-<version>/) to the library's clients.
 
-A replay session stands in for ``requests.Session`` / ``aiohttp.ClientSession``.
+A replay session stands in for the ``aiohttp.ClientSession`` of either client
+(``RestClient`` through its blocking facade, or ``AsyncRestClient``).
 For every request the library sends it takes the next recorded exchange, checks
 that the request matches (method, path, query, JSON body, form fields) and answers
 with the recorded response. ``<redacted>`` in a recording matches any value.
@@ -15,9 +16,8 @@ from typing import Any, Dict, List, Optional
 from urllib.parse import parse_qs, urlsplit
 
 import aiohttp
-import requests
 
-from hivecontract.recorder import _form_from_aiohttp, _form_from_requests_files
+from hivecontract.recorder import _form_from_aiohttp
 
 REDACTED = '<redacted>'
 
@@ -35,9 +35,7 @@ def describe_request(api_url: str, method: str, url: str, kwargs: Dict[str, Any]
         request['query'] = query
     if 'json' in kwargs:
         request['json'] = kwargs['json']
-    if 'files' in kwargs:
-        request['form'] = _form_from_requests_files(kwargs['files'])
-    elif 'data' in kwargs and kwargs['data'] is not None:
+    if 'data' in kwargs and kwargs['data'] is not None:
         form = _form_from_aiohttp(kwargs['data'])
         request['form'] = form if form is not None else {'<unsupported data>': type(kwargs['data']).__name__}
     return request
@@ -104,42 +102,11 @@ def response_body(response: Dict[str, Any]) -> Any:
     return base64.b64decode(response.get('base64', ''))
 
 
-class _SyncResponse:
-    def __init__(self, recorded: Dict[str, Any]) -> None:
-        self.status_code = recorded['status']
-        self._recorded = recorded
-        body = response_body(recorded)
-        self.content = json.dumps(body).encode() if 'json' in recorded else body
-        self.headers = {'Content-Type': recorded.get('contentType', '')}
-        self.cookies = {'BSESSIONID': 'replay-session'}
-
-    def json(self) -> Any:
-        if 'json' not in self._recorded:
-            raise requests.exceptions.JSONDecodeError('not JSON', '', 0)
-        return self._recorded['json']
-
-
-class SyncReplaySession:
-    """Stands in for ``requests.Session`` inside ``HTTPClient``."""
-
-    def __init__(self, script: Script) -> None:
-        self.script = script
-        self.headers: Dict[str, str] = {}
-        self.proxies: Dict[str, str] = {}
-
-    def request(self, method: str, url: str, **kwargs: Any) -> _SyncResponse:
-        return _SyncResponse(self.script.answer(method, url, kwargs))
-
-    def post(self, url: str, **kwargs: Any) -> _SyncResponse:
-        return self.request('POST', url, **kwargs)
-
-    def delete(self, url: str, **kwargs: Any) -> _SyncResponse:
-        return self.request('DELETE', url, **kwargs)
-
-
 class _AsyncResponse:
     def __init__(self, recorded: Dict[str, Any]) -> None:
         self.status = recorded['status']
+        self.content_type = recorded.get('contentType', '')
+        self.headers = {'Content-Type': self.content_type} if self.content_type else {}
         self._recorded = recorded
         self.cookies = {'BSESSIONID': SimpleNamespace(value='replay-session')}
         self.request_info = SimpleNamespace(headers={}, real_url='replay', method='?', url='replay')
@@ -161,7 +128,7 @@ class _AsyncResponse:
 
 
 class AsyncReplaySession:
-    """Stands in for ``aiohttp.ClientSession`` inside ``AsyncHTTPClient``."""
+    """Stands in for ``aiohttp.ClientSession`` inside ``AsyncHTTPClient`` (of both clients)."""
 
     def __init__(self, script: Script) -> None:
         self.script = script
