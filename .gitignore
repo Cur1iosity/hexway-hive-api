@@ -157,7 +157,6 @@ dmypy.json
 cython_debug/
 client.py
 .DS_Store
-/hive_installer/
 
-# Hive contract tooling: full spec and other local extracts (see docs/testing.md)
+# Local Hive workspace: installers, full specs, dev stand (never commit; see docs/testing.md)
 /.hive/

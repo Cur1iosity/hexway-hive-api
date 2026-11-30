@@ -1,8 +1,8 @@
 """Command line: ``python -m hivecontract {extract,trim,operations}``.
 
-extract     Read a Hive installer, save the full spec to .hive/<version>/ (git-ignored)
+extract     Read a Hive installer, save the full spec to .hive/specs/<version>/ (git-ignored)
             and write the trimmed contract to contracts/hive-<version>/ (committed).
-trim        Rebuild contracts/hive-<version>/ from the full spec saved in .hive/,
+trim        Rebuild contracts/hive-<version>/ from the full spec saved in .hive/specs/,
             e.g. after the library starts or stops using an endpoint.
 operations  Print the operations the library calls, matched against a spec.
 """
@@ -21,8 +21,9 @@ from hivecontract import recorder, spec as spec_mod
 from hivecontract.spec import Operation
 
 ROOT = Path(__file__).resolve().parent.parent
-INSTALLER_DIR = ROOT / 'hive_installer'
-WORK_DIR = ROOT / '.hive'
+LOCAL_DIR = ROOT / '.hive'  # git-ignored local Hive workspace
+INSTALLER_DIR = LOCAL_DIR / 'installers'
+WORK_DIR = LOCAL_DIR / 'specs'
 CONTRACTS_DIR = ROOT / 'contracts'
 FULL_SPEC = 'openapi.yaml'
 CONTRACT = 'contract.yaml'
@@ -143,11 +144,11 @@ def main(argv: Optional[List[str]] = None) -> None:
     sub = parser.add_subparsers(dest='command', required=True)
 
     extract = sub.add_parser('extract', help='read an installer and write the contract')
-    extract.add_argument('installer', nargs='?', help=f'path to the .run file (default: newest in {INSTALLER_DIR.name}/)')
+    extract.add_argument('installer', nargs='?', help='path to the .run file (default: newest in .hive/installers/)')
     extract.set_defaults(func=cmd_extract)
 
-    trim = sub.add_parser('trim', help='rebuild the contract from the spec saved in .hive/')
-    trim.add_argument('--version', help='Hive version directory in .hive/ (default: newest)')
+    trim = sub.add_parser('trim', help='rebuild the contract from the spec saved in .hive/specs/')
+    trim.add_argument('--version', help='Hive version directory in .hive/specs/ (default: newest)')
     trim.set_defaults(func=cmd_trim)
 
     ops = sub.add_parser('operations', help='print the operations the library calls')
