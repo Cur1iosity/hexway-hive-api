@@ -32,11 +32,22 @@ class CapturingSession:
         self.captured = None
         self.closed = False
 
-    async def post(self, *args, **kwargs):
+    def request(self, method, url, **kwargs):
         self.captured = kwargs.get("ssl")
 
         class Response:
+            status = 200
+            content_type = 'application/json'
             cookies = {"BSESSIONID": DummyCookie()}
+
+            async def read(self):
+                return b'{}'
+
+            async def __aenter__(self):
+                return self
+
+            async def __aexit__(self, *exc):
+                return None
         return Response()
 
     async def close(self):
@@ -248,3 +259,55 @@ def test_no_unclosed_session_warnings() -> None:
         asyncio.run(run())
         gc.collect()
     assert not [w for w in caught if issubclass(w.category, ResourceWarning)]
+
+
+@pytest.mark.parametrize('username, error, status', [
+    ('user', None, None),
+    ('wrong-password', exceptions.AuthenticationError, 401),
+    ('blocked', exceptions.AuthenticationError, 403),
+    ('mfa', exceptions.MfaRequiredError, 204),
+    ('odd', exceptions.AuthenticationError, 200),
+])
+def test_login_outcomes(username, error, status):
+    """Success, refused (401/403/no cookie) and MFA-required are told apart."""
+    async def run():
+        async with running() as (hive, url):
+            client = AsyncRestClient(server=url, username=username.replace('wrong-password', 'user'),
+                                     password='bad' if username == 'wrong-password' else 'pw')
+            if error is None:
+                await client.connect()
+                assert client.state is ClientState.CONNECTED
+                await client.disconnect()
+                return
+            with pytest.raises(error) as info:
+                await client.connect()
+            assert isinstance(info.value, exceptions.RestConnectionError)  # old catch path
+            assert info.value.status_code == status
+            assert client.state is not ClientState.CONNECTED and client.http_client.session is None
+            assert [r['method'] for r in hive.requests] == ['POST']  # tried once, never repeated
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize('credentials', [{}, {'username': 'user'}, {'password': 'pw'}, {'username': '', 'password': 'pw'}])
+def test_both_credentials_are_required(credentials):
+    async def run():
+        client = AsyncRestClient(server='https://hive.invalid', **credentials)
+        with pytest.raises(exceptions.RestConnectionError, match='username and password'):
+            await client.connect()
+        assert client.http_client.session is None  # nothing was opened or sent
+
+    asyncio.run(run())
+
+
+def test_connection_failure_is_a_connection_error_with_the_transport_cause():
+    async def run():
+        async with running() as (hive, url):
+            pass
+        client = AsyncRestClient(server=url, **AUTH)
+        with pytest.raises(exceptions.RestConnectionError) as info:
+            await client.connect()
+        assert isinstance(info.value.__cause__, exceptions.TransportError)
+        assert not isinstance(info.value, exceptions.AuthenticationError)
+
+    asyncio.run(run())

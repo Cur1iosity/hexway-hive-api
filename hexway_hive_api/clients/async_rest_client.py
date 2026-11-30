@@ -10,6 +10,7 @@ from typing import Self
 from uuid import UUID
 
 from hexway_hive_api.rest import exceptions
+from hexway_hive_api.rest.exceptions import ClientError, HiveRestError, TransportError
 from hexway_hive_api.rest.enums import ClientState
 from hexway_hive_api.rest.http_client.async_http_client import AsyncHTTPClient
 from hexway_hive_api.clients import _shared
@@ -76,13 +77,22 @@ class AsyncRestClient:
                       password: Optional[str] = None,
                       **other,
                       ) -> None:
-        """Authenticate asynchronously with the Hive server.
+        """Log in to Hive (``POST /session``).
 
-        Opens the client's own ``aiohttp`` session on the running event loop. A
-        client that is connected already drops its local session first and logs
-        in again on a new one. If the login fails, the session is closed again
-        and the client is not connected. ``cert`` may be supplied in ``other``
-        for client TLS configuration.
+        Opens the client's own ``aiohttp`` session on the running event loop and
+        logs in; the session cookie is kept for the following requests. A client
+        that is connected already drops its local session first and logs in again
+        on a new one. If the login fails, the session is closed again and the
+        client is not connected. ``cert`` may be supplied in ``other`` for client
+        TLS configuration.
+
+        Raises:
+            ServerNotFound: neither ``server`` nor ``api_url`` is known.
+            RestConnectionError: ``username`` or ``password`` is missing, or Hive
+                cannot be reached (the :class:`TransportError` is the ``__cause__``).
+            AuthenticationError: Hive refused the login (``status_code`` 401 for
+                wrong credentials, 403 for a blocked user).
+            MfaRequiredError: the user needs an MFA token (not supported).
 
         Connecting, disconnecting and requests of one client must not overlap:
         lifecycle calls are not meant to run concurrently.
@@ -91,11 +101,12 @@ class AsyncRestClient:
         if not any([server, self.server]) and not any([api_url, self.api_url]):
             raise exceptions.ServerNotFound()
 
-        if not any([username, self.username]) and not any([password, self.__password]):
+        username = username or self.username
+        password = password or self.__password
+        if not username or not password:
             raise exceptions.RestConnectionError('You must provide username and password.')
 
         cert = other.pop('cert', None) or self.cert
-        verify = other.get("verify", other.get("verify_ssl", self.http_client.verify_ssl))
         self.http_client.update_params(**other)
         if cert:
             self.cert = cert
@@ -105,30 +116,25 @@ class AsyncRestClient:
         self.server = server or self.server
         self.api_url = api_url or self.api_url or self.make_api_url_from(self.server)
 
-        username = username or self.username
-        password = password or self.__password
-
         if '@' not in username:
             username = f'{username}@ro.ot'
 
         if self.state is ClientState.CONNECTED:
             await self.http_client.close()  # reconnect: never log in over a live session
         self.state = ClientState.NOT_CONNECTED
-        session = await self.http_client.open()
+        await self.http_client.open()
         try:
-            response = await session.post(
-                f"{self.api_url}/session",
-                json={
-                    'userLogin': username,
-                    'userPassword': password,
-                },
-                ssl=self.http_client.ssl_context(verify=verify),
-            )
-            cookie = response.cookies.get('BSESSIONID').value if response.cookies else None
-            if not cookie:
-                raise exceptions.RestConnectionError(
-                    'Could not get authentication cookie. Something wrong with credentials or server.')
-        except aiohttp.ClientError as e:
+            answer = await self.http_client.exchange(
+                'POST', f'{self.api_url}/session', json={'userLogin': username, 'userPassword': password})
+            if answer.status == 204:
+                raise exceptions.MfaRequiredError()
+            if not answer.cookies.get('BSESSIONID'):
+                raise exceptions.AuthenticationError(
+                    f'Hive answered {answer.status} but set no session cookie.', answer.status)
+        except HiveRestError as e:
+            await self.http_client.close()
+            raise exceptions.AuthenticationError(f'Login refused: {e}', e.status_code) from e
+        except TransportError as e:
             await self.http_client.close()
             raise exceptions.RestConnectionError(f'Failed to connect: {e}') from e
         except BaseException:
@@ -139,15 +145,15 @@ class AsyncRestClient:
     async def disconnect(self) -> bool:
         """Log out (``DELETE /session``) and close the client's session.
 
-        The local session is closed even if the logout fails. Calling it again,
-        or before ``connect``, is safe and sends nothing.
+        The local session is closed even if the logout fails (an error answer or
+        no answer is ignored). Calling it again, or before ``connect``, is safe
+        and sends nothing.
         """
         try:
             if self.http_client.is_open:
-                await self.http_client.session.delete(f"{self.api_url}/session")
-        except aiohttp.ClientError:
-            # connection may already be closed by the server
-            pass
+                await self.http_client.delete(f"{self.api_url}/session", expect='empty')
+        except ClientError:
+            pass  # already logged out, or the connection is gone
         finally:
             self.state = ClientState.DISCONNECTED
             await self.http_client.close()

@@ -75,8 +75,18 @@ from the constructor (`RestClient(server=..., username=..., password=...)`).
 - `other`: passed to the HTTP session, e.g. `verify=False`, `cert=...` (async),
   `user_agent="..."`.
 
-Raises `ServerNotFound` without a server, `RestConnectionError` when Hive sets no
-session cookie (wrong credentials) or (async) the connection fails.
+Raises (async client; the sync one follows when it moves onto the async core):
+
+- `ServerNotFound` without a server; `RestConnectionError` without both `username`
+  and `password` (nothing is sent), or when Hive cannot be reached (the
+  `TransportError` is the `__cause__`);
+- `AuthenticationError` (a `RestConnectionError`) when Hive refuses the login:
+  `status_code` 401 for wrong credentials, 403 for a blocked user, or the 2xx status
+  when Hive set no session cookie;
+- `MfaRequiredError` (an `AuthenticationError`) when Hive answers 204: the user
+  needs an MFA token. The library has no MFA login; use an account without MFA.
+
+The login is sent once, never retried.
 
 The async client opens its own `aiohttp` session here, on the running event loop
 (the constructor opens nothing). A failed login closes it again. Calling `connect`

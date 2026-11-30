@@ -12,7 +12,7 @@ import logging
 import re
 import ssl
 from http import HTTPStatus
-from typing import Any, MutableMapping, Optional, Self, Union
+from typing import Any, MutableMapping, NamedTuple, Optional, Self, Union
 from urllib.parse import urlsplit
 
 import aiohttp
@@ -27,6 +27,15 @@ SUCCESSFUL_STATUS_CODES = [status for status in HTTPStatus if 200 <= status < 30
 
 _EXPECT = frozenset({'auto', 'json', 'bytes', 'empty'})
 _JSON_CONTENT_TYPE = re.compile(r'^application/(?:[\w.+-]+?\+)?json$')
+
+
+class Answer(NamedTuple):
+    """A successful answer, fully read."""
+
+    status: int
+    content_type: str
+    body: bytes
+    cookies: dict[str, str]
 
 
 def _decode(body: bytes, content_type: str, expect: str) -> Union[dict, list, bytes, None]:
@@ -108,6 +117,19 @@ class AsyncHTTPClient:
         """
         if expect not in _EXPECT:
             raise ValueError(f'expect must be one of {sorted(_EXPECT)}, not {expect!r}')
+        answer = await self.exchange(method, url, **kwargs)
+        try:
+            return _decode(answer.body, answer.content_type, expect)
+        except ValueError as e:
+            raise ProtocolError(f'{method} {urlsplit(url).path}: the answer is not valid JSON ({e})',
+                                method=method, url=url, status_code=answer.status) from e
+
+    async def exchange(self, method: str, url: str, **kwargs) -> 'Answer':
+        """Send a request; return status, content type, raw body and the cookies it set.
+
+        Non-2xx answers raise :class:`HiveRestError`, failures without an answer
+        :class:`TransportError`. For operations that need more than the body (login).
+        """
         if not self.is_open:
             raise ClientNotConnected()
 
@@ -130,11 +152,8 @@ class AsyncHTTPClient:
                     raise HiveRestError(response.status, method=method, url=url,
                                         body=error_body(body, response.content_type),
                                         headers=response.headers)
-                try:
-                    return _decode(body, response.content_type, expect)
-                except ValueError as e:
-                    raise ProtocolError(f'{method} {urlsplit(url).path}: the answer is not valid JSON ({e})',
-                                        method=method, url=url, status_code=response.status) from e
+                cookies = {name: morsel.value for name, morsel in (response.cookies or {}).items()}
+                return Answer(response.status, response.content_type, body, cookies)
         except (aiohttp.ClientError, TimeoutError) as e:
             # connection refused, DNS, TLS, timeouts, a connection broken mid-answer
             raise TransportError(f'{method} {urlsplit(url).path}: {type(e).__name__}: {e}') from e

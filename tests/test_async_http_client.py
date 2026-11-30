@@ -14,6 +14,7 @@ class DummyResponse:
     def __init__(self) -> None:
         self.status = 200
         self.content_type = ''
+        self.cookies = {}
 
     async def json(self):
         return {}

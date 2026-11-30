@@ -9,6 +9,8 @@
     │   ├── ProtocolError             an answer that cannot be read (malformed JSON); also a ValueError
     │   └── HiveRestError             Hive answered with a non-2xx status
     └── RestConnectionError           login/configuration problems
+        ├── AuthenticationError       login refused (401/403/no cookie)
+        │   └── MfaRequiredError      login needs an MFA token (204)
         ├── ClientNotConnected        a request without an open session
         ├── ServerNotFound
         └── IncorrectServerUrl
@@ -135,6 +137,28 @@ class HiveRestError(ClientError):
 class RestConnectionError(HiveApiError):
     """Base exception for login and configuration errors."""
     pass
+
+
+class AuthenticationError(RestConnectionError):
+    """Hive refused the login: wrong credentials (401), blocked user (403), no session cookie.
+
+    ``status_code`` is the HTTP status (``None`` when Hive answered 2xx without a
+    session cookie); the :class:`HiveRestError` is the ``__cause__`` when there is one.
+    """
+
+    def __init__(self, message: str, status_code: Optional[int] = None) -> None:
+        super().__init__(message)
+        self.status_code = status_code
+
+
+class MfaRequiredError(AuthenticationError):
+    """Hive wants an MFA token for this user (``POST /session`` answered 204).
+
+    The library has no MFA login flow; use an account without MFA for automation.
+    """
+
+    def __init__(self) -> None:
+        super().__init__('Hive requires an MFA token for this user; MFA login is not supported.', 204)
 
 
 class ClientNotConnected(RestConnectionError):

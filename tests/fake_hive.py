@@ -14,7 +14,10 @@ from typing import Any, AsyncIterator, Dict, Iterator, List
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-USERS = {'user@ro.ot': 'pw', 'other@ro.ot': 'pw'}
+USERS = {'user@ro.ot': 'pw', 'other@ro.ot': 'pw', 'blocked@ro.ot': 'pw', 'mfa@ro.ot': 'pw', 'odd@ro.ot': 'pw'}
+BLOCKED = {'blocked@ro.ot'}  # login answers 403
+MFA = {'mfa@ro.ot'}  # login answers 204: MFA token required
+NO_COOKIE = {'odd@ro.ot'}  # login answers 200 without a session cookie
 
 
 # kind -> (status, content type, body)
@@ -81,7 +84,13 @@ class FakeHive:
         body = await request.json()
         if USERS.get(body.get('userLogin')) != body.get('userPassword'):
             return web.json_response({'status': 401, 'title': 'Wrong credentials'}, status=401)
-        cookie = f'session-{next(self._ids)}'
+        if body['userLogin'] in BLOCKED:
+            return web.json_response({'status': 403, 'title': 'User is blocked'}, status=403)
+        if body['userLogin'] in MFA:
+            return web.Response(status=204)  # "Authentication requires user MFA token."
+        if body['userLogin'] in NO_COOKIE:
+            return web.json_response({'userLogin': body['userLogin']})
+        cookie =f'session-{next(self._ids)}'
         self.sessions[cookie] = body['userLogin']
         response = web.json_response({'userLogin': body['userLogin']})
         response.set_cookie('BSESSIONID', cookie)
