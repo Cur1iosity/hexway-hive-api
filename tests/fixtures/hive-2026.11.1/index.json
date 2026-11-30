@@ -3,6 +3,13 @@
   "hiveVersion": "2026.11.1",
   "generatedBy": "python -m hivecontract snapshot (do not edit by hand; see docs/testing.md)",
   "seed": {
+    "groups": {
+      "red": "00000000-0000-4000-8000-000000000002",
+      "blue": "00000000-0000-4000-8000-000000000004"
+    },
+    "users": {
+      "analyst": "00000000-0000-4000-8000-000000000020"
+    },
     "projects": {
       "web": "00000000-0000-4000-8000-000000000006",
       "internal": "00000000-0000-4000-8000-000000000005",
@@ -48,18 +55,30 @@
       "archived",
       "not-found"
     ],
-    "get_editable_projects": [
-      "all",
-      "search",
-      "no-match"
-    ],
     "get_issues": [
       "three-issues",
       "page-of-1",
       "project-without-schema"
     ],
     "get_users": [
-      "root-only"
+      "all",
+      "search",
+      "admins",
+      "unconfirmed"
+    ],
+    "get_user": [
+      "seed-user",
+      "not-found"
+    ],
+    "get_me": [
+      "root"
+    ],
+    "get_groups": [
+      "tree"
+    ],
+    "get_group": [
+      "with-member",
+      "not-found"
     ],
     "get_statuses": [
       "defaults"

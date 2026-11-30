@@ -29,3 +29,14 @@ def test_every_covered_operation_is_in_the_table():
     for item in covered['coveredOperations']:
         method, path = item['operation'].split(' ', 1)
         assert f'{path}`' in DOC and method in DOC, f'docs/methods.md does not mention {item["operation"]}'
+
+
+def test_operations_left_out_on_purpose_are_listed():
+    """Someone looking for a Hive operation the library leaves out finds why and what to use."""
+    from hivecontract.sections import NOT_COUNTED
+
+    section = DOC.split('## Not wrapped on purpose', 1)[1]
+    rows = [line for line in section.splitlines() if line.startswith('| `')]
+    for operation in NOT_COUNTED:
+        method, path = operation.split(' ', 1)
+        assert any(f'{path}`' in row and method in row.split('|')[1] for row in rows),             f'docs/methods.md: add {operation} to "Not wrapped on purpose"'

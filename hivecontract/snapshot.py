@@ -31,7 +31,7 @@ from hivecontract.replay import describe_request
 from hivecontract.spec import Operation
 
 FIXTURE_FORMAT = 1
-MISSING_ID = '00000000-0000-4000-8000-000000000000'  # no project has this id
+MISSING_ID = '00000000-0000-4000-8000-000000000000'  # no project, user or group has this id
 
 
 class DirtyStandError(RuntimeError):
@@ -65,13 +65,19 @@ CASES: List[Case] = [
     Case('get_project', 'with-schema-and-data', lambda s: ([s.projects['web']], {})),
     Case('get_project', 'archived', lambda s: ([s.projects['archived']], {})),
     Case('get_project', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
-    Case('get_editable_projects', 'all', lambda s: ([], {})),
-    Case('get_editable_projects', 'search', lambda s: ([], {'search': 'web'})),
-    Case('get_editable_projects', 'no-match', lambda s: ([], {'search': 'no such project'})),
     Case('get_issues', 'three-issues', lambda s: ([s.projects['web']], {})),
     Case('get_issues', 'page-of-1', lambda s: ([s.projects['web']], {'offset': 1, 'limit': 1})),
     Case('get_issues', 'project-without-schema', lambda s: ([s.projects['internal']], {})),
-    Case('get_users', 'root-only', lambda s: ([], {})),
+    Case('get_users', 'all', lambda s: ([], {'order': 'userName'})),
+    Case('get_users', 'search', lambda s: ([], {'search': 'analyst'})),
+    Case('get_users', 'admins', lambda s: ([], {'role': 'ADMIN'})),
+    Case('get_users', 'unconfirmed', lambda s: ([], {'confirmed': False})),
+    Case('get_user', 'seed-user', lambda s: ([s.users['analyst']], {})),
+    Case('get_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_me', 'root', lambda s: ([], {})),
+    Case('get_groups', 'tree', lambda s: ([], {})),
+    Case('get_group', 'with-member', lambda s: ([s.groups['red']], {})),
+    Case('get_group', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
     Case('get_statuses', 'defaults', lambda s: ([], {})),
     Case('get_file', 'issue-evidence', lambda s: ([s.projects['web'], s.files['sqli']], {})),
     Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {})),
@@ -236,6 +242,8 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             'hiveVersion': version,
             'generatedBy': 'python -m hivecontract snapshot (do not edit by hand; see docs/testing.md)',
             'seed': {
+                'groups': {k: norm.uuid(v) for k, v in seeded.groups.items()},
+                'users': {k: norm.uuid(v) for k, v in seeded.users.items()},
                 'projects': {k: norm.uuid(v) for k, v in seeded.projects.items()},
                 'issues': {k: {'uuid': norm.uuid(v['uuid']), 'id': norm.int_id(v['id'])}
                            for k, v in seeded.issues.items()},

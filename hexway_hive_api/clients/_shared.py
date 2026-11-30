@@ -40,6 +40,15 @@ def make_api_url_from(server: str, port: Optional[int] = None) -> str:
 
 
 #: Model-style names accepted by ``update_project`` and the Hive form fields they stand for.
+def query_params(params: Dict[str, Any]) -> Dict[str, Any]:
+    """Query parameters as Hive reads them: booleans as ``true``/``false``, ``None`` left out.
+
+    aiohttp rejects ``bool`` values in ``params``.
+    """
+    return {name: ('true' if value else 'false') if isinstance(value, bool) else value
+            for name, value in params.items() if value is not None}
+
+
 PROJECT_FIELD_ALIASES = {
     'name': 'projectName',
     'description': 'projectDescription',

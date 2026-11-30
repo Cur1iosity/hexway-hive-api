@@ -192,8 +192,10 @@ HOW_COUNTED = [
     '- **Operation**: an HTTP method + path template of the Hive OpenAPI spec of that version '
     '(`GET /project/{projectId}`).',
     '- **Not counted**: `HEAD` (it only duplicates a `GET`) and operations a library user has no use for: '
-    "helpers of Hive's own web UI (input autocomplete, the user's field order, the AI text assistant), browser-only and internal "
-    'endpoints, deprecated ones. The list with reasons is in `hivecontract/sections.py` (`NOT_COUNTED`).',
+    "helpers of Hive's own web UI (input autocomplete, the user's field order, the AI text assistant), "
+    'duplicates of a wrapped operation, browser-only and internal endpoints, deprecated ones. The list with '
+    'reasons is in `hivecontract/sections.py` (`NOT_COUNTED`); [docs/methods.md](../docs/methods.md#not-wrapped-on-purpose) '
+    'says what to use instead.',
     '- **Covered**: the library sends a request that matches the operation. The current version is measured '
     'by running every client method against a fake transport (`hivecontract.recorder`), the same requests the '
     'contract tests check; released versions in the chart by scanning the client code of their git tag.',

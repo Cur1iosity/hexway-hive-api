@@ -273,15 +273,6 @@ class AsyncRestClient:
         return await self.http_client.post(f'{self.api_url}/project/filter/', params=params,
                                            json=dict(filters or {}))
 
-    async def get_editable_projects(self, search: Optional[str] = None) -> list[dict[str, Any]]:
-        """Return the projects the user may edit: ``projectId``, ``projectName``, ``projectPath``.
-
-        ``search`` keeps the projects whose name contains it (case-insensitive).
-        """
-
-        params = {'search': search} if search else {}
-        return await self.http_client.get(f'{self.api_url}/project/editable/', params=params)
-
     async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
         """Download raw file from project storage."""
 
@@ -295,9 +286,31 @@ class AsyncRestClient:
             json={})
         return response
 
-    async def get_users(self) -> list[dict[str, Any]]:
-        """Return list of users registered in Hive."""
-        return await self.http_client.get(f'{self.api_url}/user/')
+    async def get_users(self, **params: Any) -> list[dict[str, Any]]:
+        """Return the users of Hive that match the filters in ``params`` (all without any).
+
+        ``params`` go to the query string under Hive's names: ``search``, ``role``
+        (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
+        ``createDateGte``, ``loginDateLte``, ... Booleans are sent as ``true``/``false``,
+        ``None`` values are left out.
+        """
+        return await self.http_client.get(f'{self.api_url}/user/', params=_shared.query_params(params))
+
+    async def get_user(self, user_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return one user by id."""
+        return await self.http_client.get(f'{self.api_url}/user/{user_id}/')
+
+    async def get_me(self) -> dict[str, Any]:
+        """Return the logged-in user."""
+        return await self.http_client.get(f'{self.api_url}/user/me/')
+
+    async def get_groups(self) -> dict[str, Any]:
+        """Return the group tree the user can see: the root group with nested ``children``."""
+        return await self.http_client.get(f'{self.api_url}/groups/')
+
+    async def get_group(self, group_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return one group by id, with its ``users`` and ``children``."""
+        return await self.http_client.get(f'{self.api_url}/groups/{group_id}')
 
     async def update_project(self, project_id: Union[str, UUID], fields: dict[str, Any]) -> dict[str, Any]:
         """Update project fields while preserving existing ``data`` section."""

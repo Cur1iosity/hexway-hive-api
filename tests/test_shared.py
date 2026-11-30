@@ -155,3 +155,9 @@ def test_update_form_does_not_use_the_model(get_project, monkeypatch):
     form = _shared.project_update_form(_project(get_project), 'p-1', {'name': 'Renamed'})
     assert list(form) == ['projectName', 'projectDescription', 'projectStartDate', 'projectEndDate',
                           'projectGroupId', 'data']
+
+
+def test_query_params_send_booleans_as_hive_reads_them_and_drop_none():
+    params = {'confirmed': True, 'mfa': False, 'search': 'x', 'limit': 5, 'role': None}
+    assert _shared.query_params(params) == {'confirmed': 'true', 'mfa': 'false', 'search': 'x', 'limit': 5}
+    assert params['confirmed'] is True  # the caller's dict is not changed

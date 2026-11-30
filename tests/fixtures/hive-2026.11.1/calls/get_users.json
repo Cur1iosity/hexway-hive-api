@@ -2,14 +2,167 @@
   "call": "get_users",
   "cases": [
     {
-      "case": "root-only",
+      "case": "all",
       "args": [],
-      "kwargs": {},
+      "kwargs": {
+        "order": "userName"
+      },
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/user/"
+            "path": "/user/",
+            "query": {
+              "order": [
+                "userName"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalInfo": null,
+                "lastLoginDate": null,
+                "mfaConfirmed": false,
+                "passwordChangeRequired": false,
+                "permissions": [
+                  "KNOWLEDGE_BASE_WRITE",
+                  "PROJECT_WIKI_WRITE",
+                  "ISSUE_SCHEMA_WRITE",
+                  "PROJECT_APP_READ",
+                  "PROJECT_DATA_WRITE",
+                  "ISSUE_TEMPLATE_WRITE",
+                  "PROJECT_APP_WRITE",
+                  "PROJECT_CREDENTIALS_WRITE",
+                  "PROJECT_WIKI_READ",
+                  "PROJECT_ISSUES_READ",
+                  "COMPONENT_READ",
+                  "PROJECT_CREATE",
+                  "PROJECT_CHECKLIST_READ",
+                  "PROJECT_DATA_READ",
+                  "PROJECT_CREDENTIALS_READ",
+                  "PROJECT_CHECKLIST_WRITE",
+                  "PROJECT_GROUP_CREATE",
+                  "PROJECT_ISSUES_WRITE"
+                ],
+                "role": "EDITOR",
+                "sessionRefreshDate": null,
+                "userCreateDate": "2026-01-01T00:00:00.000000Z",
+                "userEmail": "hc-seed.analyst@example.invalid",
+                "userId": "00000000-0000-4000-8000-000000000020",
+                "userIsAdmin": false,
+                "userIsConfirmed": true,
+                "userLastConfirmed": "2026-01-01T00:00:00.000000",
+                "userLogin": "hc-seed.analyst",
+                "userName": "hc-seed Analyst",
+                "userType": "LOCAL"
+              },
+              {
+                "additionalInfo": null,
+                "lastLoginDate": "2026-01-01T00:00:00.000000Z",
+                "mfaConfirmed": null,
+                "passwordChangeRequired": true,
+                "permissions": [
+                  "ALL"
+                ],
+                "role": "ADMIN",
+                "sessionRefreshDate": "2026-01-01T00:00:00.000000Z",
+                "userCreateDate": "2026-01-01T00:00:00.000000Z",
+                "userEmail": "root@ro.ot",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "userIsAdmin": true,
+                "userIsConfirmed": true,
+                "userLastConfirmed": "2026-01-01T00:00:00.000000",
+                "userLogin": "root@ro.ot",
+                "userName": "root@ro.ot",
+                "userType": "LOCAL"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "search",
+      "args": [],
+      "kwargs": {
+        "search": "analyst"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/",
+            "query": {
+              "search": [
+                "analyst"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalInfo": null,
+                "lastLoginDate": null,
+                "mfaConfirmed": false,
+                "passwordChangeRequired": false,
+                "permissions": [
+                  "KNOWLEDGE_BASE_WRITE",
+                  "PROJECT_WIKI_WRITE",
+                  "ISSUE_SCHEMA_WRITE",
+                  "PROJECT_APP_READ",
+                  "PROJECT_DATA_WRITE",
+                  "ISSUE_TEMPLATE_WRITE",
+                  "PROJECT_APP_WRITE",
+                  "PROJECT_CREDENTIALS_WRITE",
+                  "PROJECT_WIKI_READ",
+                  "PROJECT_ISSUES_READ",
+                  "COMPONENT_READ",
+                  "PROJECT_CREATE",
+                  "PROJECT_CHECKLIST_READ",
+                  "PROJECT_DATA_READ",
+                  "PROJECT_CREDENTIALS_READ",
+                  "PROJECT_CHECKLIST_WRITE",
+                  "PROJECT_GROUP_CREATE",
+                  "PROJECT_ISSUES_WRITE"
+                ],
+                "role": "EDITOR",
+                "sessionRefreshDate": null,
+                "userCreateDate": "2026-01-01T00:00:00.000000Z",
+                "userEmail": "hc-seed.analyst@example.invalid",
+                "userId": "00000000-0000-4000-8000-000000000020",
+                "userIsAdmin": false,
+                "userIsConfirmed": true,
+                "userLastConfirmed": "2026-01-01T00:00:00.000000",
+                "userLogin": "hc-seed.analyst",
+                "userName": "hc-seed Analyst",
+                "userType": "LOCAL"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "admins",
+      "args": [],
+      "kwargs": {
+        "role": "ADMIN"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/",
+            "query": {
+              "role": [
+                "ADMIN"
+              ]
+            }
           },
           "response": {
             "contentType": "application/json",
@@ -35,6 +188,31 @@
                 "userType": "LOCAL"
               }
             ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unconfirmed",
+      "args": [],
+      "kwargs": {
+        "confirmed": false
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/",
+            "query": {
+              "confirmed": [
+                "false"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
             "status": 200
           }
         }

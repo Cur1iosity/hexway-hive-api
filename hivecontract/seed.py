@@ -49,6 +49,7 @@ class Seeded:
     """Real ids of the created objects, by the handles used in seed_data."""
 
     groups: Dict[str, str] = field(default_factory=dict)
+    users: Dict[str, str] = field(default_factory=dict)
     template: Optional[str] = None
     projects: Dict[str, str] = field(default_factory=dict)
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
@@ -61,8 +62,12 @@ def _api(client: AsyncRestClient, path: str) -> str:
 
 
 async def unseed(client: AsyncRestClient) -> Dict[str, int]:
-    """Delete the seed data: seed groups with every project in them, seed-named projects, templates."""
-    removed = {'projects': 0, 'templates': 0, 'groups': 0}
+    """Delete the seed data: seed users, seed groups with every project in them, seed-named projects, templates."""
+    removed = {'users': 0, 'projects': 0, 'templates': 0, 'groups': 0}
+    for user in await client.get_users():
+        if str(user.get('userName', '')).startswith(D.PREFIX):
+            await client.http_client.delete(_api(client, f'/user/{user["userId"]}/'))
+            removed['users'] += 1
     root = await client.http_client.get(_api(client, '/groups/'))
     seed_groups = {g['id'] for g in root.get('children', []) if str(g.get('name', '')).startswith(D.PREFIX)}
 
@@ -119,6 +124,14 @@ async def seed(client: AsyncRestClient) -> Seeded:
     root = await http.get(_api(client, '/groups/'))
     for key, group in D.GROUPS.items():
         out.groups[key] = (await http.post(_api(client, '/groups/'), json={'name': group['name'], 'parentId': root['id']}))['id']
+
+    for key, user in D.USERS.items():
+        created = await http.post(_api(client, '/user/'), json={
+            'userName': user['name'], 'userEmail': user['email'], 'userPassword': user['password'], 'role': user['role']})
+        out.users[key] = created['userId']
+        for group, permission in user['groups'].items():
+            await http.post(_api(client, f'/groups/{out.groups[group]}/users/'),
+                            json=[{'userId': out.users[key], 'permissionType': permission}])
 
     template = await http.post(_api(client, '/project/templates/'),
                          json={'name': D.TEMPLATE['name'], 'description': D.TEMPLATE['description']})

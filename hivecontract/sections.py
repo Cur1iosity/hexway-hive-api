@@ -23,9 +23,10 @@ COUNTED_METHODS = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
 _AUTOCOMPLETE = 'web UI helper: values for input autocomplete'
 _UI_LAYOUT = "web UI helper: the user's field order in the UI"
 # Operations a library user has no use for, with the reason: helpers of Hive's own
-# web UI, browser-only and internal endpoints, deprecated ones. Not counted either
-# (tests/test_coverage_report.py checks the library calls none of them and that
-# each still exists in the spec).
+# web UI, duplicates of a wrapped operation, browser-only and internal endpoints,
+# deprecated ones. Not counted either. `coverage` fails if the library calls one,
+# tests/test_coverage_report.py if one leaves the spec, tests/test_methods_doc.py if
+# docs/methods.md does not list it (with what to use instead).
 NOT_COUNTED: Dict[str, str] = {
     'POST /project/data/{fieldName}/filter/': _AUTOCOMPLETE,
     'POST /project/inner_field/{fieldName}/filter/': _AUTOCOMPLETE,
@@ -41,6 +42,10 @@ NOT_COUNTED: Dict[str, str] = {
     'GET /oidc/{provider}/callback/': 'browser-only: OIDC login redirect',
     'POST /convey/message/': 'internal: Hive-to-Hive transport ("internal use only")',
     'POST /convey/report/': 'internal: Hive-to-Hive transport ("internal use only")',
+    'GET /session': 'duplicate: the same answer as GET /user/me/ (get_me)',
+    'GET /groups/list/': 'duplicate: the groups of GET /groups/ (get_groups) as a flat list',
+    'GET /groups/editable/': 'duplicate: the groups of GET /groups/ (get_groups) the user may edit',
+    'GET /project/editable/': 'duplicate: the projects of POST /project/filter/ (get_projects) the user may edit',
     'GET /project/{projectId}/graph': 'deprecated in the spec',
     'POST /project/{projectId}/graph/search': 'deprecated in the spec',
 }

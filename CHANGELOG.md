@@ -34,8 +34,13 @@ points to check.
   `get_projects({"isArchived": False, "search": "web"}, limit=-1)`: search, archive
   state, ids, groups, users, name/description, dates and custom fields. Without it
   the call sends the same empty filter as before.
-- `get_editable_projects(search=None)`: the projects the user may edit, as
-  `{projectId, projectName, projectPath}` (`GET /project/editable/`).
+- `get_users()` takes filters as keyword arguments, e.g.
+  `get_users(role="EDITOR", confirmed=True, order="userName")`: search, role,
+  confirmation, creation/login dates. Booleans are sent as `true`/`false`.
+- `get_user(user_id)`, `get_me()`: one user by id, the logged-in user.
+- `get_groups()`, `get_group(group_id)`: the group tree the user sees, one group by id.
+- `docs/methods.md` lists the Hive operations the library leaves out on purpose
+  (duplicates and helpers of Hive's web UI) and what to use instead.
 - One exception hierarchy under `HiveApiError`:
   - `HiveRestError` for HTTP errors, with `status_code`, `method`, `path`, `body`,
     `title`, `detail`, `request_id` and `retry_after`;

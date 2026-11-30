@@ -1,4 +1,18 @@
 {
+  "GET /groups/ 200": [
+    {
+      "at": "parentId",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /groups/{groupId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
   "GET /project/{projectId} 200": [
     {
       "at": "connectionName",
@@ -77,7 +91,46 @@
       "expected": "boolean"
     },
     {
+      "at": "*/sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
       "at": "*/userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "GET /user/me/ 200": [
+    {
+      "at": "additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "mfaConfirmed",
+      "rule": "type",
+      "expected": "boolean"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "GET /user/{userId}/ 200": [
+    {
+      "at": "additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
       "rule": "format",
       "expected": "date-time"
     }

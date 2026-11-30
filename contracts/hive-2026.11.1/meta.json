@@ -12,7 +12,8 @@
   "installer": "install_offline_hw_bw_en-US_2026.11.1.run",
   "installerSha256": "8dda62d9fe9cd805a40b4f33d1b82a5b8605725287d721024b2e4a4d3a980463",
   "operations": [
-    "GET /project/editable/",
+    "GET /groups/",
+    "GET /groups/{groupId}",
     "POST /project/filter/",
     "GET /project/{projectId}",
     "PUT /project/{projectId}",
@@ -25,6 +26,8 @@
     "DELETE /session",
     "POST /session",
     "GET /settings/issues/statuses/",
-    "GET /user/"
+    "GET /user/",
+    "GET /user/me/",
+    "GET /user/{userId}/"
   ]
 }

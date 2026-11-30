@@ -157,21 +157,44 @@ def test_project_filters_on_real_hive():
 
 def test_no_match_is_an_empty_answer():
     assert _answer('get_projects', 'no-match') == {'items': [], 'hasNext': False, 'offset': 0, 'totalCount': 0}
-    assert _answer('get_editable_projects', 'no-match') == []
+    assert _answer('get_users', 'unconfirmed') == []
 
 
-def test_unknown_project_is_404():
-    answer = _cases('get_project')['not-found']['exchanges'][-1]['response']
-    assert answer['status'] == 404 and answer['json']['detail'] == 'A Project with the specified ID was not found.'
+@pytest.mark.parametrize('call, detail', [
+    ('get_project', 'A Project with the specified ID was not found.'),
+    ('get_user', 'A User with the specified ID was not found.'),
+    ('get_group', 'No project group with such id found'),
+])
+def test_unknown_id_is_404(call, detail):
+    answer = _cases(call)['not-found']['exchanges'][-1]['response']
+    assert answer['status'] == 404 and answer['json']['detail'] == detail
 
 
-def test_editable_projects_are_a_short_list():
-    projects = _answer('get_editable_projects', 'all')
-    assert len(projects) == 3  # archived projects included
-    assert all(set(p) == {'projectId', 'projectName', 'projectPath'} for p in projects)
-    web = next(p for p in projects if p['projectId'] == SEED['projects']['web'])
-    assert web['projectPath'] == ['default', 'hc-seed Red Team']
-    assert _names('get_editable_projects', 'search') == ['hc-seed Web application pentest']
+def test_user_filters_on_real_hive():
+    assert [u['userName'] for u in _answer('get_users', 'all')] == ['hc-seed Analyst', 'root@ro.ot']
+    assert [u['userName'] for u in _answer('get_users', 'search')] == ['hc-seed Analyst']
+    assert [u['userLogin'] for u in _answer('get_users', 'admins')] == ['root@ro.ot']
+    assert _cases('get_users')['unconfirmed']['exchanges'][-1]['request']['query'] == {'confirmed': ['false']}
+
+
+def test_user_by_id_and_me():
+    analyst = _answer('get_user', 'seed-user')
+    assert analyst['userId'] == SEED['users']['analyst'] and analyst['role'] == 'EDITOR'
+    assert analyst['userIsAdmin'] is False and analyst['lastLoginDate'] is None  # never logged in
+    me = _answer('get_me', 'root')
+    assert me['userLogin'] == 'root@ro.ot' and me['userIsAdmin'] is True and me['permissions'] == ['ALL']
+
+
+def test_group_tree_and_detail():
+    root = _answer('get_groups', 'tree')
+    assert root['name'] == 'default' and root['parentId'] is None
+    children = {g['name']: g for g in root['children']}
+    assert set(children) == {'hc-seed Red Team', 'hc-seed Blue Team'}
+    red = _answer('get_group', 'with-member')
+    assert red['id'] == SEED['groups']['red'] == children['hc-seed Red Team']['id']
+    assert red['parentId'] == root['id']
+    members = {u['userId']: u['permissionType'] for u in red['users']}
+    assert members[SEED['users']['analyst']] == 'READONLY'
 
 
 def test_file_download_is_bytes():

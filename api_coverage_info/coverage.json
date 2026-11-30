@@ -1,13 +1,17 @@
 {
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.4.0",
-  "total": 280,
-  "covered": 14,
-  "percent": 5.0,
+  "total": 276,
+  "covered": 17,
+  "percent": 6.2,
   "bySection": {
-    "Projects": {
+    "Users & groups": {
       "covered": 5,
-      "total": 26
+      "total": 31
+    },
+    "Projects": {
+      "covered": 4,
+      "total": 25
     },
     "Issues": {
       "covered": 2,
@@ -15,17 +19,13 @@
     },
     "Session & login": {
       "covered": 2,
-      "total": 3
+      "total": 2
     },
     "Graph (hosts, services, apps)": {
       "covered": 1,
       "total": 34
     },
     "Issue settings & templates": {
-      "covered": 1,
-      "total": 33
-    },
-    "Users & groups": {
       "covered": 1,
       "total": 33
     },
@@ -72,10 +72,17 @@
   },
   "coveredOperations": [
     {
-      "operation": "GET /project/editable/",
-      "section": "Projects",
+      "operation": "GET /groups/",
+      "section": "Users & groups",
       "calls": [
-        "get_editable_projects"
+        "get_groups"
+      ]
+    },
+    {
+      "operation": "GET /groups/{groupId}",
+      "section": "Users & groups",
+      "calls": [
+        "get_group"
       ]
     },
     {
@@ -170,9 +177,51 @@
       "calls": [
         "get_users"
       ]
+    },
+    {
+      "operation": "GET /user/me/",
+      "section": "Users & groups",
+      "calls": [
+        "get_me"
+      ]
+    },
+    {
+      "operation": "GET /user/{userId}/",
+      "section": "Users & groups",
+      "calls": [
+        "get_user"
+      ]
     }
   ],
   "notCovered": {
+    "Users & groups": [
+      "POST /groups/",
+      "DELETE /groups/{groupId}",
+      "PATCH /groups/{groupId}",
+      "GET /groups/{groupId}/users/",
+      "POST /groups/{groupId}/users/",
+      "DELETE /groups/{groupId}/users/{userId}",
+      "PATCH /groups/{groupId}/users/{userId}",
+      "GET /notifications/",
+      "POST /notifications/{notificationID}/read/",
+      "POST /user/",
+      "GET /user/settings/notifications/",
+      "PATCH /user/settings/notifications/",
+      "DELETE /user/{userId}/",
+      "PATCH /user/{userId}/",
+      "POST /user/{userId}/add-permission/projects/",
+      "PUT /user/{userId}/admin-status",
+      "PUT /user/{userId}/confirm",
+      "POST /user/{userId}/feed/",
+      "DELETE /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/confirm/",
+      "GET /user/{userId}/projects/",
+      "POST /user/{userId}/remove-permission/projects/",
+      "POST /users/add-permission/projects/",
+      "PATCH /users/block/",
+      "PATCH /users/unblock/"
+    ],
     "Projects": [
       "POST /project",
       "POST /project/update/group/",
@@ -228,9 +277,6 @@
       "POST /project/{projectId}/issues/export/csv/",
       "GET /project/{projectId}/issues/{issueId}/history/",
       "GET /project/{projectId}/issues_filter"
-    ],
-    "Session & login": [
-      "GET /session"
     ],
     "Graph (hosts, services, apps)": [
       "DELETE /project/{projectId}/graph",
@@ -300,40 +346,6 @@
       "DELETE /templates/issues/packs/{packId}/{templateId}",
       "GET /templates/issues/packs/{packId}/{templateId}",
       "PUT /templates/issues/packs/{packId}/{templateId}"
-    ],
-    "Users & groups": [
-      "GET /groups/",
-      "POST /groups/",
-      "GET /groups/editable/",
-      "GET /groups/list/",
-      "DELETE /groups/{groupId}",
-      "GET /groups/{groupId}",
-      "PATCH /groups/{groupId}",
-      "GET /groups/{groupId}/users/",
-      "POST /groups/{groupId}/users/",
-      "DELETE /groups/{groupId}/users/{userId}",
-      "PATCH /groups/{groupId}/users/{userId}",
-      "GET /notifications/",
-      "POST /notifications/{notificationID}/read/",
-      "POST /user/",
-      "GET /user/me/",
-      "GET /user/settings/notifications/",
-      "PATCH /user/settings/notifications/",
-      "DELETE /user/{userId}/",
-      "GET /user/{userId}/",
-      "PATCH /user/{userId}/",
-      "POST /user/{userId}/add-permission/projects/",
-      "PUT /user/{userId}/admin-status",
-      "PUT /user/{userId}/confirm",
-      "POST /user/{userId}/feed/",
-      "DELETE /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/confirm/",
-      "GET /user/{userId}/projects/",
-      "POST /user/{userId}/remove-permission/projects/",
-      "POST /users/add-permission/projects/",
-      "PATCH /users/block/",
-      "PATCH /users/unblock/"
     ],
     "Files": [
       "GET /files/{fileId}/",
@@ -476,10 +488,13 @@
     "POST /ai/help/": "web UI helper: the editor's AI text assistant (ChatGPT)",
     "POST /convey/message/": "internal: Hive-to-Hive transport (\"internal use only\")",
     "POST /convey/report/": "internal: Hive-to-Hive transport (\"internal use only\")",
+    "GET /groups/editable/": "duplicate: the groups of GET /groups/ (get_groups) the user may edit",
+    "GET /groups/list/": "duplicate: the groups of GET /groups/ (get_groups) as a flat list",
     "GET /issues_filter/{technicalFieldName}/allowed_values/": "web UI helper: values for input autocomplete",
     "GET /oidc/{provider}/callback/": "browser-only: OIDC login redirect",
     "GET /oidc/{provider}/redirect/": "browser-only: OIDC login redirect",
     "POST /project/data/{fieldName}/filter/": "web UI helper: values for input autocomplete",
+    "GET /project/editable/": "duplicate: the projects of POST /project/filter/ (get_projects) the user may edit",
     "POST /project/inner_field/{fieldName}/filter/": "web UI helper: values for input autocomplete",
     "GET /project/schema/user/settings/": "web UI helper: the user's field order in the UI",
     "PUT /project/schema/user/settings/": "web UI helper: the user's field order in the UI",
@@ -488,6 +503,7 @@
     "GET /project/{projectId}/graph": "deprecated in the spec",
     "POST /project/{projectId}/graph/search": "deprecated in the spec",
     "GET /project/{projectId}/graph/search/quick": "web UI helper: values for input autocomplete",
+    "GET /session": "duplicate: the same answer as GET /user/me/ (get_me)",
     "GET /user/settings/project/": "web UI helper: the user's field order in the UI",
     "PUT /user/settings/project/": "web UI helper: the user's field order in the UI"
   }

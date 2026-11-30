@@ -10,7 +10,8 @@ until each answer is there; each client has its own HTTP session.
 Return values are Hive's JSON as Python `dict`/`list` (or `bytes` for files).
 The shapes below are what Hive 2026.11.1 returns; real recorded answers are in
 [`tests/fixtures/hive-2026.11.1/calls/`](../tests/fixtures/hive-2026.11.1/calls/).
-What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE.md).
+What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE.md);
+what it leaves out on purpose, and what to use instead: [Not wrapped on purpose](#not-wrapped-on-purpose).
 
 | Method | Hive operation | Sync | Async |
 |---|---|:-:|:-:|
@@ -19,7 +20,6 @@ What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE
 | [`connection`](#connection) | `connect` + `disconnect` | ✅ | ✅ |
 | [`get_projects`](#get_projects) | `POST /project/filter/` | ✅ | ✅ |
 | [`get_project`](#get_project) | `GET /project/{projectId}` | ✅ | ✅ |
-| [`get_editable_projects`](#get_editable_projects) | `GET /project/editable/` | ✅ | ✅ |
 | [`update_project`](#update_project) | `GET` + `PUT /project/{projectId}` | ✅ | ✅ |
 | [`archive_project`](#archive_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
 | [`activate_project`](#activate_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
@@ -27,6 +27,10 @@ What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
+| [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
+| [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
+| [`get_groups`](#get_groups) | `GET /groups/` | ✅ | ✅ |
+| [`get_group`](#get_group) | `GET /groups/{groupId}` | ✅ | ✅ |
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
@@ -158,6 +162,15 @@ active = client.get_projects({"isArchived": False, "search": "web"}, limit=-1)
 names = [p["projectName"] for p in active["items"]]
 ```
 
+`projectPermission` is the user's right on the project: `ADMIN` (Hive admin),
+`OWNER`, `EDIT` or `READONLY`. The projects the user may edit (what Hive's
+`GET /project/editable/` lists) are those with `ADMIN`, `OWNER` or `EDIT`:
+
+```python
+items = client.get_projects(limit=-1)["items"]
+editable = [p for p in items if p["projectPermission"] in ("ADMIN", "OWNER", "EDIT")]
+```
+
 ### `get_project`
 
 ```python
@@ -176,17 +189,6 @@ client.get_project(project_id) -> dict
 
 An unknown id (or one that is not a UUID) raises `HiveRestError` with `status_code`
 404 and `detail` "A Project with the specified ID was not found.".
-
-### `get_editable_projects`
-
-```python
-client.get_editable_projects(search=None) -> list
-```
-
-`GET /project/editable/`: the projects the user may edit (archived ones included),
-as a short list for pickers: `[{"projectId", "projectName", "projectPath"}, ...]`,
-where `projectPath` is the group path, e.g. `["default", "Red Team"]`. `search` keeps
-the projects whose name contains the text (case-insensitive); no match gives `[]`.
 
 ### `update_project`
 
@@ -301,17 +303,100 @@ for f in issue["files"]:
     Path(f["filename"]).write_bytes(client.get_file(project_id, f["uuid"]))
 ```
 
-## Users and settings
+## Users and groups
+
+User ids and group ids are both UUID strings; they are different objects (a group
+id is never a user id). Any logged-in user can list users and read users and
+groups by id; the group tree shows only the groups the user is a member of.
 
 ### `get_users`
 
 ```python
-client.get_users() -> list
+client.get_users(**params) -> list
 ```
 
-`GET /user/`. Each user: `userId`, `userLogin`, `userEmail`, `userName`, `role`,
-`userIsAdmin`, `userType` (`LOCAL`, ...), `userIsConfirmed`, `mfaConfirmed`,
-`lastLoginDate`, `permissions`.
+`GET /user/`; `params` are filters for the query string, under Hive's names.
+Booleans are sent as `true`/`false`, `None` values are left out; several filters
+must all match. No match gives `[]`.
+
+| Parameter | Keeps the users |
+|---|---|
+| `search` | whose name or e-mail (the login) contains the text (case-insensitive) |
+| `role` | with this role: `ADMIN`, `EDITOR` or `READONLY` (upper case; anything else is a 400) |
+| `confirmed` | confirmed (`True`) or not (`False`) |
+| `createDateGte`, `createDateLte`, `loginDateGte`, `loginDateLte`, `sessionRefreshDateGte`, `sessionRefreshDateLte` | created / last logged in / last active in the range; dates as `2026-01-12T00:00:00.000000Z` (other forms are a 400) |
+| `order` | sorted by a field, e.g. `userName`; `-userName` for descending |
+
+`mfaConfirmed` is in the spec, but Hive 2026.11.1 rejects it with 400 ("Unknown field").
+
+Each user: `userId`, `userName`, `userLogin` (the e-mail for users created in Hive),
+`userEmail`, `role`, `userIsAdmin`, `permissions` (`["ALL"]` for admins, else the
+role's permissions), `userType` (`LOCAL`, `LDAP`, `OPENID`), `userIsConfirmed`,
+`userLastConfirmed` (no `Z`, unlike the other dates), `userCreateDate`, `lastLoginDate` and `sessionRefreshDate`
+(`null` until the first login), `mfaConfirmed` (`null` or a boolean),
+`passwordChangeRequired`, `additionalInfo` (`null` when not set).
+
+```python
+editors = client.get_users(role="EDITOR", confirmed=True, order="userName")
+```
+
+### `get_user`
+
+```python
+client.get_user(user_id) -> dict
+```
+
+`GET /user/{userId}/`: one user, the same fields as in [`get_users`](#get_users).
+An unknown id raises `HiveRestError` with `status_code` 404 ("A User with the
+specified ID was not found.").
+
+### `get_me`
+
+```python
+client.get_me() -> dict
+```
+
+`GET /user/me/`: the logged-in user, the same fields as in [`get_users`](#get_users).
+
+### `get_groups`
+
+```python
+client.get_groups() -> dict
+```
+
+`GET /groups/`: the group tree, as the root group (`default`) with nested `children`.
+Each group: `id`, `name`, `description` (`null` when not set), `slug`, `fullSlug`
+(`/default/red-team`), `parentId` (`null` for the root), `createDate`, `lastUpdated`,
+`users` (`[{"userId", "userName", "userEmail", "permissionType"}]`, the members:
+`OWNER`, `EDIT` or `READONLY`) and `children`. `permissionType` is the user's own
+right on the group; for an admin it is set on the root only.
+
+An admin sees every group. Other users see the root and the groups they are members
+of. The groups a user may edit (Hive's `GET /groups/editable/`) are, for a non-admin,
+those with `permissionType` `OWNER` or `EDIT`; for an admin, all of them.
+
+```python
+def walk(group, path=()):
+    yield group, path
+    for child in group["children"]:
+        yield from walk(child, path + (group["name"],))
+
+flat = {g["id"]: g["name"] for g, _ in walk(client.get_groups())}  # Hive's GET /groups/list/
+```
+
+### `get_group`
+
+```python
+client.get_group(group_id) -> dict
+```
+
+`GET /groups/{groupId}`: one group (a `dict`, although the spec says a list), with
+the fields of [`get_groups`](#get_groups) and `permissionType`, the user's right on
+it (`null` when the user has none: a user can read any group by id, also one the
+tree does not show them). An unknown id raises `HiveRestError` with `status_code`
+404 ("No project group with such id found").
+
+## Settings
 
 ### `get_statuses`
 
@@ -389,3 +474,28 @@ The login from the constructor or `connect` (settable). The password is not read
 
 Client certificate for TLS client authentication: a path, or `(cert, key)` paths
 (settable; `connect(cert=...)` sets it too).
+
+## Not wrapped on purpose
+
+These Hive operations have no method, and none is planned: they repeat what a
+wrapped operation returns, or only serve Hive's own web UI. They are not counted in
+the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
+`NOT_COUNTED` in `hivecontract/sections.py`).
+
+| Hive operation | Why | Use instead |
+|---|---|---|
+| `GET /session` | the same answer as `GET /user/me/` | [`get_me`](#get_me) |
+| `GET /groups/list/` | the groups of the tree as a flat list | [`get_groups`](#get_groups) (flatten the tree, see there) |
+| `GET /groups/editable/` | the groups the user may edit | [`get_groups`](#get_groups): `permissionType` `OWNER`/`EDIT` (admins: all) |
+| `GET /project/editable/` | the projects the user may edit | [`get_projects`](#get_projects): `projectPermission` `ADMIN`/`OWNER`/`EDIT` |
+| `POST /project/data/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `data` filter |
+| `POST /project/inner_field/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `projectName`/`projectDescription` filter |
+| `GET /project/suggested/hints/` | input autocomplete of the web UI | [`get_projects`](#get_projects) (values are in `data`) |
+| `GET /issues_filter/{technicalFieldName}/allowed_values/` | input autocomplete of the web UI | — |
+| `GET /project/{projectId}/graph/search/quick` | input autocomplete of the web UI | — |
+| `GET`, `PUT /project/schema/user/settings/` | the user's field order in the web UI | — |
+| `GET`, `PUT /user/settings/project/` | the user's field order in the web UI | — |
+| `POST /ai/help/` | the web UI editor's AI text assistant | — |
+| `GET /oidc/{provider}/redirect/`, `GET /oidc/{provider}/callback/` | browser-only OIDC login | — |
+| `POST /convey/message/`, `POST /convey/report/` | internal Hive-to-Hive transport | — |
+| `GET /project/{projectId}/graph`, `POST /project/{projectId}/graph/search` | deprecated in the spec | — |

@@ -17,6 +17,8 @@ Hive rules this data follows (found on Hive 2026.11.1):
 * an asset needs at least one of ip/hostname/port/protocol/path/optional.
 * criticalityScore and probabilityScore are 0..4.
 * TEXT_SUGGESTED values come back as one-item lists; the library unwraps them on write.
+* a user created by an admin (``POST /user/``) is confirmed at once; the login is the
+  e-mail. A READONLY member of a group sees the group, not the projects in it.
 """
 
 PREFIX = 'hc-seed'
@@ -27,6 +29,17 @@ END = '2026-02-27T00:00:00.000000Z'
 GROUPS = {
     'red': {'name': f'{PREFIX} Red Team'},
     'blue': {'name': f'{PREFIX} Blue Team'},
+}
+
+# Local stand only; the password is fictional and the user is deleted by ``unseed``.
+USERS = {
+    'analyst': {
+        'name': f'{PREFIX} Analyst',
+        'email': f'{PREFIX}.analyst@example.invalid',
+        'password': 'Seed-Analyst-Passw0rd!',
+        'role': 'EDITOR',
+        'groups': {'red': 'READONLY'},
+    },
 }
 
 # Project template with a project schema: gives projects a typed `data` section.

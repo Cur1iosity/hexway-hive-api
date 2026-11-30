@@ -290,7 +290,8 @@ How it is counted:
 - **Operation** = HTTP method + path template of the Hive OpenAPI spec (`GET /project/{projectId}`).
   Not counted (listed with the reason as "not counted"): `HEAD`, which only duplicates a `GET`,
   and the operations in `NOT_COUNTED` of `hivecontract/sections.py`: helpers of Hive's own web
-  UI (input autocomplete, the user's field order, the AI text assistant), browser-only and internal endpoints,
+  UI (input autocomplete, the user's field order, the AI text assistant), duplicates of a wrapped
+  operation (listed with the alternative in `docs/methods.md`), browser-only and internal endpoints,
   deprecated ones. Add an operation there only when no library user would call it; `coverage`
   fails if the library calls one, and `tests/test_coverage_report.py` if one leaves the spec.
 - **Covered** = the library sends a request matching the operation. The current version is

@@ -244,23 +244,6 @@ class RestClient:
 
     get_projects: __get_projects_spec
 
-    class __get_editable_projects_spec(typing_extensions.Protocol):
-        def __call__(self, /, search: typing.Optional[str] = None) -> list[dict[str, typing.Any]]:
-            """Return the projects the user may edit: ``projectId``, ``projectName``, ``projectPath``.
-
-            ``search`` keeps the projects whose name contains it (case-insensitive).
-            """
-            ...
-
-        async def aio(self, /, search: typing.Optional[str] = None) -> list[dict[str, typing.Any]]:
-            """Return the projects the user may edit: ``projectId``, ``projectName``, ``projectPath``.
-
-            ``search`` keeps the projects whose name contains it (case-insensitive).
-            """
-            ...
-
-    get_editable_projects: __get_editable_projects_spec
-
     class __get_file_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
             """Download raw file from project storage."""
@@ -284,15 +267,71 @@ class RestClient:
     get_issues: __get_issues_spec
 
     class __get_users_spec(typing_extensions.Protocol):
-        def __call__(self, /) -> list[dict[str, typing.Any]]:
-            """Return list of users registered in Hive."""
+        def __call__(self, /, **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Return the users of Hive that match the filters in ``params`` (all without any).
+
+            ``params`` go to the query string under Hive's names: ``search``, ``role``
+            (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
+            ``createDateGte``, ``loginDateLte``, ... Booleans are sent as ``true``/``false``,
+            ``None`` values are left out.
+            """
             ...
 
-        async def aio(self, /) -> list[dict[str, typing.Any]]:
-            """Return list of users registered in Hive."""
+        async def aio(self, /, **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Return the users of Hive that match the filters in ``params`` (all without any).
+
+            ``params`` go to the query string under Hive's names: ``search``, ``role``
+            (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
+            ``createDateGte``, ``loginDateLte``, ... Booleans are sent as ``true``/``false``,
+            ``None`` values are left out.
+            """
             ...
 
     get_users: __get_users_spec
+
+    class __get_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one user by id."""
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one user by id."""
+            ...
+
+    get_user: __get_user_spec
+
+    class __get_me_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Return the logged-in user."""
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Return the logged-in user."""
+            ...
+
+    get_me: __get_me_spec
+
+    class __get_groups_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Return the group tree the user can see: the root group with nested ``children``."""
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Return the group tree the user can see: the root group with nested ``children``."""
+            ...
+
+    get_groups: __get_groups_spec
+
+    class __get_group_spec(typing_extensions.Protocol):
+        def __call__(self, /, group_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one group by id, with its ``users`` and ``children``."""
+            ...
+
+        async def aio(self, /, group_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one group by id, with its ``users`` and ``children``."""
+            ...
+
+    get_group: __get_group_spec
 
     class __update_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], fields: dict[str, typing.Any]) -> dict[str, typing.Any]:

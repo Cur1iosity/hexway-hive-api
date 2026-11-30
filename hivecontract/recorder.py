@@ -38,6 +38,7 @@ ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
 FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
+USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 
 # How each public client method is called. A new public method must be added
 # here (tests/test_contract.py fails until it is), otherwise its requests would
@@ -46,10 +47,13 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_project': ((PROJECT_ID,), {}),
     'get_projects': (({'search': 'web', 'isArchived': False, 'projectGroupIDs': [GROUP_ID],
                        'projectName': {'ilike': 'pentest'}},), {'offset': 0, 'limit': 10, 'order': 'projectName'}),
-    'get_editable_projects': ((), {'search': 'web'}),
     'get_file': ((PROJECT_ID, FILE_ID), {}),
     'get_issues': ((PROJECT_ID,), {'offset': 0, 'limit': 100}),
-    'get_users': ((), {}),
+    'get_users': ((), {'search': 'analyst', 'role': 'EDITOR', 'confirmed': True, 'order': 'userName'}),
+    'get_user': ((USER_ID,), {}),
+    'get_me': ((), {}),
+    'get_groups': ((), {}),
+    'get_group': ((GROUP_ID,), {}),
     'update_project': ((PROJECT_ID, {'name': 'Renamed project', 'data': {'scope': 'new'}}), {}),
     'update_issue': ((PROJECT_ID, ISSUE_ID, {'name': 'Renamed issue'}), {}),
     'archive_project': ((PROJECT_ID,), {}),
