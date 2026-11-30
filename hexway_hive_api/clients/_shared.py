@@ -52,6 +52,7 @@ def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], f
     changes = {aliases.get(key, key): value for key, value in fields.items()}
     merged_data = dict(project.get('data') or {})
     merged_data.update(changes.pop('data', None) or {})
+    _unwrap_single_values(merged_data, project.get('projectSchema'))
 
     merged = {key: value for key, value in project.items() if key != 'data'}
     merged.update(changes)
@@ -61,3 +62,19 @@ def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], f
     form = Project(**merged).model_dump()
     form['data'] = json.dumps(form['data'])
     return form
+
+
+def _unwrap_single_values(data: Dict[str, Any], schema: Optional[Dict[str, Any]]) -> None:
+    """Turn ``[value]`` back into ``value`` for project schema fields that are not lists.
+
+    Hive returns some single-value fields (``TEXT_SUGGESTED``) as one-item lists but
+    rejects that form when the data is written back (400 "Expected one of [...]").
+    """
+    if not isinstance(schema, dict):
+        return
+    settings = (schema.get('predefinedFieldsSettings') or []) + (schema.get('additionalFieldsSettings') or [])
+    for field in settings:
+        name = field.get('name') if isinstance(field, dict) else None
+        value = data.get(name)
+        if name and not field.get('isList') and isinstance(value, list) and len(value) == 1:
+            data[name] = value[0]
