@@ -24,7 +24,8 @@ Tested on Hexway Hive 2026.11.1.
 pip install hexway-hive-api
 ```
 
-Requires Python 3.11 or newer (version 0.4.0 dropped Python 3.9 and 3.10).
+Requires Python 3.11 or newer. Version 0.4.0 dropped Python 3.9 and 3.10, which have reached
+end of life; use 0.3.1 on those.
 
 ## Usage
 ### Synchronous client
@@ -79,7 +80,7 @@ for `RestClient` and `AsyncRestClient`.
 ### Upgrading from 0.3
 
 0.4 runs both clients on one async implementation. Most scripts keep working;
-check these points:
+check these points (all changes: [CHANGELOG.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/CHANGELOG.md)):
 
 - **Python 3.11+.**
 - `RestClient` is `AsyncRestClient` made blocking (no more `requests`). It now has
@@ -90,6 +91,9 @@ check these points:
   login raises `AuthenticationError`, an MFA-protected account `MfaRequiredError`
   (both `RestConnectionError`s). `get_users()` no longer turns HTTP errors into
   `RestConnectionError`. Requests before `connect()` raise `ClientNotConnected`.
+  Exceptions of `requests` (`requests.exceptions.ConnectionError`, ...) no longer
+  appear: an unreachable server raises `RestConnectionError` in `connect()` and
+  `TransportError` elsewhere.
 - `connect()` needs both `username` and `password`.
 - `get_file()` always returns `bytes`, also for JSON files.
 - `RestClient().http_client` and `hexway_hive_api.rest.HTTPClient` are gone;

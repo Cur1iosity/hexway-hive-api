@@ -30,7 +30,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/Cur1iosity/hexway-hive-api"
 Documentation = "https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md"
-Changelog = "https://github.com/Cur1iosity/hexway-hive-api/releases"
+Changelog = "https://github.com/Cur1iosity/hexway-hive-api/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Cur1iosity/hexway-hive-api/issues"
 
 [project.optional-dependencies]

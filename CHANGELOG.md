@@ -1,0 +1,254 @@
+# Changelog
+
+All notable changes to `hexway-hive-api` are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+While the version is below 1.0.0, breaking changes bump the minor version.
+
+## [0.4.0] - Unreleased
+
+Both clients now run on one asynchronous implementation: `AsyncRestClient`
+(aiohttp) does the work, and `RestClient` is the same class made blocking with
+[synchronicity](https://github.com/modal-labs/synchronicity). Scripts written for
+0.3 keep working; see [Upgrading from 0.3](README.md#upgrading-from-03) for the
+points to check.
+
+### Removed
+
+- **Support for Python 3.9 and 3.10.** Both versions are end of life: Python 3.9
+  since October 2025, Python 3.10 since October 2026. They no longer get security
+  fixes, and the libraries this package depends on are dropping them too. 0.4.0
+  requires Python 3.11 or newer and is tested on 3.11–3.15. Stay on 0.3.1 if you
+  are still on an older Python.
+- The `requests` transport and the `requests` dependency. `hexway_hive_api.rest.HTTPClient`
+  and `RestClient().http_client` are gone.
+- `rest/error_handler.py` (unused).
+- SOCKS proxies (`requests[socks]`). HTTP(S) proxies work as before.
+
+### Added
+
+- `RestClient` gained `get_project_pages_metadata()` and `get_project_page_metadata()`,
+  which only the async client had before.
+- One exception hierarchy under `HiveApiError`:
+  - `HiveRestError` for HTTP errors, with `status_code`, `method`, `path`, `body`,
+    `title`, `detail`, `request_id` and `retry_after`;
+  - `TransportError` for network failures;
+  - `ProtocolError` for answers that are not valid JSON.
+
+  All three are `ClientError`s, so `except ClientError` still catches them.
+  Messages and attributes never include cookies, credentials or query strings.
+- Login outcomes are told apart. A refused login raises `AuthenticationError`;
+  an account that asks for an MFA code raises `MfaRequiredError`. Both are
+  `RestConnectionError`s.
+- Type stubs for `RestClient` and a `py.typed` marker: IDEs and type checkers
+  see every method of the blocking client with its return type.
+
+### Changed
+
+- `RestClient` is `AsyncRestClient` made blocking with synchronicity. Its
+  constructor, methods, properties and exceptions are the same as before.
+  Every `RestClient` has its own HTTP session.
+- The async client opens its HTTP session in `connect()` on the running event
+  loop instead of in the constructor, so it can be created outside of a loop.
+  The session is closed again when `connect()` fails.
+- `connect()` requires both `username` and `password`.
+- `get_file()` always returns the raw `bytes` of the file, also for JSON files.
+- `get_users()` no longer turns HTTP errors into `RestConnectionError`; they
+  raise `HiveRestError` like every other method.
+- Requests before `connect()` raise `ClientNotConnected` instead of an error
+  from the HTTP library.
+- Network errors during `connect()` raise `RestConnectionError`. Other network
+  errors raise `TransportError`. Exceptions from `requests` no longer reach
+  your code.
+
+### Fixed
+
+- The async client can log in to a Hive addressed by IP (`https://10.0.0.1`).
+  aiohttp's default cookie jar dropped the session cookie of such servers, and
+  every request after the login failed with 401.
+- A `RestClient` that is never disconnected is closed quietly when it is
+  garbage collected or when the program exits. No "Unclosed client session"
+  warnings are printed.
+
+## [0.3.1] - 2026-11-30
+
+### Added
+
+- Requests carry the `User-Agent: pypi/hexway-hive-api/<version>` header. Use
+  `user_agent=` on the client to override it.
+- Documentation of every client method and the shape of Hive's answers
+  ([docs/methods.md](docs/methods.md)), and a public report of the API coverage
+  ([api_coverage_info/COVERAGE.md](api_coverage_info/COVERAGE.md)).
+
+### Fixed
+
+- `AsyncRestClient.update_project()` sends its form as multipart, as Hive expects.
+- `update_project()` accepts model field names (`name`, `start_date`, ...) and
+  servers with an explicit port, and unwraps single-value schema fields.
+- The package author and the README links on PyPI.
+
+## [0.3.0] - 2026-11-30
+
+### Changed
+
+- Supported Python versions are 3.9–3.15; before, 3.12 or newer was required.
+
+## [0.2.14] - 2025-06-27
+
+### Removed
+
+- Manual handling of the session cookie header in the async client.
+
+## [0.2.13] - 2025-06-27
+
+### Fixed
+
+- The async client no longer adds aiohttp's own User-Agent.
+
+## [0.2.12] - 2025-06-27
+
+### Changed
+
+- Removed the default headers of the async client; updated dependencies.
+
+## [0.2.10] - 2025-06-27
+
+### Fixed
+
+- Header merging in the async client.
+
+## [0.2.9] - 2025-06-27
+
+### Fixed
+
+- The async client reads cookie values from `Morsel` objects.
+
+## [0.2.8] - 2025-06-27
+
+### Added
+
+- Request headers in the error details of the async client.
+
+## [0.2.7] - 2025-06-27
+
+### Added
+
+- More error details in the async client.
+
+## [0.2.6] - 2025-06-27
+
+### Added
+
+- `AsyncRestClient.get_project_pages_metadata()` and `get_project_page_metadata()`
+  for project wiki pages.
+
+## [0.2.5] - 2025-06-24
+
+### Added
+
+- The `verify` option of `AsyncRestClient`.
+
+## [0.2.4] - 2025-06-24
+
+### Added
+
+- `verify_ssl` in the async HTTP client.
+
+## [0.2.3] - 2025-06-11
+
+### Fixed
+
+- The async client passes its SSL context to the login request and recreates
+  its session after a disconnect.
+- aiohttp errors during `connect()` and `disconnect()` are handled.
+
+## [0.2.2] - 2025-06-10
+
+### Added
+
+- Client certificates and SSL contexts in the async client.
+
+## [0.2.1] - 2025-06-10
+
+### Fixed
+
+- The async client closes its session on disconnect.
+
+## [0.2.0] - 2025-06-10
+
+### Added
+
+- `AsyncRestClient`, an asynchronous client built on aiohttp.
+
+### Changed
+
+- The package is built from `pyproject.toml` instead of `setup.py`.
+
+## [0.1.7] - 2025-04-09
+
+### Changed
+
+- `get_projects()` follows the new project filter of Hive.
+
+## [0.1.6] - 2024-12-23
+
+### Added
+
+- `get_users()`.
+
+## [0.1.5] - 2024-12-03
+
+### Added
+
+- `RestClient.connection()` context manager and `disconnect()`.
+- A custom User-Agent.
+
+## [0.1.4] - 2024-09-13
+
+### Added
+
+- `get_statuses()`.
+
+## [0.1.3] - 2024-09-05
+
+### Changed
+
+- README updates.
+
+## [0.1.2] - 2024-09-05
+
+### Added
+
+- Main classes exported from the package root.
+
+## [0.1.0] - 2024-09-05
+
+### Added
+
+- First release: the blocking `RestClient` for projects, issues and files.
+
+[0.4.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.3.1]: https://pypi.org/project/hexway-hive-api/0.3.1/
+[0.3.0]: https://pypi.org/project/hexway-hive-api/0.3.0/
+[0.2.14]: https://pypi.org/project/hexway-hive-api/0.2.14/
+[0.2.13]: https://pypi.org/project/hexway-hive-api/0.2.13/
+[0.2.12]: https://pypi.org/project/hexway-hive-api/0.2.12/
+[0.2.10]: https://pypi.org/project/hexway-hive-api/0.2.10/
+[0.2.9]: https://pypi.org/project/hexway-hive-api/0.2.9/
+[0.2.8]: https://pypi.org/project/hexway-hive-api/0.2.8/
+[0.2.7]: https://pypi.org/project/hexway-hive-api/0.2.7/
+[0.2.6]: https://pypi.org/project/hexway-hive-api/0.2.6/
+[0.2.5]: https://pypi.org/project/hexway-hive-api/0.2.5/
+[0.2.4]: https://pypi.org/project/hexway-hive-api/0.2.4/
+[0.2.3]: https://pypi.org/project/hexway-hive-api/0.2.3/
+[0.2.2]: https://pypi.org/project/hexway-hive-api/0.2.2/
+[0.2.1]: https://pypi.org/project/hexway-hive-api/0.2.1/
+[0.2.0]: https://pypi.org/project/hexway-hive-api/0.2.0/
+[0.1.7]: https://pypi.org/project/hexway-hive-api/0.1.7/
+[0.1.6]: https://pypi.org/project/hexway-hive-api/0.1.6/
+[0.1.5]: https://pypi.org/project/hexway-hive-api/0.1.5/
+[0.1.4]: https://pypi.org/project/hexway-hive-api/0.1.4/
+[0.1.3]: https://pypi.org/project/hexway-hive-api/0.1.3/
+[0.1.2]: https://pypi.org/project/hexway-hive-api/0.1.2/
+[0.1.0]: https://pypi.org/project/hexway-hive-api/0.1.0/
