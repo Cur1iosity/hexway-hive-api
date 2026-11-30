@@ -21,7 +21,7 @@ when Hexway ships a new Hive version.
  Hive offline installer (.run, local only)
         │  python -m hivecontract extract
         ▼
- full OpenAPI spec  ──── .hive/<version>/openapi.yaml           (git-ignored)
+ full OpenAPI spec  ──── .hive/specs/<version>/openapi.yaml     (git-ignored)
         │  trimmed to the operations the library calls
         ▼
  contracts/hive-<version>/contract.yaml + meta.json             (committed)
@@ -50,7 +50,7 @@ on Python 3.9–3.15. Live tests will never run in CI.
 There are two cycles:
 
 1. **Every change (automatic).** `pytest` locally and in CI. Seconds, no server.
-2. **New Hive version (manual, rare).** Put the new installer in `hive_installer/`,
+2. **New Hive version (manual, rare).** Put the new installer in `.hive/installers/`,
    run `python -m hivecontract extract`, look at the diff, fix what broke,
    commit. See [A new Hive installer arrived](#a-new-hive-installer-arrived).
 
@@ -92,7 +92,7 @@ side.
 5. Reads the rest of the payload and checks the MD5 checksum from the header, so
    a damaged or incomplete download is reported instead of producing a contract.
    It also checks that the image tag matches `b.engine.tag` from `defaults.ini`.
-6. Saves the full spec to `.hive/<version>/openapi.yaml`.
+6. Saves the full spec to `.hive/specs/<version>/openapi.yaml`.
 7. Records which operations the library calls (see below) and writes the trimmed
    contract to `contracts/hive-<version>/`.
 
@@ -129,9 +129,10 @@ The Hive product version is used instead.
 
 | Path | In git | Why |
 |---|---|---|
-| `hive_installer/*.run` | ❌ (`.gitignore`) | official Hexway images, 660 MB, not ours to publish |
-| `.hive/<version>/openapi.yaml` | ❌ (`.gitignore`) | the full spec describes all of Hive, not just what the library uses |
+| `.hive/installers/*.run` | ❌ (`.gitignore`) | official Hexway images, 660 MB, not ours to publish |
+| `.hive/specs/<version>/openapi.yaml` | ❌ (`.gitignore`) | the full spec describes all of Hive, not just what the library uses |
 | `contracts/hive-<version>/contract.yaml`, `meta.json` | ✅ | CI needs it; it covers only endpoints the library already calls in public code |
+| `.hive/` (whole directory) | ❌ (`.gitignore`) | everything local to Hive lives here: `installers/`, `specs/`, and the local dev stand (`devstack/`, `stack/`) |
 | `hivecontract/`, `tests/` | ✅ | dev tooling; not part of the published wheel (`packages.find` includes only `hexway_hive_api*`) |
 
 The trimmed contract is still derived from Hexway's spec. If publishing even
@@ -207,10 +208,10 @@ CI runs the same suite on every pull request and on pushes to `main`/`dev`.
 
 ### A new Hive installer arrived
 
-1. Put the `.run` file into `hive_installer/` (git-ignored).
+1. Put the `.run` file into `.hive/installers/` (git-ignored).
 2. Extract:
    ```bash
-   python -m hivecontract extract            # newest .run in hive_installer/
+   python -m hivecontract extract            # newest .run in .hive/installers/
    python -m hivecontract extract path/to/installer.run
    ```
    This writes `contracts/hive-<new version>/` and prints the command to compare
@@ -241,11 +242,11 @@ lists those calls instead of writing a contract.
 2. Rebuild the contract from the full spec you extracted earlier. The installer
    is not needed again:
    ```bash
-   python -m hivecontract trim               # newest version in .hive/
+   python -m hivecontract trim               # newest version in .hive/specs/
    ```
 3. Commit the updated `contracts/hive-<version>/`.
 
-On a machine without `.hive/` (for example a fresh clone), run `extract` with the
+On a machine without `.hive/specs/` (for example a fresh clone), run `extract` with the
 installer first.
 
 ## When a contract test fails
@@ -283,15 +284,15 @@ FakeHive (stage 2).
 ## Command reference
 
 ```bash
-python -m hivecontract extract [INSTALLER]   # .run → .hive/<v>/openapi.yaml + contracts/hive-<v>/
-python -m hivecontract trim [--version V]     # .hive/<v>/openapi.yaml → contracts/hive-<v>/
+python -m hivecontract extract [INSTALLER]   # .run → .hive/specs/<v>/openapi.yaml + contracts/hive-<v>/
+python -m hivecontract trim [--version V]     # .hive/specs/<v>/openapi.yaml → contracts/hive-<v>/
 python -m hivecontract operations [--spec F]  # which operation each client method calls
 pytest                                        # all tests
 pytest -m contract                            # contract tests only
 HIVE_CONTRACT=contracts/hive-<v> pytest -m contract
 ```
 
-Global options: `--contracts-dir` (default `contracts/`), `--work-dir` (default `.hive/`).
+Global options: `--contracts-dir` (default `contracts/`), `--work-dir` (default `.hive/specs/`).
 
 ## Roadmap
 
