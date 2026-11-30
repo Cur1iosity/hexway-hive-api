@@ -1,0 +1,78 @@
+{
+  "call": "delete_project",
+  "cases": [
+    {
+      "case": "archived",
+      "args": [
+        "00000000-0000-4000-8000-000000000003"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000003"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "applicationConnect": null,
+              "connectionName": null,
+              "data": {},
+              "defaultReportTemplateName": "",
+              "group": {
+                "description": null,
+                "fullSlug": "/default/hc-seed-red-team",
+                "id": "00000000-0000-4000-8000-000000000002",
+                "name": "hc-seed Red Team",
+                "slug": "hc-seed-red-team"
+              },
+              "lastIncomingPong": null,
+              "lastOutgoingPing": null,
+              "projectArchiveDate": "2026-01-01T00:00:00.000000Z",
+              "projectConnectionId": null,
+              "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+              "projectDescription": "Finished last year",
+              "projectEndDate": "2025-03-31T00:00:00.000000Z",
+              "projectFullSlug": "/default/hc-seed-red-team/hc-seed-archived-engagement",
+              "projectId": "00000000-0000-4000-8000-000000000003",
+              "projectIsArchived": true,
+              "projectName": "hc-seed Archived engagement",
+              "projectPermission": "OWNER",
+              "projectScope": null,
+              "projectSlug": "hc-seed-archived-engagement",
+              "projectStartDate": "2025-03-01T00:00:00.000000Z",
+              "projectUpdateDate": "2026-01-01T00:00:00.000000Z"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000009"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A Project with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

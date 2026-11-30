@@ -6,13 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
-## [0.4.0] - Unreleased
+## [0.5.0] - Unreleased
+
+### Added
+
+- `get_project_templates(**params)`, `get_project_template(template_id)`: project
+  templates (paginated, `search`) and one template with its project schema;
+  `get_project_fields()`: the custom project fields of all templates.
+- `create_project(fields)`, `delete_project(project_id)` and
+  `move_projects(project_ids, group_id)`: create a project (from a template, with
+  custom data), delete one, move several to another group in one request.
+- `update_project()` also changes `projectScope`, `projectSlug` and
+  `defaultReportTemplateName` when `fields` sets them.
+
+## [0.4.0] - 2026-11-30
 
 Both clients now run on one asynchronous implementation: `AsyncRestClient`
 (aiohttp) does the work, and `RestClient` is the same class made blocking with
 [synchronicity](https://github.com/modal-labs/synchronicity). Scripts written for
-0.3 keep working; see [Upgrading from 0.3](README.md#upgrading-from-03) for the
-points to check.
+0.3 keep working; the Removed and Changed sections below list the points to check.
 
 ### Removed
 
@@ -239,7 +251,8 @@ points to check.
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
-[0.4.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.5.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.4.0]: https://pypi.org/project/hexway-hive-api/0.4.0/
 [0.3.1]: https://pypi.org/project/hexway-hive-api/0.3.1/
 [0.3.0]: https://pypi.org/project/hexway-hive-api/0.3.0/
 [0.2.14]: https://pypi.org/project/hexway-hive-api/0.2.14/

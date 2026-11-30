@@ -1,0 +1,73 @@
+{
+  "call": "get_project_fields",
+  "cases": [
+    {
+      "case": "seed-template",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/schema/fields/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "allowedValues": [],
+                "displayName": "Customer",
+                "isList": false,
+                "name": "customer",
+                "type": "TEXT"
+              },
+              {
+                "allowedValues": [],
+                "displayName": "Budget",
+                "isList": false,
+                "name": "budget",
+                "type": "INTEGER"
+              },
+              {
+                "allowedValues": [],
+                "displayName": "In scope",
+                "isList": false,
+                "name": "inScope",
+                "type": "BOOLEAN"
+              },
+              {
+                "allowedValues": [],
+                "displayName": "Kickoff",
+                "isList": false,
+                "name": "kickoff",
+                "type": "DATE"
+              },
+              {
+                "allowedValues": [
+                  {
+                    "value": "production"
+                  },
+                  {
+                    "value": "staging"
+                  }
+                ],
+                "displayName": "Environment",
+                "isList": false,
+                "name": "environment",
+                "type": "TEXT_SUGGESTED"
+              },
+              {
+                "allowedValues": [],
+                "displayName": "Notes",
+                "isList": false,
+                "name": "notes",
+                "type": "TEXT_MD"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

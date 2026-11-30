@@ -38,6 +38,7 @@ ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
 FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
+TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
 USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 
 # How each public client method is called. A new public method must be added
@@ -52,12 +53,20 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_users': ((), {'search': 'analyst', 'role': 'EDITOR', 'confirmed': True, 'order': 'userName'}),
     'get_user': ((USER_ID,), {}),
     'get_me': ((), {}),
+    'get_project_templates': ((), {'offset': 0, 'limit': 10, 'search': 'pentest'}),
+    'get_project_template': ((TEMPLATE_ID,), {}),
+    'get_project_fields': ((), {}),
     'get_groups': ((), {}),
     'get_group': ((GROUP_ID,), {}),
     'update_project': ((PROJECT_ID, {'name': 'Renamed project', 'data': {'scope': 'new'}}), {}),
     'update_issue': ((PROJECT_ID, ISSUE_ID, {'name': 'Renamed issue'}), {}),
     'archive_project': ((PROJECT_ID,), {}),
     'activate_project': ((PROJECT_ID,), {}),
+    'create_project': (({'name': 'New project', 'group_id': GROUP_ID, 'start_date': '2026-01-01T00:00:00.000000Z',
+                         'projectTemplateID': TEMPLATE_ID, 'projectScope': '10.0.0.0/24', 'data': {'scope': 'new'}},),
+                       {}),
+    'delete_project': ((PROJECT_ID,), {}),
+    'move_projects': (([PROJECT_ID],), {'group_id': GROUP_ID}),
     'get_statuses': ((), {}),
     'get_project_pages_metadata': ((PROJECT_ID,), {}),
     'get_project_page_metadata': ((PROJECT_ID, NODE_ID), {}),

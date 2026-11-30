@@ -23,6 +23,12 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`update_project`](#update_project) | `GET` + `PUT /project/{projectId}` | ✅ | ✅ |
 | [`archive_project`](#archive_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
 | [`activate_project`](#activate_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
+| [`create_project`](#create_project) | `POST /project` | ✅ | ✅ |
+| [`delete_project`](#delete_project) | `DELETE /project/{projectId}` | ✅ | ✅ |
+| [`move_projects`](#move_projects) | `POST /project/update/group/` | ✅ | ✅ |
+| [`get_project_templates`](#get_project_templates) | `GET /project/templates/` | ✅ | ✅ |
+| [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
+| [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
 | [`get_issues`](#get_issues) | `POST /project/{projectId}/graph/issue_list` | ✅ | ✅ |
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
@@ -198,8 +204,10 @@ client.update_project(project_id, fields: dict) -> dict
 ```
 
 Changes some fields of a project and leaves the rest as they are. Hive's
-`PUT /project/{projectId}` replaces the whole project, so the method reads it first
-(`GET`), merges `fields` in and writes everything back as a multipart form.
+`PUT /project/{projectId}` (a multipart form) keeps the fields it does not get, with
+two exceptions: it needs `projectName` (without it Hive answers 500) and it replaces
+`data` as a whole. So the method reads the project first (`GET`), merges `fields`
+in and sends the name, description, dates, group and the merged `data`.
 
 `fields` may use the model names or Hive's names:
 
@@ -211,6 +219,7 @@ Changes some fields of a project and leaves the rest as they are. Hive's
 | `end_date` | `projectEndDate` |
 | `group_id` | `projectGroupId` (moves the project to another group) |
 | `data` | `data` |
+| — | `projectScope`, `projectSlug`, `defaultReportTemplateName` (sent only when given) |
 
 `data` is merged key by key: `{"data": {"budget": 15000}}` changes `budget` and keeps
 the other custom fields. Returns the updated project (as [`get_project`](#get_project)).
@@ -227,6 +236,63 @@ Hive rules:
 - Single-value `TEXT_SUGGESTED` fields come back from Hive as one-item lists
   (`["production"]`) but must be written as a value; the method converts them, using
   the project's `projectSchema`.
+
+### `create_project`
+
+```python
+client.create_project(fields: dict) -> dict
+```
+
+`POST /project` with a multipart form. `fields` takes the names of
+[`update_project`](#update_project) (model or Hive names); `name` and `group_id`
+are required. Optional: `description`, `start_date`, `end_date`, `data` (a dict,
+sent as JSON) and Hive's names such as `projectTemplateID`, `projectScope`,
+`defaultReportTemplateName`. Returns the new project (the fields of
+[`get_project`](#get_project) without `projectSchema` and `issueSettings`).
+
+```python
+project = client.create_project({
+    "name": "Web application pentest",
+    "group_id": group_id,
+    "start_date": "2026-03-01T00:00:00.000000Z",
+    "projectTemplateID": template_id,           # from get_project_templates()
+    "data": {"customer": "Example Corp"},       # fields of the template's schema
+})
+```
+
+Hive rules:
+- `data` needs a template with a project schema (`projectTemplateID`); without one
+  Hive answers 400 "Not allowed data without ProjectSchema".
+- An unknown group is a 404 ("No project group with such id found"); no
+  `projectGroupId` is a 400.
+- Two projects may have the same name.
+- Dates may be given as `2026-03-01`, `2026-03-01T00:00:00Z` or
+  `2026-03-01T00:00:00.000000Z`; Hive stores the last form.
+- The answer has no `projectTemplateID` (see [Project templates](#project-templates)).
+- The number of projects is limited by the Hive edition: one more is a 461
+  `LimitExceededError`.
+
+### `delete_project`
+
+```python
+client.delete_project(project_id) -> dict
+```
+
+`DELETE /project/{projectId}`. This cannot be undone; [`archive_project`](#archive_project) hides a project and
+keeps it. Returns the deleted project. An unknown id raises `HiveRestError` with
+`status_code` 404.
+
+### `move_projects`
+
+```python
+client.move_projects(project_ids, group_id) -> None
+```
+
+`POST /project/update/group/` with `{"idList": [...], "groupID": ...}`: moves the
+projects to the group in one request (Hive answers `OK`). If one of the projects is
+unknown or the user may not edit it, none is moved and Hive answers 400 ("Not all
+projects are found or available for editing (<ids>)"); an empty list is a 400 too.
+One project can also be moved with `update_project(project_id, {"group_id": ...})`.
 
 ### `archive_project`
 
@@ -245,6 +311,60 @@ client.activate_project(project_id) -> dict
 
 Restores an archived project (`{"archived": false}`). Returns the project with
 `projectArchiveDate: null`.
+
+## Project templates
+
+A project template carries a project schema: the definitions of the custom fields
+(`data`) of the projects created from it. A project keeps its own copy of the schema
+(`projectSchema` in [`get_project`](#get_project)): editing the template later gives
+the template a new schema `id` (its `version` stays 1) and leaves existing projects
+as they were. Hive's answers about a project have no `projectTemplateID`, even when
+the project was created from a template; a project still on the template's current
+schema has the same `projectSchema.id`. The number of templates is limited by the Hive edition (creating
+one more is a 461 `LimitExceededError`).
+
+### `get_project_templates`
+
+```python
+client.get_project_templates(**params) -> dict
+```
+
+`GET /project/templates/`; `params` go to the query string: `offset`, `limit`,
+`search` (case-insensitive, in the name and the description). Returns a page:
+`{"items": [...], "totalCount", "offset", "hasNext"}`. Each template: `id`, `name`,
+`description` (`""` when not set), `isDefault` (Hive's built-in "Default template"),
+`defaultIssueSchemaID` (`null` when not set), `defaultReportTemplateName`.
+
+### `get_project_template`
+
+```python
+client.get_project_template(template_id) -> dict
+```
+
+`GET /project/templates/{projectTemplateID}/`: the fields of
+[`get_project_templates`](#get_project_templates) plus `projectSchema` (`null` for a
+template without one), `checklists` (`[{"name", "description", "children"}]`) and
+`wikiPages` (`{"name", "pageText", "children"}`), which new projects start with.
+
+`projectSchema`: `id`, `version`, `created`, `updated`, `fieldsOrder` (field names),
+`predefinedFieldsSettings` and `additionalFieldsSettings`: field definitions
+`{"name", "displayName", "type", "isList", "allowedValues": [{"value", "displayValue"}],
+"hidden", "required", "metadata"}`. `type` is one of `TEXT`, `TEXT_MD`,
+`TEXT_SUGGESTED`, `INTEGER`, `FLOAT`, `BOOLEAN`, `DATE`, `DATETIME`, `UUID`, `FILE`, ...
+
+An unknown id raises `HiveRestError` with `status_code` 404 ("ProjectTemplate with
+'<id>' was not found.").
+
+### `get_project_fields`
+
+```python
+client.get_project_fields() -> list
+```
+
+`GET /project/schema/fields/`: the custom project fields of all templates, as
+`[{"name", "displayName", "type", "isList", "allowedValues": [{"value"}]}]` (hidden
+fields included). These are the names to use in `data` filters of
+[`get_projects`](#get_projects) and in `data` of [`update_project`](#update_project).
 
 ## Issues
 
@@ -468,6 +588,7 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `GET /session` | the same answer as `GET /user/me/` | [`get_me`](#get_me) |
 | `GET /groups/list/` | the groups of the tree as a flat list | [`get_groups`](#get_groups) (flatten the tree, see there) |
 | `GET /groups/editable/` | the groups the user may edit | [`get_groups`](#get_groups): `permissionType` `OWNER`/`EDIT` (admins: all) |
+| `GET /project/schema/accessible/fields/` | the same fields as `GET /project/schema/fields/`, values as `possibleValues` | [`get_project_fields`](#get_project_fields) |
 | `GET /project/editable/` | the projects the user may edit | [`get_projects`](#get_projects): `projectPermission` `ADMIN`/`OWNER`/`EDIT` |
 | `POST /project/data/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `data` filter |
 | `POST /project/inner_field/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `projectName`/`projectDescription` filter |
@@ -479,4 +600,5 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `POST /ai/help/` | the web UI editor's AI text assistant | — |
 | `GET /oidc/{provider}/redirect/`, `GET /oidc/{provider}/callback/` | browser-only OIDC login | — |
 | `POST /convey/message/`, `POST /convey/report/` | internal Hive-to-Hive transport | — |
+| `PATCH /project/{projectId}` | deprecated in the spec | [`update_project`](#update_project) |
 | `GET /project/{projectId}/graph`, `POST /project/{projectId}/graph/search` | deprecated in the spec | — |

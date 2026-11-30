@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**17 of 276 operations (6.2%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.4.0.
+**23 of 274 operations (8.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.5.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,8 +12,9 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
+| Projects | 7 | 24 | 29.2 |
 | Users & groups | 5 | 31 | 16.1 |
-| Projects | 4 | 25 | 16.0 |
+| Project templates & schemas | 3 | 8 | 37.5 |
 | Issues | 2 | 33 | 6.1 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
@@ -24,7 +25,6 @@
 | Server & administration | 0 | 26 | 0.0 |
 | Components | 0 | 18 | 0.0 |
 | Integrations | 0 | 9 | 0.0 |
-| Project templates & schemas | 0 | 9 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
 | Saved filters | 0 | 5 | 0.0 |
 | Reports | 0 | 4 | 0.0 |
@@ -33,15 +33,21 @@
 
 | Section | Operation | Library methods |
 |---|---|---|
+| Projects | `DELETE /project/{projectId}` | `delete_project` |
+| Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
+| Projects | `POST /project` | `create_project` |
+| Projects | `POST /project/filter/` | `get_projects` |
+| Projects | `POST /project/update/group/` | `move_projects` |
+| Projects | `PUT /project/{projectId}` | `update_project` |
+| Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
 | Users & groups | `GET /groups/` | `get_groups` |
 | Users & groups | `GET /groups/{groupId}` | `get_group` |
 | Users & groups | `GET /user/` | `get_users` |
 | Users & groups | `GET /user/me/` | `get_me` |
 | Users & groups | `GET /user/{userId}/` | `get_user` |
-| Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
-| Projects | `POST /project/filter/` | `get_projects` |
-| Projects | `PUT /project/{projectId}` | `update_project` |
-| Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
+| Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
+| Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
+| Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
 | Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
 | Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Session & login | `DELETE /session` | `disconnect` |
@@ -52,6 +58,28 @@
 | Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 
 ## Not covered yet
+
+<details><summary>Projects (17)</summary>
+
+- `DELETE /project/{projectId}/connections`
+- `POST /project/{projectId}/connections`
+- `GET /project/{projectId}/connections/status/`
+- `GET /project/{projectId}/dashboard/`
+- `GET /project/{projectId}/feed`
+- `DELETE /project/{projectId}/status-mapping/`
+- `GET /project/{projectId}/status-mapping/`
+- `PATCH /project/{projectId}/status-mapping/`
+- `POST /project/{projectId}/status-mapping/`
+- `GET /project/{projectId}/tasks`
+- `GET /project/{projectId}/tasks/{taskId}`
+- `GET /project/{projectId}/tasks/{taskId}/result/`
+- `GET /project/{projectId}/users`
+- `POST /project/{projectId}/users`
+- `GET /project/{projectId}/users/timeline/`
+- `DELETE /project/{projectId}/users/{userId}`
+- `PATCH /project/{projectId}/users/{userId}`
+
+</details>
 
 <details><summary>Users &amp; groups (26)</summary>
 
@@ -84,29 +112,13 @@
 
 </details>
 
-<details><summary>Projects (21)</summary>
+<details><summary>Project templates &amp; schemas (5)</summary>
 
-- `POST /project`
-- `POST /project/update/group/`
-- `DELETE /project/{projectId}`
-- `PATCH /project/{projectId}`
-- `DELETE /project/{projectId}/connections`
-- `POST /project/{projectId}/connections`
-- `GET /project/{projectId}/connections/status/`
-- `GET /project/{projectId}/dashboard/`
-- `GET /project/{projectId}/feed`
-- `DELETE /project/{projectId}/status-mapping/`
-- `GET /project/{projectId}/status-mapping/`
-- `PATCH /project/{projectId}/status-mapping/`
-- `POST /project/{projectId}/status-mapping/`
-- `GET /project/{projectId}/tasks`
-- `GET /project/{projectId}/tasks/{taskId}`
-- `GET /project/{projectId}/tasks/{taskId}/result/`
-- `GET /project/{projectId}/users`
-- `POST /project/{projectId}/users`
-- `GET /project/{projectId}/users/timeline/`
-- `DELETE /project/{projectId}/users/{userId}`
-- `PATCH /project/{projectId}/users/{userId}`
+- `POST /project/templates/`
+- `POST /project/templates/import/`
+- `DELETE /project/templates/{projectTemplateID}/`
+- `PATCH /project/templates/{projectTemplateID}/`
+- `GET /project/templates/{projectTemplateID}/export/`
 
 </details>
 
@@ -342,20 +354,6 @@
 
 </details>
 
-<details><summary>Project templates &amp; schemas (9)</summary>
-
-- `GET /project/schema/accessible/fields/`
-- `GET /project/schema/fields/`
-- `GET /project/templates/`
-- `POST /project/templates/`
-- `POST /project/templates/import/`
-- `DELETE /project/templates/{projectTemplateID}/`
-- `GET /project/templates/{projectTemplateID}/`
-- `PATCH /project/templates/{projectTemplateID}/`
-- `GET /project/templates/{projectTemplateID}/export/`
-
-</details>
-
 <details><summary>Snapshots (7)</summary>
 
 - `GET /project/{projectId}/graph/snapshots/`
@@ -395,7 +393,7 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (21)</summary>
+<details><summary>Not counted (23)</summary>
 
 | Operation | Why |
 |---|---|
@@ -410,9 +408,11 @@
 | `POST /project/data/{fieldName}/filter/` | web UI helper: values for input autocomplete |
 | `GET /project/editable/` | duplicate: the projects of POST /project/filter/ (get_projects) the user may edit |
 | `POST /project/inner_field/{fieldName}/filter/` | web UI helper: values for input autocomplete |
+| `GET /project/schema/accessible/fields/` | duplicate: the fields of GET /project/schema/fields/ (get_project_fields) |
 | `GET /project/schema/user/settings/` | web UI helper: the user's field order in the UI |
 | `PUT /project/schema/user/settings/` | web UI helper: the user's field order in the UI |
 | `GET /project/suggested/hints/` | web UI helper: values for input autocomplete |
+| `PATCH /project/{projectId}` | deprecated in the spec |
 | `HEAD /project/{projectId}/feed` | HEAD only duplicates a GET |
 | `GET /project/{projectId}/graph` | deprecated in the spec |
 | `POST /project/{projectId}/graph/search` | deprecated in the spec |

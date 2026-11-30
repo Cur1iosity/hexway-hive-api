@@ -14,7 +14,13 @@
   "operations": [
     "GET /groups/",
     "GET /groups/{groupId}",
+    "POST /project",
     "POST /project/filter/",
+    "GET /project/schema/fields/",
+    "GET /project/templates/",
+    "GET /project/templates/{projectTemplateID}/",
+    "POST /project/update/group/",
+    "DELETE /project/{projectId}",
     "GET /project/{projectId}",
     "PUT /project/{projectId}",
     "PUT /project/{projectId}/archive",

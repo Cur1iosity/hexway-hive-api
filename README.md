@@ -5,100 +5,65 @@
 [![Tests](https://img.shields.io/github/actions/workflow/status/Cur1iosity/hexway-hive-api/run-tests.yml?branch=main&event=push&label=tests)](https://github.com/Cur1iosity/hexway-hive-api/actions/workflows/run-tests.yml)
 [![PyPI](https://img.shields.io/pypi/v/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
 [![Python](https://img.shields.io/pypi/pyversions/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
+[![API coverage](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FCur1iosity%2Fhexway-hive-api%2Fmain%2Fapi_coverage_info%2Fcoverage.json&query=%24.percent&suffix=%25&label=API%20coverage&color=blue)](https://github.com/Cur1iosity/hexway-hive-api/blob/main/api_coverage_info/COVERAGE.md)
 [![License](https://img.shields.io/github/license/Cur1iosity/hexway-hive-api)](https://github.com/Cur1iosity/hexway-hive-api/blob/main/LICENSE)
 [![Downloads](https://static.pepy.tech/badge/hexway-hive-api)](https://pepy.tech/projects/hexway-hive-api)
 [![Last commit](https://img.shields.io/github/last-commit/Cur1iosity/hexway-hive-api/main)](https://github.com/Cur1iosity/hexway-hive-api/commits/main/)
 
 </div>
 
-**Hexway Hive API** is an unofficial Python client for the Hexway Hive REST API.
-It has an asynchronous client (`aiohttp`) and a blocking client with exactly the same methods for working
-with projects, issues, files and users, so you can automate Hive from your own scripts or async applications.
-The blocking `RestClient` is the async implementation wrapped with
-[synchronicity](https://github.com/modal-labs/synchronicity): one implementation, two interfaces.
-
-Tested on Hexway Hive 2026.11.1.
+Unofficial Python client for the Hexway Hive WebAPI. It calls Hive API methods
+from Python, which is useful in scripts and when you connect Hive to your own web
+applications. There is a blocking client and an asyncio client with the same
+methods.
 
 ## Installation
+
 ```bash
 pip install hexway-hive-api
 ```
 
-Requires Python 3.11 or newer. Version 0.4.0 dropped Python 3.9 and 3.10, which have reached
-end of life; use 0.3.1 on those.
+Requires Python 3.11 or newer. Tested with Hexway Hive 2026.11.1.
 
-## Usage
-### Synchronous client
-```python
-from hexway_hive_api import RestClient
+## Quick Start
 
-
-def main() -> None:
-    auth = {
-        "server": "https://hive.example.com/",
-        "username": "someuser",
-        "password": "somepassword",
-    }
-    with RestClient().connection(**auth) as client:
-        projects = client.get_projects().get("items")
-        client.update_project(project_id=1, fields={"name": "New Project Name"})
-
-
-if __name__ == "__main__":
-    main()
-```
-
-### Asynchronous client
 ```python
 import asyncio
-from hexway_hive_api import AsyncRestClient
+from hexway_hive_api import AsyncRestClient, RestClient
+
+AUTH = {"server": "https://hive.example.com", "username": "someuser", "password": "somepassword"}
+
+# Blocking client. connection() logs in and logs out at the end of the block
+with RestClient().connection(**AUTH) as client:
+    # Active projects with "web" in the name, description or custom fields
+    projects = client.get_projects({"isArchived": False, "search": "web"})["items"]
+    # Rename the first one. Its other fields do not change
+    client.update_project(projects[0]["projectId"], {"name": "Web pentest (retest)"})
 
 
+# Async client. The same methods, called with await
 async def main() -> None:
-    auth = {
-        "server": "https://hive.example.com/",
-        "username": "someuser",
-        "password": "somepassword",
-    }
-    async with AsyncRestClient().connection(**auth) as client:
-        projects = (await client.get_projects()).get("items")
-        await client.update_project(project_id=1, fields={"name": "New Project Name"})
+    async with AsyncRestClient().connection(**AUTH) as client:
+        project_id = "3f2b6a3e-1d7c-4b8e-9a51-2c4d6e8f0a11"
+        # Two requests in parallel
+        project, issues = await asyncio.gather(
+            client.get_project(project_id),
+            client.get_issues(project_id, limit=50),
+        )
+        print(project["projectName"], issues["totalCount"])
 
 
 asyncio.run(main())
 ```
 
-All methods, their arguments and what Hive returns: [docs/methods.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md).
+Methods, their arguments and Hive's answers are described in [docs/methods.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md).
+Release notes are in [CHANGELOG.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/CHANGELOG.md).
 
-### TLS configuration
+## API coverage
 
-Certificate verification is on by default. `verify=False` (in the constructor or
-`connect`) turns it off explicitly; TLS encryption stays on. `cert="client.pem"` or
-`cert=("client.crt", "client.key")` sets a client certificate. Both work the same
-for `RestClient` and `AsyncRestClient`.
+![API coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
-### Upgrading from 0.3
-
-0.4 runs both clients on one async implementation. Most scripts keep working;
-check these points (all changes: [CHANGELOG.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/CHANGELOG.md)):
-
-- **Python 3.11+.**
-- `RestClient` is `AsyncRestClient` made blocking (no more `requests`). It now has
-  `get_project_pages_metadata` and `get_project_page_metadata` too.
-- **Errors:** HTTP errors raise `HiveRestError` (`status_code`, `body`, `title`,
-  `detail`, ...), network errors `TransportError`, invalid JSON `ProtocolError`.
-  All three are `ClientError`s, so `except ClientError` still works. A refused
-  login raises `AuthenticationError`, an MFA-protected account `MfaRequiredError`
-  (both `RestConnectionError`s). `get_users()` no longer turns HTTP errors into
-  `RestConnectionError`. Requests before `connect()` raise `ClientNotConnected`.
-  Exceptions of `requests` (`requests.exceptions.ConnectionError`, ...) no longer
-  appear: an unreachable server raises `RestConnectionError` in `connect()` and
-  `TransportError` elsewhere.
-- `connect()` needs both `username` and `password`.
-- `get_file()` always returns `bytes`, also for JSON files.
-- `RestClient().http_client` and `hexway_hive_api.rest.HTTPClient` are gone;
-  `rest/error_handler.py` (unused) is removed. Extra constructor arguments go to
-  `aiohttp.ClientSession`; SOCKS proxies are not supported.
+Coverage by API section: [api_coverage_info/COVERAGE.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/api_coverage_info/COVERAGE.md).
 
 ## Development
 
@@ -107,17 +72,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Tests run without a Hive server. Requests the library sends are checked against
-the Hive OpenAPI contract in `contracts/`, which is extracted from the official
-offline installer. See [docs/testing.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/testing.md) for the whole workflow
-and for what to do when a new Hive version comes out.
-
-## API coverage
-
-![API coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
-
-See [api_coverage_info/COVERAGE.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/api_coverage_info/COVERAGE.md) for what is covered,
-by API section, and what is not yet.
+The tests do not need a Hive server. How they work: [docs/testing.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/testing.md).
 
 ## License
 

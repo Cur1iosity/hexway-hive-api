@@ -1,4 +1,4 @@
-"""Pydantic model representing Hive project entities."""
+"""Pydantic model of a Hive project."""
 from typing import Optional, Union, Any
 from uuid import UUID
 
@@ -6,7 +6,12 @@ import pydantic
 
 
 class Project(pydantic.BaseModel):
-    """Project model for Hive."""
+    """A Hive project.
+
+    Built from the answer of ``get_project``: ``Project(**answer, id=answer["projectId"])``.
+    Fields have snake_case names; Hive's camelCase names are accepted too.
+    """
+
     id: Union[UUID, str]
     group_id: Union[UUID, str] = pydantic.Field(alias='projectGroupId')
     description: Optional[str] = pydantic.Field(default=None, alias='projectDescription')
@@ -19,7 +24,7 @@ class Project(pydantic.BaseModel):
 
     @pydantic.model_validator(mode='before')
     def preparing(cls, values: Any) -> Any:
-        """Take ``projectGroupId`` from Hive's nested ``group`` unless it is given explicitly."""
+        """Take ``projectGroupId`` from the nested ``group`` unless it is given."""
         if isinstance(values, dict) and 'projectGroupId' not in values and 'group_id' not in values:
             group = values.get('group')
             if isinstance(group, dict) and 'id' in group:
@@ -28,7 +33,7 @@ class Project(pydantic.BaseModel):
 
     @pydantic.model_serializer(when_used='always')
     def serialize(self) -> dict:
-        """Serialize project model to Hive project JSON."""
+        """Return the project in Hive's format: camelCase names, no ``id``."""
         return {
             'projectName': self.name,
             'projectDescription': self.description,

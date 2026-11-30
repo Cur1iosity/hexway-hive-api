@@ -6,6 +6,7 @@ HIVE_FIXTURES=tests/fixtures/hive-<version> to use another version.
 """
 
 import asyncio
+import inspect
 import json
 import os
 from pathlib import Path
@@ -60,6 +61,11 @@ async def _run_async(call, case, script):
     return await getattr(client, call)(*case['args'], **case['kwargs'])
 
 
+def _returns_nothing(call):
+    """Methods annotated ``-> None`` drop Hive's answer (e.g. a plain ``OK``)."""
+    return inspect.signature(getattr(AsyncRestClient, call)).return_annotation in (None, 'None')
+
+
 @pytest.mark.parametrize('param', CASES, ids=_id)
 def test_replay(param):
     """The client sends the recorded requests and returns what Hive answered."""
@@ -82,7 +88,9 @@ def test_replay(param):
 
     assert not script.problems, f'{call}/{case["case"]} ({FIXTURES_DIR.name}):\n  ' + '\n  '.join(script.problems)
     assert script.done, f'{call}/{case["case"]}: only {script.position} of {len(script.exchanges)} requests sent'
-    if call not in ('connect', 'disconnect') and answer['status'] < 400:
+    if _returns_nothing(call):
+        assert result is None
+    elif call not in ('connect', 'disconnect') and answer['status'] < 400:
         assert result == response_body(answer)
 
 
@@ -164,10 +172,63 @@ def test_no_match_is_an_empty_answer():
     ('get_project', 'A Project with the specified ID was not found.'),
     ('get_user', 'A User with the specified ID was not found.'),
     ('get_group', 'No project group with such id found'),
+    ('get_project_template', "ProjectTemplate with '{id}' was not found."),
+    ('delete_project', 'A Project with the specified ID was not found.'),
 ])
 def test_unknown_id_is_404(call, detail):
-    answer = _cases(call)['not-found']['exchanges'][-1]['response']
-    assert answer['status'] == 404 and answer['json']['detail'] == detail
+    case = _cases(call)['not-found']
+    answer = case['exchanges'][-1]['response']
+    assert answer['status'] == 404 and answer['json']['detail'] == detail.format(id=case['args'][0])
+
+
+def test_project_templates_on_real_hive():
+    page = _answer('get_project_templates', 'all')
+    assert {t['name']: t['isDefault'] for t in page['items']} == {'Default template': True,
+                                                                 'hc-seed Pentest template': False}
+    assert [t['name'] for t in _answer('get_project_templates', 'search')['items']] == ['hc-seed Pentest template']
+    assert _answer('get_project_templates', 'page-of-1')['hasNext'] is True
+    assert _answer('get_project_templates', 'no-match')['items'] == []
+    template = _answer('get_project_template', 'with-schema')
+    assert template['id'] == SEED['template']
+    assert {k: v for k, v in template.items() if k in page['items'][0]} in page['items']  # list item = detail subset
+    schema = template['projectSchema']
+    assert schema['fieldsOrder'] == ['customer', 'budget', 'inScope', 'kickoff', 'environment', 'notes']
+    project_schema = _answer('get_project', 'with-schema-and-data')['projectSchema']
+    assert project_schema['id'] == schema['id']  # created from the template, which was not edited since
+
+
+def test_project_fields_are_the_template_fields():
+    fields = {f['name']: f for f in _answer('get_project_fields', 'seed-template')}
+    schema = _answer('get_project_template', 'with-schema')['projectSchema']
+    assert set(fields) == {f['name'] for f in schema['additionalFieldsSettings']}
+    assert fields['environment']['allowedValues'] == [{'value': 'production'}, {'value': 'staging'}]
+
+
+def test_project_lifecycle_on_real_hive():
+    created = _answer('create_project', 'from-template-with-data')
+    assert created['projectName'] == 'hc-seed Created project' and created['projectScope'] == '10.0.0.0/24'
+    assert created['data'] == {'customer': 'Example Corp', 'budget': 5000}
+    assert 'projectTemplateID' not in created  # Hive does not return it
+    sent = _cases('create_project')['from-template-with-data']['exchanges'][-1]['request']['form']
+    assert sent['projectName'] == 'hc-seed Created project' and 'name' not in sent  # model names mapped
+    refused = _cases('create_project')['data-without-template']['exchanges'][-1]['response']
+    assert refused['status'] == 400 and refused['json']['detail'] == 'Not allowed data without ProjectSchema'
+
+    assert _answer('delete_project', 'archived')['projectName'] == 'hc-seed Archived engagement'
+
+    moved = _cases('move_projects')['internal-to-red']['exchanges'][-1]
+    assert moved['request']['json'] == {'idList': [SEED['projects']['internal']], 'groupID': SEED['groups']['red']}
+    assert moved['response']['status'] == 200
+    unknown = _cases('move_projects')['unknown-project']['exchanges'][-1]['response']
+    assert unknown['status'] == 400 and unknown['json']['detail'].startswith('Not all projects are found')
+
+
+def test_update_project_keeps_what_it_does_not_send():
+    """PUT keeps the fields it does not get (scope here), but replaces data: update_project merges it."""
+    put = _cases('update_project')['set-scope']['exchanges'][-1]
+    assert put['request']['form']['projectScope'] == 'app.example.com'
+    answer = response_body(put['response'])
+    assert answer['projectScope'] == 'app.example.com' and answer['data']['budget'] == 15000
 
 
 def test_user_filters_on_real_hive():

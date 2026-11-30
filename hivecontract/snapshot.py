@@ -31,7 +31,7 @@ from hivecontract.replay import describe_request
 from hivecontract.spec import Operation
 
 FIXTURE_FORMAT = 1
-MISSING_ID = '00000000-0000-4000-8000-000000000000'  # no project, user or group has this id
+MISSING_ID = '00000000-0000-4000-8000-000000000000'  # no project, template, user or group has this id
 
 
 class DirtyStandError(RuntimeError):
@@ -75,6 +75,13 @@ CASES: List[Case] = [
     Case('get_user', 'seed-user', lambda s: ([s.users['analyst']], {})),
     Case('get_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
     Case('get_me', 'root', lambda s: ([], {})),
+    Case('get_project_templates', 'all', lambda s: ([], {})),
+    Case('get_project_templates', 'search', lambda s: ([], {'search': 'PROJECT Schema'})),
+    Case('get_project_templates', 'page-of-1', lambda s: ([], {'limit': 1})),
+    Case('get_project_templates', 'no-match', lambda s: ([], {'search': 'no such template'})),
+    Case('get_project_template', 'with-schema', lambda s: ([s.template], {})),
+    Case('get_project_template', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_project_fields', 'seed-template', lambda s: ([], {})),
     Case('get_groups', 'tree', lambda s: ([], {})),
     Case('get_group', 'with-member', lambda s: ([s.groups['red']], {})),
     Case('get_group', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
@@ -90,8 +97,21 @@ CASES: List[Case] = [
     Case('update_issue', 'rename-and-rescore',
          lambda s: ([s.projects['web'], s.issues['sqli']['uuid'],
                      {'name': 'SQL injection in login form (confirmed)', 'criticalityScore': 3}], {})),
+    Case('update_project', 'set-scope', lambda s: ([s.projects['web'], {'projectScope': 'app.example.com'}], {})),
     Case('archive_project', 'internal', lambda s: ([s.projects['internal']], {})),
     Case('activate_project', 'internal', lambda s: ([s.projects['internal']], {})),
+    Case('move_projects', 'internal-to-red', lambda s: ([[s.projects['internal']], s.groups['red']], {})),
+    Case('move_projects', 'unknown-project', lambda s: ([[MISSING_ID], s.groups['red']], {}), fails=True),
+    # The stand's Hive edition allows 3 projects and the seed has 3: delete one before creating.
+    Case('delete_project', 'archived', lambda s: ([s.projects['archived']], {})),
+    Case('delete_project', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('create_project', 'data-without-template',
+         lambda s: ([{'name': f'{D.PREFIX} No template', 'group_id': s.groups['blue'], 'data': {'budget': 1}}], {}),
+         fails=True),
+    Case('create_project', 'from-template-with-data',
+         lambda s: ([{'name': f'{D.PREFIX} Created project', 'group_id': s.groups['blue'], 'start_date': D.START,
+                      'end_date': D.END, 'description': 'Created by the snapshot', 'projectScope': '10.0.0.0/24',
+                      'projectTemplateID': s.template, 'data': {'customer': 'Example Corp', 'budget': 5000}}], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -243,6 +263,7 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             'generatedBy': 'python -m hivecontract snapshot (do not edit by hand; see docs/testing.md)',
             'seed': {
                 'groups': {k: norm.uuid(v) for k, v in seeded.groups.items()},
+                'template': norm.uuid(seeded.template),
                 'users': {k: norm.uuid(v) for k, v in seeded.users.items()},
                 'projects': {k: norm.uuid(v) for k, v in seeded.projects.items()},
                 'issues': {k: {'uuid': norm.uuid(v['uuid']), 'id': norm.int_id(v['id'])}

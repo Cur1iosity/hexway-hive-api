@@ -1,9 +1,9 @@
-"""Asynchronous version of the Hive REST client."""
+"""Asynchronous Hive client, the one implementation behind both clients."""
 
 import ssl
 
 import aiohttp
-from typing import Any, AsyncGenerator, MutableMapping, Optional, Self, Union
+from typing import Any, AsyncGenerator, Iterable, MutableMapping, Optional, Self, Union
 from uuid import UUID
 
 from synchronicity.async_wrap import asynccontextmanager
@@ -16,15 +16,18 @@ from hexway_hive_api.clients import _shared
 
 
 class AsyncRestClient:
-    """Asynchronous REST client used to communicate with Hive.
+    """Asynchronous client for the Hive WebAPI.
 
-    This is the only implementation of the API methods; :class:`RestClient` is
-    the same class made blocking by synchronicity.
+    Each API method sends one request (``update_project`` sends two) and returns
+    Hive's answer as parsed JSON, or ``bytes`` for a file. An error answer raises
+    HiveRestError, a server that does not answer raises TransportError.
+    RestClient has the same methods, made blocking.
 
     Attributes:
-        http_client (AsyncHTTPClient): HTTP client used for requests (native async
-            use only; bound to the event loop the client connected on).
+        http_client: The HTTP transport. For native async use only: its session
+            belongs to the event loop the client connected on.
     """
+
     def __init__(self,
                  *,
                  server: Optional[str] = None,
@@ -34,27 +37,19 @@ class AsyncRestClient:
                  proxies: Optional[dict] = None,
                  **other,
                  ) -> None:
-        """Initialize asynchronous client instance.
+        """Store the connection settings. Nothing is sent before ``connect``.
 
-        Parameters
-        ----------
-        server: str | None
-            Address of the Hive instance.
-        api_url: str | None
-            Full API URL. If omitted it will be derived from ``server``.
-        username: str | None
-            User login name.
-        password: str | None
-            User password.
-        proxies: dict | None
-            Optional mapping with proxy configuration.
-        other: dict
-            Additional parameters forwarded to :class:`aiohttp.ClientSession`.
-            The ``cert`` key may specify a certificate path or ``(cert, key)``
-            tuple for TLS authentication. ``user_agent`` replaces the default
-            User-Agent (``pypi/hexway-hive-api/<version>``).
+        Args:
+            server: Hive address, ``http(s)://host[:port][/path]``.
+            api_url: Full API URL, for a Hive whose API is not at ``<server>/api``.
+            username: Login. A login without ``@`` gets ``@ro.ot`` appended.
+            password: Password.
+            proxies: HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``.
+            **other: ``cert`` (a path or a ``(cert, key)`` pair) for TLS client
+                authentication, ``verify=False`` to skip certificate checks,
+                ``user_agent`` (default ``pypi/hexway-hive-api/<version>``) and
+                arguments of ``aiohttp.ClientSession``.
         """
-
         self.http_client: AsyncHTTPClient = AsyncHTTPClient()
         self._state: ClientState = ClientState.NOT_CONNECTED
 
@@ -81,7 +76,7 @@ class AsyncRestClient:
 
     @property
     def server(self) -> Optional[str]:
-        """Server address given to the constructor or ``connect``."""
+        """Hive address from the constructor or ``connect``."""
         return self._server
 
     @server.setter
@@ -90,7 +85,7 @@ class AsyncRestClient:
 
     @property
     def api_url(self) -> Optional[str]:
-        """API URL the requests go to (``scheme://host:port[/path]/api``)."""
+        """URL the requests go to: ``scheme://host:port[/path]/api``."""
         return self._api_url
 
     @api_url.setter
@@ -99,7 +94,7 @@ class AsyncRestClient:
 
     @property
     def username(self) -> Optional[str]:
-        """Login given to the constructor or ``connect``."""
+        """Login from the constructor or ``connect``."""
         return self._username
 
     @username.setter
@@ -108,7 +103,7 @@ class AsyncRestClient:
 
     @property
     def cert(self) -> Optional[Union[str, tuple[str, str]]]:
-        """Client certificate (path or ``(cert, key)``) for TLS client authentication."""
+        """Client certificate for TLS: a path or a ``(cert, key)`` pair."""
         return self._cert
 
     @cert.setter
@@ -123,27 +118,30 @@ class AsyncRestClient:
                       password: Optional[str] = None,
                       **other,
                       ) -> None:
-        """Log in to Hive (``POST /session``).
+        """Log in to Hive.
 
-        Opens the client's own ``aiohttp`` session on the running event loop and
-        logs in; the session cookie is kept for the following requests. A client
-        that is connected already drops its local session first and logs in again
-        on a new one. If the login fails, the session is closed again and the
-        client is not connected. ``cert`` may be supplied in ``other`` for client
-        TLS configuration.
+        ``POST /session``. Opens an aiohttp session on the running event loop and
+        keeps the session cookie for the next requests. Arguments not given here
+        are taken from the constructor. On a connected client it logs in again on
+        a new session. After a failed login the session is closed. Do not run
+        ``connect``, ``disconnect`` and requests of one client at the same time.
+
+        Args:
+            server: Hive address, as in the constructor.
+            api_url: Full API URL, as in the constructor.
+            username: Login.
+            password: Password.
+            **other: The extra arguments the constructor takes.
 
         Raises:
-            ServerNotFound: neither ``server`` nor ``api_url`` is known.
+            ServerNotFound: Neither ``server`` nor ``api_url`` is set.
             RestConnectionError: ``username`` or ``password`` is missing, or Hive
-                cannot be reached (the :class:`TransportError` is the ``__cause__``).
-            AuthenticationError: Hive refused the login (``status_code`` 401 for
-                wrong credentials, 403 for a blocked user).
-            MfaRequiredError: the user needs an MFA token (not supported).
-
-        Connecting, disconnecting and requests of one client must not overlap:
-        lifecycle calls are not meant to run concurrently.
+                does not answer (the TransportError is the ``__cause__``).
+            AuthenticationError: Hive refused the login: 401 for wrong
+                credentials, 403 for a blocked user.
+            MfaRequiredError: The account needs an MFA code. The library cannot
+                log in with MFA.
         """
-
         if not any([server, self.server]) and not any([api_url, self.api_url]):
             raise exceptions.ServerNotFound()
 
@@ -189,11 +187,12 @@ class AsyncRestClient:
         self._state = ClientState.CONNECTED
 
     async def disconnect(self) -> bool:
-        """Log out (``DELETE /session``) and close the client's session.
+        """Log out and close the aiohttp session.
 
-        The local session is closed even if the logout fails (an error answer or
-        no answer is ignored). Calling it again, or before ``connect``, is safe
-        and sends nothing.
+        ``DELETE /session``. Hive ends every session of the user, including other
+        scripts and browsers. The local session is closed even when the logout
+        fails. Called again, or before ``connect``, it sends nothing. Returns
+        ``True``.
         """
         try:
             if self.http_client.is_open:
@@ -207,11 +206,15 @@ class AsyncRestClient:
 
     @asynccontextmanager
     async def connection(self, **kwargs) -> AsyncGenerator[Self, None]:
-        """Context manager: ``connect(**kwargs)`` on enter, ``disconnect()`` on exit (also on errors).
+        """Stay connected for the length of a ``with`` block.
 
-        ``async with`` on ``AsyncRestClient``, ``with`` on ``RestClient``.
+        Calls ``connect(**kwargs)`` on enter and ``disconnect()`` on exit, also
+        when the block raises. ``async with`` on AsyncRestClient, ``with`` on
+        RestClient.
+
+        Args:
+            **kwargs: Arguments of ``connect``.
         """
-
         await self.connect(**kwargs)
         try:
             yield self
@@ -220,8 +223,7 @@ class AsyncRestClient:
 
     @staticmethod
     def _make_ssl_context(cert: Union[str, tuple[str, str]]) -> ssl.SSLContext:
-        """Create SSL context from certificate chain."""
-
+        """Make a default SSL context with the client certificate loaded."""
         context = ssl.create_default_context()
         if isinstance(cert, (list, tuple)):
             context.load_cert_chain(cert[0], cert[1])
@@ -231,90 +233,195 @@ class AsyncRestClient:
 
     @staticmethod
     def make_api_url_from(server: str, port: Optional[int] = None) -> str:
-        """Build API URL from server string.
+        """Build the API URL from a Hive address.
 
-        Parameters
-        ----------
-        server: str
-            Server address in ``protocol://host[:port][/path]`` format.
-        port: int | None
-            Port to use when the URL has none (default: 443 for https, 80 for http).
+        ``https://hive.example.com`` gives ``https://hive.example.com:443/api``.
 
-        Returns
-        -------
-        str
-            Full API endpoint URL.
+        Args:
+            server: Hive address, ``http(s)://host[:port][/path]``.
+            port: Port for an address without one. Default: 443 for https, 80
+                for http.
+
+        Raises:
+            IncorrectServerUrl: No scheme or host, or a bad port.
         """
         return _shared.make_api_url_from(server, port)
 
     async def get_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
-        """Retrieve project information."""
+        """Return a project by id.
 
+        ``GET /project/{projectId}``. The answer includes the custom fields
+        (``data``) and their definitions (``projectSchema``).
+
+        Args:
+            project_id: Project UUID.
+        """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}')
 
     async def get_project_pages_metadata(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
-        """Retrieve list of wiki pages for the given project."""
+        """Return the wiki pages of a project.
 
+        ``GET /project/{projectId}/description``. Each page has ``_id`` (its graph
+        node id), ``name``, ``order`` and ``uuid``.
+
+        Args:
+            project_id: Project UUID.
+        """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/description')
 
     async def get_project_page_metadata(self, project_id: Union[str, UUID], node_id: Union[int, str]) -> dict[str, Any]:
-        """Retrieve wiki page metadata for the given project."""
+        """Return a graph node of a project, such as a wiki page or an issue.
 
+        ``GET /project/{projectId}/graph/nodes/{nodeId}``. The fields depend on the
+        node type.
+
+        Args:
+            project_id: Project UUID.
+            node_id: Graph node id, an integer (``_id`` of a wiki page, ``id`` of
+                an issue).
+        """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}')
 
     async def get_projects(self, filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
-        """Return a page of projects that match ``filters``.
+        """Return a page of projects that match a filter.
 
-        ``filters`` is Hive's filter body as is (camelCase keys: ``search``, ``isArchived``,
-        ``projectGroupIDs``, ``projectName``, ``data``, ...); ``None`` means all projects.
-        ``params`` go to the query string: ``offset``, ``limit`` (``-1`` for all), ``order``.
+        ``POST /project/filter/``. The answer is ``{"items", "totalCount",
+        "offset", "hasNext"}``.
+
+        Args:
+            filters: Hive's filter body, sent as is: ``search``, ``isArchived``,
+                ``projectGroupIDs``, ``projectName``, ``data``, ... ``None``
+                gives all projects.
+            **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                limit) and ``order`` (e.g. ``projectName``).
         """
-
         return await self.http_client.post(f'{self.api_url}/project/filter/', params=params,
                                            json=dict(filters or {}))
 
-    async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
-        """Download raw file from project storage."""
+    async def get_project_templates(self, **params: Any) -> dict[str, Any]:
+        """Return a page of project templates.
 
+        ``GET /project/templates/``. The answer is ``{"items", "totalCount",
+        "offset", "hasNext"}``.
+
+        Args:
+            **params: Query parameters: ``offset``, ``limit`` and ``search``
+                (looks in the name and the description).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/templates/', params=_shared.query_params(params))
+
+    async def get_project_template(self, template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return a project template by id.
+
+        ``GET /project/templates/{projectTemplateID}/``. The answer includes the
+        project schema (definitions of the custom fields), checklists and wiki
+        pages.
+
+        Args:
+            template_id: Template UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/templates/{template_id}/')
+
+    async def get_project_fields(self) -> list[dict[str, Any]]:
+        """Return the custom project fields of all templates.
+
+        ``GET /project/schema/fields/``. Each field has ``name``, ``displayName``,
+        ``type``, ``isList`` and ``allowedValues``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/schema/fields/')
+
+    async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
+        """Download a file attached to a project.
+
+        ``GET /project/{projectId}/graph/file/{fileId}``. Returns the content as
+        bytes, also for JSON files.
+
+        Args:
+            project_id: Project UUID.
+            file_id: UUID of the file, e.g. ``uuid`` of an item in an issue's
+                ``files``.
+        """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}', expect='bytes')
 
     async def get_issues(self, project_id: Union[str, UUID], offset: int = 0, limit: int = 100) -> dict[str, Any]:
-        """Retrieve paginated issues list for the given project."""
+        """Return a page of the issues of a project.
 
+        ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
+        "totalCount", "offset", "hasNext"}``.
+
+        Args:
+            project_id: Project UUID.
+            offset: Number of issues to skip.
+            limit: Page size.
+        """
         response = await self.http_client.post(
             url=f'{self.api_url}/project/{project_id}/graph/issue_list?offset={offset}&limit={limit}',
             json={})
         return response
 
     async def get_users(self, **params: Any) -> list[dict[str, Any]]:
-        """Return the users of Hive that match the filters in ``params`` (all without any).
+        """Return the users that match the filters.
 
-        ``params`` go to the query string under Hive's names: ``search``, ``role``
-        (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
-        ``createDateGte``, ``loginDateLte``, ... Booleans are sent as ``true``/``false``,
-        ``None`` values are left out.
+        ``GET /user/``. Without filters, all users.
+
+        Args:
+            **params: Filters under Hive's names: ``search``, ``role``
+                (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
+                ``createDateGte``, ``loginDateLte``, ... Booleans are sent as
+                ``true``/``false``, ``None`` values are skipped.
         """
         return await self.http_client.get(f'{self.api_url}/user/', params=_shared.query_params(params))
 
     async def get_user(self, user_id: Union[str, UUID]) -> dict[str, Any]:
-        """Return one user by id."""
+        """Return a user by id.
+
+        ``GET /user/{userId}/``.
+
+        Args:
+            user_id: User UUID.
+        """
         return await self.http_client.get(f'{self.api_url}/user/{user_id}/')
 
     async def get_me(self) -> dict[str, Any]:
-        """Return the logged-in user."""
+        """Return the logged-in user.
+
+        ``GET /user/me/``.
+        """
         return await self.http_client.get(f'{self.api_url}/user/me/')
 
     async def get_groups(self) -> dict[str, Any]:
-        """Return the group tree the user can see: the root group with nested ``children``."""
+        """Return the tree of groups the user can see.
+
+        ``GET /groups/``. The answer is the root group, with subgroups in
+        ``children``.
+        """
         return await self.http_client.get(f'{self.api_url}/groups/')
 
     async def get_group(self, group_id: Union[str, UUID]) -> dict[str, Any]:
-        """Return one group by id, with its ``users`` and ``children``."""
+        """Return a group by id.
+
+        ``GET /groups/{groupId}``. The answer includes the members (``users``) and
+        the subgroups (``children``).
+
+        Args:
+            group_id: Group UUID.
+        """
         return await self.http_client.get(f'{self.api_url}/groups/{group_id}')
 
     async def update_project(self, project_id: Union[str, UUID], fields: dict[str, Any]) -> dict[str, Any]:
-        """Update project fields while preserving existing ``data`` section."""
+        """Change some fields of a project and keep the others.
 
+        Reads the project (``GET /project/{projectId}``), merges ``fields`` into it
+        and writes it back (``PUT /project/{projectId}``). Custom fields missing
+        from ``fields["data"]`` keep their values. Returns the updated project.
+
+        Args:
+            project_id: Project UUID.
+            fields: New values of ``name``, ``description``, ``start_date``,
+                ``end_date``, ``group_id`` (Hive's names such as ``projectName``
+                work too), ``data``, and of ``projectScope``, ``projectSlug``,
+                ``defaultReportTemplateName``. Other keys are not sent.
+        """
         project = await self.get_project(project_id)
         form = _shared.project_update_form(project, project_id, fields)
         return await self.http_client.put(f'{self.api_url}/project/{project_id}',
@@ -322,9 +429,9 @@ class AsyncRestClient:
 
     @staticmethod
     def _make_form(fields: dict) -> aiohttp.MultipartWriter:
-        """Build a ``multipart/form-data`` body of plain text fields.
+        """Build a ``multipart/form-data`` body from text fields.
 
-        Fields with ``None`` values are skipped; other values are sent as ``str(value)``.
+        ``None`` values are skipped, other values are sent as ``str(value)``.
         """
         form = aiohttp.MultipartWriter('form-data')
         for name, value in fields.items():
@@ -336,34 +443,95 @@ class AsyncRestClient:
 
     async def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
                            fields: dict[str, Any]) -> dict[str, Any]:
-        """Update issue data within a project."""
+        """Change some fields of an issue.
 
+        ``PATCH /project/{projectId}/graph/issues/{issueId}`` with ``fields`` as
+        JSON. Returns the updated issue.
+
+        Args:
+            project_id: Project UUID.
+            issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
+            fields: New values under Hive's names, e.g. ``{"name": "...",
+                "criticalityScore": 3}``.
+        """
         return await self.http_client.patch(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}', json=fields)
 
     async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
-        """Move project to archive."""
+        """Move a project to the archive.
 
+        ``PUT /project/{projectId}/archive`` with ``{"archived": true}``. Returns
+        the project.
+
+        Args:
+            project_id: Project UUID.
+        """
         return await self.http_client.put(f'{self.api_url}/project/{project_id}/archive', json={'archived': True})
 
     async def activate_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
-        """Restore archived project."""
+        """Bring a project back from the archive.
 
+        ``PUT /project/{projectId}/archive`` with ``{"archived": false}``. Returns
+        the project.
+
+        Args:
+            project_id: Project UUID.
+        """
         return await self.http_client.put(f'{self.api_url}/project/{project_id}/archive', json={'archived': False})
 
-    async def get_statuses(self) -> list[dict[str, Any]]:
-        """Return available issue statuses."""
+    async def create_project(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Create a project.
 
+        ``POST /project``. Returns the new project. Hive allows two projects with
+        the same name.
+
+        Args:
+            fields: ``name`` and ``group_id`` are required; ``description``,
+                ``start_date``, ``end_date``, ``data`` and Hive's names such as
+                ``projectTemplateID`` or ``projectScope`` are optional. ``data``
+                needs a template with a project schema (``projectTemplateID``).
+        """
+        return await self.http_client.post(f'{self.api_url}/project',
+                                           data=self._make_form(_shared.project_create_form(fields)))
+
+    async def delete_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a project.
+
+        ``DELETE /project/{projectId}``. This cannot be undone; ``archive_project``
+        hides a project and keeps it. Returns the deleted project.
+
+        Args:
+            project_id: Project UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}')
+
+    async def move_projects(self, project_ids: Iterable[Union[str, UUID]], group_id: Union[str, UUID]) -> None:
+        """Move projects to another group.
+
+        ``POST /project/update/group/``, one request for all projects. Hive
+        moves none of them if one is unknown or the user may not edit it (400).
+
+        Args:
+            project_ids: Project UUIDs, at least one.
+            group_id: UUID of the target group.
+        """
+        await self.http_client.post(f'{self.api_url}/project/update/group/',
+                                    json={'idList': [str(i) for i in project_ids], 'groupID': str(group_id)},
+                                    expect='empty')
+
+    async def get_statuses(self) -> list[dict[str, Any]]:
+        """Return the issue statuses.
+
+        ``GET /settings/issues/statuses/``. The ``status`` of an issue is the
+        ``name`` of one of them.
+        """
         return await self.http_client.get(f'{self.api_url}/settings/issues/statuses/')
 
     @property
     def proxies(self) -> MutableMapping[str, str]:
-        """Return proxy configuration."""
-
+        """HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``."""
         return self.http_client.proxies
 
     @proxies.setter
     def proxies(self, proxies: dict) -> None:
-        """Set proxy configuration for HTTP requests."""
-
         self.http_client.proxies = proxies
 

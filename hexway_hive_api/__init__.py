@@ -1,7 +1,8 @@
-"""Top level package for Hexway Hive API wrapper.
+"""Unofficial Python client for the Hexway Hive WebAPI.
 
-This module exposes the synchronous and asynchronous REST clients alongside
-Pydantic models used to communicate with the Hive API.
+RestClient is the blocking client and AsyncRestClient the asyncio one; they have
+the same methods. Project and Issue are Pydantic models of Hive's projects and
+issues.
 """
 
 from hexway_hive_api._meta import __version__

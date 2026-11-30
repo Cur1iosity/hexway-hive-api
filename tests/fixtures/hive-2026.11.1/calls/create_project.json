@@ -1,0 +1,209 @@
+{
+  "call": "create_project",
+  "cases": [
+    {
+      "case": "data-without-template",
+      "args": [
+        {
+          "data": {
+            "budget": 1
+          },
+          "group_id": "00000000-0000-4000-8000-000000000004",
+          "name": "hc-seed No template"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project",
+            "form": {
+              "data": "{\"budget\": 1}",
+              "projectGroupId": "00000000-0000-4000-8000-000000000004",
+              "projectName": "hc-seed No template"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Not allowed data without ProjectSchema",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "from-template-with-data",
+      "args": [
+        {
+          "data": {
+            "budget": 5000,
+            "customer": "Example Corp"
+          },
+          "description": "Created by the snapshot",
+          "end_date": "2026-02-27T00:00:00.000000Z",
+          "group_id": "00000000-0000-4000-8000-000000000004",
+          "name": "hc-seed Created project",
+          "projectScope": "10.0.0.0/24",
+          "projectTemplateID": "00000000-0000-4000-8000-000000000022",
+          "start_date": "2026-01-12T00:00:00.000000Z"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project",
+            "form": {
+              "data": "{\"budget\": 5000, \"customer\": \"Example Corp\"}",
+              "projectDescription": "Created by the snapshot",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectGroupId": "00000000-0000-4000-8000-000000000004",
+              "projectName": "hc-seed Created project",
+              "projectScope": "10.0.0.0/24",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z",
+              "projectTemplateID": "00000000-0000-4000-8000-000000000022"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "applicationConnect": null,
+              "connectionName": null,
+              "data": {
+                "budget": 5000,
+                "customer": "Example Corp"
+              },
+              "defaultReportTemplateName": "",
+              "group": {
+                "description": null,
+                "fullSlug": "/default/hc-seed-blue-team",
+                "id": "00000000-0000-4000-8000-000000000004",
+                "name": "hc-seed Blue Team",
+                "slug": "hc-seed-blue-team"
+              },
+              "issueSettings": null,
+              "lastIncomingPong": null,
+              "lastOutgoingPing": null,
+              "projectArchiveDate": null,
+              "projectConnectionId": null,
+              "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+              "projectDescription": "Created by the snapshot",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-created-project",
+              "projectId": "00000000-0000-4000-8000-000000000027",
+              "projectIsArchived": false,
+              "projectName": "hc-seed Created project",
+              "projectPermission": "ADMIN",
+              "projectSchema": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Customer",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "customer",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Budget",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "budget",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "In scope",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "inScope",
+                    "required": false,
+                    "type": "BOOLEAN"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Kickoff",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "kickoff",
+                    "required": false,
+                    "type": "DATE"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Production",
+                        "value": "production"
+                      },
+                      {
+                        "displayValue": "Staging",
+                        "value": "staging"
+                      }
+                    ],
+                    "displayName": "Environment",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "environment",
+                    "required": false,
+                    "type": "TEXT_SUGGESTED"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Notes",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "notes",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  }
+                ],
+                "created": "2026-01-01T00:00:00.000000",
+                "fieldsOrder": [
+                  "customer",
+                  "budget",
+                  "inScope",
+                  "kickoff",
+                  "environment",
+                  "notes"
+                ],
+                "id": "00000000-0000-4000-8000-000000000008",
+                "predefinedFieldsSettings": [],
+                "updated": null,
+                "version": 1
+              },
+              "projectScope": "10.0.0.0/24",
+              "projectSlug": "hc-seed-created-project",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z",
+              "projectUpdateDate": null,
+              "projectUsers": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

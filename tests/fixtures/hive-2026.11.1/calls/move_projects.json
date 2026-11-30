@@ -1,0 +1,68 @@
+{
+  "call": "move_projects",
+  "cases": [
+    {
+      "case": "internal-to-red",
+      "args": [
+        [
+          "00000000-0000-4000-8000-000000000005"
+        ],
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/update/group/",
+            "json": {
+              "groupID": "00000000-0000-4000-8000-000000000002",
+              "idList": [
+                "00000000-0000-4000-8000-000000000005"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "text/html",
+            "status": 200,
+            "text": "OK"
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        [
+          "00000000-0000-4000-8000-000000000009"
+        ],
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/update/group/",
+            "json": {
+              "groupID": "00000000-0000-4000-8000-000000000002",
+              "idList": [
+                "00000000-0000-4000-8000-000000000009"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Not all projects are found or available for editing (00000000-0000-4000-8000-000000000009)",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@
       "red": "00000000-0000-4000-8000-000000000002",
       "blue": "00000000-0000-4000-8000-000000000004"
     },
+    "template": "00000000-0000-4000-8000-000000000022",
     "users": {
       "analyst": "00000000-0000-4000-8000-000000000020"
     },
@@ -73,6 +74,19 @@
     "get_me": [
       "root"
     ],
+    "get_project_templates": [
+      "all",
+      "search",
+      "page-of-1",
+      "no-match"
+    ],
+    "get_project_template": [
+      "with-schema",
+      "not-found"
+    ],
+    "get_project_fields": [
+      "seed-template"
+    ],
     "get_groups": [
       "tree"
     ],
@@ -94,7 +108,8 @@
     ],
     "update_project": [
       "rename-and-merge-data",
-      "project-without-schema"
+      "project-without-schema",
+      "set-scope"
     ],
     "update_issue": [
       "rename-and-rescore"
@@ -104,6 +119,18 @@
     ],
     "activate_project": [
       "internal"
+    ],
+    "move_projects": [
+      "internal-to-red",
+      "unknown-project"
+    ],
+    "delete_project": [
+      "archived",
+      "not-found"
+    ],
+    "create_project": [
+      "data-without-template",
+      "from-template-with-data"
     ],
     "disconnect": [
       "logout"

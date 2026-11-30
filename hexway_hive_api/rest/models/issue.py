@@ -1,4 +1,4 @@
-"""Pydantic model for Hive issues."""
+"""Pydantic model of a Hive issue."""
 
 from typing import Optional, Union
 from uuid import UUID
@@ -7,7 +7,12 @@ import pydantic
 
 
 class Issue(pydantic.BaseModel):
-    """Issue model for Hive."""
+    """A Hive issue.
+
+    Built from an item of ``get_issues``: ``Issue(**item)``. Fields have snake_case
+    names; Hive's camelCase names are accepted too.
+    """
+
     id: Union[str, UUID] = pydantic.Field(default=None, alias='uuid')
     name: str
     status: str

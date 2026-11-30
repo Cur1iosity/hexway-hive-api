@@ -12,6 +12,10 @@ servers:
 tags:
 - name: session
   description: Operations about session
+- name: project_template
+  description: Operations about project template
+- name: project_schema
+  description: Operations about project schema
 - name: project
   description: Operations about project
 - name: user
@@ -137,6 +141,32 @@ paths:
           description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: Delete existing project
+      operationId: project_project_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to delete.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /groups/:
     get:
       tags:
@@ -221,6 +251,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inline_response_200_3'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/update/group/:
+    post:
+      tags:
+      - project
+      summary: Projects batch update group
+      operationId: project_batch_update_group
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/body_2'
+      responses:
+        '200':
+          description: OK
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project:
+    post:
+      tags:
+      - project
+      summary: Post new project on a server
+      operationId: project_post
+      requestBody:
+        description: Uploaded project object
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/body_3'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponseSchema'
+        '400':
+          description: Wrong date format.
+        '403':
+          description: Project limit exceeded for the current edition.
+        '409':
+          description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/archive:
@@ -461,6 +535,90 @@ paths:
         '404':
           description: A Project or Node with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/templates/:
+    get:
+      tags:
+      - project_template
+      summary: Get paginated list of Project Templates
+      operationId: project_template_get_list
+      parameters:
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: search
+        in: query
+        description: search in name and description
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_8'
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
+  /project/schema/fields/:
+    get:
+      tags:
+      - project_schema
+      summary: Get all fields from ProjectTemplates schemas
+      operationId: project_template_schema_fields_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FieldMinimizedSchema'
+                x-content-type: application/json
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-openapi-router-controller: swagger_server.controllers.project_schema_controller
+  /project/templates/{projectTemplateID}/:
+    get:
+      tags:
+      - project_template
+      summary: Get Project Template
+      operationId: project_template_get
+      parameters:
+      - name: projectTemplateID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTemplateInstance'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Not found
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
   /user/:
     get:
       tags:
@@ -1901,6 +2059,31 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/BaseConnectedNode'
+    CheckmarkTemplate:
+      required:
+      - children
+      - description
+      - name
+      properties:
+        children:
+          type: array
+          description: child checkmarks
+          items:
+            type: object
+        description:
+          type: string
+          description: long description of a checkmark
+          example: example description
+        name:
+          type: string
+          description: short name for checkmark
+          example: example name
+      example:
+        children:
+        - {}
+        - {}
+        name: example name
+        description: example description
     RecordInfo:
       properties:
         id:
@@ -4101,6 +4284,14 @@ components:
         isList:
           type: boolean
           default: false
+    FieldMinimizedSchema:
+      allOf:
+      - $ref: '#/components/schemas/FieldBaseSchema'
+      - properties:
+          allowedValues:
+            type: array
+            items:
+              $ref: '#/components/schemas/FieldMinimizedSchema_allowedValues'
     FieldSchema:
       allOf:
       - $ref: '#/components/schemas/FieldBaseSchema'
@@ -4148,6 +4339,81 @@ components:
         version:
           type: integer
           readOnly: true
+    ProjectTemplate:
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          example: 00000000-0000-0000-0000-000000000000
+        name:
+          maxLength: 256
+          type: string
+          example: Some Project Template
+        description:
+          type: string
+        defaultIssueSchemaID:
+          type: string
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000000
+        defaultReportTemplateName:
+          type: string
+          example: template.docx
+        isDefault:
+          type: boolean
+          writeOnly: true
+          default: false
+    ProjectTemplateListInstance:
+      example:
+        hasNext: false
+        items:
+        - defaultIssueSchemaID: null
+          defaultReportTemplateName: ''
+          description: ''
+          id: 786f6c54-9d65-4b5d-928d-68730976a81e
+          name: Default template
+          isDefault: true
+        - defaultIssueSchemaID: null
+          defaultReportTemplateName: ''
+          description: '...'
+          id: cb1e969a-432c-4d4d-a772-1cfbd95124f4
+          name: My custom template
+          isDefault: false
+        - defaultIssueSchemaID: null
+          defaultReportTemplateName: template.docx
+          description: '...'
+          id: 30eb69bd-fce9-481a-b1f1-7a8830cc0676
+          name: My custom template
+          isDefault: false
+        offset: 0
+        totalCount: 3
+      allOf:
+      - $ref: '#/components/schemas/ProjectTemplate'
+    ProjectTemplateInstance:
+      allOf:
+      - $ref: '#/components/schemas/ProjectTemplate'
+      - properties:
+          checklists:
+            type: array
+            items:
+              $ref: '#/components/schemas/CheckmarkTemplate'
+          wikiPages:
+            $ref: '#/components/schemas/WikiPagesSchema'
+          projectSchema:
+            $ref: '#/components/schemas/ProjectSchema'
+    WikiPagesSchema:
+      properties:
+        name:
+          minLength: 1
+          type: string
+          description: Title of wiki page
+        pageText:
+          type: string
+          description: Body of wiki page
+        children:
+          type: array
+          items:
+            type: object
     ApplicationConnectBaseSchema:
       required:
       - type
@@ -4313,6 +4579,68 @@ components:
         items:
         - ''
         - ''
+    body_2:
+      properties:
+        idList:
+          minItems: 1
+          type: array
+          description: List of project id. Should be minimum one id
+          items:
+            $ref: '#/components/schemas/UUIDSchema'
+        groupID:
+          $ref: '#/components/schemas/UUIDSchema'
+    body_3:
+      required:
+      - projectGroupId
+      - projectName
+      type: object
+      properties:
+        projectName:
+          minLength: 1
+          type: string
+          description: The project name.
+          example: Best project
+        projectGroupId:
+          type: string
+          description: id of a group to put project into
+          format: uuid
+          example: 00000000-0000-0000-0000-000000000000
+        projectStartDate:
+          type: string
+          description: The date of project starting.
+          format: date-time
+          example: 2017-11-25 14:11:23+00:00
+        projectEndDate:
+          type: string
+          description: The date of project finishing.
+          format: date-time
+          example: 2017-11-26 14:11:23+00:00
+        projectDescription:
+          type: string
+          description: The project name.
+          example: This is great project
+        projectScope:
+          type: string
+          description: Scope of a project
+          example: 127.0.0.0:80-400
+        projectSlug:
+          type: string
+          description: Slug based on name of a project
+        data:
+          type: string
+          description: json-ed custom data
+          default: '{}'
+        defaultReportTemplateName:
+          type: string
+          example: template.docx
+        projectTemplateID:
+          type: string
+          format: uuid
+        attachments:
+          type: array
+          items:
+            type: string
+            format: binary
     inline_response_200_7:
       oneOf:
       - $ref: '#/components/schemas/IpInfoDetails'
@@ -4331,6 +4659,74 @@ components:
       - $ref: '#/components/schemas/DatasourceInfo'
       - $ref: '#/components/schemas/RecordInfo'
       - $ref: '#/components/schemas/CredentialPost'
+    inline_response_200_8:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectTemplateListInstance'
+        hasNext:
+          type: boolean
+          description: There are some items for the next page
+          example: true
+        offset:
+          type: integer
+          description: Current offset applied for paginated response
+          example: 10
+        totalCount:
+          type: integer
+          description: Total count of items (without limit offset filtering)
+          example: 120
+      example:
+        offset: 10
+        hasNext: true
+        totalCount: 120
+        items:
+        - hasNext: false
+          items:
+          - defaultIssueSchemaID: null
+            defaultReportTemplateName: ''
+            description: ''
+            id: 786f6c54-9d65-4b5d-928d-68730976a81e
+            name: Default template
+            isDefault: true
+          - defaultIssueSchemaID: null
+            defaultReportTemplateName: ''
+            description: '...'
+            id: cb1e969a-432c-4d4d-a772-1cfbd95124f4
+            name: My custom template
+            isDefault: false
+          - defaultIssueSchemaID: null
+            defaultReportTemplateName: template.docx
+            description: '...'
+            id: 30eb69bd-fce9-481a-b1f1-7a8830cc0676
+            name: My custom template
+            isDefault: false
+          offset: 0
+          totalCount: 3
+        - hasNext: false
+          items:
+          - defaultIssueSchemaID: null
+            defaultReportTemplateName: ''
+            description: ''
+            id: 786f6c54-9d65-4b5d-928d-68730976a81e
+            name: Default template
+            isDefault: true
+          - defaultIssueSchemaID: null
+            defaultReportTemplateName: ''
+            description: '...'
+            id: cb1e969a-432c-4d4d-a772-1cfbd95124f4
+            name: My custom template
+            isDefault: false
+          - defaultIssueSchemaID: null
+            defaultReportTemplateName: template.docx
+            description: '...'
+            id: 30eb69bd-fce9-481a-b1f1-7a8830cc0676
+            name: My custom template
+            isDefault: false
+          offset: 0
+          totalCount: 3
     NoteInfo_havetag:
       type: object
       properties:
@@ -4347,6 +4743,10 @@ components:
         _type: Tag
         name: Todo
         _id: 22
+    FieldMinimizedSchema_allowedValues:
+      properties:
+        value:
+          $ref: '#/components/schemas/AnyValue'
     FieldSchema_allowedValues:
       properties:
         value:
