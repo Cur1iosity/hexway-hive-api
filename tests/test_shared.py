@@ -117,3 +117,41 @@ def test_update_project_sends_the_new_name(client):
     assert len(put) == 1
     assert put[0].form['projectName'] == 'Renamed project'
     assert json.loads(put[0].form['data']) == {'scope': 'new', 'keep': 'me'}
+
+
+def _model_form(project, project_id, fields):
+    """What update_project sent in 0.3.1, when the form went through the Project model."""
+    aliases = {name: field.alias for name, field in Project.model_fields.items() if field.alias}
+    changes = {aliases.get(key, key): value for key, value in fields.items()}
+    data = dict(project.get('data') or {})
+    data.update(changes.pop('data', None) or {})
+    _shared._unwrap_single_values(data, project.get('projectSchema'))
+    merged = {key: value for key, value in project.items() if key != 'data'}
+    merged.update(changes)
+    merged['data'] = data
+    merged['id'] = project_id
+    form = Project(**merged).model_dump()
+    form['data'] = json.dumps(form['data'])
+    return form
+
+
+@pytest.mark.parametrize('fields', [
+    {}, {'name': 'N'}, {'projectName': 'N', 'data': {'scope': 'x'}}, {'description': None},
+    {'group_id': 'g-9'}, {'projectGroupId': 'g-9', 'start_date': '2026-03-01T00:00:00.000000Z'},
+    {'end_date': '2026-04-01T00:00:00.000000Z', 'unknown': 1, 'projectScope': 'ignored'},
+])
+def test_update_form_is_what_the_model_produced(get_project, fields):
+    """The dict mapper sends exactly what the Project model round-trip sent."""
+    project = _project(get_project)
+    assert _shared.project_update_form(project, 'p-1', fields) == _model_form(project, 'p-1', fields)
+
+
+def test_update_form_does_not_use_the_model(get_project, monkeypatch):
+    def refuse(*args, **kwargs):
+        raise AssertionError('the read model must not be used to build the form')
+
+    monkeypatch.setattr(Project, '__init__', refuse)
+    monkeypatch.setattr(Project, 'model_validate', refuse)
+    form = _shared.project_update_form(_project(get_project), 'p-1', {'name': 'Renamed'})
+    assert list(form) == ['projectName', 'projectDescription', 'projectStartDate', 'projectEndDate',
+                          'projectGroupId', 'data']
