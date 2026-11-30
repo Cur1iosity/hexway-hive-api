@@ -1,0 +1,133 @@
+"""The test data ``python -m hivecontract seed`` creates on a local Hive.
+
+Plain data, no logic: extend it here (new project, issue, field) and the seed and
+snapshot pick it up. Everything is fictional. Every top-level object's name starts
+with :data:`PREFIX`, which is how ``unseed`` finds what to delete.
+
+Keys like ``'web'`` or ``'sqli'`` are local handles; the snapshot replaces real ids
+with stable placeholders, so the fixtures don't depend on what Hive assigned.
+
+Hive rules this data follows (found on Hive 2026.11.1):
+* ``data`` can only be written to projects created from a template with a project
+  schema; the schema is set by PATCHing the template after creating it.
+* issue ``status`` is a status *code* from ``GET /settings/issues/statuses/``
+  (draft, verified, ready, retest_required, fix_confirmed, fix_unconfirmed).
+* files are attached to graph nodes (here: issues) with ``POST /graph/file_node``;
+  ``get_file`` takes the uuid of that file node.
+* an asset needs at least one of ip/hostname/port/protocol/path/optional.
+* criticalityScore and probabilityScore are 0..4.
+* TEXT_SUGGESTED values come back as one-item lists; the library unwraps them on write.
+"""
+
+PREFIX = 'hc-seed'
+
+START = '2026-01-12T00:00:00.000000Z'
+END = '2026-02-27T00:00:00.000000Z'
+
+GROUPS = {
+    'red': {'name': f'{PREFIX} Red Team'},
+    'blue': {'name': f'{PREFIX} Blue Team'},
+}
+
+# Project template with a project schema: gives projects a typed `data` section.
+TEMPLATE = {
+    'name': f'{PREFIX} Pentest template',
+    'description': 'Template with a project schema for the seed data',
+    'projectSchema': {
+        'fieldsOrder': ['customer', 'budget', 'inScope', 'kickoff', 'environment', 'notes'],
+        'predefinedFieldsSettings': [],
+        'additionalFieldsSettings': [
+            {'name': 'customer', 'displayName': 'Customer', 'type': 'TEXT'},
+            {'name': 'budget', 'displayName': 'Budget', 'type': 'INTEGER'},
+            {'name': 'inScope', 'displayName': 'In scope', 'type': 'BOOLEAN'},
+            {'name': 'kickoff', 'displayName': 'Kickoff', 'type': 'DATE'},
+            {'name': 'environment', 'displayName': 'Environment', 'type': 'TEXT_SUGGESTED',
+             'allowedValues': [{'value': 'production', 'displayValue': 'Production'},
+                               {'value': 'staging', 'displayValue': 'Staging'}]},
+            {'name': 'notes', 'displayName': 'Notes', 'type': 'TEXT_MD'},
+        ],
+    },
+    'checklists': [
+        {'name': 'Recon', 'description': 'Initial reconnaissance', 'children': [
+            {'name': 'Subdomain enumeration', 'description': '', 'children': []},
+            {'name': 'Port scan', 'description': '', 'children': []},
+        ]},
+    ],
+    'wikiPages': [
+        {'name': 'Rules of engagement', 'pageText': '# Rules of engagement\n\nTesting window: business hours.',
+         'children': [{'name': 'Contacts', 'pageText': '## Contacts\n\nSecurity team on call.'}]},
+    ],
+}
+
+PROJECTS = {
+    'web': {
+        'name': f'{PREFIX} Web application pentest',
+        'group': 'red',
+        'template': True,
+        'description': 'External web application assessment',
+        'start': START,
+        'end': END,
+        'data': {'customer': 'Example Corp', 'budget': 12000, 'inScope': True,
+                 'kickoff': '2026-01-12', 'environment': 'production', 'notes': '**Prod only** after 18:00'},
+        'nodes': [{'ip': '10.20.0.10'}, {'hostname': 'app.example.test'}],
+    },
+    'internal': {
+        'name': f'{PREFIX} Internal network',
+        'group': 'blue',
+        'template': False,  # no schema: `data` stays empty
+        'description': None,
+        'start': START,
+        'end': END,
+        'nodes': [{'ip': '192.168.56.20'}],
+    },
+    'archived': {
+        'name': f'{PREFIX} Archived engagement',
+        'group': 'red',
+        'template': False,
+        'description': 'Finished last year',
+        'start': '2025-03-01T00:00:00.000000Z',
+        'end': '2025-03-31T00:00:00.000000Z',
+        'archived': True,
+        'nodes': [],
+    },
+}
+
+ISSUES = {
+    'sqli': {
+        'project': 'web',
+        'name': 'SQL injection in login form',
+        'status': 'verified',
+        'criticalityScore': 4,
+        'probabilityScore': 3,
+        'weaknessType': 'CWE-89',
+        'assets': [{'ip': '10.20.0.10', 'port': 443, 'protocol': 'tcp', 'path': '/login'},
+                   {'hostname': 'app.example.test', 'path': '/login'}],
+        'file': {'filename': 'sqli-request.txt', 'caption': 'Request and response',
+                 'content': 'POST /login HTTP/1.1\r\nHost: app.example.test\r\n\r\nuser=admin\'--&pass=x\r\n'},
+    },
+    'xss': {
+        'project': 'web',
+        'name': 'Reflected XSS in search',
+        'status': 'draft',
+        'criticalityScore': 2,
+        'probabilityScore': 3,
+        'weaknessType': 'CWE-79',
+        'assets': [{'hostname': 'app.example.test', 'path': '/search'}],
+    },
+    'tls': {
+        'project': 'web',
+        'name': 'Outdated TLS configuration',
+        'status': 'fix_confirmed',
+        'criticalityScore': 1,
+        'probabilityScore': 1,
+        'assets': [{'ip': '10.20.0.10', 'port': 443, 'protocol': 'tcp'}],
+    },
+    'smb': {
+        'project': 'internal',
+        'name': 'SMB signing not required',
+        'status': 'retest_required',
+        'criticalityScore': 3,
+        'probabilityScore': 2,
+        'assets': [{'ip': '192.168.56.20', 'port': 445, 'protocol': 'tcp'}],
+    },
+}

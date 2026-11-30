@@ -1,0 +1,26 @@
+{
+  "call": "get_file",
+  "cases": [
+    {
+      "case": "issue-evidence",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000011"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/file/00000000-0000-4000-8000-000000000011"
+          },
+          "response": {
+            "contentType": "text/plain",
+            "status": 200,
+            "text": "POST /login HTTP/1.1\r\nHost: app.example.test\r\n\r\nuser=admin'--&pass=x\r\n"
+          }
+        }
+      ]
+    }
+  ]
+}

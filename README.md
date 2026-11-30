@@ -1,22 +1,26 @@
-[![Run Tests](https://github.com/Cur1iosity/hexway-hive-api/actions/workflows/run-tests.yml/badge.svg)](https://github.com/Cur1iosity/hexway-hive-api/actions/workflows/run-tests.yml)
-[![PyPI](https://img.shields.io/pypi/v/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
-[![Hexway](https://img.shields.io/badge/hexway-visit%20site-blue)](https://hexway.io)
+<div align="center">
 
 # Hexway Hive API
 
-Unofficial flexible library for [HexWay Hive](https://hexway.io/hive/) REST API.
+[![Tests](https://img.shields.io/github/actions/workflow/status/Cur1iosity/hexway-hive-api/run-tests.yml?branch=main&event=push&label=tests)](https://github.com/Cur1iosity/hexway-hive-api/actions/workflows/run-tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
+[![Python](https://img.shields.io/pypi/pyversions/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
+[![License](https://img.shields.io/github/license/Cur1iosity/hexway-hive-api)](https://github.com/Cur1iosity/hexway-hive-api/blob/main/LICENSE)
+[![Downloads](https://static.pepy.tech/badge/hexway-hive-api)](https://pepy.tech/projects/hexway-hive-api)
+[![Last commit](https://img.shields.io/github/last-commit/Cur1iosity/hexway-hive-api/main)](https://github.com/Cur1iosity/hexway-hive-api/commits/main/)
 
-#### Tested on HexWay Hive 0.65.6
+</div>
+
+**Hexway Hive API** is an unofficial Python client for the [HexWay Hive](https://hexway.io/hive/) REST API.
+It has a synchronous client (`requests`) and an asynchronous client (`aiohttp`) for working with projects,
+issues, files and users, so you can automate Hive from your own scripts.
+
+Tested on HexWay Hive 2026.11.1.
 
 ## Installation
 ```bash
 pip install hexway-hive-api
 ```
-
-## Dependencies
-- pydantic ~= 2.4
-- requests ~= 2.31.0
-- aiohttp ~= 3.9.0
 
 ## Usage
 ### Synchronous client
@@ -26,7 +30,7 @@ from hexway_hive_api import RestClient
 
 def main() -> None:
     auth = {
-        "server": "https://demohive.hexway.io/",
+        "server": "https://hive.example.com/",
         "username": "someuser",
         "password": "somepassword",
     }
@@ -47,7 +51,7 @@ from hexway_hive_api import AsyncRestClient
 
 async def main() -> None:
     auth = {
-        "server": "https://demohive.hexway.io/",
+        "server": "https://hive.example.com/",
         "username": "someuser",
         "password": "somepassword",
     }
@@ -59,6 +63,8 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
+All methods, their arguments and what Hive returns: [docs/methods.md](docs/methods.md).
+
 ### TLS configuration
 
 ``AsyncHTTPClient`` accepts an optional ``ssl`` context in its constructor or
@@ -68,3 +74,26 @@ be toggled via the ``verify_ssl`` flag or ``verify`` parameter in
 :meth:`update_params` and individual request methods. Disabling verification will
 still keep TLS encryption enabled. ``AsyncRestClient.connect`` also respects the
 ``verify`` / ``verify_ssl`` options when establishing the session.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+Tests run without a Hive server. Requests the library sends are checked against
+the Hive OpenAPI contract in `contracts/`, which is extracted from the official
+offline installer. See [docs/testing.md](docs/testing.md) for the whole workflow
+and for what to do when a new Hive version comes out.
+
+## API coverage
+
+![API coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
+
+See [api_coverage_info/COVERAGE.md](api_coverage_info/COVERAGE.md) for what is covered,
+by API section, and what is not yet.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
