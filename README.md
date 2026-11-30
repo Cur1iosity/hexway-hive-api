@@ -11,7 +11,7 @@
 
 </div>
 
-**Hexway Hive API** is an unofficial Python client for the [HexWay Hive](https://hexway.io/hive/) REST API.
+**Hexway Hive API** is an unofficial Python client for the Hexway Hive REST API.
 It has a synchronous client (`requests`) and an asynchronous client (`aiohttp`) for working with projects,
 issues, files and users, so you can automate Hive from your own scripts.
 
