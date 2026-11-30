@@ -5,12 +5,16 @@ extract     Read a Hive installer, save the full spec to .hive/specs/<version>/ 
 trim        Rebuild contracts/hive-<version>/ from the full spec saved in .hive/specs/,
             e.g. after the library starts or stops using an endpoint.
 operations  Print the operations the library calls, matched against a spec.
+coverage    Library coverage of the full spec; --public writes api_coverage_info/ (+ history chart).
+seed        Create the test data on a LOCAL Hive; unseed removes it.
+snapshot    Seed a LOCAL Hive, record every library call, write tests/fixtures/hive-<version>/.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -136,6 +140,108 @@ def cmd_operations(args: argparse.Namespace) -> None:
     print('\n'.join(rows))
 
 
+def _full_spec_dir(work_dir: Path, version: Optional[str]) -> Path:
+    if version:
+        return Path(work_dir) / version
+    versions = [d for d in Path(work_dir).iterdir() if (d / FULL_SPEC).is_file()] if Path(work_dir).is_dir() else []
+    if not versions:
+        sys.exit(f'no extracted spec in {work_dir}; run `python -m hivecontract extract` first')
+    return max(versions, key=lambda d: version_key(d.name))
+
+
+def cmd_coverage(args: argparse.Namespace) -> None:
+    """Library coverage of the full Hive spec: local report, or the public one with --public."""
+    from hivecontract import coverage
+
+    work = _full_spec_dir(args.work_dir, args.version)
+    full_spec = spec_mod.load((work / FULL_SPEC).read_text(encoding='utf-8'))
+    report = coverage.build(full_spec, work.name)
+    local = work / 'coverage.md'
+    local.write_text(coverage.local_markdown(full_spec, report), encoding='utf-8', newline=chr(10))
+    print(f'hexway-hive-api {report["library"]}: {report["covered"]}/{report["total"]} operations of Hive '
+          f'{report["hive"]}; local report: {local}')
+    if not args.public:
+        return
+    target = Path(args.public)
+    backfill = coverage.history_from_tags(full_spec) if args.backfill else None
+    history = coverage.update_history(target / 'history.json', report, backfill)
+    target.mkdir(parents=True, exist_ok=True)
+    for name, text in coverage.public_files(report, history).items():
+        (target / name).write_text(text, encoding='utf-8', newline=chr(10))
+    for stale in ('README.md', 'coverage.svg'):  # earlier layout: the chart now lives in the assets branch
+        if (target / stale).is_file():
+            (target / stale).unlink()
+    preview = work / 'coverage.svg'
+    preview.write_text(coverage.chart_svg(history), encoding='utf-8', newline=chr(10))
+    print(f'public report: {target.relative_to(ROOT) if target.is_relative_to(ROOT) else target} '  # type: ignore[attr-defined]
+          f'({len(history["versions"])} version(s) in the history); chart preview (local): {preview}')
+
+
+FIXTURES_DIR = ROOT / 'tests' / 'fixtures'
+
+
+def _password(args: argparse.Namespace) -> str:
+    password = args.password or os.environ.get('HIVE_PASSWORD')
+    if not password:
+        sys.exit('pass --password or set HIVE_PASSWORD')
+    return password
+
+
+def cmd_seed(args: argparse.Namespace) -> None:
+    from hivecontract import seed as seed_mod
+    client = seed_mod.connect(args.server, args.login, _password(args))
+    try:
+        seeded = seed_mod.seed(client)
+    finally:
+        client.disconnect()
+    print(json.dumps(seeded.__dict__, indent=2))
+
+
+def cmd_unseed(args: argparse.Namespace) -> None:
+    from hivecontract import seed as seed_mod
+    client = seed_mod.connect(args.server, args.login, _password(args))
+    try:
+        print('removed:', seed_mod.unseed(client))
+    finally:
+        client.disconnect()
+
+
+def cmd_snapshot(args: argparse.Namespace) -> None:
+    from hivecontract import snapshot
+
+    contract_dir = latest_contract_dir(args.contracts_dir) if not args.hive_version \
+        else args.contracts_dir / f'hive-{args.hive_version}'
+    if contract_dir is None or not (contract_dir / CONTRACT).is_file():
+        sys.exit('no contract for this Hive version; run `python -m hivecontract extract` first')
+    version = contract_dir.name[len('hive-'):]
+    contract = spec_mod.load((contract_dir / CONTRACT).read_text(encoding='utf-8'))
+    password = _password(args)
+
+    runs = 2 if args.check else 1
+    built = []
+    for run in range(runs):
+        print(f'recording against {args.server} (Hive {version}){" - run %d of %d" % (run + 1, runs) if runs > 1 else ""} ...')
+        recording, seeded = snapshot.record(args.server, args.login, password)
+        built.append(snapshot.build_fixtures(recording, seeded, contract, version))
+    if args.check and built[0] != built[1]:
+        changed = sorted(k for k in built[0] if built[0][k] != built[1].get(k))
+        sys.exit(f'two snapshots differ, the normalization misses something volatile: {changed}')
+
+    target = args.out / f'hive-{version}'
+    snapshot.write_fixtures(built[-1], target)
+    devs = built[-1]['spec-deviations.json']
+    print(f'fixtures: {target.relative_to(ROOT) if target.is_relative_to(ROOT) else target} '  # type: ignore[attr-defined]
+          f'({len(built[-1]) - 2} calls, {sum(len(c["cases"]) for k, c in built[-1].items() if k.startswith("calls/"))} cases)')
+    print(f'spec deviations: {sum(len(v) for v in devs.values())} in {len(devs)} operation(s)'
+          + (' - identical across both runs' if args.check else ''))
+
+
+def _live_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument('--server', default='http://localhost:8080', help='local Hive (default %(default)s)')
+    parser.add_argument('--login', default='root@ro.ot')
+    parser.add_argument('--password', help='default: $HIVE_PASSWORD')
+
+
 def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(prog='python -m hivecontract', description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -154,6 +260,28 @@ def main(argv: Optional[List[str]] = None) -> None:
     ops = sub.add_parser('operations', help='print the operations the library calls')
     ops.add_argument('--spec', help='spec or contract to match against (default: newest contract)')
     ops.set_defaults(func=cmd_operations)
+
+    cov = sub.add_parser('coverage', help='library coverage of the full spec (local report; --public for api_coverage_info/)')
+    cov.add_argument('--version', help='Hive version directory in .hive/specs/ (default: newest)')
+    cov.add_argument('--public', nargs='?', const=str(ROOT / 'api_coverage_info'), metavar='DIR',
+                     help='also write the public report (default dir: api_coverage_info/)')
+    cov.add_argument('--backfill', action='store_true', help='with --public: rebuild history from the git tags')
+    cov.set_defaults(func=cmd_coverage)
+
+    sd = sub.add_parser('seed', help='create the test data on a LOCAL Hive (removes old seed data first)')
+    _live_args(sd)
+    sd.set_defaults(func=cmd_seed)
+
+    usd = sub.add_parser('unseed', help='remove the test data from a LOCAL Hive')
+    _live_args(usd)
+    usd.set_defaults(func=cmd_unseed)
+
+    snap = sub.add_parser('snapshot', help='seed a LOCAL Hive, record every library call, write tests/fixtures/')
+    _live_args(snap)
+    snap.add_argument('--hive-version', help='contract/fixture version (default: newest contracts/hive-*)')
+    snap.add_argument('--out', type=Path, default=FIXTURES_DIR)
+    snap.add_argument('--check', action='store_true', help='record twice and fail if the results differ')
+    snap.set_defaults(func=cmd_snapshot)
 
     args = parser.parse_args(argv)
     try:

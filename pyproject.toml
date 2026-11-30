@@ -48,4 +48,5 @@ testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
   "contract: requests the library sends, checked offline against contracts/hive-*/contract.yaml",
+  "snapshot: recorded real Hive answers (tests/fixtures/hive-*) replayed to both clients",
 ]

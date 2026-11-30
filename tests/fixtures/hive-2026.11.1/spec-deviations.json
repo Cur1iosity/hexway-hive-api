@@ -1,0 +1,186 @@
+{
+  "GET /project/{projectId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "issueSettings",
+      "rule": "type",
+      "expected": "object"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectDescription",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectSchema/created",
+      "rule": "format",
+      "expected": "date-time"
+    },
+    {
+      "at": "projectSchema/updated",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/graph/nodes/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "GET /settings/issues/statuses/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "object"
+    }
+  ],
+  "GET /user/ 200": [
+    {
+      "at": "*/additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/mfaConfirmed",
+      "rule": "type",
+      "expected": "boolean"
+    },
+    {
+      "at": "*/userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "POST /project/filter/ 200": [
+    {
+      "at": "items/*/connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/projectDescription",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PUT /project/{projectId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PUT /project/{projectId}/archive 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "call": "update_issue",
+  "cases": [
+    {
+      "case": "rename-and-rescore",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000012",
+        {
+          "criticalityScore": 3,
+          "name": "SQL injection in login form (confirmed)"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000012",
+            "json": {
+              "criticalityScore": 3,
+              "name": "SQL injection in login form (confirmed)"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalFields": {
+                "generalDescription": null,
+                "recommendations": null,
+                "reproduceDescription": null,
+                "risksDescription": null,
+                "technicalDescription": null
+              },
+              "assets": [
+                {
+                  "hostname": null,
+                  "id": 1001,
+                  "ip": "10.20.0.10",
+                  "optional": null,
+                  "path": "/login",
+                  "port": 443,
+                  "protocol": "tcp",
+                  "uuid": "00000000-0000-4000-8000-000000000009"
+                },
+                {
+                  "hostname": "app.example.test",
+                  "id": 1002,
+                  "ip": null,
+                  "optional": null,
+                  "path": "/login",
+                  "port": null,
+                  "protocol": null,
+                  "uuid": "00000000-0000-4000-8000-000000000010"
+                }
+              ],
+              "checkmarks": [],
+              "creatorUuid": "00000000-0000-4000-8000-000000000001",
+              "criticalityScore": 3,
+              "cvssScore": null,
+              "cvssVector": null,
+              "editTime": "2026-01-01T00:00:00.000000Z",
+              "files": [
+                {
+                  "caption": "Request and response",
+                  "controlSum": "sha256:0f8e02200064fbb07558c5107468d6409696401f21eab1f3945f1743e9dac59f",
+                  "filename": "sqli-request.txt",
+                  "filesize": 70,
+                  "id": 1003,
+                  "mimetype": "text/plain",
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000011"
+                }
+              ],
+              "hostnames": [],
+              "id": 1004,
+              "ips": [],
+              "issueSourceType": "Manual",
+              "labels": [
+                "Issue"
+              ],
+              "name": "SQL injection in login form (confirmed)",
+              "nodeId": null,
+              "notes": [],
+              "parentId": null,
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "probabilityScore": 3,
+              "requests": [],
+              "status": "verified",
+              "syncStatus": "new",
+              "totalScore": 3,
+              "uuid": "00000000-0000-4000-8000-000000000012",
+              "weaknessType": "CWE-89"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}
