@@ -72,3 +72,19 @@ be toggled via the ``verify_ssl`` flag or ``verify`` parameter in
 :meth:`update_params` and individual request methods. Disabling verification will
 still keep TLS encryption enabled. ``AsyncRestClient.connect`` also respects the
 ``verify`` / ``verify_ssl`` options when establishing the session.
+
+## Development
+
+```bash
+pip install -e ".[dev]"
+pytest
+```
+
+Tests run without a Hive server. Requests the library sends are checked against
+the Hive OpenAPI contract in `contracts/`, which is extracted from the official
+offline installer. See [docs/testing.md](docs/testing.md) for the whole workflow
+and for what to do when a new Hive version comes out.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
