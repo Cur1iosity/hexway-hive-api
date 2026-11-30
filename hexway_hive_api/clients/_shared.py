@@ -1,4 +1,4 @@
-"""Logic shared by the sync and async clients (URL building, request payloads)."""
+"""Request building for the client: the API URL, query parameters, the project form."""
 
 import json
 from typing import Any, Dict, Optional, Union
@@ -11,11 +11,14 @@ _DEFAULT_PORTS = {'http': 80, 'https': 443}
 
 
 def make_api_url_from(server: str, port: Optional[int] = None) -> str:
-    """Build the API URL (``scheme://host:port[/path]/api``) from a server address.
+    """Build the API URL, ``scheme://host:port[/path]/api``, from a Hive address.
 
-    ``server`` is ``http(s)://host[:port][/path]``. A port in the URL wins over
-    ``port``; without either, 443 (https) or 80 (http) is used. A trailing slash
-    and a sub-path (Hive behind a reverse proxy prefix) are handled.
+    ``server`` is ``http(s)://host[:port][/path]``. A port in the URL is used
+    before ``port``; with neither, 443 for https and 80 for http. A trailing slash
+    and a sub-path (Hive behind a reverse proxy) are handled.
+
+    Raises:
+        IncorrectServerUrl: No scheme, an unsupported scheme, no host or a bad port.
     """
     if not server or '://' not in server:
         raise exceptions.IncorrectServerUrl('Protocol not defined in server URL.')
@@ -39,16 +42,17 @@ def make_api_url_from(server: str, port: Optional[int] = None) -> str:
     return f'{scheme}://{host}:{port}{parts.path.rstrip("/")}/api'
 
 
-#: Model-style names accepted by ``update_project`` and the Hive form fields they stand for.
 def query_params(params: Dict[str, Any]) -> Dict[str, Any]:
-    """Query parameters as Hive reads them: booleans as ``true``/``false``, ``None`` left out.
+    """Convert query parameters to the form Hive reads.
 
-    aiohttp rejects ``bool`` values in ``params``.
+    Booleans become ``true``/``false`` (aiohttp does not accept ``bool`` values)
+    and ``None`` values are dropped. The argument is not changed.
     """
     return {name: ('true' if value else 'false') if isinstance(value, bool) else value
             for name, value in params.items() if value is not None}
 
 
+#: Model names accepted by ``update_project`` and the Hive form fields they stand for.
 PROJECT_FIELD_ALIASES = {
     'name': 'projectName',
     'description': 'projectDescription',
@@ -61,14 +65,14 @@ PROJECT_FORM_FIELDS = ('projectName', 'projectDescription', 'projectStartDate', 
 
 
 def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], fields: Dict[str, Any]) -> Dict[str, Any]:
-    """Merge ``fields`` into the project as read from Hive and return the PUT form fields.
+    """Build the form of ``PUT /project/{projectId}`` from a project and the changes.
 
-    ``fields`` may use the model's field names (``name``, ``description``,
-    ``start_date``, ``end_date``, ``group_id``) or Hive's names (``projectName``, ...).
-    ``data`` is merged key by key, so existing values are kept. ``projectGroupId``
-    comes from ``fields``, else from the project's nested ``group.id``. Other keys
-    are not sent. Plain dicts only: no model is involved, and neither argument is
-    modified. ``project_id`` is kept for compatibility; the id travels in the URL.
+    ``fields`` may use the model names (``name``, ``description``, ``start_date``,
+    ``end_date``, ``group_id``) or Hive's names (``projectName``, ...). ``data`` is
+    merged key by key, so custom fields missing from it keep their values.
+    ``projectGroupId`` comes from ``fields``, else from the project's ``group.id``.
+    Other keys are not sent. Works on plain dicts and changes neither argument.
+    ``project_id`` is not used (the id is in the URL); it stays for compatibility.
     """
     changes = {PROJECT_FIELD_ALIASES.get(key, key): value for key, value in fields.items()}
     data = dict(project.get('data') or {})
@@ -84,10 +88,10 @@ def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], f
 
 
 def _unwrap_single_values(data: Dict[str, Any], schema: Optional[Dict[str, Any]]) -> None:
-    """Turn ``[value]`` back into ``value`` for project schema fields that are not lists.
+    """Replace ``[value]`` with ``value`` for project schema fields that are not lists.
 
     Hive returns some single-value fields (``TEXT_SUGGESTED``) as one-item lists but
-    rejects that form when the data is written back (400 "Expected one of [...]").
+    rejects that form on write (400 "Expected one of [...]").
     """
     if not isinstance(schema, dict):
         return

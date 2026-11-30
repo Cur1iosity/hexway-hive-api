@@ -1,14 +1,13 @@
-"""Asynchronous HTTP client built on top of :mod:`aiohttp`.
+"""HTTP transport on aiohttp.
 
-The client owns at most one :class:`aiohttp.ClientSession`. It is not created in
-the constructor (that may run outside any event loop) but by :meth:`open`, on the
-event loop that then sends the requests; :meth:`close` closes it. Requests while
-no session is open raise :class:`~hexway_hive_api.rest.exceptions.ClientNotConnected`.
+AsyncHTTPClient owns at most one aiohttp session. ``open`` creates it on the event
+loop that sends the requests (the constructor may run outside any loop), ``close``
+closes it. A request without an open session raises ClientNotConnected.
 
-A session whose owner is dropped without :meth:`close` (a blocking ``RestClient``
-that was never disconnected) is closed on its own loop instead of leaving aiohttp's
-"Unclosed client session" warnings: when the client is garbage collected
-(:func:`_close_dropped`), or at interpreter exit (:func:`close_abandoned_sessions`).
+When a client is dropped without ``close`` (a RestClient that was never
+disconnected), its session is closed on its own loop, so aiohttp does not warn
+about an unclosed session: when the client is garbage collected
+(``_close_dropped``) or at interpreter exit (``close_abandoned_sessions``).
 """
 
 import asyncio
@@ -37,7 +36,7 @@ _JSON_CONTENT_TYPE = re.compile(r'^application/(?:[\w.+-]+?\+)?json$')
 
 
 class Answer(NamedTuple):
-    """A successful answer, fully read."""
+    """A successful answer, read in full."""
 
     status: int
     content_type: str
@@ -46,7 +45,7 @@ class Answer(NamedTuple):
 
 
 def _decode(body: bytes, content_type: str, expect: str) -> Union[dict, list, bytes, None]:
-    """Turn a successful response body into what ``expect`` asks for (see ``AsyncHTTPClient._send``)."""
+    """Decode the body of a successful answer as ``expect`` asks (see ``AsyncHTTPClient._send``)."""
     if expect == 'empty':
         return None
     if expect == 'bytes' or (expect == 'auto' and not _JSON_CONTENT_TYPE.match(content_type or '')):
@@ -63,18 +62,18 @@ _closing: set['asyncio.Task[None]'] = set()
 
 
 def _close_on_loop(session: aiohttp.ClientSession) -> None:
-    """Close ``session`` on the running loop (scheduled there by :func:`_close_dropped`)."""
+    """Close ``session`` on the running loop. Scheduled there by ``_close_dropped``."""
     task = asyncio.get_running_loop().create_task(session.close())
     _closing.add(task)
     task.add_done_callback(_closing.discard)
 
 
 def _close_dropped(session: aiohttp.ClientSession, loop: asyncio.AbstractEventLoop) -> None:
-    """Finalizer of an ``AsyncHTTPClient`` with an open session: close it on its loop if that still runs.
+    """Close the session of a dropped client on its loop, if the loop still runs.
 
-    A ``weakref.finalize`` holds the session, so the session outlives the dropped
-    client (also in a garbage cycle) until it is closed; on a stopped loop it is
-    left to aiohttp, which warns as usual.
+    Called by ``weakref.finalize``, which holds the session, so the session lives
+    until it is closed, also when the client was part of a reference cycle. On a
+    stopped loop the session is left to aiohttp, which warns as usual.
     """
     if session.closed or loop.is_closed() or not loop.is_running():
         return
@@ -85,12 +84,14 @@ def _close_dropped(session: aiohttp.ClientSession, loop: asyncio.AbstractEventLo
 
 
 def close_abandoned_sessions(timeout: float = 5.0) -> None:
-    """Close the sessions still open on event loops that run in other threads.
+    """Close the sessions still open on event loops of other threads.
 
-    That is where the blocking client's sessions live (synchronicity's loop). The
-    blocking client registers this with :mod:`atexit` after synchronicity's own hook,
-    so it runs while that loop still runs. Best effort; nothing is sent to Hive (no
-    logout, like before 0.4).
+    The blocking client's sessions live there, on synchronicity's loop.
+    rest_client.py registers this with atexit after synchronicity's own hook, so
+    it runs while that loop still runs. Best effort; no logout is sent to Hive.
+
+    Args:
+        timeout: Seconds to wait for each session to close.
     """
     try:
         current = asyncio.get_running_loop()
@@ -107,21 +108,17 @@ def close_abandoned_sessions(timeout: float = 5.0) -> None:
 
 
 class AsyncHTTPClient:
-    """Asynchronous implementation of the HTTP client."""
+    """HTTP client that sends requests to Hive and maps failures to the library's exceptions."""
+
     def __init__(self, *, ssl: Optional[ssl.SSLContext] = None, verify_ssl: bool = True,
                  user_agent: Optional[str] = None) -> None:
-        """Store the configuration; the ``aiohttp`` session is created later by :meth:`open`.
+        """Store the settings. The aiohttp session is created later, by ``open``.
 
-        Parameters
-        ----------
-        ssl : :class:`ssl.SSLContext` | None
-            Default SSL context applied to all requests.
-        verify_ssl : bool, optional
-            Flag controlling TLS certificate verification. ``True`` by default.
-        user_agent : str | None
-            User-Agent header (default ``pypi/hexway-hive-api/<version>``).
+        Args:
+            ssl: Default SSL context for all requests.
+            verify_ssl: Check TLS certificates. On by default.
+            user_agent: User-Agent header. Default: ``pypi/hexway-hive-api/<version>``.
         """
-
         self.user_agent: str = user_agent or USER_AGENT
         self.session: Optional[aiohttp.ClientSession] = None
         self._loop: Optional[asyncio.AbstractEventLoop] = None  # the loop the session belongs to
@@ -133,11 +130,11 @@ class AsyncHTTPClient:
 
     @property
     def is_open(self) -> bool:
-        """Whether a session is open."""
+        """``True`` while a session is open."""
         return self.session is not None and not self.session.closed
 
     async def open(self) -> aiohttp.ClientSession:
-        """Create the session on the running event loop, unless one is open already."""
+        """Create the session on the running event loop, unless one is open, and return it."""
         if not self.is_open:
             kwargs = dict(self._session_kwargs)
             # The default jar drops cookies of servers addressed by IP (https://10.0.0.1),
@@ -155,7 +152,10 @@ class AsyncHTTPClient:
         return self.session
 
     async def close(self) -> bool:
-        """Close the session (if any). Safe to call more than once."""
+        """Close the session, if there is one.
+
+        Safe to call more than once. Returns ``True``.
+        """
         session, self.session = self.session, None
         self._loop = None
         _open_clients.discard(self)
@@ -167,19 +167,24 @@ class AsyncHTTPClient:
         return True
 
     async def _send(self, method: str, url: str, *, expect: str = 'auto', **kwargs) -> Union[dict, list, bytes, None]:
-        """Send a request and return the response body.
+        """Send a request and return the decoded body.
 
-        ``expect`` says what the operation returns:
+        The answer is read in full and released before this returns.
 
-        - ``'auto'`` (default): parsed JSON when the answer is JSON (``None`` for an
-          empty JSON body), otherwise the raw bytes;
-        - ``'json'``: parsed JSON whatever the content type (``None`` when empty);
-        - ``'bytes'``: the raw body, never parsed (file downloads);
-        - ``'empty'``: ``None``; the body is read and discarded.
+        Args:
+            method: HTTP method.
+            url: Full URL.
+            expect: What the operation returns. ``'auto'`` (default) parses JSON
+                answers and returns other answers as bytes. ``'json'`` parses the
+                body whatever its content type. ``'bytes'`` returns the body as
+                is (file downloads). ``'empty'`` reads the body and returns
+                ``None``. An empty JSON body gives ``None``.
+            **kwargs: Arguments of ``aiohttp.ClientSession.request``. The default
+                SSL context is used unless ``ssl`` is given.
 
-        Other keyword arguments go to :meth:`aiohttp.ClientSession.request`. The
-        default SSL context is used unless ``ssl`` is given. The response is always
-        read completely and released before this returns.
+        Raises:
+            ProtocolError: The body is not valid JSON where JSON was expected.
+            HiveRestError, TransportError, ClientNotConnected: As in ``exchange``.
         """
         if expect not in _EXPECT:
             raise ValueError(f'expect must be one of {sorted(_EXPECT)}, not {expect!r}')
@@ -191,10 +196,14 @@ class AsyncHTTPClient:
                                 method=method, url=url, status_code=answer.status) from e
 
     async def exchange(self, method: str, url: str, **kwargs) -> 'Answer':
-        """Send a request; return status, content type, raw body and the cookies it set.
+        """Send a request and return the answer: status, content type, body and cookies.
 
-        Non-2xx answers raise :class:`HiveRestError`, failures without an answer
-        :class:`TransportError`. For operations that need more than the body (login).
+        For operations that need more than the body, such as the login.
+
+        Raises:
+            ClientNotConnected: No session is open.
+            HiveRestError: Hive answered with an error status.
+            TransportError: No answer: connection refused, DNS, TLS, timeout.
         """
         if not self.is_open:
             raise ClientNotConnected()
@@ -226,7 +235,11 @@ class AsyncHTTPClient:
 
     def ssl_context(self, context: Optional[ssl.SSLContext] = None,
                     verify: Optional[bool] = None) -> Optional[ssl.SSLContext]:
-        """The SSL context for a request: ``context`` or the default one, without verification if ``verify`` is false."""
+        """Return the SSL context for a request.
+
+        That is ``context`` or the default one. With ``verify`` false, a context
+        that does not check certificates.
+        """
         context = context or self.ssl
         if verify is None:
             verify = self.verify_ssl
@@ -238,45 +251,43 @@ class AsyncHTTPClient:
         return unverified
 
     async def clear_session(self) -> bool:
-        """Remove all custom headers from the session (the User-Agent is kept)."""
+        """Remove the custom headers of the session.
+
+        The User-Agent stays. Returns ``True``.
+        """
         if self.session is not None:
             self.session.headers.clear()
             self.session.headers["User-Agent"] = self.user_agent
         return True
 
     async def get(self, *args, **kwargs) -> Union[dict, list, bytes]:
-        """Send HTTP ``GET`` request."""
-
+        """Send a GET request. Arguments as for ``_send``."""
         return await self._send("GET", *args, **kwargs)
 
     async def post(self, *args, **kwargs) -> Union[dict, list, bytes]:
-        """Send HTTP ``POST`` request."""
-
+        """Send a POST request. Arguments as for ``_send``."""
         return await self._send("POST", *args, **kwargs)
 
     async def put(self, *args, **kwargs) -> dict:
-        """Send HTTP ``PUT`` request."""
-
+        """Send a PUT request. Arguments as for ``_send``."""
         return await self._send("PUT", *args, **kwargs)
 
     async def patch(self, *args, **kwargs) -> dict:
-        """Send HTTP ``PATCH`` request."""
-
+        """Send a PATCH request. Arguments as for ``_send``."""
         return await self._send("PATCH", *args, **kwargs)
 
     async def delete(self, *args, **kwargs) -> dict:
-        """Send HTTP ``DELETE`` request."""
-
+        """Send a DELETE request. Arguments as for ``_send``."""
         return await self._send("DELETE", *args, **kwargs)
 
     def update_params(self, **kwargs) -> Self:
-        """Update the configuration.
+        """Change the settings.
 
         ``user_agent`` replaces the User-Agent, ``ssl`` the default SSL context,
-        ``verify``/``verify_ssl`` turn certificate verification on or off. Other
-        keys accepted by :class:`aiohttp.ClientSession` are used when the session
-        is created (by the next :meth:`open`); ``None`` values and unknown keys
-        are ignored.
+        and ``verify`` (or ``verify_ssl``) turns certificate checks on or off.
+        Other arguments of ``aiohttp.ClientSession`` apply to the session the next
+        ``open`` creates. ``None`` values and unknown keys are ignored. Returns
+        the client.
         """
         user_agent = kwargs.pop("user_agent", None)
         if user_agent:
@@ -300,20 +311,19 @@ class AsyncHTTPClient:
 
     @property
     def proxies(self) -> MutableMapping[str, str]:
-        """Proxy configuration used for outgoing requests."""
+        """HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``.
 
+        Assigning a dict adds its entries to the current ones.
+        """
         return self._proxies
 
     @proxies.setter
     def proxies(self, proxies: Optional[dict]) -> None:
-        """Set proxy configuration."""
-
         if not proxies or not isinstance(proxies, dict):
             proxies = {}
         self._proxies.update(proxies)
 
     @property
     def params(self) -> MutableMapping[str, Any]:
-        """Parameters the session is (or will be) created with."""
-
+        """Arguments of ``aiohttp.ClientSession`` the session is created with."""
         return dict(self._session_kwargs)

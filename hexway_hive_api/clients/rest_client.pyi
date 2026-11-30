@@ -10,32 +10,26 @@ import uuid
 SUPERSELF = typing.TypeVar("SUPERSELF", covariant=True)
 
 class RestClient:
-    """Blocking REST client for Hive: ``AsyncRestClient`` with every method made synchronous.
+    """Blocking client for the Hive WebAPI.
 
-    Same constructor, methods, properties and exceptions as ``AsyncRestClient``;
-    calls block and return the values directly. ``with RestClient().connection(...)``
-    connects and disconnects.
+    The same constructor, methods, properties and exceptions as AsyncRestClient,
+    but every call blocks until Hive answers and returns the value.
+    ``with RestClient().connection(...) as client:`` logs in, and logs out when
+    the block ends.
     """
     def __init__(self, *, server: typing.Optional[str] = None, api_url: typing.Optional[str] = None, username: typing.Optional[str] = None, password: typing.Optional[str] = None, proxies: typing.Optional[dict] = None, **other) -> None:
-        """Initialize asynchronous client instance.
+        """Store the connection settings. Nothing is sent before ``connect``.
 
-        Parameters
-        ----------
-        server: str | None
-            Address of the Hive instance.
-        api_url: str | None
-            Full API URL. If omitted it will be derived from ``server``.
-        username: str | None
-            User login name.
-        password: str | None
-            User password.
-        proxies: dict | None
-            Optional mapping with proxy configuration.
-        other: dict
-            Additional parameters forwarded to :class:`aiohttp.ClientSession`.
-            The ``cert`` key may specify a certificate path or ``(cert, key)``
-            tuple for TLS authentication. ``user_agent`` replaces the default
-            User-Agent (``pypi/hexway-hive-api/<version>``).
+        Args:
+            server: Hive address, ``http(s)://host[:port][/path]``.
+            api_url: Full API URL, for a Hive whose API is not at ``<server>/api``.
+            username: Login. A login without ``@`` gets ``@ro.ot`` appended.
+            password: Password.
+            proxies: HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``.
+            **other: ``cert`` (a path or a ``(cert, key)`` pair) for TLS client
+                authentication, ``verify=False`` to skip certificate checks,
+                ``user_agent`` (default ``pypi/hexway-hive-api/<version>``) and
+                arguments of ``aiohttp.ClientSession``.
         """
         ...
 
@@ -46,7 +40,7 @@ class RestClient:
 
     @property
     def server(self) -> typing.Optional[str]:
-        """Server address given to the constructor or ``connect``."""
+        """Hive address from the constructor or ``connect``."""
         ...
 
     @server.setter
@@ -55,7 +49,7 @@ class RestClient:
 
     @property
     def api_url(self) -> typing.Optional[str]:
-        """API URL the requests go to (``scheme://host:port[/path]/api``)."""
+        """URL the requests go to: ``scheme://host:port[/path]/api``."""
         ...
 
     @api_url.setter
@@ -64,7 +58,7 @@ class RestClient:
 
     @property
     def username(self) -> typing.Optional[str]:
-        """Login given to the constructor or ``connect``."""
+        """Login from the constructor or ``connect``."""
         ...
 
     @username.setter
@@ -73,7 +67,7 @@ class RestClient:
 
     @property
     def cert(self) -> typing.Union[str, tuple[str, str], None]:
-        """Client certificate (path or ``(cert, key)``) for TLS client authentication."""
+        """Client certificate for TLS: a path or a ``(cert, key)`` pair."""
         ...
 
     @cert.setter
@@ -82,48 +76,56 @@ class RestClient:
 
     class __connect_spec(typing_extensions.Protocol):
         def __call__(self, /, *, server: typing.Optional[str] = None, api_url: typing.Optional[str] = None, username: typing.Optional[str] = None, password: typing.Optional[str] = None, **other) -> None:
-            """Log in to Hive (``POST /session``).
+            """Log in to Hive.
 
-            Opens the client's own ``aiohttp`` session on the running event loop and
-            logs in; the session cookie is kept for the following requests. A client
-            that is connected already drops its local session first and logs in again
-            on a new one. If the login fails, the session is closed again and the
-            client is not connected. ``cert`` may be supplied in ``other`` for client
-            TLS configuration.
+            ``POST /session``. Opens an aiohttp session on the running event loop and
+            keeps the session cookie for the next requests. Arguments not given here
+            are taken from the constructor. On a connected client it logs in again on
+            a new session. After a failed login the session is closed. Do not run
+            ``connect``, ``disconnect`` and requests of one client at the same time.
+
+            Args:
+                server: Hive address, as in the constructor.
+                api_url: Full API URL, as in the constructor.
+                username: Login.
+                password: Password.
+                **other: The extra arguments the constructor takes.
 
             Raises:
-                ServerNotFound: neither ``server`` nor ``api_url`` is known.
+                ServerNotFound: Neither ``server`` nor ``api_url`` is set.
                 RestConnectionError: ``username`` or ``password`` is missing, or Hive
-                    cannot be reached (the :class:`TransportError` is the ``__cause__``).
-                AuthenticationError: Hive refused the login (``status_code`` 401 for
-                    wrong credentials, 403 for a blocked user).
-                MfaRequiredError: the user needs an MFA token (not supported).
-
-            Connecting, disconnecting and requests of one client must not overlap:
-            lifecycle calls are not meant to run concurrently.
+                    does not answer (the TransportError is the ``__cause__``).
+                AuthenticationError: Hive refused the login: 401 for wrong
+                    credentials, 403 for a blocked user.
+                MfaRequiredError: The account needs an MFA code. The library cannot
+                    log in with MFA.
             """
             ...
 
         async def aio(self, /, *, server: typing.Optional[str] = None, api_url: typing.Optional[str] = None, username: typing.Optional[str] = None, password: typing.Optional[str] = None, **other) -> None:
-            """Log in to Hive (``POST /session``).
+            """Log in to Hive.
 
-            Opens the client's own ``aiohttp`` session on the running event loop and
-            logs in; the session cookie is kept for the following requests. A client
-            that is connected already drops its local session first and logs in again
-            on a new one. If the login fails, the session is closed again and the
-            client is not connected. ``cert`` may be supplied in ``other`` for client
-            TLS configuration.
+            ``POST /session``. Opens an aiohttp session on the running event loop and
+            keeps the session cookie for the next requests. Arguments not given here
+            are taken from the constructor. On a connected client it logs in again on
+            a new session. After a failed login the session is closed. Do not run
+            ``connect``, ``disconnect`` and requests of one client at the same time.
+
+            Args:
+                server: Hive address, as in the constructor.
+                api_url: Full API URL, as in the constructor.
+                username: Login.
+                password: Password.
+                **other: The extra arguments the constructor takes.
 
             Raises:
-                ServerNotFound: neither ``server`` nor ``api_url`` is known.
+                ServerNotFound: Neither ``server`` nor ``api_url`` is set.
                 RestConnectionError: ``username`` or ``password`` is missing, or Hive
-                    cannot be reached (the :class:`TransportError` is the ``__cause__``).
-                AuthenticationError: Hive refused the login (``status_code`` 401 for
-                    wrong credentials, 403 for a blocked user).
-                MfaRequiredError: the user needs an MFA token (not supported).
-
-            Connecting, disconnecting and requests of one client must not overlap:
-            lifecycle calls are not meant to run concurrently.
+                    does not answer (the TransportError is the ``__cause__``).
+                AuthenticationError: Hive refused the login: 401 for wrong
+                    credentials, 403 for a blocked user.
+                MfaRequiredError: The account needs an MFA code. The library cannot
+                    log in with MFA.
             """
             ...
 
@@ -131,20 +133,22 @@ class RestClient:
 
     class __disconnect_spec(typing_extensions.Protocol):
         def __call__(self, /) -> bool:
-            """Log out (``DELETE /session``) and close the client's session.
+            """Log out and close the aiohttp session.
 
-            The local session is closed even if the logout fails (an error answer or
-            no answer is ignored). Calling it again, or before ``connect``, is safe
-            and sends nothing.
+            ``DELETE /session``. Hive ends every session of the user, including other
+            scripts and browsers. The local session is closed even when the logout
+            fails. Called again, or before ``connect``, it sends nothing. Returns
+            ``True``.
             """
             ...
 
         async def aio(self, /) -> bool:
-            """Log out (``DELETE /session``) and close the client's session.
+            """Log out and close the aiohttp session.
 
-            The local session is closed even if the logout fails (an error answer or
-            no answer is ignored). Calling it again, or before ``connect``, is safe
-            and sends nothing.
+            ``DELETE /session``. Hive ends every session of the user, including other
+            scripts and browsers. The local session is closed even when the logout
+            fails. Called again, or before ``connect``, it sends nothing. Returns
+            ``True``.
             """
             ...
 
@@ -152,16 +156,26 @@ class RestClient:
 
     class __connection_spec(typing_extensions.Protocol[SUPERSELF]):
         def __call__(self, /, **kwargs) -> synchronicity.combined_types.AsyncAndBlockingContextManager[SUPERSELF]:
-            """Context manager: ``connect(**kwargs)`` on enter, ``disconnect()`` on exit (also on errors).
+            """Stay connected for the length of a ``with`` block.
 
-            ``async with`` on ``AsyncRestClient``, ``with`` on ``RestClient``.
+            Calls ``connect(**kwargs)`` on enter and ``disconnect()`` on exit, also
+            when the block raises. ``async with`` on AsyncRestClient, ``with`` on
+            RestClient.
+
+            Args:
+                **kwargs: Arguments of ``connect``.
             """
             ...
 
         def aio(self, /, **kwargs) -> typing.AsyncContextManager[SUPERSELF]:
-            """Context manager: ``connect(**kwargs)`` on enter, ``disconnect()`` on exit (also on errors).
+            """Stay connected for the length of a ``with`` block.
 
-            ``async with`` on ``AsyncRestClient``, ``with`` on ``RestClient``.
+            Calls ``connect(**kwargs)`` on enter and ``disconnect()`` on exit, also
+            when the block raises. ``async with`` on AsyncRestClient, ``with`` on
+            RestClient.
+
+            Args:
+                **kwargs: Arguments of ``connect``.
             """
             ...
 
@@ -169,76 +183,132 @@ class RestClient:
 
     @staticmethod
     def _make_ssl_context(cert: typing.Union[str, tuple[str, str]]) -> ssl.SSLContext:
-        """Create SSL context from certificate chain."""
+        """Make a default SSL context with the client certificate loaded."""
         ...
 
     @staticmethod
     def make_api_url_from(server: str, port: typing.Optional[int] = None) -> str:
-        """Build API URL from server string.
+        """Build the API URL from a Hive address.
 
-        Parameters
-        ----------
-        server: str
-            Server address in ``protocol://host[:port][/path]`` format.
-        port: int | None
-            Port to use when the URL has none (default: 443 for https, 80 for http).
+        ``https://hive.example.com`` gives ``https://hive.example.com:443/api``.
 
-        Returns
-        -------
-        str
-            Full API endpoint URL.
+        Args:
+            server: Hive address, ``http(s)://host[:port][/path]``.
+            port: Port for an address without one. Default: 443 for https, 80
+                for http.
+
+        Raises:
+            IncorrectServerUrl: No scheme or host, or a bad port.
         """
         ...
 
     class __get_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Retrieve project information."""
+            """Return a project by id.
+
+            ``GET /project/{projectId}``. The answer includes the custom fields
+            (``data``) and their definitions (``projectSchema``).
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Retrieve project information."""
+            """Return a project by id.
+
+            ``GET /project/{projectId}``. The answer includes the custom fields
+            (``data``) and their definitions (``projectSchema``).
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
     get_project: __get_project_spec
 
     class __get_project_pages_metadata_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
-            """Retrieve list of wiki pages for the given project."""
+            """Return the wiki pages of a project.
+
+            ``GET /project/{projectId}/description``. Each page has ``_id`` (its graph
+            node id), ``name``, ``order`` and ``uuid``.
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
-            """Retrieve list of wiki pages for the given project."""
+            """Return the wiki pages of a project.
+
+            ``GET /project/{projectId}/description``. Each page has ``_id`` (its graph
+            node id), ``name``, ``order`` and ``uuid``.
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
     get_project_pages_metadata: __get_project_pages_metadata_spec
 
     class __get_project_page_metadata_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_id: typing.Union[int, str]) -> dict[str, typing.Any]:
-            """Retrieve wiki page metadata for the given project."""
+            """Return a graph node of a project, such as a wiki page or an issue.
+
+            ``GET /project/{projectId}/graph/nodes/{nodeId}``. The fields depend on the
+            node type.
+
+            Args:
+                project_id: Project UUID.
+                node_id: Graph node id, an integer (``_id`` of a wiki page, ``id`` of
+                    an issue).
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_id: typing.Union[int, str]) -> dict[str, typing.Any]:
-            """Retrieve wiki page metadata for the given project."""
+            """Return a graph node of a project, such as a wiki page or an issue.
+
+            ``GET /project/{projectId}/graph/nodes/{nodeId}``. The fields depend on the
+            node type.
+
+            Args:
+                project_id: Project UUID.
+                node_id: Graph node id, an integer (``_id`` of a wiki page, ``id`` of
+                    an issue).
+            """
             ...
 
     get_project_page_metadata: __get_project_page_metadata_spec
 
     class __get_projects_spec(typing_extensions.Protocol):
         def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
-            """Return a page of projects that match ``filters``.
+            """Return a page of projects that match a filter.
 
-            ``filters`` is Hive's filter body as is (camelCase keys: ``search``, ``isArchived``,
-            ``projectGroupIDs``, ``projectName``, ``data``, ...); ``None`` means all projects.
-            ``params`` go to the query string: ``offset``, ``limit`` (``-1`` for all), ``order``.
+            ``POST /project/filter/``. The answer is ``{"items", "totalCount",
+            "offset", "hasNext"}``.
+
+            Args:
+                filters: Hive's filter body, sent as is: ``search``, ``isArchived``,
+                    ``projectGroupIDs``, ``projectName``, ``data``, ... ``None``
+                    gives all projects.
+                **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                    limit) and ``order`` (e.g. ``projectName``).
             """
             ...
 
         async def aio(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
-            """Return a page of projects that match ``filters``.
+            """Return a page of projects that match a filter.
 
-            ``filters`` is Hive's filter body as is (camelCase keys: ``search``, ``isArchived``,
-            ``projectGroupIDs``, ``projectName``, ``data``, ...); ``None`` means all projects.
-            ``params`` go to the query string: ``offset``, ``limit`` (``-1`` for all), ``order``.
+            ``POST /project/filter/``. The answer is ``{"items", "totalCount",
+            "offset", "hasNext"}``.
+
+            Args:
+                filters: Hive's filter body, sent as is: ``search``, ``isArchived``,
+                    ``projectGroupIDs``, ``projectName``, ``data``, ... ``None``
+                    gives all projects.
+                **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                    limit) and ``order`` (e.g. ``projectName``).
             """
             ...
 
@@ -248,16 +318,24 @@ class RestClient:
         def __call__(self, /, **params: typing.Any) -> dict[str, typing.Any]:
             """Return a page of project templates.
 
-            ``params`` go to the query string: ``offset``, ``limit``, ``search`` (in the name
-            and the description).
+            ``GET /project/templates/``. The answer is ``{"items", "totalCount",
+            "offset", "hasNext"}``.
+
+            Args:
+                **params: Query parameters: ``offset``, ``limit`` and ``search``
+                    (looks in the name and the description).
             """
             ...
 
         async def aio(self, /, **params: typing.Any) -> dict[str, typing.Any]:
             """Return a page of project templates.
 
-            ``params`` go to the query string: ``offset``, ``limit``, ``search`` (in the name
-            and the description).
+            ``GET /project/templates/``. The answer is ``{"items", "totalCount",
+            "offset", "hasNext"}``.
+
+            Args:
+                **params: Query parameters: ``offset``, ``limit`` and ``search``
+                    (looks in the name and the description).
             """
             ...
 
@@ -265,66 +343,132 @@ class RestClient:
 
     class __get_project_template_spec(typing_extensions.Protocol):
         def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Return one project template with its ``projectSchema``, ``checklists`` and ``wikiPages``."""
+            """Return a project template by id.
+
+            ``GET /project/templates/{projectTemplateID}/``. The answer includes the
+            project schema (definitions of the custom fields), checklists and wiki
+            pages.
+
+            Args:
+                template_id: Template UUID.
+            """
             ...
 
         async def aio(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Return one project template with its ``projectSchema``, ``checklists`` and ``wikiPages``."""
+            """Return a project template by id.
+
+            ``GET /project/templates/{projectTemplateID}/``. The answer includes the
+            project schema (definitions of the custom fields), checklists and wiki
+            pages.
+
+            Args:
+                template_id: Template UUID.
+            """
             ...
 
     get_project_template: __get_project_template_spec
 
     class __get_project_fields_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:
-            """Return the custom project fields of all project templates (``name``, ``type``, ...)."""
+            """Return the custom project fields of all templates.
+
+            ``GET /project/schema/fields/``. Each field has ``name``, ``displayName``,
+            ``type``, ``isList`` and ``allowedValues``.
+            """
             ...
 
         async def aio(self, /) -> list[dict[str, typing.Any]]:
-            """Return the custom project fields of all project templates (``name``, ``type``, ...)."""
+            """Return the custom project fields of all templates.
+
+            ``GET /project/schema/fields/``. Each field has ``name``, ``displayName``,
+            ``type``, ``isList`` and ``allowedValues``.
+            """
             ...
 
     get_project_fields: __get_project_fields_spec
 
     class __get_file_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
-            """Download raw file from project storage."""
+            """Download a file attached to a project.
+
+            ``GET /project/{projectId}/graph/file/{fileId}``. Returns the content as
+            bytes, also for JSON files.
+
+            Args:
+                project_id: Project UUID.
+                file_id: UUID of the file, e.g. ``uuid`` of an item in an issue's
+                    ``files``.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
-            """Download raw file from project storage."""
+            """Download a file attached to a project.
+
+            ``GET /project/{projectId}/graph/file/{fileId}``. Returns the content as
+            bytes, also for JSON files.
+
+            Args:
+                project_id: Project UUID.
+                file_id: UUID of the file, e.g. ``uuid`` of an item in an issue's
+                    ``files``.
+            """
             ...
 
     get_file: __get_file_spec
 
     class __get_issues_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100) -> dict[str, typing.Any]:
-            """Retrieve paginated issues list for the given project."""
+            """Return a page of the issues of a project.
+
+            ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
+            "totalCount", "offset", "hasNext"}``.
+
+            Args:
+                project_id: Project UUID.
+                offset: Number of issues to skip.
+                limit: Page size.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100) -> dict[str, typing.Any]:
-            """Retrieve paginated issues list for the given project."""
+            """Return a page of the issues of a project.
+
+            ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
+            "totalCount", "offset", "hasNext"}``.
+
+            Args:
+                project_id: Project UUID.
+                offset: Number of issues to skip.
+                limit: Page size.
+            """
             ...
 
     get_issues: __get_issues_spec
 
     class __get_users_spec(typing_extensions.Protocol):
         def __call__(self, /, **params: typing.Any) -> list[dict[str, typing.Any]]:
-            """Return the users of Hive that match the filters in ``params`` (all without any).
+            """Return the users that match the filters.
 
-            ``params`` go to the query string under Hive's names: ``search``, ``role``
-            (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
-            ``createDateGte``, ``loginDateLte``, ... Booleans are sent as ``true``/``false``,
-            ``None`` values are left out.
+            ``GET /user/``. Without filters, all users.
+
+            Args:
+                **params: Filters under Hive's names: ``search``, ``role``
+                    (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
+                    ``createDateGte``, ``loginDateLte``, ... Booleans are sent as
+                    ``true``/``false``, ``None`` values are skipped.
             """
             ...
 
         async def aio(self, /, **params: typing.Any) -> list[dict[str, typing.Any]]:
-            """Return the users of Hive that match the filters in ``params`` (all without any).
+            """Return the users that match the filters.
 
-            ``params`` go to the query string under Hive's names: ``search``, ``role``
-            (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
-            ``createDateGte``, ``loginDateLte``, ... Booleans are sent as ``true``/``false``,
-            ``None`` values are left out.
+            ``GET /user/``. Without filters, all users.
+
+            Args:
+                **params: Filters under Hive's names: ``search``, ``role``
+                    (``ADMIN``, ``EDITOR``, ``READONLY``), ``confirmed``, ``order``,
+                    ``createDateGte``, ``loginDateLte``, ... Booleans are sent as
+                    ``true``/``false``, ``None`` values are skipped.
             """
             ...
 
@@ -332,126 +476,243 @@ class RestClient:
 
     class __get_user_spec(typing_extensions.Protocol):
         def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Return one user by id."""
+            """Return a user by id.
+
+            ``GET /user/{userId}/``.
+
+            Args:
+                user_id: User UUID.
+            """
             ...
 
         async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Return one user by id."""
+            """Return a user by id.
+
+            ``GET /user/{userId}/``.
+
+            Args:
+                user_id: User UUID.
+            """
             ...
 
     get_user: __get_user_spec
 
     class __get_me_spec(typing_extensions.Protocol):
         def __call__(self, /) -> dict[str, typing.Any]:
-            """Return the logged-in user."""
+            """Return the logged-in user.
+
+            ``GET /user/me/``.
+            """
             ...
 
         async def aio(self, /) -> dict[str, typing.Any]:
-            """Return the logged-in user."""
+            """Return the logged-in user.
+
+            ``GET /user/me/``.
+            """
             ...
 
     get_me: __get_me_spec
 
     class __get_groups_spec(typing_extensions.Protocol):
         def __call__(self, /) -> dict[str, typing.Any]:
-            """Return the group tree the user can see: the root group with nested ``children``."""
+            """Return the tree of groups the user can see.
+
+            ``GET /groups/``. The answer is the root group, with subgroups in
+            ``children``.
+            """
             ...
 
         async def aio(self, /) -> dict[str, typing.Any]:
-            """Return the group tree the user can see: the root group with nested ``children``."""
+            """Return the tree of groups the user can see.
+
+            ``GET /groups/``. The answer is the root group, with subgroups in
+            ``children``.
+            """
             ...
 
     get_groups: __get_groups_spec
 
     class __get_group_spec(typing_extensions.Protocol):
         def __call__(self, /, group_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Return one group by id, with its ``users`` and ``children``."""
+            """Return a group by id.
+
+            ``GET /groups/{groupId}``. The answer includes the members (``users``) and
+            the subgroups (``children``).
+
+            Args:
+                group_id: Group UUID.
+            """
             ...
 
         async def aio(self, /, group_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Return one group by id, with its ``users`` and ``children``."""
+            """Return a group by id.
+
+            ``GET /groups/{groupId}``. The answer includes the members (``users``) and
+            the subgroups (``children``).
+
+            Args:
+                group_id: Group UUID.
+            """
             ...
 
     get_group: __get_group_spec
 
     class __update_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
-            """Update project fields while preserving existing ``data`` section."""
+            """Change some fields of a project and keep the others.
+
+            Reads the project (``GET /project/{projectId}``), merges ``fields`` into it
+            and writes it back (``PUT /project/{projectId}``). Custom fields missing
+            from ``fields["data"]`` keep their values. Returns the updated project.
+
+            Args:
+                project_id: Project UUID.
+                fields: New values of ``name``, ``description``, ``start_date``,
+                    ``end_date``, ``group_id`` (Hive's names such as ``projectName``
+                    work too) and ``data``. Other keys are not sent.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID], fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
-            """Update project fields while preserving existing ``data`` section."""
+            """Change some fields of a project and keep the others.
+
+            Reads the project (``GET /project/{projectId}``), merges ``fields`` into it
+            and writes it back (``PUT /project/{projectId}``). Custom fields missing
+            from ``fields["data"]`` keep their values. Returns the updated project.
+
+            Args:
+                project_id: Project UUID.
+                fields: New values of ``name``, ``description``, ``start_date``,
+                    ``end_date``, ``group_id`` (Hive's names such as ``projectName``
+                    work too) and ``data``. Other keys are not sent.
+            """
             ...
 
     update_project: __update_project_spec
 
     @staticmethod
     def _make_form(fields: dict) -> aiohttp.multipart.MultipartWriter:
-        """Build a ``multipart/form-data`` body of plain text fields.
+        """Build a ``multipart/form-data`` body from text fields.
 
-        Fields with ``None`` values are skipped; other values are sent as ``str(value)``.
+        ``None`` values are skipped, other values are sent as ``str(value)``.
         """
         ...
 
     class __update_issue_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
-            """Update issue data within a project."""
+            """Change some fields of an issue.
+
+            ``PATCH /project/{projectId}/graph/issues/{issueId}`` with ``fields`` as
+            JSON. Returns the updated issue.
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
+                fields: New values under Hive's names, e.g. ``{"name": "...",
+                    "criticalityScore": 3}``.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
-            """Update issue data within a project."""
+            """Change some fields of an issue.
+
+            ``PATCH /project/{projectId}/graph/issues/{issueId}`` with ``fields`` as
+            JSON. Returns the updated issue.
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
+                fields: New values under Hive's names, e.g. ``{"name": "...",
+                    "criticalityScore": 3}``.
+            """
             ...
 
     update_issue: __update_issue_spec
 
     class __archive_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Move project to archive."""
+            """Move a project to the archive.
+
+            ``PUT /project/{projectId}/archive`` with ``{"archived": true}``. Returns
+            the project.
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Move project to archive."""
+            """Move a project to the archive.
+
+            ``PUT /project/{projectId}/archive`` with ``{"archived": true}``. Returns
+            the project.
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
     archive_project: __archive_project_spec
 
     class __activate_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Restore archived project."""
+            """Bring a project back from the archive.
+
+            ``PUT /project/{projectId}/archive`` with ``{"archived": false}``. Returns
+            the project.
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
-            """Restore archived project."""
+            """Bring a project back from the archive.
+
+            ``PUT /project/{projectId}/archive`` with ``{"archived": false}``. Returns
+            the project.
+
+            Args:
+                project_id: Project UUID.
+            """
             ...
 
     activate_project: __activate_project_spec
 
     class __get_statuses_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:
-            """Return available issue statuses."""
+            """Return the issue statuses.
+
+            ``GET /settings/issues/statuses/``. The ``status`` of an issue is the
+            ``name`` of one of them.
+            """
             ...
 
         async def aio(self, /) -> list[dict[str, typing.Any]]:
-            """Return available issue statuses."""
+            """Return the issue statuses.
+
+            ``GET /settings/issues/statuses/``. The ``status`` of an issue is the
+            ``name`` of one of them.
+            """
             ...
 
     get_statuses: __get_statuses_spec
 
     @property
     def proxies(self) -> typing.MutableMapping[str, str]:
-        """Return proxy configuration."""
+        """HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``."""
         ...
 
     @proxies.setter
     def proxies(self, proxies: dict) -> None:
-        """Set proxy configuration for HTTP requests."""
         ...
 
 
 def _async_client_of(client: RestClient) -> hexway_hive_api.clients.async_rest_client.AsyncRestClient:
-    """The ``AsyncRestClient`` behind a ``RestClient`` (for tests and dev tooling only).
+    """Return the AsyncRestClient behind a RestClient. For tests and dev tooling only.
 
-    Its HTTP session lives on synchronicity's event loop: never await its methods
+    Its HTTP session lives on synchronicity's event loop. Do not await its methods
     on another loop.
     """
     ...

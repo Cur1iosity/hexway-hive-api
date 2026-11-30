@@ -1,13 +1,12 @@
-"""Blocking client for the Hive REST API: :class:`AsyncRestClient` made synchronous.
+"""Blocking client: AsyncRestClient made synchronous with synchronicity.
 
-Every method of ``AsyncRestClient`` is available here with the same parameters;
-calls block until the answer is there and return the same values (``dict``,
-``list``, ``bytes``, ...). The async code runs on one event loop in a background
-thread owned by synchronicity; each ``RestClient`` has its own ``AsyncRestClient``
-and so its own HTTP session.
+RestClient has every method of AsyncRestClient with the same arguments. A call
+blocks until Hive answers and returns the same value. The async code runs on an
+event loop in a background thread that synchronicity owns. Each RestClient has
+its own AsyncRestClient and its own HTTP session.
 
-Don't add methods here: add them (once) to ``AsyncRestClient``, then regenerate
-the type stubs of this module (see docs/testing.md).
+Do not add methods here. Add them to AsyncRestClient, then regenerate the type
+stubs of this module (see docs/testing.md).
 """
 
 import atexit
@@ -24,18 +23,19 @@ _synchronizer = Synchronizer()
 atexit.register(close_abandoned_sessions)
 
 RestClient = _synchronizer.wrap(AsyncRestClient, name='RestClient', target_module=__name__)
-RestClient.__doc__ = """Blocking REST client for Hive: ``AsyncRestClient`` with every method made synchronous.
+RestClient.__doc__ = """Blocking client for the Hive WebAPI.
 
-    Same constructor, methods, properties and exceptions as ``AsyncRestClient``;
-    calls block and return the values directly. ``with RestClient().connection(...)``
-    connects and disconnects.
+    The same constructor, methods, properties and exceptions as AsyncRestClient,
+    but every call blocks until Hive answers and returns the value.
+    ``with RestClient().connection(...) as client:`` logs in, and logs out when
+    the block ends.
     """
 
 
 def _async_client_of(client: 'RestClient') -> AsyncRestClient:
-    """The ``AsyncRestClient`` behind a ``RestClient`` (for tests and dev tooling only).
+    """Return the AsyncRestClient behind a RestClient. For tests and dev tooling only.
 
-    Its HTTP session lives on synchronicity's event loop: never await its methods
+    Its HTTP session lives on synchronicity's event loop. Do not await its methods
     on another loop.
     """
     return _synchronizer._translate_in(client)

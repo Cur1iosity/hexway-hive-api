@@ -12,11 +12,10 @@
 
 </div>
 
-An unofficial Python client for the Hexway Hive WebAPI: call Hive's methods from
-Python instead of writing HTTP requests by hand. Handy for scripts that take
-routine work off your hands in Hive, and for plugging Hive into your own web
-applications and services. Use it as a regular blocking client or with `asyncio`;
-the methods are the same.
+Unofficial Python client for the Hexway Hive WebAPI. It calls Hive API methods
+from Python, which is useful in scripts and when you connect Hive to your own web
+applications. There is a blocking client and an asyncio client with the same
+methods.
 
 ## Installation
 
@@ -24,7 +23,7 @@ the methods are the same.
 pip install hexway-hive-api
 ```
 
-Python 3.11 or newer. Tested on Hexway Hive 2026.11.1.
+Requires Python 3.11 or newer. Tested with Hexway Hive 2026.11.1.
 
 ## Quick Start
 
@@ -34,19 +33,19 @@ from hexway_hive_api import AsyncRestClient, RestClient
 
 AUTH = {"server": "https://hive.example.com", "username": "someuser", "password": "somepassword"}
 
-# Blocking client, for scripts: logs in on enter, logs out on exit
+# Blocking client. connection() logs in and logs out at the end of the block
 with RestClient().connection(**AUTH) as client:
-    # Active projects that mention "web" in the name, description or custom fields
+    # Active projects with "web" in the name, description or custom fields
     projects = client.get_projects({"isArchived": False, "search": "web"})["items"]
-    # Rename one; its other fields and custom data stay as they are
+    # Rename the first one. Its other fields do not change
     client.update_project(projects[0]["projectId"], {"name": "Web pentest (retest)"})
 
 
-# Async client, for async apps: the same methods, awaited
+# Async client. The same methods, called with await
 async def main() -> None:
     async with AsyncRestClient().connection(**AUTH) as client:
         project_id = "3f2b6a3e-1d7c-4b8e-9a51-2c4d6e8f0a11"
-        # Two requests at once over one session
+        # Two requests in parallel
         project, issues = await asyncio.gather(
             client.get_project(project_id),
             client.get_issues(project_id, limit=50),
@@ -57,14 +56,14 @@ async def main() -> None:
 asyncio.run(main())
 ```
 
-All methods, their arguments and what Hive returns: [docs/methods.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md).
-What changed between versions: [CHANGELOG.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/CHANGELOG.md).
+Methods, their arguments and Hive's answers are described in [docs/methods.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md).
+Release notes are in [CHANGELOG.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/CHANGELOG.md).
 
 ## API coverage
 
 ![API coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
-What is covered, by API section, and what is not yet: [api_coverage_info/COVERAGE.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/api_coverage_info/COVERAGE.md).
+Coverage by API section: [api_coverage_info/COVERAGE.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/api_coverage_info/COVERAGE.md).
 
 ## Development
 
@@ -73,7 +72,7 @@ pip install -e ".[dev]"
 pytest
 ```
 
-Tests run without a Hive server; see [docs/testing.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/testing.md).
+The tests do not need a Hive server. How they work: [docs/testing.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/testing.md).
 
 ## License
 

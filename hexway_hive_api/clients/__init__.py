@@ -1,2 +1,2 @@
-"""Client implementations used to interact with the Hive API."""
+"""Hive clients: AsyncRestClient and its blocking wrapper RestClient."""
 

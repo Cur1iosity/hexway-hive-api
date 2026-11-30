@@ -1,9 +1,9 @@
-"""Exceptions raised by the Hive API wrapper.
+"""Exceptions of the library.
 
 ::
 
     HiveApiError                      everything the library raises on purpose
-    ├── ClientError                   a request did not give a usable answer
+    ├── ClientError                   a request got no usable answer
     │   ├── TransportError            no answer: connection, DNS, TLS, timeout
     │   │   └── SocksProxyError       (alias: ClientConnectionError = TransportError)
     │   ├── ProtocolError             an answer that cannot be read (malformed JSON); also a ValueError
@@ -15,9 +15,9 @@
         ├── ServerNotFound
         └── IncorrectServerUrl
 
-``ClientError``, ``ClientConnectionError`` and ``SocksProxyError`` are also
-importable from ``hexway_hive_api.rest.http_client.exceptions`` (their old home).
-Messages never contain credentials, cookies or request headers.
+``ClientError``, ``ClientConnectionError`` and ``SocksProxyError`` can also be
+imported from ``hexway_hive_api.rest.http_client.exceptions``, where they were
+before 0.4. Messages never contain passwords, cookies or request headers.
 """
 
 import json
@@ -26,18 +26,21 @@ from urllib.parse import urlsplit
 
 from hexway_hive_api.rest.enums import Guard
 
-#: Longest text/bytes error body kept on an exception.
+#: Longest text error body kept on an exception, in characters.
 MAX_ERROR_BODY = 10_000
 
 ErrorBody = Union[dict, list, str, bytes, int, float, bool, None]
 
 
 class HiveApiError(Exception):
-    """Base class of the library's exceptions."""
+    """Base class of all exceptions the library raises."""
 
 
 class ClientError(HiveApiError):
-    """A request did not give a usable answer (base of transport, protocol and HTTP errors)."""
+    """A request got no usable answer.
+
+    Base class of TransportError, ProtocolError and HiveRestError.
+    """
 
     def __init__(self, message: str, content: Optional[Any] = None, details: Optional[dict[str, Any]] = None):
         super().__init__(message)
@@ -52,9 +55,9 @@ class ClientError(HiveApiError):
 
 
 class TransportError(ClientError):
-    """No answer from Hive: connection refused, DNS, TLS, timeout, broken connection.
+    """Hive did not answer: connection refused, DNS, TLS, timeout or a broken connection.
 
-    The original exception is the ``__cause__``.
+    The aiohttp exception is the ``__cause__``.
     """
 
     def __init__(self, message: Any = 'Transport error') -> None:
@@ -66,16 +69,20 @@ ClientConnectionError = TransportError
 
 
 class SocksProxyError(TransportError):
-    """Could not connect through the configured SOCKS proxy."""
+    """Could not connect through a SOCKS proxy.
+
+    Kept for old ``except`` clauses. SOCKS proxies are not supported since 0.4, so
+    the library does not raise it.
+    """
 
     def __init__(self, message: str = "Couldn't connect via provided socks proxy. Check it.") -> None:
         super().__init__(message)
 
 
 class ProtocolError(ClientError, ValueError):
-    """Hive answered, but the answer cannot be read as expected (e.g. malformed JSON).
+    """Hive answered, but the body cannot be read, e.g. invalid JSON.
 
-    It is also a ``ValueError``, which is what such answers raised before.
+    Also a ValueError, which such answers raised before 0.4.
     """
 
     def __init__(self, message: str, *, method: Optional[str] = None, url: Optional[str] = None,
@@ -87,15 +94,16 @@ class ProtocolError(ClientError, ValueError):
 
 
 class HiveRestError(ClientError):
-    """Hive answered with a non-2xx status.
+    """Hive answered with an error status (not 2xx).
 
     Attributes:
-        status_code (int): HTTP status (``status`` is the same).
-        method (str | None): HTTP method of the request.
-        path (str | None): URL path of the request, without query or credentials.
-        body: the error body: parsed JSON, else text (cut to ``MAX_ERROR_BODY``).
-        detail, title, type, code (str | None): from a JSON error body, when present.
-        request_id, retry_after (str | None): from the response headers, when present.
+        status_code: HTTP status. ``status`` holds the same value.
+        method: HTTP method of the request.
+        path: URL path of the request, without the query.
+        body: Error body: parsed JSON, or text cut to ``MAX_ERROR_BODY`` characters.
+        detail, title, type, code: Fields of a JSON error body, when present.
+        request_id, retry_after: The ``X-Request-Id`` and ``Retry-After`` headers,
+            when present.
     """
 
     def __init__(self, status_code: Union[int, Mapping[str, Any], None] = None, *, method: Optional[str] = None,
@@ -120,10 +128,11 @@ class HiveRestError(ClientError):
 
     @property
     def status(self) -> Optional[int]:
-        """Same as ``status_code`` (the old attribute name)."""
+        """Same as ``status_code``, its old name."""
         return self.status_code
 
     def _message(self) -> str:
+        """Build the message: status, method, path and the error text."""
         where = ' '.join(part for part in (self.method, self.path) if part)
         text = ': '.join(str(part) for part in (self.title, self.detail) if part)
         if not text and isinstance(self.body, str):
@@ -135,15 +144,15 @@ class HiveRestError(ClientError):
 
 
 class RestConnectionError(HiveApiError):
-    """Base exception for login and configuration errors."""
-    pass
+    """Login or configuration problem."""
 
 
 class AuthenticationError(RestConnectionError):
-    """Hive refused the login: wrong credentials (401), blocked user (403), no session cookie.
+    """Hive refused the login.
 
-    ``status_code`` is the HTTP status (``None`` when Hive answered 2xx without a
-    session cookie); the :class:`HiveRestError` is the ``__cause__`` when there is one.
+    ``status_code`` is the status of Hive's answer: 401 for wrong credentials, 403
+    for a blocked user, or a 2xx status when Hive set no session cookie. After an
+    error answer, the HiveRestError is the ``__cause__``.
     """
 
     def __init__(self, message: str, status_code: Optional[int] = None) -> None:
@@ -152,9 +161,9 @@ class AuthenticationError(RestConnectionError):
 
 
 class MfaRequiredError(AuthenticationError):
-    """Hive wants an MFA token for this user (``POST /session`` answered 204).
+    """The account needs an MFA code to log in (``POST /session`` answered 204).
 
-    The library has no MFA login flow; use an account without MFA for automation.
+    The library cannot log in with MFA. Use an account without MFA for scripts.
     """
 
     def __init__(self) -> None:
@@ -162,23 +171,23 @@ class MfaRequiredError(AuthenticationError):
 
 
 class ClientNotConnected(RestConnectionError):
-    """Raised when client operations are attempted without authentication."""
+    """A request was made before ``connect`` or after ``disconnect``."""
+
     def __init__(self) -> None:
-        """Initialize ClientNotConnected."""
         super().__init__('Client is not connected to server. You must authenticate first.')
 
 
 class ServerNotFound(RestConnectionError):
-    """Raised when no server address was supplied."""
+    """Neither ``server`` nor ``api_url`` is set."""
+
     def __init__(self) -> None:
-        """Initialize exception instance."""
         super().__init__(f'You must provide server or api_url.')
 
 
 class IncorrectServerUrl(RestConnectionError):
-    """Raised when a server URL cannot be parsed."""
+    """The server address cannot be parsed."""
+
     def __init__(self, message: str = None) -> None:
-        """Initialize exception instance."""
         if not message:
             super().__init__('Incorrect server URL.')
         else:
@@ -186,30 +195,30 @@ class IncorrectServerUrl(RestConnectionError):
 
 
 class GuardError(Exception):
-    """Base exception for guard related errors."""
-    pass
+    """Base class of the guard errors. The library does not use it."""
 
 
 class GuardIsNotDefined(GuardError):
-    """Raised when an undefined guard name is provided."""
+    """Unknown guard name. The library does not use it."""
+
     def __init__(self, guard_name: str = None) -> None:
-        """Initialize exception instance."""
         super().__init__(f'Control {guard_name} is not defined. You must provide guard from list: {", ".join(Guard)}.')
 
 
 def _safe_path(url: Optional[str]) -> Optional[str]:
-    """The path of ``url``: no scheme, host, user info or query."""
+    """Return the path of ``url``, without scheme, host, user info and query."""
     return urlsplit(str(url)).path or None if url else None
 
 
 def _bounded(body: ErrorBody) -> ErrorBody:
+    """Cut a text body to ``MAX_ERROR_BODY`` characters."""
     if isinstance(body, (str, bytes)) and len(body) > MAX_ERROR_BODY:
         return body[:MAX_ERROR_BODY]
     return body
 
 
 def error_body(raw: bytes, content_type: str) -> ErrorBody:
-    """Readable form of an error body: parsed JSON when it is JSON, else text."""
+    """Return an error body in readable form: parsed JSON for a JSON body, else text."""
     if not raw.strip():
         return None
     if 'json' in (content_type or ''):

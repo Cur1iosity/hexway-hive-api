@@ -1,4 +1,4 @@
-"""HTTP errors; they live in :mod:`hexway_hive_api.rest.exceptions` and are re-exported here."""
+"""Old import location of the HTTP errors. They live in ``hexway_hive_api.rest.exceptions``."""
 
 from hexway_hive_api.rest.exceptions import (ClientConnectionError, ClientError, HiveRestError, ProtocolError,
                                              SocksProxyError, TransportError)

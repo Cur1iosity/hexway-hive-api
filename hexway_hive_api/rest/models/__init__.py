@@ -1,2 +1,2 @@
-"""Pydantic models used for data exchange with Hive REST API."""
+"""Pydantic models of Hive objects."""
 

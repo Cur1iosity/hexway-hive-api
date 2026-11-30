@@ -1,4 +1,4 @@
-"""REST layer exposing HTTP client implementations and enums."""
+"""HTTP transport, exceptions and enums of the client."""
 
 from hexway_hive_api.rest.enums import ClientState
 from hexway_hive_api.rest import exceptions, http_client
