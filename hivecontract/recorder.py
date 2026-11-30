@@ -122,16 +122,6 @@ def _response_body(method: str, path: Optional[str]) -> Any:
     return {}
 
 
-def _form_from_requests_files(files: Any) -> Dict[str, str]:
-    form = {}
-    for name, value in dict(files).items():
-        content = value[1] if isinstance(value, tuple) else value
-        if content is None:
-            continue  # requests skips None values
-        form[name] = content if isinstance(content, str) else str(content)
-    return form
-
-
 def _form_from_aiohttp(data: Any) -> Optional[Dict[str, str]]:
     if not isinstance(data, aiohttp.MultipartWriter):
         return None
@@ -164,9 +154,7 @@ class _Recorder:
             query=query, json_body=kwargs.get('json'), has_json='json' in kwargs,
             kwargs=tuple(sorted(kwargs)),
         )
-        if 'files' in kwargs:
-            request.form = _form_from_requests_files(kwargs['files'])
-        elif 'data' in kwargs:
+        if 'data' in kwargs:
             request.form = _form_from_aiohttp(kwargs['data'])
             if request.form is None:
                 request.errors.append(f'unsupported data= payload: {type(kwargs["data"]).__name__}')

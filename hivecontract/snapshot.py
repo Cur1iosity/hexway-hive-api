@@ -3,9 +3,9 @@
 ``python -m hivecontract snapshot`` (local Hive only):
 
 1. ``unseed`` + ``seed`` (:mod:`hivecontract.seed`) - known data;
-2. every public client method is called (:data:`CASES`) through the library's sync
-   client, with the transport session tapped to record each request and response;
-   async-only methods are recorded with the same request the async client sends;
+2. every public client method is called (:data:`CASES`) through the library's client
+   (``AsyncRestClient``, the implementation behind both interfaces), with its HTTP
+   client tapped to record each request and response;
 3. the whole recording is normalized (:mod:`hivecontract.normalize`) and written to
    ``tests/fixtures/hive-<version>/``: one ``<call>.json`` per client method,
    ``index.json`` and ``spec-deviations.json`` (where real answers break the contract);
@@ -23,7 +23,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-from hexway_hive_api import RestClient
+from hexway_hive_api import AsyncRestClient
+from hexway_hive_api.rest.exceptions import HiveRestError
 from hivecontract import normalize, schema_check, seed as seed_mod, seed_data as D
 from hivecontract import spec as spec_mod
 from hivecontract.replay import describe_request
@@ -43,7 +44,6 @@ class Case:
     call: str
     label: str
     args: Callable[[seed_mod.Seeded], Tuple[list, dict]]
-    raw: Optional[str] = None  # async-only method: path recorded with a plain GET
 
 
 # Reads first, writes last (they change the data the reads would see).
@@ -59,10 +59,8 @@ CASES: List[Case] = [
     Case('get_users', 'root-only', lambda s: ([], {})),
     Case('get_statuses', 'defaults', lambda s: ([], {})),
     Case('get_file', 'issue-evidence', lambda s: ([s.projects['web'], s.files['sqli']], {})),
-    Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {}),
-         raw='/project/{0}/description'),
-    Case('get_project_page_metadata', 'issue-node', lambda s: ([s.projects['web'], s.issues['sqli']['id']], {}),
-         raw='/project/{0}/graph/nodes/{1}'),
+    Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {})),
+    Case('get_project_page_metadata', 'issue-node', lambda s: ([s.projects['web'], s.issues['sqli']['id']], {})),
     Case('update_project', 'rename-and-merge-data',
          lambda s: ([s.projects['web'], {'name': f'{D.PREFIX} Web application pentest (retest)',
                                          'data': {'budget': 15000}}], {})),
@@ -78,47 +76,56 @@ CASES: List[Case] = [
 
 
 class _Tap:
-    """Record every request/response of a requests.Session."""
+    """Record every request/response that goes through an ``AsyncHTTPClient``."""
 
-    def __init__(self, session: Any, api_url: str) -> None:
-        self.session = session
+    def __init__(self, http: Any, api_url: str) -> None:
+        self.http = http
         self.api_url = api_url
         self.exchanges: List[Dict[str, Any]] = []
-        self._original = session.request
 
     def __enter__(self) -> '_Tap':
-        original = self._original
+        original = self.http.exchange
 
-        def request(method: str, url: str, **kwargs: Any) -> Any:
-            response = original(method, url, **kwargs)
-            self.exchanges.append(self._exchange(method, url, kwargs, response))
-            return response
+        async def exchange(method: str, url: str, **kwargs: Any) -> Any:
+            request = describe_request(self.api_url, method, url, kwargs)
+            try:
+                answer = await original(method, url, **kwargs)
+            except HiveRestError as e:
+                self.exchanges.append({'request': request, 'response': _error_answer(e)})
+                raise
+            self.exchanges.append({'request': request, 'response': _answer(answer)})
+            return answer
 
-        self.session.request = request  # instance attribute shadows Session.request
+        self.http.exchange = exchange  # instance attribute shadows AsyncHTTPClient.exchange
         return self
 
     def __exit__(self, *exc: Any) -> None:
-        if 'request' in vars(self.session):
-            del self.session.request
-
-    def _exchange(self, method: str, url: str, kwargs: Dict[str, Any], response: Any) -> Dict[str, Any]:
-        request = describe_request(self.api_url, method, url, kwargs)
-        content_type = response.headers.get('Content-Type', '').split(';')[0].strip()
-        answer: Dict[str, Any] = {'status': response.status_code, 'contentType': content_type}
-        if content_type == 'application/json':
-            answer['json'] = response.json()
-        else:
-            try:
-                answer['text'] = response.content.decode('utf-8')
-            except UnicodeDecodeError:
-                answer['base64'] = base64.b64encode(response.content).decode()
-        return {'request': request, 'response': answer}
+        if 'exchange' in vars(self.http):
+            del self.http.exchange
 
 
-def _check_clean(client: RestClient) -> None:
-    others = [p['projectName'] for p in client.get_projects(limit=1000).get('items', [])
+def _answer(answer: Any) -> Dict[str, Any]:
+    recorded: Dict[str, Any] = {'status': answer.status, 'contentType': answer.content_type}
+    if answer.content_type == 'application/json':
+        recorded['json'] = json.loads(answer.body) if answer.body.strip() else None
+    else:
+        try:
+            recorded['text'] = answer.body.decode('utf-8')
+        except UnicodeDecodeError:
+            recorded['base64'] = base64.b64encode(answer.body).decode()
+    return recorded
+
+
+def _error_answer(error: HiveRestError) -> Dict[str, Any]:
+    if isinstance(error.body, (dict, list)):
+        return {'status': error.status_code, 'contentType': 'application/json', 'json': error.body}
+    return {'status': error.status_code, 'contentType': 'text/plain', 'text': error.body or ''}
+
+
+async def _check_clean(client: AsyncRestClient) -> None:
+    others = [p['projectName'] for p in (await client.get_projects(limit=1000)).get('items', [])
               if not str(p.get('projectName', '')).startswith(D.PREFIX)]
-    users = [u.get('userLogin') or u.get('userEmail') for u in client.get_users()]
+    users = [u.get('userLogin') or u.get('userEmail') for u in await client.get_users()]
     if others or users != [seed_mod.DEFAULT_LOGIN]:
         raise DirtyStandError(
             'the stand holds data that is not seed data '
@@ -126,37 +133,36 @@ def _check_clean(client: RestClient) -> None:
             '`hivestack down` + `hivestack up`')
 
 
-def record(server: str, login: str, password: str) -> Tuple[List[Dict[str, Any]], seed_mod.Seeded]:
+async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str, Any]], seed_mod.Seeded]:
     """Seed the stand, run every case, return the raw recording and the seeded ids."""
-    admin = seed_mod.connect(server, login, password)
+    admin = await seed_mod.connect(server, login, password)
     try:
-        seed_mod.unseed(admin)
-        _check_clean(admin)
-        seeded = seed_mod.seed(admin)
+        await seed_mod.unseed(admin)
+        await _check_clean(admin)
+        seeded = await seed_mod.seed(admin)
     finally:
-        admin.disconnect()
+        await admin.disconnect()
 
-    client = RestClient()
-    client.api_url = RestClient.make_api_url_from(server)
+    client = AsyncRestClient()
+    client.api_url = AsyncRestClient.make_api_url_from(server)
     recording: List[Dict[str, Any]] = []
     try:
         for case in CASES:
             args, kwargs = case.args(seeded)
-            with _Tap(client.http_client.session, client.api_url) as tap:
+            with _Tap(client.http_client, client.api_url) as tap:
                 if case.call == 'connect':
-                    client.connect(server=server, username=login, password=password)
-                elif case.raw:
-                    client.http_client.get(client.api_url + case.raw.format(*args))
+                    await client.connect(server=server, username=login, password=password)
                 else:
-                    getattr(client, case.call)(*args, **kwargs)
+                    await getattr(client, case.call)(*args, **kwargs)
             recording.append({'call': case.call, 'case': case.label, 'args': args, 'kwargs': kwargs,
                               'exchanges': tap.exchanges})
     finally:
-        admin = seed_mod.connect(server, login, password)
+        await client.disconnect()
+        admin = await seed_mod.connect(server, login, password)
         try:
-            seed_mod.unseed(admin)
+            await seed_mod.unseed(admin)
         finally:
-            admin.disconnect()
+            await admin.disconnect()
     return recording, seeded
 
 
