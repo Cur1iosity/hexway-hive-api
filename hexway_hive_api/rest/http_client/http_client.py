@@ -8,6 +8,7 @@ from http import HTTPStatus
 from typing import Union, MutableMapping, Any, Optional
 
 from hexway_hive_api._compat import Self
+from hexway_hive_api._meta import USER_AGENT
 
 import requests.utils
 from requests import Session, Response
@@ -20,6 +21,16 @@ SUCCESSFUL_STATUS_CODES = [status for status in HTTPStatus if 200 <= status < 30
 class HTTPClient:
     """Base implementation of the HTTP client."""
     session: Session = Session()
+    user_agent: str = USER_AGENT
+
+    def __init__(self, *, user_agent: Optional[str] = None) -> None:
+        """Set the User-Agent (default ``pypi/hexway-hive-api/<version>``)."""
+        if user_agent:
+            self.user_agent = user_agent
+        self._apply_user_agent()
+
+    def _apply_user_agent(self) -> None:
+        self.session.headers['User-Agent'] = self.user_agent
 
     def _send(self, method: str, *args, **kwargs) -> Union[dict, bytes]:
         """Universal method for sending requests."""
@@ -52,8 +63,9 @@ class HTTPClient:
         return self
 
     def clear_session(self) -> bool:
-        """Method to clear session headers."""
+        """Clear session headers (the User-Agent is kept)."""
         self.session.headers.clear()
+        self._apply_user_agent()
         return True
 
     def get(self, *args, **kwargs) -> Union[dict, list, bytes]:
@@ -86,7 +98,11 @@ class HTTPClient:
         return self
 
     def update_params(self, **kwargs) -> Self:
-        """Method updates session parameters."""
+        """Update session parameters; ``user_agent`` replaces the User-Agent."""
+        user_agent = kwargs.pop('user_agent', None)
+        if user_agent:
+            self.user_agent = user_agent
+            self._apply_user_agent()
         self._update_params(**kwargs)
         return self
 

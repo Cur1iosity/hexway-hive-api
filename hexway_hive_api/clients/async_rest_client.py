@@ -52,7 +52,8 @@ class AsyncRestClient:
         other: dict
             Additional parameters forwarded to :class:`aiohttp.ClientSession`.
             The ``cert`` key may specify a certificate path or ``(cert, key)``
-            tuple for TLS authentication.
+            tuple for TLS authentication. ``user_agent`` replaces the default
+            User-Agent (``pypi/hexway-hive-api/<version>``).
         """
 
         self.http_client: AsyncHTTPClient = AsyncHTTPClient()
@@ -101,8 +102,9 @@ class AsyncRestClient:
         if self.http_client.session.closed:
             proxies = self.http_client.proxies
             ssl_context = self.http_client.ssl
+            user_agent = self.http_client.user_agent
             await self.http_client.close()
-            self.http_client = AsyncHTTPClient(ssl=ssl_context)
+            self.http_client = AsyncHTTPClient(ssl=ssl_context, user_agent=user_agent)
             self.http_client.proxies = proxies
 
         self.server = server or self.server
