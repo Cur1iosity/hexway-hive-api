@@ -2,7 +2,9 @@
 
 import json
 from contextlib import contextmanager
-from typing import Optional, MutableMapping, Union, Self, ContextManager
+from typing import Optional, MutableMapping, Union, ContextManager
+
+from hexway_hive_api._compat import Self
 from uuid import UUID
 
 from hexway_hive_api.rest import exceptions

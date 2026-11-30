@@ -4,8 +4,10 @@ Attributes:
     session (Session): Underlying requests session used for all HTTP calls.
 """
 
-from http import HTTPStatus, HTTPMethod
-from typing import Self, Union, MutableMapping, Any
+from http import HTTPStatus
+from typing import Union, MutableMapping, Any, Optional
+
+from hexway_hive_api._compat import Self
 
 import requests.utils
 from requests import Session, Response
@@ -19,7 +21,7 @@ class HTTPClient:
     """Base implementation of the HTTP client."""
     session: Session = Session()
 
-    def _send(self, method: HTTPMethod, *args, **kwargs) -> Union[dict, bytes]:
+    def _send(self, method: str, *args, **kwargs) -> Union[dict, bytes]:
         """Universal method for sending requests."""
         try:
             response: Response = self.session.request(method, *args, **kwargs)
@@ -56,23 +58,23 @@ class HTTPClient:
 
     def get(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send GET request."""
-        return self._send(HTTPMethod.GET, *args, **kwargs)
+        return self._send("GET", *args, **kwargs)
 
     def post(self, *args, **kwargs) -> Union[dict, list, bytes]:
         """Send POST request."""
-        return self._send(HTTPMethod.POST, *args, **kwargs)
+        return self._send("POST", *args, **kwargs)
 
     def put(self, *args, **kwargs) -> dict:
         """Send PUT request."""
-        return self._send(HTTPMethod.PUT, *args, **kwargs)
+        return self._send("PUT", *args, **kwargs)
 
     def patch(self, *args, **kwargs) -> dict:
         """Send PATCH request."""
-        return self._send(HTTPMethod.PATCH, *args, **kwargs)
+        return self._send("PATCH", *args, **kwargs)
 
     def delete(self, *args, **kwargs) -> dict:
         """Send DELETE request."""
-        return self._send(HTTPMethod.DELETE, *args, **kwargs)
+        return self._send("DELETE", *args, **kwargs)
 
     def add_headers(self, headers: dict) -> Self:
         """Merge provided headers into the session without duplicates."""
@@ -94,7 +96,7 @@ class HTTPClient:
         return self.session.proxies
 
     @proxies.setter
-    def proxies(self, proxies: dict | None) -> None:
+    def proxies(self, proxies: Optional[dict]) -> None:
         """Set session proxies."""
         if not proxies and not isinstance(proxies, dict):
             proxies = {}
