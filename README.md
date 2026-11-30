@@ -1,22 +1,26 @@
-[![Run Tests](https://github.com/Cur1iosity/hexway-hive-api/actions/workflows/run-tests.yml/badge.svg)](https://github.com/Cur1iosity/hexway-hive-api/actions/workflows/run-tests.yml)
-[![PyPI](https://img.shields.io/pypi/v/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
-[![Hexway](https://img.shields.io/badge/hexway-visit%20site-blue)](https://hexway.io)
+<div align="center">
 
 # Hexway Hive API
 
-Unofficial flexible library for [HexWay Hive](https://hexway.io/hive/) REST API.
+[![Tests](https://img.shields.io/github/actions/workflow/status/Cur1iosity/hexway-hive-api/run-tests.yml?branch=main&event=push&label=tests)](https://github.com/Cur1iosity/hexway-hive-api/actions/workflows/run-tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
+[![Python](https://img.shields.io/pypi/pyversions/hexway-hive-api)](https://pypi.org/project/hexway-hive-api/)
+[![License](https://img.shields.io/github/license/Cur1iosity/hexway-hive-api)](https://github.com/Cur1iosity/hexway-hive-api/blob/main/LICENSE)
+[![Downloads](https://static.pepy.tech/badge/hexway-hive-api)](https://pepy.tech/projects/hexway-hive-api)
+[![Last commit](https://img.shields.io/github/last-commit/Cur1iosity/hexway-hive-api/main)](https://github.com/Cur1iosity/hexway-hive-api/commits/main/)
 
-#### Tested on HexWay Hive 0.65.6
+</div>
+
+**Hexway Hive API** is an unofficial Python client for the [HexWay Hive](https://hexway.io/hive/) REST API.
+It has a synchronous client (`requests`) and an asynchronous client (`aiohttp`) for working with projects,
+issues, files and users, so you can automate Hive from your own scripts.
+
+Tested on HexWay Hive 0.65.6.
 
 ## Installation
 ```bash
 pip install hexway-hive-api
 ```
-
-## Dependencies
-- pydantic ~= 2.4
-- requests ~= 2.31.0
-- aiohttp ~= 3.9.0
 
 ## Usage
 ### Synchronous client
