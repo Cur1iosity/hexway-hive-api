@@ -17,6 +17,22 @@ from aiohttp.test_utils import TestServer
 USERS = {'user@ro.ot': 'pw', 'other@ro.ot': 'pw'}
 
 
+# kind -> (status, content type, body)
+RAW = {
+    'object': (200, 'application/json', b'{"a": 1}'),
+    'list': (200, 'application/json', b'[1, 2]'),
+    'scalar': (200, 'application/json', b'"text"'),
+    'problem-json': (200, 'application/problem+json', b'{"b": 2}'),
+    'empty-json': (200, 'application/json', b''),
+    'no-content': (204, 'application/octet-stream', b''),
+    'text': (200, 'text/plain', 'проверка'.encode()),
+    'json-as-text': (200, 'text/plain', b'{"c": 3}'),
+    'binary': (200, 'application/octet-stream', bytes(range(256))),
+    'json-file': (200, 'application/json', b'{"evidence": true}'),
+    'malformed-json': (200, 'application/json', b'{"a": '),
+}
+
+
 class FakeHive:
     def __init__(self) -> None:
         self.sessions: Dict[str, str] = {}  # BSESSIONID -> login
@@ -28,6 +44,8 @@ class FakeHive:
             web.delete('/api/session', self.logout),
             web.get('/api/project/{project_id}', self.get_project),
             web.get('/api/slow', self.slow),
+            web.route('*', '/api/echo', self.echo),
+            web.get('/api/raw/{kind}', self.raw),
         ])
 
     def _log(self, request: web.Request) -> None:
@@ -63,6 +81,23 @@ class FakeHive:
     async def get_project(self, request: web.Request) -> web.Response:
         self._log(request)
         return web.json_response({'projectId': request.match_info['project_id'], 'user': self._user(request)})
+
+    async def echo(self, request: web.Request) -> web.Response:
+        """Answer with what was sent: method, query, headers, JSON body or form fields."""
+        self._log(request)
+        answer: Dict[str, Any] = {'method': request.method, 'query': dict(request.query),
+                                  'headers': dict(request.headers)}
+        if request.content_type == 'application/json':
+            answer['json'] = await request.json()
+        elif request.content_type == 'multipart/form-data':
+            answer['form'] = {k: str(v) for k, v in (await request.post()).items()}
+        return web.json_response(answer)
+
+    async def raw(self, request: web.Request) -> web.Response:
+        """Fixed answers of every shape: ``/api/raw/<kind>``, see RAW."""
+        self._log(request)
+        status, content_type, body = RAW[request.match_info['kind']]
+        return web.Response(status=status, body=body, content_type=content_type)
 
     async def slow(self, request: web.Request) -> web.Response:
         self._log(request)

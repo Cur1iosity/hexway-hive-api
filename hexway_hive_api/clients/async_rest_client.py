@@ -219,7 +219,7 @@ class AsyncRestClient:
     async def get_file(self, project_id: str, file_id: str) -> bytes:
         """Download raw file from project storage."""
 
-        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}')
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}', expect='bytes')
 
     async def get_issues(self, project_id: str, offset: int = 0, limit: int = 100) -> dict[str, str]:
         """Retrieve paginated issues list for the given project."""

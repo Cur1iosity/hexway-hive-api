@@ -36,6 +36,9 @@ client `e.details` also has the URL, method and status. Network problems raise
 `ClientConnectionError` (`SocksProxyError` for a broken SOCKS proxy). Login problems
 raise `hexway_hive_api.rest.exceptions.RestConnectionError`.
 
+**Answers.** JSON answers are returned parsed (`dict`, `list`, ...; an empty JSON
+body is `None`); other answers as `bytes`.
+
 **Ids.** Projects, issues and files are UUID strings. Graph nodes (`nodeId`, the
 `id` of issues and other nodes) are integers.
 
@@ -234,7 +237,9 @@ client.get_file(project_id, file_id) -> bytes
 ```
 
 Downloads a file attached to a project node. `file_id` is the file's `uuid`, e.g.
-from an issue's `files`.
+from an issue's `files`. The content is returned as is, never parsed, also for
+JSON files (the async client; the sync one parses JSON files until it moves onto
+the async core).
 
 ```python
 for f in issue["files"]:

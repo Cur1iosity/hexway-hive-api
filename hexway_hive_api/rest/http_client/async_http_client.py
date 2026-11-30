@@ -7,7 +7,9 @@ no session is open raise :class:`~hexway_hive_api.rest.exceptions.ClientNotConne
 """
 
 import inspect
+import json
 import logging
+import re
 import ssl
 from http import HTTPStatus
 from typing import Any, MutableMapping, Optional, Self, Union
@@ -21,6 +23,19 @@ from hexway_hive_api.rest.http_client.exceptions import *
 
 logger = logging.getLogger("AsyncHTTPClient")
 SUCCESSFUL_STATUS_CODES = [status for status in HTTPStatus if 200 <= status < 300]
+
+_EXPECT = frozenset({'auto', 'json', 'bytes', 'empty'})
+_JSON_CONTENT_TYPE = re.compile(r'^application/(?:[\w.+-]+?\+)?json$')
+
+
+def _decode(body: bytes, content_type: str, expect: str) -> Union[dict, list, bytes, None]:
+    """Turn a successful response body into what ``expect`` asks for (see ``AsyncHTTPClient._send``)."""
+    if expect == 'empty':
+        return None
+    if expect == 'bytes' or (expect == 'auto' and not _JSON_CONTENT_TYPE.match(content_type or '')):
+        return body
+    return json.loads(body) if body.strip() else None
+
 
 # Keyword arguments aiohttp.ClientSession accepts; other ``update_params`` keys are ignored.
 _SESSION_KWARGS = frozenset(inspect.signature(aiohttp.ClientSession.__init__).parameters) - {'self', 'loop'}
@@ -75,11 +90,23 @@ class AsyncHTTPClient:
             await session.close()
         return True
 
-    async def _send(self, method: str, url: str, **kwargs) -> Union[dict, bytes, list]:
-        """Internal helper performing HTTP request and parsing the response.
+    async def _send(self, method: str, url: str, *, expect: str = 'auto', **kwargs) -> Union[dict, list, bytes, None]:
+        """Send a request and return the response body.
 
-        The default SSL context is appended to ``kwargs`` if not specified.
+        ``expect`` says what the operation returns:
+
+        - ``'auto'`` (default): parsed JSON when the answer is JSON (``None`` for an
+          empty JSON body), otherwise the raw bytes;
+        - ``'json'``: parsed JSON whatever the content type (``None`` when empty);
+        - ``'bytes'``: the raw body, never parsed (file downloads);
+        - ``'empty'``: ``None``; the body is read and discarded.
+
+        Other keyword arguments go to :meth:`aiohttp.ClientSession.request`. The
+        default SSL context is used unless ``ssl`` is given. The response is always
+        read completely and released before this returns.
         """
+        if expect not in _EXPECT:
+            raise ValueError(f'expect must be one of {sorted(_EXPECT)}, not {expect!r}')
         if not self.is_open:
             raise ClientNotConnected()
 
@@ -109,10 +136,8 @@ class AsyncHTTPClient:
                         'headers': response.request_info.headers,
                         'content': message
                     })
-                try:
-                    return await response.json()
-                except aiohttp.ContentTypeError:
-                    return await response.read()
+                body = await response.read()
+                return _decode(body, response.content_type, expect)
         except aiohttp.ClientConnectionError as e:
             if 'SOCKSHTTPSConnectionPool' in str(e):
                 proxy = self._proxies.get('https')

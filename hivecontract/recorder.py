@@ -212,6 +212,7 @@ class _SyncSession:
 class _AsyncResponse:
     def __init__(self, body: Any) -> None:
         self.status = 200
+        self.content_type = 'application/json'
         self._body = body
         self.cookies = {'BSESSIONID': SimpleNamespace(value='contract-session')}
         self.request_info = SimpleNamespace(headers={})
