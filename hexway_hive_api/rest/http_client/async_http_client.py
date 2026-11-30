@@ -9,6 +9,7 @@ from http import HTTPStatus
 from typing import Union, MutableMapping, Any, Optional
 
 from hexway_hive_api._compat import Self
+from hexway_hive_api._meta import USER_AGENT
 import ssl
 import logging
 
@@ -23,7 +24,8 @@ SUCCESSFUL_STATUS_CODES = [status for status in HTTPStatus if 200 <= status < 30
 
 class AsyncHTTPClient:
     """Asynchronous implementation of the HTTP client."""
-    def __init__(self, *, ssl: Optional[ssl.SSLContext] = None, verify_ssl: bool = True) -> None:
+    def __init__(self, *, ssl: Optional[ssl.SSLContext] = None, verify_ssl: bool = True,
+                 user_agent: Optional[str] = None) -> None:
         """Create ``aiohttp`` session used for all requests.
 
         Parameters
@@ -32,10 +34,14 @@ class AsyncHTTPClient:
             Default SSL context applied to all requests.
         verify_ssl : bool, optional
             Flag controlling TLS certificate verification. ``True`` by default.
+        user_agent : str | None
+            User-Agent header (default ``pypi/hexway-hive-api/<version>``).
         """
 
+        self.user_agent: str = user_agent or USER_AGENT
         self.session: aiohttp.ClientSession = aiohttp.ClientSession(
-            skip_auto_headers={"Accept-Encoding", "User-Agent"}
+            skip_auto_headers={"Accept-Encoding", "User-Agent"},
+            headers={"User-Agent": self.user_agent},
         )
         self._proxies: MutableMapping[str, str] = {}
         self.ssl = ssl
@@ -103,9 +109,10 @@ class AsyncHTTPClient:
         return self
 
     async def clear_session(self) -> bool:
-        """Remove all custom headers from the session."""
+        """Remove all custom headers from the session (the User-Agent is kept)."""
 
         self.session.headers.clear()
+        self.session.headers["User-Agent"] = self.user_agent
         return True
 
     async def close(self) -> bool:
@@ -140,7 +147,11 @@ class AsyncHTTPClient:
 
 
     def update_params(self, **kwargs) -> Self:
-        """Update session parameters and store ``ssl`` for later use."""
+        """Update session parameters; store ``ssl`` for later use; ``user_agent`` replaces the User-Agent."""
+        user_agent = kwargs.pop("user_agent", None)
+        if user_agent:
+            self.user_agent = user_agent
+            self.session.headers["User-Agent"] = user_agent
         if "ssl" in kwargs:
             self.ssl = kwargs["ssl"]
         if "verify" in kwargs or "verify_ssl" in kwargs:

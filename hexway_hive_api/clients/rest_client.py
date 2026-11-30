@@ -44,6 +44,8 @@ class RestClient:
             Optional mapping with HTTP and HTTPS proxy definitions.
         other: dict
             Additional parameters passed directly to :class:`requests.Session`.
+            ``user_agent`` replaces the default User-Agent
+            (``pypi/hexway-hive-api/<version>``).
         """
         self.http_client: HTTPClient = HTTPClient()
         self.state: ClientState = ClientState.NOT_CONNECTED
