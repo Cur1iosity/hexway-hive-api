@@ -22,7 +22,7 @@ def test_report_covers_exactly_what_the_library_calls():
     meta = json.loads((latest_contract_dir() / META).read_text(encoding='utf-8'))
     report = _load('coverage.json')
     assert report['hiveVersion'] == meta['productVersion'], f'report is for another Hive version; {REGENERATE}'
-    assert report['total'] == meta['specOperations'], REGENERATE
+    assert report['total'] + len(report['notCounted']) == meta['specOperations'], REGENERATE
     covered = sorted(item['operation'] for item in report['coveredOperations'])
     assert covered == sorted(meta['operations']), f'api_coverage_info/ is out of date; {REGENERATE}'
 
@@ -47,3 +47,18 @@ def test_chart_is_embedded_from_the_assets_branch():
 def test_report_was_generated_for_this_library_version():
     assert _load('coverage.json')['libraryVersion'] == library_version(), \
         f'pyproject.toml version changed; {REGENERATE} so the history gets this version'
+
+
+def test_sections_follow_the_rules():
+    """Every operation in the report sits in the section hivecontract/sections.py gives its path."""
+    from hivecontract.sections import COUNTED_METHODS, section_of
+
+    report = _load('coverage.json')
+    for item in report['coveredOperations']:
+        assert item['section'] == section_of(item['operation'].split(' ', 1)[1]), item
+    for section, operations in report['notCovered'].items():
+        for operation in operations:
+            assert section_of(operation.split(' ', 1)[1]) == section, (operation, section)
+    counted = len(report['coveredOperations']) + sum(len(v) for v in report['notCovered'].values())
+    assert counted == report['total'] == sum(v['total'] for v in report['bySection'].values())
+    assert all(op.split(' ', 1)[0] not in COUNTED_METHODS for op in report['notCounted'])

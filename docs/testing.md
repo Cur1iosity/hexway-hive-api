@@ -285,8 +285,21 @@ python -m hivecontract.chart api_coverage_info/history.json out.svg   # render t
 
 `coverage --public` also writes a local chart preview to `.hive/specs/<version>/coverage.svg`.
 
-Released versions in the history come from their git tags: the client sources of
-each tag are scanned for `self.api_url` calls and matched against the current spec.
+How it is counted:
+
+- **Operation** = HTTP method + path template of the Hive OpenAPI spec (`GET /project/{projectId}`).
+  `HEAD` is not counted: it only duplicates a `GET` (listed as "not counted").
+- **Covered** = the library sends a request matching the operation. The current version is
+  measured with `hivecontract.recorder` (the requests the contract tests check).
+- **Sections** come from the URL path, by the ordered rules in `hivecontract/sections.py`
+  (first match wins). Hexway's OpenAPI tags are not used: they are inconsistent (for
+  example `GET /files/{fileId}/` is tagged `project`). A path that matches no rule makes
+  `coverage` fail with `UnknownPath`, so a new Hive version's new URLs get a rule instead of
+  landing in a wrong section. Catch-all rules are exact (`/project$`, `/project/{id}$`).
+
+Released versions in the history come from their git tags (`hexway-hive-api_vX.Y.Z`, later
+`vX.Y.Z`): the client sources of each tag are scanned for `self.api_url` calls and matched
+against the current spec.
 The current version comes from running the library (`hivecontract.recorder`).
 `tests/test_coverage_report.py` fails when the report no longer matches what the
 library calls, when the `pyproject.toml` version has no entry yet, or when the README
