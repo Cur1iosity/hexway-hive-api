@@ -51,7 +51,7 @@ def test_report_was_generated_for_this_library_version():
 
 def test_sections_follow_the_rules():
     """Every operation in the report sits in the section hivecontract/sections.py gives its path."""
-    from hivecontract.sections import COUNTED_METHODS, section_of
+    from hivecontract.sections import section_of
 
     report = _load('coverage.json')
     for item in report['coveredOperations']:
@@ -61,4 +61,15 @@ def test_sections_follow_the_rules():
             assert section_of(operation.split(' ', 1)[1]) == section, (operation, section)
     counted = len(report['coveredOperations']) + sum(len(v) for v in report['notCovered'].values())
     assert counted == report['total'] == sum(v['total'] for v in report['bySection'].values())
-    assert all(op.split(' ', 1)[0] not in COUNTED_METHODS for op in report['notCounted'])
+    assert all(item['operation'] not in report['notCounted'] for item in report['coveredOperations'])
+
+
+def test_not_counted_operations_exist_and_are_not_called():
+    """Every NOT_COUNTED entry is still in the spec (no stale entries); `build` refuses called ones."""
+    from hivecontract.sections import NOT_COUNTED, not_counted_reason
+
+    report = _load('coverage.json')
+    missing = set(NOT_COUNTED) - set(report['notCounted'])
+    assert not missing, f'not in the Hive {report["hiveVersion"]} spec any more: {sorted(missing)}; {REGENERATE}'
+    for operation, why in report['notCounted'].items():
+        assert why == not_counted_reason(*operation.split(' ', 1)), operation

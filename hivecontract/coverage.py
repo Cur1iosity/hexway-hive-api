@@ -112,7 +112,7 @@ def history_from_tags(spec: Dict[str, Any]) -> List[Dict[str, Any]]:
         files = [f for f in _git('ls-tree', '-r', '--name-only', tag).split()
                  if f.startswith('hexway_hive_api/') and f.endswith('.py') and 'client' in f]
         sources = [_git('show', f'{tag}:{f}') for f in files]
-        ops = {op for op in static_operations(spec, sources) if op.method in sections.COUNTED_METHODS}
+        ops = {op for op in static_operations(spec, sources) if sections.is_counted(op.method, op.path)}
         entries.append({'library': version, 'covered': len(ops), 'source': f'git tag {tag}'})
     return entries
 
@@ -120,20 +120,26 @@ def history_from_tags(spec: Dict[str, Any]) -> List[Dict[str, Any]]:
 def build(spec: Dict[str, Any], hive_version: str) -> Dict[str, Any]:
     """Coverage of the counted operations (method + path of the spec), grouped by URL section.
 
-    Raises :class:`hivecontract.sections.UnknownPath` for a path no section rule knows.
+    Raises :class:`hivecontract.sections.UnknownPath` for a path no section rule knows, and
+    ``ValueError`` when the library calls an operation that ``sections.NOT_COUNTED`` leaves out.
     """
     calls = current_calls(spec)
     by_section: Dict[str, Dict[str, List[Operation]]] = {s: {'covered': [], 'missing': []} for s in sections.SECTIONS}
-    excluded = []
+    excluded: Dict[Operation, str] = {}
     for op in spec_mod.operations(spec):
-        if op.method not in sections.COUNTED_METHODS:
-            excluded.append(op)
+        reason = sections.not_counted_reason(op.method, op.path)
+        if reason:
+            excluded[op] = reason
             continue
         group = by_section[sections.section_of(op.path)]
         (group['covered'] if op in calls else group['missing']).append(op)
     by_section = {s: g for s, g in by_section.items() if g['covered'] or g['missing']}
     total = sum(len(g['covered']) + len(g['missing']) for g in by_section.values())
-    covered = {op: names for op, names in calls.items() if op.method in sections.COUNTED_METHODS}
+    called = sorted(str(op) for op in calls if op in excluded)
+    if called:
+        raise ValueError(f'the library calls {called}, which hivecontract/sections.py NOT_COUNTED leaves out; '
+                         'remove them from NOT_COUNTED')
+    covered = dict(calls)
     return {'hive': hive_version, 'library': library_version(), 'total': total, 'covered': len(covered),
             'calls': covered, 'by_section': by_section, 'excluded': excluded}
 
@@ -184,7 +190,10 @@ HOW_COUNTED = [
     '## How it is counted',
     '',
     '- **Operation**: an HTTP method + path template of the Hive OpenAPI spec of that version '
-    '(`GET /project/{projectId}`). `HEAD` is not counted (it only duplicates a `GET`).',
+    '(`GET /project/{projectId}`).',
+    '- **Not counted**: `HEAD` (it only duplicates a `GET`) and operations a library user has no use for: '
+    "helpers of Hive's own web UI (input autocomplete, the user's field order, the AI text assistant), browser-only and internal "
+    'endpoints, deprecated ones. The list with reasons is in `hivecontract/sections.py` (`NOT_COUNTED`).',
     '- **Covered**: the library sends a request that matches the operation. The current version is measured '
     'by running every client method against a fake transport (`hivecontract.recorder`), the same requests the '
     'contract tests check; released versions in the chart by scanning the client code of their git tag.',
@@ -211,7 +220,8 @@ def public_files(report: Dict[str, Any], history: Dict[str, Any]) -> Dict[str, s
                               for op in sorted(report['calls'], key=lambda o: (o.path, o.method))],
         'notCovered': {s: [str(op) for op in sorted(by_section[s]['missing'], key=lambda o: (o.path, o.method))]
                        for s in order if by_section[s]['missing']},
-        'notCounted': [str(op) for op in sorted(report['excluded'], key=lambda o: (o.path, o.method))],
+        'notCounted': {str(op): report['excluded'][op]
+                       for op in sorted(report['excluded'], key=lambda o: (o.path, o.method))},
     }
     md = [
         '# Hive API coverage',
@@ -243,7 +253,9 @@ def public_files(report: Dict[str, Any], history: Dict[str, Any]) -> Dict[str, s
                '</details>', '']
     md += [''] + HOW_COUNTED
     if data['notCounted']:
-        md += ['', 'Not counted: ' + ', '.join(f'`{op}`' for op in data['notCounted']) + '.']
+        md += ['', f'<details><summary>Not counted ({len(data["notCounted"])})</summary>', '',
+               '| Operation | Why |', '|---|---|',
+               *[f'| `{op}` | {escape(why, quote=False)} |' for op, why in data['notCounted'].items()], '', '</details>']
     return {
         REPORT_NAME: '\n'.join(md).rstrip() + '\n',
         'coverage.json': json.dumps(data, indent=2) + '\n',

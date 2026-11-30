@@ -288,7 +288,11 @@ python -m hivecontract.chart api_coverage_info/history.json out.svg   # render t
 How it is counted:
 
 - **Operation** = HTTP method + path template of the Hive OpenAPI spec (`GET /project/{projectId}`).
-  `HEAD` is not counted: it only duplicates a `GET` (listed as "not counted").
+  Not counted (listed with the reason as "not counted"): `HEAD`, which only duplicates a `GET`,
+  and the operations in `NOT_COUNTED` of `hivecontract/sections.py`: helpers of Hive's own web
+  UI (input autocomplete, the user's field order, the AI text assistant), browser-only and internal endpoints,
+  deprecated ones. Add an operation there only when no library user would call it; `coverage`
+  fails if the library calls one, and `tests/test_coverage_report.py` if one leaves the spec.
 - **Covered** = the library sends a request matching the operation. The current version is
   measured with `hivecontract.recorder` (the requests the contract tests check).
 - **Sections** come from the URL path, by the ordered rules in `hivecontract/sections.py`

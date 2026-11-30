@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**14 of 296 operations (4.7%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.4.0.
+**14 of 280 operations (5.0%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.4.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,19 +12,19 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| Projects | 5 | 29 | 17.2 |
-| Issues | 2 | 35 | 5.7 |
-| Session & login | 2 | 5 | 40.0 |
-| Graph (hosts, services, apps) | 1 | 37 | 2.7 |
-| Users & groups | 1 | 35 | 2.9 |
+| Projects | 5 | 26 | 19.2 |
+| Issues | 2 | 33 | 6.1 |
+| Session & login | 2 | 3 | 66.7 |
+| Graph (hosts, services, apps) | 1 | 34 | 2.9 |
 | Issue settings & templates | 1 | 33 | 3.0 |
+| Users & groups | 1 | 33 | 3.0 |
 | Files | 1 | 5 | 20.0 |
 | Wiki & description | 1 | 3 | 33.3 |
 | Checklists | 0 | 32 | 0.0 |
 | Server & administration | 0 | 26 | 0.0 |
 | Components | 0 | 18 | 0.0 |
-| Integrations | 0 | 11 | 0.0 |
-| Project templates & schemas | 0 | 11 | 0.0 |
+| Integrations | 0 | 9 | 0.0 |
+| Project templates & schemas | 0 | 9 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
 | Saved filters | 0 | 5 | 0.0 |
 | Reports | 0 | 4 | 0.0 |
@@ -43,19 +43,16 @@
 | Session & login | `DELETE /session` | `disconnect` |
 | Session & login | `POST /session` | `connect` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
-| Users & groups | `GET /user/` | `get_users` |
 | Issue settings & templates | `GET /settings/issues/statuses/` | `get_statuses` |
+| Users & groups | `GET /user/` | `get_users` |
 | Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
 | Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 
 ## Not covered yet
 
-<details><summary>Projects (24)</summary>
+<details><summary>Projects (21)</summary>
 
 - `POST /project`
-- `POST /project/data/{fieldName}/filter/`
-- `POST /project/inner_field/{fieldName}/filter/`
-- `GET /project/suggested/hints/`
 - `POST /project/update/group/`
 - `DELETE /project/{projectId}`
 - `PATCH /project/{projectId}`
@@ -79,12 +76,10 @@
 
 </details>
 
-<details><summary>Issues (33)</summary>
+<details><summary>Issues (31)</summary>
 
-- `POST /ai/help/`
 - `GET /issues/export/csv/meta/`
 - `GET /issues_filter/`
-- `GET /issues_filter/{technicalFieldName}/allowed_values/`
 - `POST /issues_list/`
 - `GET /issues_schema/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
@@ -117,18 +112,15 @@
 
 </details>
 
-<details><summary>Session &amp; login (3)</summary>
+<details><summary>Session &amp; login (1)</summary>
 
-- `GET /oidc/{provider}/callback/`
-- `GET /oidc/{provider}/redirect/`
 - `GET /session`
 
 </details>
 
-<details><summary>Graph (hosts, services, apps) (36)</summary>
+<details><summary>Graph (hosts, services, apps) (33)</summary>
 
 - `DELETE /project/{projectId}/graph`
-- `GET /project/{projectId}/graph`
 - `POST /project/{projectId}/graph`
 - `POST /project/{projectId}/graph/api`
 - `GET /project/{projectId}/graph/apps`
@@ -159,49 +151,8 @@
 - `GET /project/{projectId}/graph/paginated/`
 - `POST /project/{projectId}/graph/relationships`
 - `DELETE /project/{projectId}/graph/relationships/{nodeId}`
-- `POST /project/{projectId}/graph/search`
 - `POST /project/{projectId}/graph/search/paginated/`
-- `GET /project/{projectId}/graph/search/quick`
 - `DELETE /project/{projectId}/graph/tag/{tagUuid}/`
-
-</details>
-
-<details><summary>Users &amp; groups (34)</summary>
-
-- `GET /groups/`
-- `POST /groups/`
-- `GET /groups/editable/`
-- `GET /groups/list/`
-- `DELETE /groups/{groupId}`
-- `GET /groups/{groupId}`
-- `PATCH /groups/{groupId}`
-- `GET /groups/{groupId}/users/`
-- `POST /groups/{groupId}/users/`
-- `DELETE /groups/{groupId}/users/{userId}`
-- `PATCH /groups/{groupId}/users/{userId}`
-- `GET /notifications/`
-- `POST /notifications/{notificationID}/read/`
-- `POST /user/`
-- `GET /user/me/`
-- `GET /user/settings/notifications/`
-- `PATCH /user/settings/notifications/`
-- `GET /user/settings/project/`
-- `PUT /user/settings/project/`
-- `DELETE /user/{userId}/`
-- `GET /user/{userId}/`
-- `PATCH /user/{userId}/`
-- `POST /user/{userId}/add-permission/projects/`
-- `PUT /user/{userId}/admin-status`
-- `PUT /user/{userId}/confirm`
-- `POST /user/{userId}/feed/`
-- `DELETE /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/confirm/`
-- `GET /user/{userId}/projects/`
-- `POST /user/{userId}/remove-permission/projects/`
-- `POST /users/add-permission/projects/`
-- `PATCH /users/block/`
-- `PATCH /users/unblock/`
 
 </details>
 
@@ -239,6 +190,43 @@
 - `DELETE /templates/issues/packs/{packId}/{templateId}`
 - `GET /templates/issues/packs/{packId}/{templateId}`
 - `PUT /templates/issues/packs/{packId}/{templateId}`
+
+</details>
+
+<details><summary>Users &amp; groups (32)</summary>
+
+- `GET /groups/`
+- `POST /groups/`
+- `GET /groups/editable/`
+- `GET /groups/list/`
+- `DELETE /groups/{groupId}`
+- `GET /groups/{groupId}`
+- `PATCH /groups/{groupId}`
+- `GET /groups/{groupId}/users/`
+- `POST /groups/{groupId}/users/`
+- `DELETE /groups/{groupId}/users/{userId}`
+- `PATCH /groups/{groupId}/users/{userId}`
+- `GET /notifications/`
+- `POST /notifications/{notificationID}/read/`
+- `POST /user/`
+- `GET /user/me/`
+- `GET /user/settings/notifications/`
+- `PATCH /user/settings/notifications/`
+- `DELETE /user/{userId}/`
+- `GET /user/{userId}/`
+- `PATCH /user/{userId}/`
+- `POST /user/{userId}/add-permission/projects/`
+- `PUT /user/{userId}/admin-status`
+- `PUT /user/{userId}/confirm`
+- `POST /user/{userId}/feed/`
+- `DELETE /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/confirm/`
+- `GET /user/{userId}/projects/`
+- `POST /user/{userId}/remove-permission/projects/`
+- `POST /users/add-permission/projects/`
+- `PATCH /users/block/`
+- `PATCH /users/unblock/`
 
 </details>
 
@@ -349,7 +337,7 @@
 
 </details>
 
-<details><summary>Integrations (11)</summary>
+<details><summary>Integrations (9)</summary>
 
 - `GET /application_connects/`
 - `POST /application_connects/`
@@ -360,17 +348,13 @@
 - `GET /application_connects/{applicationConnectID}/resources/groups/`
 - `GET /application_connects/{applicationConnectID}/resources/statuses/`
 - `GET /application_connects/{applicationConnectID}/resources/users/`
-- `POST /convey/message/`
-- `POST /convey/report/`
 
 </details>
 
-<details><summary>Project templates &amp; schemas (11)</summary>
+<details><summary>Project templates &amp; schemas (9)</summary>
 
 - `GET /project/schema/accessible/fields/`
 - `GET /project/schema/fields/`
-- `GET /project/schema/user/settings/`
-- `PUT /project/schema/user/settings/`
 - `GET /project/templates/`
 - `POST /project/templates/`
 - `POST /project/templates/import/`
@@ -415,8 +399,31 @@
 
 ## How it is counted
 
-- **Operation**: an HTTP method + path template of the Hive OpenAPI spec of that version (`GET /project/{projectId}`). `HEAD` is not counted (it only duplicates a `GET`).
+- **Operation**: an HTTP method + path template of the Hive OpenAPI spec of that version (`GET /project/{projectId}`).
+- **Not counted**: `HEAD` (it only duplicates a `GET`) and operations a library user has no use for: helpers of Hive's own web UI (input autocomplete, the user's field order, the AI text assistant), browser-only and internal endpoints, deprecated ones. The list with reasons is in `hivecontract/sections.py` (`NOT_COUNTED`).
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-Not counted: `HEAD /project/{projectId}/feed`.
+<details><summary>Not counted (17)</summary>
+
+| Operation | Why |
+|---|---|
+| `POST /ai/help/` | web UI helper: the editor's AI text assistant (ChatGPT) |
+| `POST /convey/message/` | internal: Hive-to-Hive transport ("internal use only") |
+| `POST /convey/report/` | internal: Hive-to-Hive transport ("internal use only") |
+| `GET /issues_filter/{technicalFieldName}/allowed_values/` | web UI helper: values for input autocomplete |
+| `GET /oidc/{provider}/callback/` | browser-only: OIDC login redirect |
+| `GET /oidc/{provider}/redirect/` | browser-only: OIDC login redirect |
+| `POST /project/data/{fieldName}/filter/` | web UI helper: values for input autocomplete |
+| `POST /project/inner_field/{fieldName}/filter/` | web UI helper: values for input autocomplete |
+| `GET /project/schema/user/settings/` | web UI helper: the user's field order in the UI |
+| `PUT /project/schema/user/settings/` | web UI helper: the user's field order in the UI |
+| `GET /project/suggested/hints/` | web UI helper: values for input autocomplete |
+| `HEAD /project/{projectId}/feed` | HEAD only duplicates a GET |
+| `GET /project/{projectId}/graph` | deprecated in the spec |
+| `POST /project/{projectId}/graph/search` | deprecated in the spec |
+| `GET /project/{projectId}/graph/search/quick` | web UI helper: values for input autocomplete |
+| `GET /user/settings/project/` | web UI helper: the user's field order in the UI |
+| `PUT /user/settings/project/` | web UI helper: the user's field order in the UI |
+
+</details>

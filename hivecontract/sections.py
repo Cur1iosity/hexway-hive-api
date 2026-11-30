@@ -11,7 +11,7 @@ here instead of silently landing in a wrong section.
 from __future__ import annotations
 
 import re
-from typing import List, Pattern, Tuple
+from typing import Dict, List, Optional, Pattern, Tuple
 
 P = r'\{[^/}]+\}'  # any path parameter: {projectId}, {issueId}, ...
 PROJECT = rf'/project/{P}'
@@ -19,6 +19,42 @@ GRAPH = rf'/project/{P}/graph'
 
 # Operations that are not counted: HEAD only duplicates a GET.
 COUNTED_METHODS = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
+
+_AUTOCOMPLETE = 'web UI helper: values for input autocomplete'
+_UI_LAYOUT = "web UI helper: the user's field order in the UI"
+# Operations a library user has no use for, with the reason: helpers of Hive's own
+# web UI, browser-only and internal endpoints, deprecated ones. Not counted either
+# (tests/test_coverage_report.py checks the library calls none of them and that
+# each still exists in the spec).
+NOT_COUNTED: Dict[str, str] = {
+    'POST /project/data/{fieldName}/filter/': _AUTOCOMPLETE,
+    'POST /project/inner_field/{fieldName}/filter/': _AUTOCOMPLETE,
+    'GET /project/suggested/hints/': _AUTOCOMPLETE,
+    'GET /issues_filter/{technicalFieldName}/allowed_values/': _AUTOCOMPLETE,
+    'GET /project/{projectId}/graph/search/quick': _AUTOCOMPLETE,
+    'GET /project/schema/user/settings/': _UI_LAYOUT,
+    'PUT /project/schema/user/settings/': _UI_LAYOUT,
+    'GET /user/settings/project/': _UI_LAYOUT,
+    'PUT /user/settings/project/': _UI_LAYOUT,
+    'POST /ai/help/': "web UI helper: the editor's AI text assistant (ChatGPT)",
+    'GET /oidc/{provider}/redirect/':'browser-only: OIDC login redirect',
+    'GET /oidc/{provider}/callback/': 'browser-only: OIDC login redirect',
+    'POST /convey/message/': 'internal: Hive-to-Hive transport ("internal use only")',
+    'POST /convey/report/': 'internal: Hive-to-Hive transport ("internal use only")',
+    'GET /project/{projectId}/graph': 'deprecated in the spec',
+    'POST /project/{projectId}/graph/search': 'deprecated in the spec',
+}
+
+
+def not_counted_reason(method: str, path: str) -> Optional[str]:
+    """Why an operation is left out of the coverage count, or ``None`` if it is counted."""
+    if method not in COUNTED_METHODS:
+        return f'{method} only duplicates a GET'
+    return NOT_COUNTED.get(f'{method} {path}')
+
+
+def is_counted(method: str, path: str) -> bool:
+    return not_counted_reason(method, path) is None
 
 _RULES: List[Tuple[str, List[str]]] = [
     ('Session & login', [r'/session', r'/oidc']),
