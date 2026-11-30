@@ -19,7 +19,7 @@ env:
 jobs:
   build:
     name: py${{ matrix.python-version }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # ubuntu-latest (26.04) has no Python 3.9 builds
     timeout-minutes: 10
     strategy:
       fail-fast: false
