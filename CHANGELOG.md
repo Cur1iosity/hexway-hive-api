@@ -19,8 +19,7 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 Both clients now run on one asynchronous implementation: `AsyncRestClient`
 (aiohttp) does the work, and `RestClient` is the same class made blocking with
 [synchronicity](https://github.com/modal-labs/synchronicity). Scripts written for
-0.3 keep working; see [Upgrading from 0.3](README.md#upgrading-from-03) for the
-points to check.
+0.3 keep working; the Removed and Changed sections below list the points to check.
 
 ### Removed
 
