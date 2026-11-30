@@ -40,10 +40,14 @@ dev = [
   "pyyaml>=6",
   "openapi-schema-validator>=0.6",
   "synchronicity[compile]>=0.12.7,<0.13",  # the extra generates the .pyi stubs
+  "mypy>=1.10",
 ]
 
 [tool.setuptools.packages.find]
 include = ["hexway_hive_api*"]
+
+[tool.setuptools.package-data]
+hexway_hive_api = ["py.typed", "**/*.pyi"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

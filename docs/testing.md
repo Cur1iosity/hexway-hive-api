@@ -318,6 +318,20 @@ pytest -m contract        # only the contract tests
 
 CI runs the same suite on every pull request and on pushes to `main`/`dev`.
 
+### Adding or changing a client method
+
+Write it once, as an `async def` in `AsyncRestClient`. `RestClient` gets the
+blocking version by itself (synchronicity), but type checkers read the generated
+stub `hexway_hive_api/clients/rest_client.pyi`, so regenerate it and commit it:
+
+```bash
+python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client
+python -m mypy --follow-imports=silent tests/typing/consumer.py   # what users' type checkers see
+```
+
+`tests/test_stubs.py` fails while the stub is out of date. Then follow
+[The library starts or stops using an endpoint](#the-library-starts-or-stops-using-an-endpoint).
+
 ### A new Hive installer arrived
 
 1. Put the `.run` file into `.hive/installers/` (git-ignored).
@@ -435,6 +449,8 @@ python -m hivecontract snapshot [--check] --server URL    # seed + record + writ
 pytest                                        # all tests
 pytest -m contract                            # contract tests only
 pytest -m snapshot                            # replay of recorded answers only
+python -m synchronicity.type_stubs hexway_hive_api.clients.rest_client   # regenerate RestClient's .pyi
+python -m mypy --follow-imports=silent tests/typing/consumer.py         # type-check the public API
 HIVE_CONTRACT=contracts/hive-<v> pytest -m contract
 HIVE_FIXTURES=tests/fixtures/hive-<v> pytest -m snapshot
 ```

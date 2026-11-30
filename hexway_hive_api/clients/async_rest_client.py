@@ -3,7 +3,7 @@
 import ssl
 
 import aiohttp
-from typing import AsyncGenerator, MutableMapping, Optional, Self, Union
+from typing import Any, AsyncGenerator, MutableMapping, Optional, Self, Union
 from uuid import UUID
 
 from synchronicity.async_wrap import asynccontextmanager
@@ -207,7 +207,10 @@ class AsyncRestClient:
 
     @asynccontextmanager
     async def connection(self, **kwargs) -> AsyncGenerator[Self, None]:
-        """Asynchronous context manager for automatic connect/disconnect."""
+        """Context manager: ``connect(**kwargs)`` on enter, ``disconnect()`` on exit (also on errors).
+
+        ``async with`` on ``AsyncRestClient``, ``with`` on ``RestClient``.
+        """
 
         await self.connect(**kwargs)
         try:
@@ -244,32 +247,32 @@ class AsyncRestClient:
         """
         return _shared.make_api_url_from(server, port)
 
-    async def get_project(self, project_id: str) -> dict[str, Union[str, list, dict]]:
+    async def get_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Retrieve project information."""
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}')
 
-    async def get_project_pages_metadata(self, project_id: str) -> list[dict]:
+    async def get_project_pages_metadata(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Retrieve list of wiki pages for the given project."""
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/description')
 
-    async def get_project_page_metadata(self, project_id: str, node_id: str) -> dict[str, Union[str, list, dict]]:
+    async def get_project_page_metadata(self, project_id: Union[str, UUID], node_id: Union[int, str]) -> dict[str, Any]:
         """Retrieve wiki page metadata for the given project."""
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}')
 
-    async def get_projects(self, **params) -> dict[str, Union[str, dict]]:
+    async def get_projects(self, **params: Any) -> dict[str, Any]:
         """Return list of projects using provided filters."""
 
         return await self.http_client.post(f'{self.api_url}/project/filter/', params=params, json={})
 
-    async def get_file(self, project_id: str, file_id: str) -> bytes:
+    async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
         """Download raw file from project storage."""
 
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}', expect='bytes')
 
-    async def get_issues(self, project_id: str, offset: int = 0, limit: int = 100) -> dict[str, str]:
+    async def get_issues(self, project_id: Union[str, UUID], offset: int = 0, limit: int = 100) -> dict[str, Any]:
         """Retrieve paginated issues list for the given project."""
 
         response = await self.http_client.post(
@@ -277,11 +280,11 @@ class AsyncRestClient:
             json={})
         return response
 
-    async def get_users(self) -> list[dict]:
+    async def get_users(self) -> list[dict[str, Any]]:
         """Return list of users registered in Hive."""
         return await self.http_client.get(f'{self.api_url}/user/')
 
-    async def update_project(self, project_id: Union[str, UUID], fields: dict) -> dict[str, str]:
+    async def update_project(self, project_id: Union[str, UUID], fields: dict[str, Any]) -> dict[str, Any]:
         """Update project fields while preserving existing ``data`` section."""
 
         project = await self.get_project(project_id)
@@ -291,9 +294,9 @@ class AsyncRestClient:
 
     @staticmethod
     def _make_form(fields: dict) -> aiohttp.MultipartWriter:
-        """Build a ``multipart/form-data`` body like ``requests`` does for ``files``.
+        """Build a ``multipart/form-data`` body of plain text fields.
 
-        Fields with ``None`` values are skipped, as ``requests`` skips them.
+        Fields with ``None`` values are skipped; other values are sent as ``str(value)``.
         """
         form = aiohttp.MultipartWriter('form-data')
         for name, value in fields.items():
@@ -303,22 +306,23 @@ class AsyncRestClient:
             part.set_content_disposition('form-data', name=name)
         return form
 
-    async def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID], fields: dict) -> dict[str, str]:
+    async def update_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                           fields: dict[str, Any]) -> dict[str, Any]:
         """Update issue data within a project."""
 
         return await self.http_client.patch(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}', json=fields)
 
-    async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, str]:
+    async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Move project to archive."""
 
         return await self.http_client.put(f'{self.api_url}/project/{project_id}/archive', json={'archived': True})
 
-    async def activate_project(self, project_id: Union[str, UUID]) -> dict[str, str]:
+    async def activate_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Restore archived project."""
 
         return await self.http_client.put(f'{self.api_url}/project/{project_id}/archive', json={'archived': False})
 
-    async def get_statuses(self) -> list[dict]:
+    async def get_statuses(self) -> list[dict[str, Any]]:
         """Return available issue statuses."""
 
         return await self.http_client.get(f'{self.api_url}/settings/issues/statuses/')

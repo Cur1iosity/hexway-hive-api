@@ -17,6 +17,12 @@ from hexway_hive_api.clients.async_rest_client import AsyncRestClient
 _synchronizer = Synchronizer()
 
 RestClient = _synchronizer.wrap(AsyncRestClient, name='RestClient', target_module=__name__)
+RestClient.__doc__ = """Blocking REST client for Hive: ``AsyncRestClient`` with every method made synchronous.
+
+    Same constructor, methods, properties and exceptions as ``AsyncRestClient``;
+    calls block and return the values directly. ``with RestClient().connection(...)``
+    connects and disconnects.
+    """
 
 
 def _async_client_of(client: 'RestClient') -> AsyncRestClient:
