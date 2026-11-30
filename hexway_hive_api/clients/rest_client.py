@@ -3,7 +3,7 @@
 from contextlib import contextmanager
 from typing import Optional, MutableMapping, Union, ContextManager
 
-from hexway_hive_api._compat import Self
+from typing import Self
 from uuid import UUID
 
 from hexway_hive_api.rest import exceptions

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**13 of 296 operations (4.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.3.1.
+**13 of 296 operations (4.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 1.0.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 

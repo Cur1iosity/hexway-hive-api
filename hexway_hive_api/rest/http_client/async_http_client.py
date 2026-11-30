@@ -8,7 +8,7 @@ Attributes:
 from http import HTTPStatus
 from typing import Union, MutableMapping, Any, Optional
 
-from hexway_hive_api._compat import Self
+from typing import Self
 from hexway_hive_api._meta import USER_AGENT
 import ssl
 import logging

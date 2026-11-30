@@ -49,7 +49,7 @@ library already calls in its public source code.
 | **live**: the same scenarios against a real Hive started from the installer | local only | a running Hive | recorded by `snapshot`; manual checks |
 
 `pytest` runs everything above "fake" on every push and pull request, on Python
-3.9–3.15, without a server. Talking to a real Hive (seeding, recording) never runs in CI.
+3.11–3.15, without a server. Talking to a real Hive (seeding, recording) never runs in CI.
 
 There are two cycles:
 
