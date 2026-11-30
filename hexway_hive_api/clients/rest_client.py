@@ -10,11 +10,18 @@ Don't add methods here: add them (once) to ``AsyncRestClient``, then regenerate
 the type stubs of this module (see docs/testing.md).
 """
 
+import atexit
+
 from synchronicity import Synchronizer
 
 from hexway_hive_api.clients.async_rest_client import AsyncRestClient
+from hexway_hive_api.rest.http_client.async_http_client import close_abandoned_sessions
 
 _synchronizer = Synchronizer()
+# Synchronizer() registers the atexit hook that stops its event loop; hooks run
+# last-registered-first, so this one closes the sessions of clients that were never
+# disconnected while that loop still runs (otherwise aiohttp warns at exit).
+atexit.register(close_abandoned_sessions)
 
 RestClient = _synchronizer.wrap(AsyncRestClient, name='RestClient', target_module=__name__)
 RestClient.__doc__ = """Blocking REST client for Hive: ``AsyncRestClient`` with every method made synchronous.

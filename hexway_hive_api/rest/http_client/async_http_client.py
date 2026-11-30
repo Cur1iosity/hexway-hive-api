@@ -4,13 +4,20 @@ The client owns at most one :class:`aiohttp.ClientSession`. It is not created in
 the constructor (that may run outside any event loop) but by :meth:`open`, on the
 event loop that then sends the requests; :meth:`close` closes it. Requests while
 no session is open raise :class:`~hexway_hive_api.rest.exceptions.ClientNotConnected`.
+
+A session whose owner is dropped without :meth:`close` (a blocking ``RestClient``
+that was never disconnected) is closed on its own loop instead of leaving aiohttp's
+"Unclosed client session" warnings: when the client is garbage collected
+(:func:`_close_dropped`), or at interpreter exit (:func:`close_abandoned_sessions`).
 """
 
+import asyncio
 import inspect
 import json
 import logging
 import re
 import ssl
+import weakref
 from http import HTTPStatus
 from typing import Any, MutableMapping, NamedTuple, Optional, Self, Union
 from urllib.parse import urlsplit
@@ -50,6 +57,54 @@ def _decode(body: bytes, content_type: str, expect: str) -> Union[dict, list, by
 # Keyword arguments aiohttp.ClientSession accepts; other ``update_params`` keys are ignored.
 _SESSION_KWARGS = frozenset(inspect.signature(aiohttp.ClientSession.__init__).parameters) - {'self', 'loop'}
 
+# Clients with an open session (for close_abandoned_sessions) and closings in flight.
+_open_clients: 'weakref.WeakSet[AsyncHTTPClient]' = weakref.WeakSet()
+_closing: set['asyncio.Task[None]'] = set()
+
+
+def _close_on_loop(session: aiohttp.ClientSession) -> None:
+    """Close ``session`` on the running loop (scheduled there by :func:`_close_dropped`)."""
+    task = asyncio.get_running_loop().create_task(session.close())
+    _closing.add(task)
+    task.add_done_callback(_closing.discard)
+
+
+def _close_dropped(session: aiohttp.ClientSession, loop: asyncio.AbstractEventLoop) -> None:
+    """Finalizer of an ``AsyncHTTPClient`` with an open session: close it on its loop if that still runs.
+
+    A ``weakref.finalize`` holds the session, so the session outlives the dropped
+    client (also in a garbage cycle) until it is closed; on a stopped loop it is
+    left to aiohttp, which warns as usual.
+    """
+    if session.closed or loop.is_closed() or not loop.is_running():
+        return
+    try:
+        loop.call_soon_threadsafe(_close_on_loop, session)
+    except RuntimeError:  # the loop closed in the meantime
+        pass
+
+
+def close_abandoned_sessions(timeout: float = 5.0) -> None:
+    """Close the sessions still open on event loops that run in other threads.
+
+    That is where the blocking client's sessions live (synchronicity's loop). The
+    blocking client registers this with :mod:`atexit` after synchronicity's own hook,
+    so it runs while that loop still runs. Best effort; nothing is sent to Hive (no
+    logout, like before 0.4).
+    """
+    try:
+        current = asyncio.get_running_loop()
+    except RuntimeError:
+        current = None
+    for client in list(_open_clients):
+        loop = client._loop
+        if loop is None or loop is current or loop.is_closed() or not loop.is_running():
+            continue
+        try:
+            asyncio.run_coroutine_threadsafe(client.close(), loop).result(timeout)
+        except Exception:  # noqa: BLE001 - at exit, a session that does not close is not worth an error
+            logger.debug('could not close an abandoned session', exc_info=True)
+
 
 class AsyncHTTPClient:
     """Asynchronous implementation of the HTTP client."""
@@ -69,6 +124,8 @@ class AsyncHTTPClient:
 
         self.user_agent: str = user_agent or USER_AGENT
         self.session: Optional[aiohttp.ClientSession] = None
+        self._loop: Optional[asyncio.AbstractEventLoop] = None  # the loop the session belongs to
+        self._finalizer: Optional[weakref.finalize] = None
         self._session_kwargs: dict[str, Any] = {}
         self._proxies: MutableMapping[str, str] = {}
         self.ssl = ssl
@@ -91,11 +148,20 @@ class AsyncHTTPClient:
                 skip_auto_headers={"Accept-Encoding", "User-Agent"},
                 headers={"User-Agent": self.user_agent},
             )
+            self._loop = asyncio.get_running_loop()
+            _open_clients.add(self)
+            self._finalizer = weakref.finalize(self, _close_dropped, self.session, self._loop)
+            self._finalizer.atexit = False  # exit is close_abandoned_sessions' job
         return self.session
 
     async def close(self) -> bool:
         """Close the session (if any). Safe to call more than once."""
         session, self.session = self.session, None
+        self._loop = None
+        _open_clients.discard(self)
+        if self._finalizer is not None:
+            self._finalizer.detach()
+            self._finalizer = None
         if session is not None and not session.closed:
             await session.close()
         return True
