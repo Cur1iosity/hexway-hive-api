@@ -1,0 +1,29 @@
+{
+  "product": "Hive",
+  "productVersion": "2026.11.1",
+  "buildNumber": "1706",
+  "buildDate": "2026.11.06T12.45.09Z",
+  "engineImage": "hive-engine_0.96.1.tgz",
+  "engineTag": "0.96.1",
+  "specPathInImage": "usr/src/app/swagger_server/swagger/swagger.yaml",
+  "specLayer": "blobs/sha256/8af3488f19315d64c184e35f058e6c8acf039dfe871f9f604e832192ed9f8caa",
+  "specSha256": "dbcc4a6be039ded0321c804482a4cb72daea76f0315b7ae0e0b24a4b381e271a",
+  "specOperations": 297,
+  "installer": "install_offline_hw_bw_en-US_2026.11.1.run",
+  "installerSha256": "8dda62d9fe9cd805a40b4f33d1b82a5b8605725287d721024b2e4a4d3a980463",
+  "operations": [
+    "POST /project/filter/",
+    "GET /project/{projectId}",
+    "PUT /project/{projectId}",
+    "PUT /project/{projectId}/archive",
+    "GET /project/{projectId}/description",
+    "GET /project/{projectId}/graph/file/{fileId}",
+    "POST /project/{projectId}/graph/issue_list",
+    "PATCH /project/{projectId}/graph/issues/{issueId}",
+    "GET /project/{projectId}/graph/nodes/{nodeId}",
+    "DELETE /session",
+    "POST /session",
+    "GET /settings/issues/statuses/",
+    "GET /user/"
+  ]
+}
