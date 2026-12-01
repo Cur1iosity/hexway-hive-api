@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**50 of 266 operations (18.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
+**54 of 266 operations (20.3%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,7 +12,7 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| Users & groups | 12 | 31 | 38.7 |
+| Users & groups | 16 | 31 | 51.6 |
 | Projects | 11 | 24 | 45.8 |
 | Issue settings & templates | 10 | 31 | 32.3 |
 | Issues | 9 | 27 | 33.3 |
@@ -41,10 +41,14 @@
 | Users & groups | `GET /user/` | `get_users` |
 | Users & groups | `GET /user/me/` | `get_me` |
 | Users & groups | `GET /user/{userId}/` | `get_user` |
+| Users & groups | `GET /user/{userId}/projects/` | `get_user_projects` |
 | Users & groups | `PATCH /groups/{groupId}` | `update_group` |
 | Users & groups | `PATCH /groups/{groupId}/users/{userId}` | `update_group_user` |
 | Users & groups | `POST /groups/` | `create_group` |
 | Users & groups | `POST /groups/{groupId}/users/` | `add_group_users` |
+| Users & groups | `POST /user/{userId}/add-permission/projects/` | `add_user_to_projects` |
+| Users & groups | `POST /user/{userId}/remove-permission/projects/` | `remove_user_from_projects` |
+| Users & groups | `POST /users/add-permission/projects/` | `add_users_to_projects` |
 | Projects | `DELETE /project/{projectId}` | `delete_project` |
 | Projects | `DELETE /project/{projectId}/users/{userId}` | `remove_project_user` |
 | Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
@@ -86,7 +90,7 @@
 
 ## Not covered yet
 
-<details><summary>Users &amp; groups (19)</summary>
+<details><summary>Users &amp; groups (15)</summary>
 
 - `GET /notifications/`
 - `POST /notifications/{notificationID}/read/`
@@ -95,16 +99,12 @@
 - `PATCH /user/settings/notifications/`
 - `DELETE /user/{userId}/`
 - `PATCH /user/{userId}/`
-- `POST /user/{userId}/add-permission/projects/`
 - `PUT /user/{userId}/admin-status`
 - `PUT /user/{userId}/confirm`
 - `POST /user/{userId}/feed/`
 - `DELETE /user/{userId}/mfa/`
 - `POST /user/{userId}/mfa/`
 - `POST /user/{userId}/mfa/confirm/`
-- `GET /user/{userId}/projects/`
-- `POST /user/{userId}/remove-permission/projects/`
-- `POST /users/add-permission/projects/`
 - `PATCH /users/block/`
 - `PATCH /users/unblock/`
 

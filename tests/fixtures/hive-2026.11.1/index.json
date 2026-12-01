@@ -138,7 +138,8 @@
     "get_project_users": [
       "group-member-not-listed",
       "unknown-project",
-      "with-added-member"
+      "with-added-member",
+      "no-members-left"
     ],
     "get_issue_status_changes": [
       "created-verified",
@@ -258,6 +259,25 @@
     "create_project": [
       "data-without-template",
       "from-template-with-data"
+    ],
+    "add_user_to_projects": [
+      "analyst-to-two",
+      "changes-permission",
+      "unknown-project"
+    ],
+    "get_user_projects": [
+      "member-of-two",
+      "not-found"
+    ],
+    "remove_user_from_projects": [
+      "from-internal",
+      "not-a-member",
+      "owner",
+      "last-owner"
+    ],
+    "add_users_to_projects": [
+      "two-users",
+      "unknown-user"
     ],
     "disconnect": [
       "logout"

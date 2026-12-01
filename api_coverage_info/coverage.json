@@ -2,11 +2,11 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.7.0",
   "total": 266,
-  "covered": 50,
-  "percent": 18.8,
+  "covered": 54,
+  "percent": 20.3,
   "bySection": {
     "Users & groups": {
-      "covered": 12,
+      "covered": 16,
       "total": 31
     },
     "Projects": {
@@ -424,6 +424,34 @@
       "calls": [
         "get_user"
       ]
+    },
+    {
+      "operation": "POST /user/{userId}/add-permission/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "add_user_to_projects"
+      ]
+    },
+    {
+      "operation": "GET /user/{userId}/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "get_user_projects"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/remove-permission/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "remove_user_from_projects"
+      ]
+    },
+    {
+      "operation": "POST /users/add-permission/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "add_users_to_projects"
+      ]
     }
   ],
   "notCovered": {
@@ -435,16 +463,12 @@
       "PATCH /user/settings/notifications/",
       "DELETE /user/{userId}/",
       "PATCH /user/{userId}/",
-      "POST /user/{userId}/add-permission/projects/",
       "PUT /user/{userId}/admin-status",
       "PUT /user/{userId}/confirm",
       "POST /user/{userId}/feed/",
       "DELETE /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/confirm/",
-      "GET /user/{userId}/projects/",
-      "POST /user/{userId}/remove-permission/projects/",
-      "POST /users/add-permission/projects/",
       "PATCH /users/block/",
       "PATCH /users/unblock/"
     ],

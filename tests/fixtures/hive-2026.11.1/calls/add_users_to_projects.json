@@ -1,0 +1,114 @@
+{
+  "call": "add_users_to_projects",
+  "cases": [
+    {
+      "case": "two-users",
+      "args": [
+        [
+          "00000000-0000-4000-8000-000000000021",
+          "00000000-0000-4000-8000-000000000001"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000005"
+        ],
+        "OWNER"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/users/add-permission/projects/",
+            "json": {
+              "permissionType": "OWNER",
+              "projects": [
+                "00000000-0000-4000-8000-000000000005"
+              ],
+              "users": [
+                "00000000-0000-4000-8000-000000000021",
+                "00000000-0000-4000-8000-000000000001"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "applicationConnect": null,
+                "connectionName": null,
+                "data": {},
+                "defaultReportTemplateName": "",
+                "group": {
+                  "description": null,
+                  "fullSlug": "/default/hc-seed-red-team",
+                  "id": "00000000-0000-4000-8000-000000000002",
+                  "name": "hc-seed Red Team",
+                  "slug": "hc-seed-red-team"
+                },
+                "lastIncomingPong": null,
+                "lastOutgoingPing": null,
+                "projectArchiveDate": null,
+                "projectConnectionId": null,
+                "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                "projectDescription": "Internal network, phase 2",
+                "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-internal-network",
+                "projectId": "00000000-0000-4000-8000-000000000005",
+                "projectIsArchived": false,
+                "projectName": "hc-seed Internal network",
+                "projectPermission": "ADMIN",
+                "projectScope": null,
+                "projectSlug": "hc-seed-internal-network",
+                "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                "projectUpdateDate": "2026-01-01T00:00:00.000000Z"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-user",
+      "args": [
+        [
+          "00000000-0000-4000-8000-000000000021",
+          "00000000-0000-4000-8000-000000000009"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000006"
+        ],
+        "READONLY"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/users/add-permission/projects/",
+            "json": {
+              "permissionType": "READONLY",
+              "projects": [
+                "00000000-0000-4000-8000-000000000006"
+              ],
+              "users": [
+                "00000000-0000-4000-8000-000000000021",
+                "00000000-0000-4000-8000-000000000009"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Users 00000000-0000-4000-8000-000000000009 was not found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -61,6 +61,10 @@
     "GET /settings/issues/statuses/",
     "GET /user/",
     "GET /user/me/",
-    "GET /user/{userId}/"
+    "GET /user/{userId}/",
+    "POST /user/{userId}/add-permission/projects/",
+    "GET /user/{userId}/projects/",
+    "POST /user/{userId}/remove-permission/projects/",
+    "POST /users/add-permission/projects/"
   ]
 }

@@ -1326,6 +1326,126 @@ class RestClient:
 
     remove_project_user: __remove_project_user_spec
 
+    class __get_user_projects_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return all groups and projects, with the user's permission on each project (admins).
+
+            ``GET /user/{userId}/projects/``. The answer is the group tree of
+            ``get_groups`` with the projects in ``children`` too; each project has
+            ``userTeamLevel``, the user's permission as a project member (``None`` if
+            the user is not one).
+
+            Args:
+                user_id: User UUID.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return all groups and projects, with the user's permission on each project (admins).
+
+            ``GET /user/{userId}/projects/``. The answer is the group tree of
+            ``get_groups`` with the projects in ``children`` too; each project has
+            ``userTeamLevel``, the user's permission as a project member (``None`` if
+            the user is not one).
+
+            Args:
+                user_id: User UUID.
+            """
+            ...
+
+    get_user_projects: __get_user_projects_spec
+
+    class __add_user_to_projects_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID], project_ids: typing.Iterable[typing.Union[str, uuid.UUID]], permission: str) -> list[dict[str, typing.Any]]:
+            """Make a user a member of several projects (admins).
+
+            ``POST /user/{userId}/add-permission/projects/``. A user who is a member
+            already gets the new permission. Nothing changes if one project is unknown
+            (404). Returns the projects.
+
+            Args:
+                user_id: User UUID.
+                project_ids: Project UUIDs.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID], project_ids: typing.Iterable[typing.Union[str, uuid.UUID]], permission: str) -> list[dict[str, typing.Any]]:
+            """Make a user a member of several projects (admins).
+
+            ``POST /user/{userId}/add-permission/projects/``. A user who is a member
+            already gets the new permission. Nothing changes if one project is unknown
+            (404). Returns the projects.
+
+            Args:
+                user_id: User UUID.
+                project_ids: Project UUIDs.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+    add_user_to_projects: __add_user_to_projects_spec
+
+    class __remove_user_from_projects_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID], project_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Remove a user from several projects (admins).
+
+            ``POST /user/{userId}/remove-permission/projects/``. Unlike
+            ``remove_project_user``, Hive removes the last owner too. Returns the
+            projects the user was removed from.
+
+            Args:
+                user_id: User UUID.
+                project_ids: Project UUIDs.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID], project_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Remove a user from several projects (admins).
+
+            ``POST /user/{userId}/remove-permission/projects/``. Unlike
+            ``remove_project_user``, Hive removes the last owner too. Returns the
+            projects the user was removed from.
+
+            Args:
+                user_id: User UUID.
+                project_ids: Project UUIDs.
+            """
+            ...
+
+    remove_user_from_projects: __remove_user_from_projects_spec
+
+    class __add_users_to_projects_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_ids: typing.Iterable[typing.Union[str, uuid.UUID]], project_ids: typing.Iterable[typing.Union[str, uuid.UUID]], permission: str) -> list[dict[str, typing.Any]]:
+            """Make several users members of several projects (admins).
+
+            ``POST /users/add-permission/projects/``, like ``add_user_to_projects`` for
+            each user. Nothing changes if one user or project is unknown (404).
+            Returns the projects.
+
+            Args:
+                user_ids: User UUIDs.
+                project_ids: Project UUIDs.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+        async def aio(self, /, user_ids: typing.Iterable[typing.Union[str, uuid.UUID]], project_ids: typing.Iterable[typing.Union[str, uuid.UUID]], permission: str) -> list[dict[str, typing.Any]]:
+            """Make several users members of several projects (admins).
+
+            ``POST /users/add-permission/projects/``, like ``add_user_to_projects`` for
+            each user. Nothing changes if one user or project is unknown (404).
+            Returns the projects.
+
+            Args:
+                user_ids: User UUIDs.
+                project_ids: Project UUIDs.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+    add_users_to_projects: __add_users_to_projects_spec
+
     class __get_issue_schemas_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:
             """Return all issue schemas.

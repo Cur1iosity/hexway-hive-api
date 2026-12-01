@@ -30,6 +30,10 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`add_project_users`](#add_project_users) | `POST /project/{projectId}/users` | ✅ | ✅ |
 | [`update_project_user`](#update_project_user) | `PATCH /project/{projectId}/users/{userId}` | ✅ | ✅ |
 | [`remove_project_user`](#remove_project_user) | `DELETE /project/{projectId}/users/{userId}` | ✅ | ✅ |
+| [`get_user_projects`](#get_user_projects) | `GET /user/{userId}/projects/` | ✅ | ✅ |
+| [`add_user_to_projects`](#add_user_to_projects) | `POST /user/{userId}/add-permission/projects/` | ✅ | ✅ |
+| [`remove_user_from_projects`](#remove_user_from_projects) | `POST /user/{userId}/remove-permission/projects/` | ✅ | ✅ |
+| [`add_users_to_projects`](#add_users_to_projects) | `POST /users/add-permission/projects/` | ✅ | ✅ |
 | [`get_project_templates`](#get_project_templates) | `GET /project/templates/` | ✅ | ✅ |
 | [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
@@ -381,6 +385,67 @@ client.remove_project_user(project_id, user_id) -> dict
 cannot be removed (409 "Can not delete last owner from project <id>"). A user who
 is not a member of the project, also one who is only a member of its group, is a 404
 ("No relationship between project <id> and user <id> found").
+
+The next four methods work from the user's side, over several projects. They are for
+admins: other users get a 403.
+
+### `get_user_projects`
+
+```python
+client.get_user_projects(user_id) -> dict
+```
+
+`GET /user/{userId}/projects/`: which projects a user is a member of. The answer is
+the whole group tree of [`get_groups`](#get_groups) with every project in the
+`children` of its group (a project has `projectId`, a group has `id`). Each project
+has `userTeamLevel`: the user's permission as a member of the project (`OWNER`,
+`EDIT`, `READONLY`), or `None`. Group membership does not count here. The spec
+describes a paginated list; Hive 2026.11.1 returns the tree. An unknown user is a
+404.
+
+```python
+def projects(node):
+    for child in node["children"]:
+        yield from projects(child) if "projectId" not in child else [child]
+
+member_of = {p["projectName"]: p["userTeamLevel"]
+             for p in projects(client.get_user_projects(user_id)) if p["userTeamLevel"]}
+```
+
+### `add_user_to_projects`
+
+```python
+client.add_user_to_projects(user_id, project_ids, permission) -> list
+```
+
+`POST /user/{userId}/add-permission/projects/` with `{"projects": [...],
+"permissionType": permission}`: makes the user a member of each project. Unlike
+[`add_project_users`](#add_project_users), a user who is a member already gets the
+new permission. If one project or the user is unknown, nothing changes (404).
+Returns the projects (the spec says no body).
+
+### `remove_user_from_projects`
+
+```python
+client.remove_user_from_projects(user_id, project_ids) -> list
+```
+
+`POST /user/{userId}/remove-permission/projects/` with `{"projects": [...]}`.
+Returns the projects the user was removed from (`[]` if the user was a member of
+none). **Unlike [`remove_project_user`](#remove_project_user), Hive removes the last
+`OWNER` too**, which can leave a project with no members (admins can still manage
+it). An unknown project is a 404.
+
+### `add_users_to_projects`
+
+```python
+client.add_users_to_projects(user_ids, project_ids, permission) -> list
+```
+
+`POST /users/add-permission/projects/` with `{"users", "projects",
+"permissionType"}`: [`add_user_to_projects`](#add_user_to_projects) for several
+users in one request. If one user or project is unknown, nothing changes (404
+"Users <id> was not found"). Returns the projects.
 
 ### `archive_project`
 

@@ -703,6 +703,29 @@ paths:
                 $ref: '#/components/schemas/inline_response_200_3'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /user/{userId}/projects/:
+    get:
+      tags:
+      - project
+      summary: Get tree of groups and projects by the passed user
+      operationId: groups_and_projects_filter_by_user
+      parameters:
+      - name: userId
+        in: path
+        description: User ID for to specified the user team level
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_4'
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/update/group/:
     post:
       tags:
@@ -1639,6 +1662,90 @@ paths:
         '404':
           description: A User with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/{userId}/add-permission/projects/:
+    post:
+      tags:
+      - project
+      summary: Add an user into projects as member
+      operationId: user_add_permission_to_projects
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProjectsAddingPermissions'
+      responses:
+        '200':
+          description: Successfully user added as member into projects
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: The specified the user or the project was not found.
+        '500':
+          description: Occurred the unexpected error
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /user/{userId}/remove-permission/projects/:
+    post:
+      tags:
+      - project
+      summary: Remove the user project permission from projects as member
+      operationId: user_remove_permission_to_projects
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProjectsPermissions'
+      responses:
+        '200':
+          description: Successfully user added as member into projects
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: The specified the user or the project was not found.
+        '500':
+          description: Occurred the unexpected error
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /users/add-permission/projects/:
+    post:
+      tags:
+      - user
+      summary: Bulk to add users permission to projects
+      operationId: bulk_add_users_permission_to_projects
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsersBulkProjectsAddingPermission'
+      responses:
+        '200':
+          description: Users are unblocked successfully
+        '400':
+          description: Invalid request Body
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: User was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
 components:
   schemas:
     AnyValue:
@@ -2118,6 +2225,15 @@ components:
             readOnly: true
             items:
               $ref: '#/components/schemas/UserPermissionsOutput'
+    ProjectGroupByUserSchema:
+      allOf:
+      - $ref: '#/components/schemas/GroupProject'
+      - type: object
+        properties:
+          userTeamLevel:
+            type: string
+            description: The user is a member of the project and his level, otherwise is null
+            readOnly: true
     ProjectDetailedResponseSchema:
       allOf:
       - $ref: '#/components/schemas/ProjectWithUsersResponseSchema'
@@ -5749,6 +5865,41 @@ components:
       - ADMIN_HEALTH_CHECK
       - COMPONENT_READ
       - ADMIN_COMPONENT_WRITE
+    UsersBulkProjectsAddingPermission:
+      allOf:
+      - $ref: '#/components/schemas/UserProjectsAddingPermissions'
+      - type: object
+        properties:
+          users:
+            type: array
+            items:
+              $ref: '#/components/schemas/UUIDSchema'
+    UserProjectsPermissions:
+      required:
+      - projects
+      properties:
+        projects:
+          type: array
+          description: IDs of projects
+          example:
+          - 30efd5d8-fb72-401a-b716-94fad9dbad58
+          items:
+            $ref: '#/components/schemas/UUIDSchema'
+    UserProjectsAddingPermissions:
+      required:
+      - permissionType
+      allOf:
+      - $ref: '#/components/schemas/UserProjectsPermissions'
+      - type: object
+        properties:
+          permissionType:
+            type: string
+            description: Permission type
+            example: OWNER
+            enum:
+            - OWNER
+            - EDIT
+            - READONLY
     ComponentSettingsSchema:
       properties:
         id:
@@ -5854,6 +6005,31 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ProjectWithUsersResponseSchema'
+        hasNext:
+          type: boolean
+          description: There are some items for the next page
+          example: true
+        offset:
+          type: integer
+          description: Current offset applied for paginated response
+          example: 10
+        totalCount:
+          type: integer
+          description: Total count of items (without limit offset filtering)
+          example: 120
+      example:
+        offset: 10
+        hasNext: true
+        totalCount: 120
+        items:
+        - ''
+        - ''
+    inline_response_200_4:
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectGroupByUserSchema'
         hasNext:
           type: boolean
           description: There are some items for the next page

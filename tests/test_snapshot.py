@@ -183,6 +183,7 @@ def test_no_match_is_an_empty_answer():
     ('update_group', 'not-found', 'No project group with such id found'),
     ('delete_group', 'not-found', 'No project group with such id found'),
     ('get_project_users', 'unknown-project', 'A Project with the specified ID was not found.'),
+    ('get_user_projects', 'not-found', "UserDB with '{id}' was not found."),
 ])
 def test_unknown_id_is_404(call, label, detail):
     case = _cases(call)[label]
@@ -418,6 +419,31 @@ def test_project_members_are_separate_from_group_members():
     assert _answer('remove_project_user', 'member')['projectId'] == SEED['projects']['internal']
     assert _error('add_project_users', 'bad-permission')['status'] == 400
     assert _error('remove_project_user', 'last-owner')['status'] == 409
+
+
+def _projects_in(node):
+    for child in node['children']:
+        yield from ([child] if 'projectId' in child else _projects_in(child))
+
+
+def test_permissions_of_a_user_in_projects():
+    analyst, me, projects = SEED['users']['analyst'], SEED['me'], SEED['projects']
+    sent = _cases('add_user_to_projects')['analyst-to-two']['exchanges'][-1]['request']['json']
+    assert sent == {'projects': [projects['web'], projects['internal']], 'permissionType': 'EDIT'}
+    assert {p['projectId'] for p in _answer('add_user_to_projects', 'analyst-to-two')} == {projects['web'], projects['internal']}
+    assert _error('add_user_to_projects', 'unknown-project')['status'] == 404
+    levels = {p['projectId']: p['userTeamLevel'] for p in _projects_in(_answer('get_user_projects', 'member-of-two'))}
+    # OWNER after the second call: a member gets the new permission
+    assert levels.pop(projects['web']) == 'OWNER' and levels.pop(projects['internal']) == 'EDIT'
+    assert levels and set(levels.values()) == {None}  # the other projects: not a member
+    assert [p['projectId'] for p in _answer('remove_user_from_projects', 'from-internal')] == [projects['internal']]
+    assert _answer('remove_user_from_projects', 'not-a-member') == []
+    sent = _cases('add_users_to_projects')['two-users']['exchanges'][-1]['request']['json']
+    assert sent == {'users': [analyst, me], 'projects': [projects['internal']], 'permissionType': 'OWNER'}
+    assert _error('add_users_to_projects', 'unknown-user')['status'] == 404
+    # unlike remove_project_user (409), the last owner goes too
+    assert _answer('remove_user_from_projects', 'last-owner')[0]['projectId'] == projects['web']
+    assert _answer('get_project_users', 'no-members-left') == []
 
 
 def test_file_download_is_bytes():

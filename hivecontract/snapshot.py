@@ -221,6 +221,25 @@ CASES: List[Case] = [
          lambda s: ([{'name': f'{D.PREFIX} Created project', 'group_id': s.groups['blue'], 'start_date': D.START,
                       'end_date': D.END, 'description': 'Created by the snapshot', 'projectScope': '10.0.0.0/24',
                       'projectTemplateID': s.template, 'data': {'customer': 'Example Corp', 'budget': 5000}}], {})),
+    # Permissions of a user in several projects (admin endpoints). Last: they leave the web
+    # project without members.
+    Case('add_user_to_projects', 'analyst-to-two',
+         lambda s: ([s.users['analyst'], [s.projects['web'], s.projects['internal']], 'EDIT'], {})),
+    Case('add_user_to_projects', 'changes-permission', lambda s: ([s.users['analyst'], [s.projects['web']], 'OWNER'], {})),
+    Case('add_user_to_projects', 'unknown-project',
+         lambda s: ([s.users['analyst'], [s.projects['internal'], MISSING_ID], 'READONLY'], {}), fails=True),
+    Case('get_user_projects', 'member-of-two', lambda s: ([s.users['analyst']], {})),
+    Case('get_user_projects', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('remove_user_from_projects', 'from-internal', lambda s: ([s.users['analyst'], [s.projects['internal']]], {})),
+    Case('remove_user_from_projects', 'not-a-member', lambda s: ([s.users['analyst'], [s.projects['internal']]], {})),
+    Case('add_users_to_projects', 'two-users',
+         lambda s: ([[s.users['analyst'], s.me], [s.projects['internal']], 'OWNER'], {})),
+    Case('add_users_to_projects', 'unknown-user',
+         lambda s: ([[s.users['analyst'], MISSING_ID], [s.projects['web']], 'READONLY'], {}), fails=True),
+    # Unlike remove_project_user, this removes the last owner: the web project ends with no members.
+    Case('remove_user_from_projects', 'owner', lambda s: ([s.users['analyst'], [s.projects['web']]], {})),
+    Case('remove_user_from_projects', 'last-owner', lambda s: ([s.me, [s.projects['web']]], {})),
+    Case('get_project_users', 'no-members-left', lambda s: ([s.projects['web']], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 

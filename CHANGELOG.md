@@ -18,6 +18,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   `remove_group_user()`.
 - Project members: `get_project_users()`, `add_project_users()`,
   `update_project_user()`, `remove_project_user()`.
+- The projects of a user (admins): `get_user_projects()`, `add_user_to_projects()`,
+  `remove_user_from_projects()`, `add_users_to_projects()`.
 
 ### Changed
 

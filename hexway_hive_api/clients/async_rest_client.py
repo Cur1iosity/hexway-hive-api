@@ -780,6 +780,69 @@ class AsyncRestClient:
         """
         return await self.http_client.delete(f'{self.api_url}/project/{project_id}/users/{user_id}')
 
+    async def get_user_projects(self, user_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return all groups and projects, with the user's permission on each project (admins).
+
+        ``GET /user/{userId}/projects/``. The answer is the group tree of
+        ``get_groups`` with the projects in ``children`` too; each project has
+        ``userTeamLevel``, the user's permission as a project member (``None`` if
+        the user is not one).
+
+        Args:
+            user_id: User UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/user/{user_id}/projects/')
+
+    async def add_user_to_projects(self, user_id: Union[str, UUID], project_ids: Iterable[Union[str, UUID]],
+                                   permission: str) -> list[dict[str, Any]]:
+        """Make a user a member of several projects (admins).
+
+        ``POST /user/{userId}/add-permission/projects/``. A user who is a member
+        already gets the new permission. Nothing changes if one project is unknown
+        (404). Returns the projects.
+
+        Args:
+            user_id: User UUID.
+            project_ids: Project UUIDs.
+            permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+        """
+        return await self.http_client.post(f'{self.api_url}/user/{user_id}/add-permission/projects/',
+                                           json={'projects': [str(i) for i in project_ids],
+                                                 'permissionType': permission})
+
+    async def remove_user_from_projects(self, user_id: Union[str, UUID],
+                                        project_ids: Iterable[Union[str, UUID]]) -> list[dict[str, Any]]:
+        """Remove a user from several projects (admins).
+
+        ``POST /user/{userId}/remove-permission/projects/``. Unlike
+        ``remove_project_user``, Hive removes the last owner too. Returns the
+        projects the user was removed from.
+
+        Args:
+            user_id: User UUID.
+            project_ids: Project UUIDs.
+        """
+        return await self.http_client.post(f'{self.api_url}/user/{user_id}/remove-permission/projects/',
+                                           json={'projects': [str(i) for i in project_ids]})
+
+    async def add_users_to_projects(self, user_ids: Iterable[Union[str, UUID]],
+                                    project_ids: Iterable[Union[str, UUID]], permission: str) -> list[dict[str, Any]]:
+        """Make several users members of several projects (admins).
+
+        ``POST /users/add-permission/projects/``, like ``add_user_to_projects`` for
+        each user. Nothing changes if one user or project is unknown (404).
+        Returns the projects.
+
+        Args:
+            user_ids: User UUIDs.
+            project_ids: Project UUIDs.
+            permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+        """
+        return await self.http_client.post(f'{self.api_url}/users/add-permission/projects/',
+                                           json={'users': [str(i) for i in user_ids],
+                                                 'projects': [str(i) for i in project_ids],
+                                                 'permissionType': permission})
+
     async def get_issue_schemas(self) -> list[dict[str, Any]]:
         """Return all issue schemas.
 
