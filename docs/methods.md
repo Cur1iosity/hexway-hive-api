@@ -1215,6 +1215,11 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `POST /ai/help/` | the web UI editor's AI text assistant | — |
 | `GET /oidc/{provider}/redirect/`, `GET /oidc/{provider}/callback/` | browser-only OIDC login | — |
 | `POST /convey/message/`, `POST /convey/report/` | internal Hive-to-Hive transport | — |
+| `POST`, `DELETE /project/{projectId}/connections`, `GET /project/{projectId}/connections/status/`, `GET /service/hawser_statuses/{hawserID}/` | Hive-to-Hive sync (Hawser): the connection of a project to another Hive and its state | — |
+| `GET`, `POST`, `PATCH`, `DELETE /project/{projectId}/status-mapping/` | Hive-to-Hive sync: how issue statuses map between the two Hives (Frigate and Brig) | — |
+| `POST /project/{projectId}/graph/issues/{issueId}/send`, `POST /project/{projectId}/graph/checklist/send` | Hive-to-Hive sync: sends an issue or the checklist to the other Hive | — |
+| `GET`, `POST /application_connects/`, `PATCH`, `DELETE /application_connects/{applicationConnectID}/`, `GET`, `POST /application_connects/{applicationConnectID}/projects/` | Hive-to-Hive: application connects (a `PRIMARY` or `SECONDARY` Hive) and the projects made through them | — |
+| `GET /application_connects/{applicationConnectID}/resources/groups/`, `GET /application_connects/{applicationConnectID}/resources/statuses/`, `GET /application_connects/{applicationConnectID}/resources/users/` | Hive-to-Hive: groups, issue statuses and users of the other Hive | — |
 | `PATCH /project/{projectId}` | deprecated in the spec | [`update_project`](#update_project) |
 | `GET /project/{projectId}/graph`, `POST /project/{projectId}/graph/search` | deprecated in the spec | — |
 | `PUT /user/{userId}/admin-status` | deprecated in the spec; `{"isAdmin": true}` / `false` sets the role `ADMIN` / `EDITOR` | [`update_user`](#update_user) with `{"role": "ADMIN"}` |

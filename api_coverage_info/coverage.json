@@ -1,9 +1,9 @@
 {
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.7.0",
-  "total": 265,
+  "total": 246,
   "covered": 60,
-  "percent": 22.6,
+  "percent": 24.4,
   "bySection": {
     "Users & groups": {
       "covered": 22,
@@ -11,7 +11,7 @@
     },
     "Projects": {
       "covered": 11,
-      "total": 24
+      "total": 17
     },
     "Issue settings & templates": {
       "covered": 10,
@@ -19,7 +19,7 @@
     },
     "Issues": {
       "covered": 9,
-      "total": 27
+      "total": 26
     },
     "Project templates & schemas": {
       "covered": 3,
@@ -43,19 +43,15 @@
     },
     "Checklists": {
       "covered": 0,
-      "total": 32
+      "total": 31
     },
     "Server & administration": {
       "covered": 0,
-      "total": 26
+      "total": 25
     },
     "Components": {
       "covered": 0,
       "total": 18
-    },
-    "Integrations": {
-      "covered": 0,
-      "total": 9
     },
     "Snapshots": {
       "covered": 0,
@@ -508,15 +504,8 @@
       "POST /user/{userId}/mfa/confirm/"
     ],
     "Projects": [
-      "DELETE /project/{projectId}/connections",
-      "POST /project/{projectId}/connections",
-      "GET /project/{projectId}/connections/status/",
       "GET /project/{projectId}/dashboard/",
       "GET /project/{projectId}/feed",
-      "DELETE /project/{projectId}/status-mapping/",
-      "GET /project/{projectId}/status-mapping/",
-      "PATCH /project/{projectId}/status-mapping/",
-      "POST /project/{projectId}/status-mapping/",
       "GET /project/{projectId}/tasks",
       "GET /project/{projectId}/tasks/{taskId}",
       "GET /project/{projectId}/tasks/{taskId}/result/",
@@ -561,7 +550,6 @@
       "GET /project/{projectId}/graph/issues/{issueId}/messages",
       "POST /project/{projectId}/graph/issues/{issueId}/messages",
       "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/",
-      "POST /project/{projectId}/graph/issues/{issueId}/send",
       "POST /project/{projectId}/issues/export/csv/",
       "GET /project/{projectId}/issues/{issueId}/history/"
     ],
@@ -638,7 +626,6 @@
       "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}",
       "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
       "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
-      "POST /project/{projectId}/graph/checklist/send",
       "PUT /project/{projectId}/graph/checklist/set_assignee/",
       "PUT /project/{projectId}/graph/checklist/unset_assignee/",
       "DELETE /settings/checklist/status/{name}/",
@@ -660,7 +647,6 @@
       "GET /license/counter/",
       "GET /license/counter/expired/",
       "GET /ping",
-      "GET /service/hawser_statuses/{hawserID}/",
       "GET /service/info/",
       "DELETE /service/ldap/",
       "GET /service/ldap/",
@@ -699,17 +685,6 @@
       "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
       "PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/"
     ],
-    "Integrations": [
-      "GET /application_connects/",
-      "POST /application_connects/",
-      "DELETE /application_connects/{applicationConnectID}/",
-      "PATCH /application_connects/{applicationConnectID}/",
-      "GET /application_connects/{applicationConnectID}/projects/",
-      "POST /application_connects/{applicationConnectID}/projects/",
-      "GET /application_connects/{applicationConnectID}/resources/groups/",
-      "GET /application_connects/{applicationConnectID}/resources/statuses/",
-      "GET /application_connects/{applicationConnectID}/resources/users/"
-    ],
     "Snapshots": [
       "GET /project/{projectId}/graph/snapshots/",
       "POST /project/{projectId}/graph/snapshots/",
@@ -735,6 +710,15 @@
   },
   "notCounted": {
     "POST /ai/help/": "web UI helper: the editor's AI text assistant (ChatGPT)",
+    "GET /application_connects/": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /application_connects/": "internal: Hive-to-Hive sync (Hawser)",
+    "DELETE /application_connects/{applicationConnectID}/": "internal: Hive-to-Hive sync (Hawser)",
+    "PATCH /application_connects/{applicationConnectID}/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/projects/": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /application_connects/{applicationConnectID}/projects/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/resources/groups/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/resources/statuses/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/resources/users/": "internal: Hive-to-Hive sync (Hawser)",
     "POST /convey/message/": "internal: Hive-to-Hive transport (\"internal use only\")",
     "POST /convey/report/": "internal: Hive-to-Hive transport (\"internal use only\")",
     "GET /groups/editable/": "duplicate: the groups of GET /groups/ (get_groups) the user may edit",
@@ -754,14 +738,24 @@
     "PUT /project/schema/user/settings/": "web UI helper: the user's field order in the UI",
     "GET /project/suggested/hints/": "web UI helper: values for input autocomplete",
     "PATCH /project/{projectId}": "deprecated in the spec",
+    "DELETE /project/{projectId}/connections": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /project/{projectId}/connections": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /project/{projectId}/connections/status/": "internal: Hive-to-Hive sync (Hawser)",
     "HEAD /project/{projectId}/feed": "HEAD only duplicates a GET",
     "GET /project/{projectId}/graph": "deprecated in the spec",
+    "POST /project/{projectId}/graph/checklist/send": "internal: Hive-to-Hive sync (Hawser)",
     "GET /project/{projectId}/graph/issues/sources/": "duplicate: issueSourceType of the issues of get_issues, counted",
+    "POST /project/{projectId}/graph/issues/{issueId}/send": "internal: Hive-to-Hive sync (Hawser)",
     "GET /project/{projectId}/graph/issues_id_list": "duplicate: the ids of the issues of get_issues",
     "GET /project/{projectId}/graph/issues_uuid_list": "duplicate: the uuids of the issues of get_issues",
     "POST /project/{projectId}/graph/search": "deprecated in the spec",
     "GET /project/{projectId}/graph/search/quick": "web UI helper: values for input autocomplete",
     "GET /project/{projectId}/issues_filter": "web UI helper: values for the project's issue filter",
+    "DELETE /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "PATCH /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /service/hawser_statuses/{hawserID}/": "internal: Hive-to-Hive sync (Hawser)",
     "GET /session": "duplicate: the same answer as GET /user/me/ (get_me)",
     "GET /user/settings/project/": "web UI helper: the user's field order in the UI",
     "PUT /user/settings/project/": "web UI helper: the user's field order in the UI",

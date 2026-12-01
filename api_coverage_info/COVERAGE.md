@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**60 of 265 operations (22.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
+**60 of 246 operations (24.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -13,18 +13,17 @@
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
 | Users & groups | 22 | 30 | 73.3 |
-| Projects | 11 | 24 | 45.8 |
+| Projects | 11 | 17 | 64.7 |
 | Issue settings & templates | 10 | 31 | 32.3 |
-| Issues | 9 | 27 | 33.3 |
+| Issues | 9 | 26 | 34.6 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
 | Files | 1 | 5 | 20.0 |
 | Wiki & description | 1 | 3 | 33.3 |
-| Checklists | 0 | 32 | 0.0 |
-| Server & administration | 0 | 26 | 0.0 |
+| Checklists | 0 | 31 | 0.0 |
+| Server & administration | 0 | 25 | 0.0 |
 | Components | 0 | 18 | 0.0 |
-| Integrations | 0 | 9 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
 | Saved filters | 0 | 5 | 0.0 |
 | Reports | 0 | 4 | 0.0 |
@@ -109,17 +108,10 @@
 
 </details>
 
-<details><summary>Projects (13)</summary>
+<details><summary>Projects (6)</summary>
 
-- `DELETE /project/{projectId}/connections`
-- `POST /project/{projectId}/connections`
-- `GET /project/{projectId}/connections/status/`
 - `GET /project/{projectId}/dashboard/`
 - `GET /project/{projectId}/feed`
-- `DELETE /project/{projectId}/status-mapping/`
-- `GET /project/{projectId}/status-mapping/`
-- `PATCH /project/{projectId}/status-mapping/`
-- `POST /project/{projectId}/status-mapping/`
 - `GET /project/{projectId}/tasks`
 - `GET /project/{projectId}/tasks/{taskId}`
 - `GET /project/{projectId}/tasks/{taskId}/result/`
@@ -153,7 +145,7 @@
 
 </details>
 
-<details><summary>Issues (18)</summary>
+<details><summary>Issues (17)</summary>
 
 - `GET /issues/export/csv/meta/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
@@ -170,7 +162,6 @@
 - `GET /project/{projectId}/graph/issues/{issueId}/messages`
 - `POST /project/{projectId}/graph/issues/{issueId}/messages`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/`
-- `POST /project/{projectId}/graph/issues/{issueId}/send`
 - `POST /project/{projectId}/issues/export/csv/`
 - `GET /project/{projectId}/issues/{issueId}/history/`
 
@@ -240,7 +231,7 @@
 
 </details>
 
-<details><summary>Checklists (32)</summary>
+<details><summary>Checklists (31)</summary>
 
 - `DELETE /project/{projectId}/checklist/status/{name}/`
 - `PATCH /project/{projectId}/checklist/status/{name}/`
@@ -262,7 +253,6 @@
 - `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}`
 - `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
 - `PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
-- `POST /project/{projectId}/graph/checklist/send`
 - `PUT /project/{projectId}/graph/checklist/set_assignee/`
 - `PUT /project/{projectId}/graph/checklist/unset_assignee/`
 - `DELETE /settings/checklist/status/{name}/`
@@ -277,7 +267,7 @@
 
 </details>
 
-<details><summary>Server &amp; administration (26)</summary>
+<details><summary>Server &amp; administration (25)</summary>
 
 - `POST /cvss`
 - `GET /health/`
@@ -287,7 +277,6 @@
 - `GET /license/counter/`
 - `GET /license/counter/expired/`
 - `GET /ping`
-- `GET /service/hawser_statuses/{hawserID}/`
 - `GET /service/info/`
 - `DELETE /service/ldap/`
 - `GET /service/ldap/`
@@ -331,20 +320,6 @@
 
 </details>
 
-<details><summary>Integrations (9)</summary>
-
-- `GET /application_connects/`
-- `POST /application_connects/`
-- `DELETE /application_connects/{applicationConnectID}/`
-- `PATCH /application_connects/{applicationConnectID}/`
-- `GET /application_connects/{applicationConnectID}/projects/`
-- `POST /application_connects/{applicationConnectID}/projects/`
-- `GET /application_connects/{applicationConnectID}/resources/groups/`
-- `GET /application_connects/{applicationConnectID}/resources/statuses/`
-- `GET /application_connects/{applicationConnectID}/resources/users/`
-
-</details>
-
 <details><summary>Snapshots (7)</summary>
 
 - `GET /project/{projectId}/graph/snapshots/`
@@ -384,11 +359,20 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (32)</summary>
+<details><summary>Not counted (51)</summary>
 
 | Operation | Why |
 |---|---|
 | `POST /ai/help/` | web UI helper: the editor's AI text assistant (ChatGPT) |
+| `GET /application_connects/` | internal: Hive-to-Hive sync (Hawser) |
+| `POST /application_connects/` | internal: Hive-to-Hive sync (Hawser) |
+| `DELETE /application_connects/{applicationConnectID}/` | internal: Hive-to-Hive sync (Hawser) |
+| `PATCH /application_connects/{applicationConnectID}/` | internal: Hive-to-Hive sync (Hawser) |
+| `GET /application_connects/{applicationConnectID}/projects/` | internal: Hive-to-Hive sync (Hawser) |
+| `POST /application_connects/{applicationConnectID}/projects/` | internal: Hive-to-Hive sync (Hawser) |
+| `GET /application_connects/{applicationConnectID}/resources/groups/` | internal: Hive-to-Hive sync (Hawser) |
+| `GET /application_connects/{applicationConnectID}/resources/statuses/` | internal: Hive-to-Hive sync (Hawser) |
+| `GET /application_connects/{applicationConnectID}/resources/users/` | internal: Hive-to-Hive sync (Hawser) |
 | `POST /convey/message/` | internal: Hive-to-Hive transport ("internal use only") |
 | `POST /convey/report/` | internal: Hive-to-Hive transport ("internal use only") |
 | `GET /groups/editable/` | duplicate: the groups of GET /groups/ (get_groups) the user may edit |
@@ -408,14 +392,24 @@
 | `PUT /project/schema/user/settings/` | web UI helper: the user's field order in the UI |
 | `GET /project/suggested/hints/` | web UI helper: values for input autocomplete |
 | `PATCH /project/{projectId}` | deprecated in the spec |
+| `DELETE /project/{projectId}/connections` | internal: Hive-to-Hive sync (Hawser) |
+| `POST /project/{projectId}/connections` | internal: Hive-to-Hive sync (Hawser) |
+| `GET /project/{projectId}/connections/status/` | internal: Hive-to-Hive sync (Hawser) |
 | `HEAD /project/{projectId}/feed` | HEAD only duplicates a GET |
 | `GET /project/{projectId}/graph` | deprecated in the spec |
+| `POST /project/{projectId}/graph/checklist/send` | internal: Hive-to-Hive sync (Hawser) |
 | `GET /project/{projectId}/graph/issues/sources/` | duplicate: issueSourceType of the issues of get_issues, counted |
+| `POST /project/{projectId}/graph/issues/{issueId}/send` | internal: Hive-to-Hive sync (Hawser) |
 | `GET /project/{projectId}/graph/issues_id_list` | duplicate: the ids of the issues of get_issues |
 | `GET /project/{projectId}/graph/issues_uuid_list` | duplicate: the uuids of the issues of get_issues |
 | `POST /project/{projectId}/graph/search` | deprecated in the spec |
 | `GET /project/{projectId}/graph/search/quick` | web UI helper: values for input autocomplete |
 | `GET /project/{projectId}/issues_filter` | web UI helper: values for the project's issue filter |
+| `DELETE /project/{projectId}/status-mapping/` | internal: Hive-to-Hive sync (Hawser) |
+| `GET /project/{projectId}/status-mapping/` | internal: Hive-to-Hive sync (Hawser) |
+| `PATCH /project/{projectId}/status-mapping/` | internal: Hive-to-Hive sync (Hawser) |
+| `POST /project/{projectId}/status-mapping/` | internal: Hive-to-Hive sync (Hawser) |
+| `GET /service/hawser_statuses/{hawserID}/` | internal: Hive-to-Hive sync (Hawser) |
 | `GET /session` | duplicate: the same answer as GET /user/me/ (get_me) |
 | `GET /user/settings/project/` | web UI helper: the user's field order in the UI |
 | `PUT /user/settings/project/` | web UI helper: the user's field order in the UI |
