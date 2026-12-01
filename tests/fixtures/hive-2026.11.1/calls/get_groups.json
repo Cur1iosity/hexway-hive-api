@@ -23,7 +23,7 @@
                   "id": "00000000-0000-4000-8000-000000000004",
                   "lastUpdated": "2026-01-01T00:00:00.000000Z",
                   "name": "hc-seed Blue Team",
-                  "parentId": "00000000-0000-4000-8000-000000000023",
+                  "parentId": "00000000-0000-4000-8000-000000000024",
                   "slug": "hc-seed-blue-team",
                   "users": [
                     {
@@ -42,7 +42,7 @@
                   "id": "00000000-0000-4000-8000-000000000002",
                   "lastUpdated": "2026-01-01T00:00:00.000000Z",
                   "name": "hc-seed Red Team",
-                  "parentId": "00000000-0000-4000-8000-000000000023",
+                  "parentId": "00000000-0000-4000-8000-000000000024",
                   "slug": "hc-seed-red-team",
                   "users": [
                     {
@@ -54,7 +54,7 @@
                     {
                       "permissionType": "READONLY",
                       "userEmail": "hc-seed.analyst@example.invalid",
-                      "userId": "00000000-0000-4000-8000-000000000020",
+                      "userId": "00000000-0000-4000-8000-000000000021",
                       "userName": "hc-seed Analyst"
                     }
                   ]
@@ -63,7 +63,7 @@
               "createDate": "2026-01-01T00:00:00.000000Z",
               "description": "default group",
               "fullSlug": "/default",
-              "id": "00000000-0000-4000-8000-000000000023",
+              "id": "00000000-0000-4000-8000-000000000024",
               "lastUpdated": "2026-01-01T00:00:00.000000Z",
               "name": "default",
               "parentId": null,
@@ -79,7 +79,7 @@
                 {
                   "permissionType": "EDIT",
                   "userEmail": "hc-seed.analyst@example.invalid",
-                  "userId": "00000000-0000-4000-8000-000000000020",
+                  "userId": "00000000-0000-4000-8000-000000000021",
                   "userName": "hc-seed Analyst"
                 }
               ]

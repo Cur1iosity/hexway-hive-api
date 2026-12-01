@@ -417,8 +417,8 @@ class RestClient:
     get_file: __get_file_spec
 
     class __get_issues_spec(typing_extensions.Protocol):
-        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100) -> dict[str, typing.Any]:
-            """Return a page of the issues of a project.
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of a project that match a filter.
 
             ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
             "totalCount", "offset", "hasNext"}``.
@@ -426,12 +426,18 @@ class RestClient:
             Args:
                 project_id: Project UUID.
                 offset: Number of issues to skip.
-                limit: Page size.
+                limit: Page size, ``-1`` for no limit.
+                filters: Hive's filter body, sent as is: ``findFilter`` (text in the
+                    name, weakness type, status and descriptions), ``status``,
+                    ``weaknessType``, ``ips``, ``hostnames``, ... ``None`` gives all
+                    issues.
+                **params: More query parameters: ``order`` (a field name, ``-name``
+                    for descending, or a list of them) and ``sourceType``.
             """
             ...
 
-        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100) -> dict[str, typing.Any]:
-            """Return a page of the issues of a project.
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of a project that match a filter.
 
             ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
             "totalCount", "offset", "hasNext"}``.
@@ -439,11 +445,75 @@ class RestClient:
             Args:
                 project_id: Project UUID.
                 offset: Number of issues to skip.
-                limit: Page size.
+                limit: Page size, ``-1`` for no limit.
+                filters: Hive's filter body, sent as is: ``findFilter`` (text in the
+                    name, weakness type, status and descriptions), ``status``,
+                    ``weaknessType``, ``ips``, ``hostnames``, ... ``None`` gives all
+                    issues.
+                **params: More query parameters: ``order`` (a field name, ``-name``
+                    for descending, or a list of them) and ``sourceType``.
             """
             ...
 
     get_issues: __get_issues_spec
+
+    class __get_issue_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}``. The graph id of an issue
+            (``id``, an integer) does not work here.
+
+            Args:
+                project_id: UUID of the project the issue belongs to.
+                issue_id: Issue UUID (``uuid`` of an issue).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}``. The graph id of an issue
+            (``id``, an integer) does not work here.
+
+            Args:
+                project_id: UUID of the project the issue belongs to.
+                issue_id: Issue UUID (``uuid`` of an issue).
+            """
+            ...
+
+    get_issue: __get_issue_spec
+
+    class __get_all_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of all projects the user can see.
+
+            ``POST /issues_list/``. The answer is ``{"items", "totalCount", "offset",
+            "hasNext", "totalProjects"}``; each issue has ``project``, the project it
+            belongs to.
+
+            Args:
+                filters: The filter body of ``get_issues``.
+                **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                    limit), ``order`` and ``sourceType``.
+            """
+            ...
+
+        async def aio(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of all projects the user can see.
+
+            ``POST /issues_list/``. The answer is ``{"items", "totalCount", "offset",
+            "hasNext", "totalProjects"}``; each issue has ``project``, the project it
+            belongs to.
+
+            Args:
+                filters: The filter body of ``get_issues``.
+                **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                    limit), ``order`` and ``sourceType``.
+            """
+            ...
+
+    get_all_issues: __get_all_issues_spec
 
     class __get_users_spec(typing_extensions.Protocol):
         def __call__(self, /, **params: typing.Any) -> list[dict[str, typing.Any]]:
@@ -764,6 +834,245 @@ class RestClient:
             ...
 
     move_projects: __move_projects_spec
+
+    class __get_issue_schemas_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """Return all issue schemas.
+
+            ``GET /customization/issues/``. An issue schema (Hive calls it a
+            customization) defines the fields of the issues of the projects it is
+            linked to; ``isDefault`` marks the one new projects get.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """Return all issue schemas.
+
+            ``GET /customization/issues/``. An issue schema (Hive calls it a
+            customization) defines the fields of the issues of the projects it is
+            linked to; ``isDefault`` marks the one new projects get.
+            """
+            ...
+
+    get_issue_schemas: __get_issue_schemas_spec
+
+    class __get_issue_schema_spec(typing_extensions.Protocol):
+        def __call__(self, /, schema_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue schema by id.
+
+            ``GET /customization/issues/{customizationId}/``.
+
+            Args:
+                schema_id: Issue schema UUID.
+            """
+            ...
+
+        async def aio(self, /, schema_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue schema by id.
+
+            ``GET /customization/issues/{customizationId}/``.
+
+            Args:
+                schema_id: Issue schema UUID.
+            """
+            ...
+
+    get_issue_schema: __get_issue_schema_spec
+
+    class __create_issue_schema_spec(typing_extensions.Protocol):
+        def __call__(self, /, schema: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue schema.
+
+            ``POST /customization/issues/``. Returns the new schema.
+
+            Args:
+                schema: Hive's schema body, sent as is: ``name``, ``description``,
+                    ``order``, ``predefinedFieldsSettings`` and
+                    ``additionalFieldsSettings`` are required. Start from the default
+                    schema and add fields to ``additionalFieldsSettings`` (and their
+                    names to ``order``). Field names must be unique and may not be
+                    names of Hive's own issue fields such as ``tags`` or ``notes``
+                    (403).
+            """
+            ...
+
+        async def aio(self, /, schema: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue schema.
+
+            ``POST /customization/issues/``. Returns the new schema.
+
+            Args:
+                schema: Hive's schema body, sent as is: ``name``, ``description``,
+                    ``order``, ``predefinedFieldsSettings`` and
+                    ``additionalFieldsSettings`` are required. Start from the default
+                    schema and add fields to ``additionalFieldsSettings`` (and their
+                    names to ``order``). Field names must be unique and may not be
+                    names of Hive's own issue fields such as ``tags`` or ``notes``
+                    (403).
+            """
+            ...
+
+    create_issue_schema: __create_issue_schema_spec
+
+    class __update_issue_schema_spec(typing_extensions.Protocol):
+        def __call__(self, /, schema_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some keys of an issue schema and keep the others.
+
+            Reads the schema (``GET /customization/issues/{customizationId}/``),
+            replaces the keys given in ``changes`` and writes it back (``PUT``), since
+            Hive's PUT needs the whole schema. Projects linked to the schema before
+            keep their copy. Returns the updated schema.
+
+            Args:
+                schema_id: Issue schema UUID.
+                changes: New values of top-level keys: ``name``, ``description``,
+                    ``order``, ``additionalFieldsSettings``, ... A list such as
+                    ``additionalFieldsSettings`` is replaced as a whole. Other keys are
+                    not sent.
+            """
+            ...
+
+        async def aio(self, /, schema_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some keys of an issue schema and keep the others.
+
+            Reads the schema (``GET /customization/issues/{customizationId}/``),
+            replaces the keys given in ``changes`` and writes it back (``PUT``), since
+            Hive's PUT needs the whole schema. Projects linked to the schema before
+            keep their copy. Returns the updated schema.
+
+            Args:
+                schema_id: Issue schema UUID.
+                changes: New values of top-level keys: ``name``, ``description``,
+                    ``order``, ``additionalFieldsSettings``, ... A list such as
+                    ``additionalFieldsSettings`` is replaced as a whole. Other keys are
+                    not sent.
+            """
+            ...
+
+    update_issue_schema: __update_issue_schema_spec
+
+    class __delete_issue_schema_spec(typing_extensions.Protocol):
+        def __call__(self, /, schema_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue schema.
+
+            ``DELETE /customization/issues/{customizationId}/``. Projects linked to it
+            keep their copy. Returns the deleted schema.
+
+            Args:
+                schema_id: Issue schema UUID.
+            """
+            ...
+
+        async def aio(self, /, schema_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue schema.
+
+            ``DELETE /customization/issues/{customizationId}/``. Projects linked to it
+            keep their copy. Returns the deleted schema.
+
+            Args:
+                schema_id: Issue schema UUID.
+            """
+            ...
+
+    delete_issue_schema: __delete_issue_schema_spec
+
+    class __get_issue_fields_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """Return the additional issue fields of all issue schemas.
+
+            ``GET /customization/issues/fields/``. Each field has ``name``, ``type``,
+            ``isList`` and ``allowedValues``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """Return the additional issue fields of all issue schemas.
+
+            ``GET /customization/issues/fields/``. Each field has ``name``, ``type``,
+            ``isList`` and ``allowedValues``.
+            """
+            ...
+
+    get_issue_fields: __get_issue_fields_spec
+
+    class __get_project_issue_schema_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return the issue schema of a project.
+
+            ``GET /project/{projectId}/settings/issues/``. That is the project's copy of
+            the schema it was linked to.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return the issue schema of a project.
+
+            ``GET /project/{projectId}/settings/issues/``. That is the project's copy of
+            the schema it was linked to.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+    get_project_issue_schema: __get_project_issue_schema_spec
+
+    class __set_project_issue_schema_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], schema_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Link an issue schema to a project.
+
+            ``PUT /project/{projectId}/settings/issues/`` with ``{"id": schema_id}``. The
+            project gets a copy of the schema. Hive allows it only while the project has
+            no issues. Returns the project's issue schema.
+
+            Args:
+                project_id: Project UUID.
+                schema_id: Issue schema UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], schema_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Link an issue schema to a project.
+
+            ``PUT /project/{projectId}/settings/issues/`` with ``{"id": schema_id}``. The
+            project gets a copy of the schema. Hive allows it only while the project has
+            no issues. Returns the project's issue schema.
+
+            Args:
+                project_id: Project UUID.
+                schema_id: Issue schema UUID.
+            """
+            ...
+
+    set_project_issue_schema: __set_project_issue_schema_spec
+
+    class __get_project_statuses_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the issue statuses of a project.
+
+            ``GET /project/{projectId}/settings/issues/statuses/``. The same as
+            ``get_statuses`` unless the project has statuses of its own.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the issue statuses of a project.
+
+            ``GET /project/{projectId}/settings/issues/statuses/``. The same as
+            ``get_statuses`` unless the project has statuses of its own.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+    get_project_statuses: __get_project_statuses_spec
 
     class __get_statuses_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:

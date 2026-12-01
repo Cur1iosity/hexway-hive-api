@@ -78,6 +78,231 @@ paths:
               schema:
                 $ref: '#/components/schemas/IssueStatus'
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /customization/issues/:
+    get:
+      tags:
+      - issue
+      summary: Gets issue customizations list
+      operationId: customization_issues_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueInfoExt'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Post new customization to the system
+      operationId: customization_issues_post
+      requestBody:
+        description: Settings object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueSettingsSchema'
+        '400':
+          description: Customization format error.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /customization/issues/fields/:
+    get:
+      tags:
+      - issue
+      summary: Gets list of additional fields from all saved customizations. Recieve name, type and allowedValues
+      operationId: customization_issues_fields_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UniqueField'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /customization/issues/{customizationId}/:
+    get:
+      tags:
+      - issue
+      summary: Get issue customization by id
+      operationId: customization_issues_customization_id_get
+      parameters:
+      - name: customizationId
+        in: path
+        description: UUID of a customization to get
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueSettingsSchema'
+        '404':
+          description: A customization with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    put:
+      tags:
+      - issue
+      summary: Updates issue customization by id
+      operationId: customization_issues_customization_id_put
+      parameters:
+      - name: customizationId
+        in: path
+        description: UUID of a customization to update
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Settings object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueSettingsSchema'
+        '404':
+          description: A customization with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    delete:
+      tags:
+      - issue
+      summary: Delete issue customization by id
+      operationId: customization_issues_customization_id_delete
+      parameters:
+      - name: customizationId
+        in: path
+        description: UUID of a customization to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueSettingsSchema'
+        '404':
+          description: A customization with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /project/{projectId}/settings/issues/:
+    get:
+      tags:
+      - project
+      summary: Gets project issue settings by id
+      operationId: project_project_id_settings_issues_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get settings from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectIssueSettings'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    put:
+      tags:
+      - project
+      summary: Updates project issue settings
+      operationId: project_project_id_settings_issues_put
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to update issue settings on.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Settings object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomizationLink'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectIssueSettings'
+        '403':
+          description: Can not change issue settings if there are issues in the project
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/settings/issues/statuses/:
+    get:
+      tags:
+      - project
+      summary: Gets project issue statuses by id
+      operationId: project_project_id_settings_issues_statuses_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get statuses from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueStatus'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}:
     get:
       tags:
@@ -460,6 +685,38 @@ paths:
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issues/{issueId}:
+    get:
+      tags:
+      - project
+      summary: Show a single issue by id. Copies function of just getting as other nodes
+      operationId: project_project_id_graph_issues_issue_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueInfoPost'
+        '404':
+          description: A Project or issue with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
     patch:
       tags:
       - project
@@ -619,6 +876,61 @@ paths:
         '404':
           description: Not found
       x-openapi-router-controller: swagger_server.controllers.project_template_controller
+  /issues_list/:
+    post:
+      tags:
+      - issue
+      summary: Show issues list, that user has access
+      operationId: issue_list_by_filter
+      parameters:
+      - name: sourceType
+        in: query
+        description: Issue Source type to search by
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: offset
+        in: query
+        description: Offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: Limit for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: order
+        in: query
+        description: Order for sorting
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueFilterParamsSchema'
+      responses:
+        '200':
+          description: Issues list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossProjectIssuePaginatedListSchema'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
   /user/:
     get:
       tags:
@@ -1241,6 +1553,273 @@ components:
             type: object
           projectSchema:
             $ref: '#/components/schemas/ProjectSchema'
+    IssueFieldSettings:
+      required:
+      - displayName
+      - name
+      - type
+      properties:
+        name:
+          type: string
+          description: Slugified if not slugified on a front, will be rechecked on the backend. Must start
+            with an "_"
+          example: test_name
+        displayName:
+          type: string
+          description: instruction for frontend to change display name of a field
+        required:
+          type: boolean
+          description: boolean to decide if the field is required
+        type:
+          type: string
+          description: allowed type of field is decided with this parameter
+          example: TEXT
+          enum:
+          - TEXT
+          - TEXT_MD
+          - CVSS_BASE_VECTOR
+          - CVSS_BASE_SCORE
+          - STATUS
+          - INTEGER
+          - FLOAT
+          - BOOLEAN
+          - DATE
+          - DATETIME
+          - UUID
+          - IP
+          - HOSTNAME
+          - ASSET
+          - REQUEST
+          - DATASOURCE
+          - COMPONENT
+        hidden:
+          type: boolean
+          description: instruction for frontend to not show a default field
+          example: true
+        isList:
+          type: boolean
+          description: should be true to store several elements. Only allowed for int-like and string-like
+            types
+          default: false
+        allowedValues:
+          type: array
+          description: array of allowed objects describing allowed values for a field and how they are
+            displayed
+          example:
+          - value: 1
+            displayValue: low
+          - value: 2
+            displayValue: medium
+          items:
+            type: object
+        metadata:
+          type: object
+          description: field with frontend/report_gen information, that does not concern backend. Or contains
+            the component settings information for type COMPONENT.
+          example:
+            requestLabel: HTTP request
+            responseLabel: HTTP response
+            initiallyCollapsed: true
+      example:
+        allowedValues:
+        - value: 1
+          displayValue: low
+        - value: 2
+          displayValue: medium
+        metadata:
+          requestLabel: HTTP request
+          responseLabel: HTTP response
+          initiallyCollapsed: true
+        hidden: true
+        displayName: displayName
+        name: test_name
+        type: TEXT
+        isList: false
+        required: true
+    CustomizationLink:
+      required:
+      - id
+      properties:
+        id:
+          type: string
+          description: uuid of saved customization to apply to a project
+    ProjectIssueSettings:
+      required:
+      - additionalFieldsSettings
+      - description
+      - name
+      - order
+      - predefinedFieldsSettings
+      properties:
+        additionalFieldsSettings:
+          type: array
+          description: list of settings for custom fields
+          items:
+            $ref: '#/components/schemas/IssueFieldSettings'
+        predefinedFieldsSettings:
+          type: array
+          description: list of settings for default fields
+          items:
+            $ref: '#/components/schemas/IssueFieldSettings'
+        order:
+          type: array
+          description: just a list of field names for frontend to show fields in specific order
+          items:
+            type: string
+        name:
+          type: string
+          description: Name of customization
+          example: Pentest
+        description:
+          type: string
+          description: Description of customization
+          example: Customization for pentest projects
+        scoreMethod:
+          type: string
+          description: Method for calculate total score SIMPLE or CVSS
+          example: SIMPLE
+          enum:
+          - SIMPLE
+          - CVSS
+        assetVersion:
+          type: string
+          description: Affected asset version SIMPLE, COMPLEX or NOT-SET
+          example: SIMPLE
+          enum:
+          - SIMPLE
+          - COMPLEX
+          - NOT-SET
+        isDefault:
+          type: boolean
+          description: Flag indicates that the schema is defaulted
+          readOnly: true
+          example: true
+        componentSettings:
+          $ref: '#/components/schemas/ComponentSettingsSchema'
+      example:
+        componentSettings:
+          fieldsSettings:
+          - null
+          - null
+          hasNesting: true
+          created: created
+          name: name
+          description: Customization for pentest projects
+          id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          technicalName: technicalName
+          updated: updated
+          order:
+          - order
+          - order
+        isDefault: true
+        scoreMethod: SIMPLE
+        assetVersion: SIMPLE
+        additionalFieldsSettings:
+        - allowedValues:
+          - value: 1
+            displayValue: low
+          - value: 2
+            displayValue: medium
+          metadata:
+            requestLabel: HTTP request
+            responseLabel: HTTP response
+            initiallyCollapsed: true
+          hidden: true
+          displayName: displayName
+          name: test_name
+          type: TEXT
+          isList: false
+          required: true
+        - allowedValues:
+          - value: 1
+            displayValue: low
+          - value: 2
+            displayValue: medium
+          metadata:
+            requestLabel: HTTP request
+            responseLabel: HTTP response
+            initiallyCollapsed: true
+          hidden: true
+          displayName: displayName
+          name: test_name
+          type: TEXT
+          isList: false
+          required: true
+        name: Pentest
+        description: Customization for pentest projects
+        predefinedFieldsSettings:
+        - null
+        - null
+        order:
+        - order
+        - order
+    UniqueField:
+      properties:
+        name:
+          type: string
+          description: technical name of a field
+        type:
+          type: string
+          description: type of a field
+          enum:
+          - TEXT
+          - STATUS
+          - TEXT_MD
+          - CVSS_BASE_VECTOR
+          - CVSS_BASE_SCORE
+          - INTEGER
+          - FLOAT
+          - BOOLEAN
+          - DATE
+          - DATETIME
+          - UUID
+          - IP
+          - HOSTNAME
+          - ASSET
+          - REQUEST
+          - DATASOURCE
+        allowedValues:
+          type: array
+          description: array of allowed objects describing allowed values for a field and how they are
+            displayed
+          example:
+          - value: 1
+            displayValue: low
+          - value: 2
+            displayValue: medium
+          items:
+            type: object
+      example:
+        allowedValues:
+        - value: 1
+          displayValue: low
+        - value: 2
+          displayValue: medium
+        name: name
+        type: TEXT
+    IssueSettingsSchema:
+      allOf:
+      - $ref: '#/components/schemas/ProjectIssueSettings'
+      - required:
+        - description
+        - name
+        type: object
+        properties:
+          id:
+            type: string
+            description: UUID of a customization object
+            readOnly: true
+          userId:
+            type: string
+            description: uuid of a user who created this customization
+            readOnly: true
+            example: c77d6061-c832-4d32-ad17-a5f948d32afa
+          createDate:
+            type: string
+            description: Date of customization creation
+            format: date-time
+            readOnly: true
+            example: 2018-02-09 13:55:11+00:00
     Asset:
       properties:
         id:
@@ -1529,6 +2108,14 @@ components:
           messageCountFrigate: 5
           criticalityScore: 1
           status: draft
+    CrossProjectIssuePaginatedListSchema:
+      allOf:
+      - $ref: '#/components/schemas/IssuePaginatedListSchema'
+      - type: object
+        properties:
+          totalProjects:
+            type: integer
+            description: Count of projects
     IssueInfoPost:
       required:
       - name
@@ -1771,6 +2358,14 @@ components:
         messageCountFrigate: 5
         criticalityScore: 1
         status: draft
+    IssueInfoExt:
+      allOf:
+      - $ref: '#/components/schemas/IssueInfoPost'
+      - type: object
+        properties:
+          checkmarkCount:
+            type: integer
+            description: number of checmarks connected to an issue
     IssueInfoPatch:
       properties:
         name:
@@ -4504,6 +5099,55 @@ components:
       - ADMIN_HEALTH_CHECK
       - COMPONENT_READ
       - ADMIN_COMPONENT_WRITE
+    ComponentSettingsSchema:
+      properties:
+        id:
+          $ref: '#/components/schemas/UUIDSchema'
+        name:
+          type: string
+          description: Name of component
+        technicalName:
+          type: string
+          description: Technical name of component
+        description:
+          type: string
+          description: Description of customization
+          example: Customization for pentest projects
+        fieldsSettings:
+          type: array
+          description: list of settings for custom fields
+          items:
+            $ref: '#/components/schemas/IssueFieldSettings'
+        order:
+          type: array
+          description: just a list of field names for frontend to show fields in specific order
+          items:
+            type: string
+        created:
+          type: string
+          format: datetime
+          readOnly: true
+        updated:
+          type: string
+          format: datetime
+          readOnly: true
+        hasNesting:
+          type: boolean
+          readOnly: true
+      example:
+        fieldsSettings:
+        - null
+        - null
+        hasNesting: true
+        created: created
+        name: name
+        description: Customization for pentest projects
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        technicalName: technicalName
+        updated: updated
+        order:
+        - order
+        - order
     inline_response_200_1:
       oneOf:
       - $ref: '#/components/schemas/UserOutput'

@@ -17,6 +17,9 @@ Hive rules this data follows (found on Hive 2026.11.1):
 * an asset needs at least one of ip/hostname/port/protocol/path/optional.
 * criticalityScore and probabilityScore are 0..4.
 * TEXT_SUGGESTED values come back as one-item lists; the library unwraps them on write.
+* an issue schema can be linked to a project only while the project has no issues
+  (403 otherwise); the project gets a copy, later edits of the schema do not reach it.
+* allowed values of an issue field need ``value`` and ``displayValue``.
 * a user created by an admin (``POST /user/``) is confirmed at once; the login is the
   e-mail. A READONLY member of a group sees the group, not the projects in it.
 """
@@ -105,6 +108,20 @@ PROJECTS = {
     },
 }
 
+# Issue schema ("customization") of the web project, linked before its issues are created.
+# Built like Hive's UI does it: the default schema plus these fields.
+ISSUE_SCHEMA = {
+    'name': f'{PREFIX} Pentest issues',
+    'description': 'Issue fields of the seed web project',
+    'project': 'web',
+    'fields': [
+        {'name': 'environment', 'displayName': 'Environment', 'type': 'TEXT',
+         'allowedValues': [{'value': 'production', 'displayValue': 'Production'},
+                           {'value': 'staging', 'displayValue': 'Staging'}]},
+        {'name': 'effort', 'displayName': 'Effort, hours', 'type': 'INTEGER'},
+    ],
+}
+
 ISSUES = {
     'sqli': {
         'project': 'web',
@@ -113,6 +130,7 @@ ISSUES = {
         'criticalityScore': 4,
         'probabilityScore': 3,
         'weaknessType': 'CWE-89',
+        'additionalFields': {'environment': 'production', 'effort': 6},
         'assets': [{'ip': '10.20.0.10', 'port': 443, 'protocol': 'tcp', 'path': '/login'},
                    {'hostname': 'app.example.test', 'path': '/login'}],
         'file': {'filename': 'sqli-request.txt', 'caption': 'Request and response',

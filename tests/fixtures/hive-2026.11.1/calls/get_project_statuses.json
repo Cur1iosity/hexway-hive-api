@@ -1,0 +1,86 @@
+{
+  "call": "get_project_statuses",
+  "cases": [
+    {
+      "case": "defaults",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/settings/issues/statuses/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "author": "system",
+                "color": "#78909C",
+                "displayName": "Draft",
+                "icon": "$common-ghost",
+                "listOrder": 0,
+                "name": "draft",
+                "syncing": "NO",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#F7BA5E",
+                "displayName": "Verified",
+                "icon": "$common-smile",
+                "listOrder": 1,
+                "name": "verified",
+                "syncing": "NO",
+                "system": false
+              },
+              {
+                "author": "system",
+                "color": "#3DC28F",
+                "displayName": "Ready",
+                "icon": "$common-happy-face",
+                "listOrder": 2,
+                "name": "ready",
+                "syncing": "OUT",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#CC72EC",
+                "displayName": "Retest required",
+                "icon": "$common-confused",
+                "listOrder": 3,
+                "name": "retest_required",
+                "syncing": "IN",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#40C4FF",
+                "displayName": "Fix confirmed",
+                "icon": "$common-nerd-face",
+                "listOrder": 4,
+                "name": "fix_confirmed",
+                "syncing": "OUT",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#FF8A80",
+                "displayName": "Fix not confirmed",
+                "icon": "$common-sad-face",
+                "listOrder": 5,
+                "name": "fix_unconfirmed",
+                "syncing": "OUT",
+                "system": true
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

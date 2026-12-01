@@ -29,6 +29,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -101,6 +103,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -151,6 +155,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -239,6 +245,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -377,6 +385,597 @@
               "totalCount": 1
             },
             "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "by-status",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "filters": {
+          "status": [
+            "verified",
+            "draft"
+          ]
+        },
+        "order": "name"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issue_list",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "name"
+              ]
+            },
+            "json": {
+              "status": [
+                "verified",
+                "draft"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "additionalFields": {
+                    "effort": null,
+                    "environment": null,
+                    "generalDescription": null,
+                    "recommendations": null,
+                    "reproduceDescription": null,
+                    "risksDescription": null,
+                    "technicalDescription": null
+                  },
+                  "assets": [
+                    {
+                      "hostname": "app.example.test",
+                      "id": 1005,
+                      "ip": null,
+                      "optional": null,
+                      "path": "/search",
+                      "port": null,
+                      "protocol": null,
+                      "uuid": "00000000-0000-4000-8000-000000000014"
+                    }
+                  ],
+                  "checkmarkCount": 0,
+                  "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "criticalityScore": 2,
+                  "cvssScore": null,
+                  "cvssVector": null,
+                  "editTime": "2026-01-01T00:00:00.000000Z",
+                  "files": [],
+                  "hostnames": [],
+                  "id": 1006,
+                  "ips": [],
+                  "issueSourceType": "Manual",
+                  "labels": [
+                    "Issue"
+                  ],
+                  "messageCountBrig": 0,
+                  "messageCountFrigate": 0,
+                  "name": "Reflected XSS in search",
+                  "nodeId": null,
+                  "noteCount": 0,
+                  "notes": [],
+                  "parentId": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "probabilityScore": 3,
+                  "requests": [],
+                  "status": "draft",
+                  "syncStatus": "new",
+                  "totalScore": 3,
+                  "uuid": "00000000-0000-4000-8000-000000000015",
+                  "weaknessType": "CWE-79"
+                },
+                {
+                  "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
+                    "generalDescription": null,
+                    "recommendations": null,
+                    "reproduceDescription": null,
+                    "risksDescription": null,
+                    "technicalDescription": null
+                  },
+                  "assets": [
+                    {
+                      "hostname": null,
+                      "id": 1001,
+                      "ip": "10.20.0.10",
+                      "optional": null,
+                      "path": "/login",
+                      "port": 443,
+                      "protocol": "tcp",
+                      "uuid": "00000000-0000-4000-8000-000000000010"
+                    },
+                    {
+                      "hostname": "app.example.test",
+                      "id": 1002,
+                      "ip": null,
+                      "optional": null,
+                      "path": "/login",
+                      "port": null,
+                      "protocol": null,
+                      "uuid": "00000000-0000-4000-8000-000000000011"
+                    }
+                  ],
+                  "checkmarkCount": 0,
+                  "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "criticalityScore": 4,
+                  "cvssScore": null,
+                  "cvssVector": null,
+                  "editTime": "2026-01-01T00:00:00.000000Z",
+                  "files": [
+                    {
+                      "caption": "Request and response",
+                      "controlSum": "sha256:0f8e02200064fbb07558c5107468d6409696401f21eab1f3945f1743e9dac59f",
+                      "filename": "sqli-request.txt",
+                      "filesize": 70,
+                      "id": 1003,
+                      "mimetype": "text/plain",
+                      "postTime": "2026-01-01T00:00:00.000000Z",
+                      "userUuid": "00000000-0000-4000-8000-000000000001",
+                      "uuid": "00000000-0000-4000-8000-000000000012"
+                    }
+                  ],
+                  "hostnames": [],
+                  "id": 1004,
+                  "ips": [],
+                  "issueSourceType": "Manual",
+                  "labels": [
+                    "Issue"
+                  ],
+                  "messageCountBrig": 0,
+                  "messageCountFrigate": 0,
+                  "name": "SQL injection in login form",
+                  "nodeId": null,
+                  "noteCount": 0,
+                  "notes": [],
+                  "parentId": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "probabilityScore": 3,
+                  "requests": [],
+                  "status": "verified",
+                  "syncStatus": "new",
+                  "totalScore": 4,
+                  "uuid": "00000000-0000-4000-8000-000000000013",
+                  "weaknessType": "CWE-89"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "find-and-order",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "filters": {
+          "findFilter": "cwe"
+        },
+        "order": [
+          "status",
+          "name"
+        ]
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issue_list",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "status",
+                "name"
+              ]
+            },
+            "json": {
+              "findFilter": "cwe"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "additionalFields": {
+                    "effort": null,
+                    "environment": null,
+                    "generalDescription": null,
+                    "recommendations": null,
+                    "reproduceDescription": null,
+                    "risksDescription": null,
+                    "technicalDescription": null
+                  },
+                  "assets": [
+                    {
+                      "hostname": "app.example.test",
+                      "id": 1005,
+                      "ip": null,
+                      "optional": null,
+                      "path": "/search",
+                      "port": null,
+                      "protocol": null,
+                      "uuid": "00000000-0000-4000-8000-000000000014"
+                    }
+                  ],
+                  "checkmarkCount": 0,
+                  "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "criticalityScore": 2,
+                  "cvssScore": null,
+                  "cvssVector": null,
+                  "editTime": "2026-01-01T00:00:00.000000Z",
+                  "files": [],
+                  "hostnames": [],
+                  "id": 1006,
+                  "ips": [],
+                  "issueSourceType": "Manual",
+                  "labels": [
+                    "Issue"
+                  ],
+                  "messageCountBrig": 0,
+                  "messageCountFrigate": 0,
+                  "name": "Reflected XSS in search",
+                  "nodeId": null,
+                  "noteCount": 0,
+                  "notes": [],
+                  "parentId": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "probabilityScore": 3,
+                  "requests": [],
+                  "status": "draft",
+                  "syncStatus": "new",
+                  "totalScore": 3,
+                  "uuid": "00000000-0000-4000-8000-000000000015",
+                  "weaknessType": "CWE-79"
+                },
+                {
+                  "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
+                    "generalDescription": null,
+                    "recommendations": null,
+                    "reproduceDescription": null,
+                    "risksDescription": null,
+                    "technicalDescription": null
+                  },
+                  "assets": [
+                    {
+                      "hostname": null,
+                      "id": 1001,
+                      "ip": "10.20.0.10",
+                      "optional": null,
+                      "path": "/login",
+                      "port": 443,
+                      "protocol": "tcp",
+                      "uuid": "00000000-0000-4000-8000-000000000010"
+                    },
+                    {
+                      "hostname": "app.example.test",
+                      "id": 1002,
+                      "ip": null,
+                      "optional": null,
+                      "path": "/login",
+                      "port": null,
+                      "protocol": null,
+                      "uuid": "00000000-0000-4000-8000-000000000011"
+                    }
+                  ],
+                  "checkmarkCount": 0,
+                  "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "criticalityScore": 4,
+                  "cvssScore": null,
+                  "cvssVector": null,
+                  "editTime": "2026-01-01T00:00:00.000000Z",
+                  "files": [
+                    {
+                      "caption": "Request and response",
+                      "controlSum": "sha256:0f8e02200064fbb07558c5107468d6409696401f21eab1f3945f1743e9dac59f",
+                      "filename": "sqli-request.txt",
+                      "filesize": 70,
+                      "id": 1003,
+                      "mimetype": "text/plain",
+                      "postTime": "2026-01-01T00:00:00.000000Z",
+                      "userUuid": "00000000-0000-4000-8000-000000000001",
+                      "uuid": "00000000-0000-4000-8000-000000000012"
+                    }
+                  ],
+                  "hostnames": [],
+                  "id": 1004,
+                  "ips": [],
+                  "issueSourceType": "Manual",
+                  "labels": [
+                    "Issue"
+                  ],
+                  "messageCountBrig": 0,
+                  "messageCountFrigate": 0,
+                  "name": "SQL injection in login form",
+                  "nodeId": null,
+                  "noteCount": 0,
+                  "notes": [],
+                  "parentId": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "probabilityScore": 3,
+                  "requests": [],
+                  "status": "verified",
+                  "syncStatus": "new",
+                  "totalScore": 4,
+                  "uuid": "00000000-0000-4000-8000-000000000013",
+                  "weaknessType": "CWE-89"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "by-asset-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "filters": {
+          "ips": [
+            "10.20.0.10"
+          ]
+        },
+        "order": "name"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issue_list",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "name"
+              ]
+            },
+            "json": {
+              "ips": [
+                "10.20.0.10"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "additionalFields": {
+                    "effort": null,
+                    "environment": null,
+                    "generalDescription": null,
+                    "recommendations": null,
+                    "reproduceDescription": null,
+                    "risksDescription": null,
+                    "technicalDescription": null
+                  },
+                  "assets": [
+                    {
+                      "hostname": null,
+                      "id": 1007,
+                      "ip": "10.20.0.10",
+                      "optional": null,
+                      "path": null,
+                      "port": 443,
+                      "protocol": "tcp",
+                      "uuid": "00000000-0000-4000-8000-000000000016"
+                    }
+                  ],
+                  "checkmarkCount": 0,
+                  "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "criticalityScore": 1,
+                  "cvssScore": null,
+                  "cvssVector": null,
+                  "editTime": "2026-01-01T00:00:00.000000Z",
+                  "files": [],
+                  "hostnames": [],
+                  "id": 1008,
+                  "ips": [],
+                  "issueSourceType": "Manual",
+                  "labels": [
+                    "Issue"
+                  ],
+                  "messageCountBrig": 0,
+                  "messageCountFrigate": 0,
+                  "name": "Outdated TLS configuration",
+                  "nodeId": null,
+                  "noteCount": 0,
+                  "notes": [],
+                  "parentId": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "probabilityScore": 1,
+                  "requests": [],
+                  "status": "fix_confirmed",
+                  "syncStatus": "new",
+                  "totalScore": 1,
+                  "uuid": "00000000-0000-4000-8000-000000000017",
+                  "weaknessType": null
+                },
+                {
+                  "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
+                    "generalDescription": null,
+                    "recommendations": null,
+                    "reproduceDescription": null,
+                    "risksDescription": null,
+                    "technicalDescription": null
+                  },
+                  "assets": [
+                    {
+                      "hostname": null,
+                      "id": 1001,
+                      "ip": "10.20.0.10",
+                      "optional": null,
+                      "path": "/login",
+                      "port": 443,
+                      "protocol": "tcp",
+                      "uuid": "00000000-0000-4000-8000-000000000010"
+                    }
+                  ],
+                  "checkmarkCount": 0,
+                  "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "criticalityScore": 4,
+                  "cvssScore": null,
+                  "cvssVector": null,
+                  "editTime": "2026-01-01T00:00:00.000000Z",
+                  "files": [
+                    {
+                      "caption": "Request and response",
+                      "controlSum": "sha256:0f8e02200064fbb07558c5107468d6409696401f21eab1f3945f1743e9dac59f",
+                      "filename": "sqli-request.txt",
+                      "filesize": 70,
+                      "id": 1003,
+                      "mimetype": "text/plain",
+                      "postTime": "2026-01-01T00:00:00.000000Z",
+                      "userUuid": "00000000-0000-4000-8000-000000000001",
+                      "uuid": "00000000-0000-4000-8000-000000000012"
+                    }
+                  ],
+                  "hostnames": [],
+                  "id": 1004,
+                  "ips": [],
+                  "issueSourceType": "Manual",
+                  "labels": [
+                    "Issue"
+                  ],
+                  "messageCountBrig": 0,
+                  "messageCountFrigate": 0,
+                  "name": "SQL injection in login form",
+                  "nodeId": null,
+                  "noteCount": 0,
+                  "notes": [],
+                  "parentId": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "probabilityScore": 3,
+                  "requests": [],
+                  "status": "verified",
+                  "syncStatus": "new",
+                  "totalScore": 4,
+                  "uuid": "00000000-0000-4000-8000-000000000013",
+                  "weaknessType": "CWE-89"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "filters": {
+          "findFilter": "no such issue"
+        }
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issue_list",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {
+              "findFilter": "no such issue"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000009/graph/issue_list",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A Project with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
           }
         }
       ]

@@ -26,6 +26,8 @@
             "contentType": "application/json",
             "json": {
               "additionalFields": {
+                "effort": 6,
+                "environment": "production",
                 "generalDescription": null,
                 "recommendations": null,
                 "reproduceDescription": null,

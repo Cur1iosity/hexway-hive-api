@@ -6,6 +6,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [0.6.0] - Unreleased
+
+### Added
+
+- `get_issues()` takes Hive's issue filter and more query parameters, e.g.
+  `get_issues(project_id, filters={"status": ["verified"]}, order="-totalScore")`:
+  text search, status, weakness type, IPs, hostnames, sorting by several fields.
+- `get_issue(project_id, issue_id)`: one issue by its UUID, with its checkmarks.
+- `get_all_issues(filters=None, **params)`: the issues of all projects in one list.
+- Issue schemas (Hive's "customizations"): `get_issue_schemas()`,
+  `get_issue_schema()`, `create_issue_schema()`, `update_issue_schema()` (changes
+  some keys, keeps the rest), `delete_issue_schema()` and `get_issue_fields()`.
+- `get_project_issue_schema()` and `set_project_issue_schema()`: the issue schema of
+  a project, and linking one to a project that has no issues yet.
+- `get_project_statuses(project_id)`: the issue statuses of a project.
+
+### Fixed
+
+- `create_project()` with a plain date next to a date-time (`"start_date":
+  "2026-05-01"`, `"end_date": "2026-05-31T00:00:00Z"`) made Hive answer 500.
+  `create_project()` and `update_project()` now send project dates in Hive's
+  format, `2026-05-01T00:00:00.000000Z`, and also accept `date` and `datetime`
+  objects (a naive `datetime` is taken as UTC).
+
 ## [0.5.0] - Unreleased
 
 ### Added
@@ -251,7 +275,8 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
-[0.5.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.6.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.5.0]: https://pypi.org/project/hexway-hive-api/0.5.0/
 [0.4.0]: https://pypi.org/project/hexway-hive-api/0.4.0/
 [0.3.1]: https://pypi.org/project/hexway-hive-api/0.3.1/
 [0.3.0]: https://pypi.org/project/hexway-hive-api/0.3.0/

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**23 of 274 operations (8.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.5.0.
+**34 of 266 operations (12.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.6.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,13 +12,13 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
+| Issue settings & templates | 10 | 31 | 32.3 |
 | Projects | 7 | 24 | 29.2 |
 | Users & groups | 5 | 31 | 16.1 |
+| Issues | 4 | 27 | 14.8 |
 | Project templates & schemas | 3 | 8 | 37.5 |
-| Issues | 2 | 33 | 6.1 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
-| Issue settings & templates | 1 | 33 | 3.0 |
 | Files | 1 | 5 | 20.0 |
 | Wiki & description | 1 | 3 | 33.3 |
 | Checklists | 0 | 32 | 0.0 |
@@ -33,6 +33,16 @@
 
 | Section | Operation | Library methods |
 |---|---|---|
+| Issue settings & templates | `DELETE /customization/issues/{customizationId}/` | `delete_issue_schema` |
+| Issue settings & templates | `GET /customization/issues/` | `get_issue_schemas` |
+| Issue settings & templates | `GET /customization/issues/fields/` | `get_issue_fields` |
+| Issue settings & templates | `GET /customization/issues/{customizationId}/` | `get_issue_schema`, `update_issue_schema` |
+| Issue settings & templates | `GET /project/{projectId}/settings/issues/` | `get_project_issue_schema` |
+| Issue settings & templates | `GET /project/{projectId}/settings/issues/statuses/` | `get_project_statuses` |
+| Issue settings & templates | `GET /settings/issues/statuses/` | `get_statuses` |
+| Issue settings & templates | `POST /customization/issues/` | `create_issue_schema` |
+| Issue settings & templates | `PUT /customization/issues/{customizationId}/` | `update_issue_schema` |
+| Issue settings & templates | `PUT /project/{projectId}/settings/issues/` | `set_project_issue_schema` |
 | Projects | `DELETE /project/{projectId}` | `delete_project` |
 | Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
 | Projects | `POST /project` | `create_project` |
@@ -45,19 +55,46 @@
 | Users & groups | `GET /user/` | `get_users` |
 | Users & groups | `GET /user/me/` | `get_me` |
 | Users & groups | `GET /user/{userId}/` | `get_user` |
+| Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
+| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
+| Issues | `POST /issues_list/` | `get_all_issues` |
+| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
-| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
-| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Session & login | `DELETE /session` | `disconnect` |
 | Session & login | `POST /session` | `connect` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
-| Issue settings & templates | `GET /settings/issues/statuses/` | `get_statuses` |
 | Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
 | Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 
 ## Not covered yet
+
+<details><summary>Issue settings &amp; templates (21)</summary>
+
+- `POST /project/{projectId}/settings/issues/statuses/`
+- `DELETE /project/{projectId}/settings/issues/statuses/{statusName}`
+- `PATCH /project/{projectId}/settings/issues/statuses/{statusName}`
+- `POST /settings/issues/statuses/`
+- `DELETE /settings/issues/statuses/{statusName}`
+- `PATCH /settings/issues/statuses/{statusName}`
+- `GET /templates/issues`
+- `POST /templates/issues`
+- `GET /templates/issues/fields/`
+- `GET /templates/issues/packs`
+- `POST /templates/issues/packs`
+- `POST /templates/issues/packs/export/`
+- `POST /templates/issues/packs/import/`
+- `GET /templates/issues/packs/{packId}`
+- `POST /templates/issues/packs/{packId}`
+- `DELETE /templates/issues/packs/{packId}/info`
+- `GET /templates/issues/packs/{packId}/info`
+- `PATCH /templates/issues/packs/{packId}/info`
+- `DELETE /templates/issues/packs/{packId}/{templateId}`
+- `GET /templates/issues/packs/{packId}/{templateId}`
+- `PUT /templates/issues/packs/{packId}/{templateId}`
+
+</details>
 
 <details><summary>Projects (17)</summary>
 
@@ -112,22 +149,9 @@
 
 </details>
 
-<details><summary>Project templates &amp; schemas (5)</summary>
-
-- `POST /project/templates/`
-- `POST /project/templates/import/`
-- `DELETE /project/templates/{projectTemplateID}/`
-- `PATCH /project/templates/{projectTemplateID}/`
-- `GET /project/templates/{projectTemplateID}/export/`
-
-</details>
-
-<details><summary>Issues (31)</summary>
+<details><summary>Issues (23)</summary>
 
 - `GET /issues/export/csv/meta/`
-- `GET /issues_filter/`
-- `POST /issues_list/`
-- `GET /issues_schema/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /project/{projectId}/graph/assets/filter/`
@@ -136,9 +160,7 @@
 - `POST /project/{projectId}/graph/issues/export_items/`
 - `POST /project/{projectId}/graph/issues/import_items/`
 - `POST /project/{projectId}/graph/issues/mass_delete/`
-- `GET /project/{projectId}/graph/issues/sources/`
 - `DELETE /project/{projectId}/graph/issues/{issueId}`
-- `GET /project/{projectId}/graph/issues/{issueId}`
 - `GET /project/{projectId}/graph/issues/{issueId}/assets/`
 - `POST /project/{projectId}/graph/issues/{issueId}/assets/`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
@@ -150,11 +172,18 @@
 - `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/`
 - `POST /project/{projectId}/graph/issues/{issueId}/send`
 - `GET /project/{projectId}/graph/issues/{issueId}/status_changes`
-- `GET /project/{projectId}/graph/issues_id_list`
-- `GET /project/{projectId}/graph/issues_uuid_list`
 - `POST /project/{projectId}/issues/export/csv/`
 - `GET /project/{projectId}/issues/{issueId}/history/`
-- `GET /project/{projectId}/issues_filter`
+
+</details>
+
+<details><summary>Project templates &amp; schemas (5)</summary>
+
+- `POST /project/templates/`
+- `POST /project/templates/import/`
+- `DELETE /project/templates/{projectTemplateID}/`
+- `PATCH /project/templates/{projectTemplateID}/`
+- `GET /project/templates/{projectTemplateID}/export/`
 
 </details>
 
@@ -193,43 +222,6 @@
 - `DELETE /project/{projectId}/graph/relationships/{nodeId}`
 - `POST /project/{projectId}/graph/search/paginated/`
 - `DELETE /project/{projectId}/graph/tag/{tagUuid}/`
-
-</details>
-
-<details><summary>Issue settings &amp; templates (32)</summary>
-
-- `GET /customization/issues/`
-- `POST /customization/issues/`
-- `GET /customization/issues/fields/`
-- `DELETE /customization/issues/{customizationId}/`
-- `GET /customization/issues/{customizationId}/`
-- `PUT /customization/issues/{customizationId}/`
-- `GET /info/issues/score_methods`
-- `GET /info/issues/scores`
-- `GET /project/{projectId}/settings/issues/`
-- `PUT /project/{projectId}/settings/issues/`
-- `GET /project/{projectId}/settings/issues/statuses/`
-- `POST /project/{projectId}/settings/issues/statuses/`
-- `DELETE /project/{projectId}/settings/issues/statuses/{statusName}`
-- `PATCH /project/{projectId}/settings/issues/statuses/{statusName}`
-- `POST /settings/issues/statuses/`
-- `DELETE /settings/issues/statuses/{statusName}`
-- `PATCH /settings/issues/statuses/{statusName}`
-- `GET /templates/issues`
-- `POST /templates/issues`
-- `GET /templates/issues/fields/`
-- `GET /templates/issues/packs`
-- `POST /templates/issues/packs`
-- `POST /templates/issues/packs/export/`
-- `POST /templates/issues/packs/import/`
-- `GET /templates/issues/packs/{packId}`
-- `POST /templates/issues/packs/{packId}`
-- `DELETE /templates/issues/packs/{packId}/info`
-- `GET /templates/issues/packs/{packId}/info`
-- `PATCH /templates/issues/packs/{packId}/info`
-- `DELETE /templates/issues/packs/{packId}/{templateId}`
-- `GET /templates/issues/packs/{packId}/{templateId}`
-- `PUT /templates/issues/packs/{packId}/{templateId}`
 
 </details>
 
@@ -393,7 +385,7 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (23)</summary>
+<details><summary>Not counted (31)</summary>
 
 | Operation | Why |
 |---|---|
@@ -402,7 +394,11 @@
 | `POST /convey/report/` | internal: Hive-to-Hive transport ("internal use only") |
 | `GET /groups/editable/` | duplicate: the groups of GET /groups/ (get_groups) the user may edit |
 | `GET /groups/list/` | duplicate: the groups of GET /groups/ (get_groups) as a flat list |
+| `GET /info/issues/score_methods` | web UI helper: a fixed list of score methods (SIMPLE, CVSS) |
+| `GET /info/issues/scores` | web UI helper: fixed names of scores 1-3 (low, medium, high) |
+| `GET /issues_filter/` | web UI helper: fields for the filter of all issues (get_issue_fields plus project) |
 | `GET /issues_filter/{technicalFieldName}/allowed_values/` | web UI helper: values for input autocomplete |
+| `GET /issues_schema/` | web UI helper: all issue schemas merged into one for the list of all issues |
 | `GET /oidc/{provider}/callback/` | browser-only: OIDC login redirect |
 | `GET /oidc/{provider}/redirect/` | browser-only: OIDC login redirect |
 | `POST /project/data/{fieldName}/filter/` | web UI helper: values for input autocomplete |
@@ -415,8 +411,12 @@
 | `PATCH /project/{projectId}` | deprecated in the spec |
 | `HEAD /project/{projectId}/feed` | HEAD only duplicates a GET |
 | `GET /project/{projectId}/graph` | deprecated in the spec |
+| `GET /project/{projectId}/graph/issues/sources/` | duplicate: issueSourceType of the issues of get_issues, counted |
+| `GET /project/{projectId}/graph/issues_id_list` | duplicate: the ids of the issues of get_issues |
+| `GET /project/{projectId}/graph/issues_uuid_list` | duplicate: the uuids of the issues of get_issues |
 | `POST /project/{projectId}/graph/search` | deprecated in the spec |
 | `GET /project/{projectId}/graph/search/quick` | web UI helper: values for input autocomplete |
+| `GET /project/{projectId}/issues_filter` | web UI helper: values for the project's issue filter |
 | `GET /session` | duplicate: the same answer as GET /user/me/ (get_me) |
 | `GET /user/settings/project/` | web UI helper: the user's field order in the UI |
 | `PUT /user/settings/project/` | web UI helper: the user's field order in the UI |

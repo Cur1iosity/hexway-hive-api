@@ -30,6 +30,8 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
 | [`get_issues`](#get_issues) | `POST /project/{projectId}/graph/issue_list` | ✅ | ✅ |
+| [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`get_all_issues`](#get_all_issues) | `POST /issues_list/` | ✅ | ✅ |
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
@@ -37,7 +39,16 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
 | [`get_groups`](#get_groups) | `GET /groups/` | ✅ | ✅ |
 | [`get_group`](#get_group) | `GET /groups/{groupId}` | ✅ | ✅ |
+| [`get_issue_schemas`](#get_issue_schemas) | `GET /customization/issues/` | ✅ | ✅ |
+| [`get_issue_schema`](#get_issue_schema) | `GET /customization/issues/{customizationId}/` | ✅ | ✅ |
+| [`create_issue_schema`](#create_issue_schema) | `POST /customization/issues/` | ✅ | ✅ |
+| [`update_issue_schema`](#update_issue_schema) | `GET` + `PUT /customization/issues/{customizationId}/` | ✅ | ✅ |
+| [`delete_issue_schema`](#delete_issue_schema) | `DELETE /customization/issues/{customizationId}/` | ✅ | ✅ |
+| [`get_issue_fields`](#get_issue_fields) | `GET /customization/issues/fields/` | ✅ | ✅ |
+| [`get_project_issue_schema`](#get_project_issue_schema) | `GET /project/{projectId}/settings/issues/` | ✅ | ✅ |
+| [`set_project_issue_schema`](#set_project_issue_schema) | `PUT /project/{projectId}/settings/issues/` | ✅ | ✅ |
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
+| [`get_project_statuses`](#get_project_statuses) | `GET /project/{projectId}/settings/issues/statuses/` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
@@ -266,8 +277,11 @@ Hive rules:
 - An unknown group is a 404 ("No project group with such id found"); no
   `projectGroupId` is a 400.
 - Two projects may have the same name.
-- Dates may be given as `2026-03-01`, `2026-03-01T00:00:00Z` or
-  `2026-03-01T00:00:00.000000Z`; Hive stores the last form.
+- Dates may be strings (`2026-03-01`, `2026-03-01T00:00:00Z`,
+  `2026-03-01T00:00:00.000000Z`) or `date`/`datetime` objects (a naive `datetime` is
+  taken as UTC). The library sends plain dates and objects as
+  `2026-03-01T00:00:00.000000Z`, the form Hive stores: Hive answers 500 to a
+  `POST /project` with a plain date next to a date-time.
 - The answer has no `projectTemplateID` (see [Project templates](#project-templates)).
 - The number of projects is limited by the Hive edition: one more is a 461
   `LimitExceededError`.
@@ -371,11 +385,29 @@ fields included). These are the names to use in `data` filters of
 ### `get_issues`
 
 ```python
-client.get_issues(project_id, offset=0, limit=100) -> dict
+client.get_issues(project_id, offset=0, limit=100, filters=None, **params) -> dict
 ```
 
-`POST /project/{projectId}/graph/issue_list?offset=&limit=` with an empty filter.
-Returns a page: `{"items": [issue, ...], "totalCount", "offset", "hasNext"}`.
+`POST /project/{projectId}/graph/issue_list`. `offset` and `limit` (`-1` for all) go
+to the query string, `filters` is the JSON body (sent as is, `None` = all issues),
+`params` are more query parameters. Returns a page: `{"items": [issue, ...],
+"totalCount", "offset", "hasNext"}`; no match gives `"items": []`. An unknown project
+is a 404.
+
+| `filters` key | Keeps the issues |
+|---|---|
+| `findFilter` | with the text (case-insensitive) in the name, weakness type, status or descriptions; IPs and hostnames are not searched |
+| `status` | with one of these statuses, e.g. `["verified", "draft"]` (a single string works too) |
+| `weaknessType`, `issueSourceType`, `syncStatus`, `criticalityScore` | with one of these values, e.g. `{"weaknessType": ["CWE-89"]}` |
+| `ips`, `hostnames` | with an asset on one of these IPs / hostnames |
+
+Several keys must all match. An unknown key is a 400 ("Invalid filter or order field").
+The spec lists only `findFilter`; the other keys were checked on Hive 2026.11.1.
+
+| `params` | |
+|---|---|
+| `order` | sort by a field (`name`, `status`, `totalScore`, `postTime`, ...), `-name` for descending; a list sorts by several (`["status", "name"]`). An unknown field is a 400. |
+| `sourceType` | only issues from this source, e.g. `Manual` (case-sensitive) |
 
 Issue fields: `uuid` (use it with `update_issue`), `id` (graph node id, integer),
 `name`, `status` (a status `name` from [`get_statuses`](#get_statuses)),
@@ -389,9 +421,33 @@ Issue fields: `uuid` (use it with `update_issue`), `id` (graph node id, integer)
 `hexway_hive_api.Issue(**item)` turns an item into a model.
 
 ```python
-page = client.get_issues(project_id, limit=500)
+page = client.get_issues(project_id, limit=-1, filters={"status": ["verified"]}, order="-totalScore")
 critical = [i for i in page["items"] if i["criticalityScore"] >= 3]
 ```
+
+### `get_issue`
+
+```python
+client.get_issue(project_id, issue_id) -> dict
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}`: one issue by its **UUID**
+(`uuid`). The graph id (`id`, an integer) gives a 404, as does an issue of another
+project. The fields of [`get_issues`](#get_issues), with `checkmarks` (the linked
+checklist items) and `nodeCreator` instead of `checkmarkCount`, `creatorUuid` and the
+message counts.
+
+### `get_all_issues`
+
+```python
+client.get_all_issues(filters=None, **params) -> dict
+```
+
+`POST /issues_list/`: the issues of all projects the user can see, with the
+`filters` and `params` of [`get_issues`](#get_issues) (`offset`, `limit`, `order`,
+`sourceType` go in `params` here). Returns `{"items", "totalCount", "offset",
+"hasNext", "totalProjects"}`; each issue also has `project`, the project it belongs
+to, and `order` accepts `project` too.
 
 ### `update_issue`
 
@@ -403,7 +459,9 @@ client.update_issue(project_id, issue_id, fields: dict) -> dict
 is the issue's `uuid`. Hive accepts: `name`, `criticalityScore`, `probabilityScore`
 (0..4), `weaknessType`, `assets`, `ips`, `hostnames`, `generalDescription`,
 `technicalDescription`, `reproduceDescription`, `risksDescription`,
-`recommendations`. Returns the updated issue.
+`recommendations`, and `additionalFields` (the fields of the project's
+[issue schema](#issue-schemas); merged key by key, the others keep their values).
+Returns the updated issue.
 
 ```python
 client.update_issue(project_id, issue["uuid"], {"name": "SQL injection (confirmed)", "criticalityScore": 3})
@@ -423,6 +481,134 @@ JSON files.
 for f in issue["files"]:
     Path(f["filename"]).write_bytes(client.get_file(project_id, f["uuid"]))
 ```
+
+## Issue schemas
+
+An issue schema (Hive's API calls it a *customization*) defines the fields of the
+issues: `predefinedFieldsSettings` (Hive's own fields: `name`, `status`, `assets`,
+`criticalityScore`, ...), `additionalFieldsSettings` (the others, built-in
+descriptions and your own fields), `order` (field names in the order the web UI
+shows them), `scoreMethod` (`SIMPLE` or `CVSS`), `assetVersion`, `isDefault`.
+
+Where a schema applies:
+
+- **Global:** the schemas exist on their own; the one with `isDefault: true` is what
+  new projects get.
+- **Project:** a project has its own copy of one schema, set with
+  [`set_project_issue_schema`](#set_project_issue_schema) while the project has no
+  issues. Changing or deleting the schema later does not change the project's copy.
+- **Issue:** the values of the additional fields are in `additionalFields` of each
+  issue ([`get_issues`](#get_issues), [`get_issue`](#get_issue)); a field without a
+  value is `null`. They are written with [`update_issue`](#update_issue)
+  (`{"additionalFields": {"effort": 8}}` changes `effort` and keeps the other fields)
+  or when an issue is created. Hive checks the type (400 "Not a valid integer.") and
+  drops fields the project's schema does not have.
+
+A field definition: `name`, `displayName`, `type` (`TEXT`, `TEXT_MD`, `INTEGER`,
+`FLOAT`, `BOOLEAN`, `DATE`, `DATETIME`, `CVSS_BASE_VECTOR`, ...), `isList`, `required`,
+`hidden`, `allowedValues` (`[{"value", "displayValue"}]`, both required), `metadata`.
+Field names must be unique and may not be names of Hive's own issue fields (`id`,
+`uuid`, `name`, `status`, `assets`, `labels`, `tags`, `notes`, `files`,
+`attachments`, `sla`, ...): Hive answers 403 "Custom field may not be one of [...]"
+with the whole list.
+
+```python
+default = next(s for s in client.get_issue_schemas() if s["isDefault"])
+schema = client.create_issue_schema({
+    "name": "Pentest issues",
+    "description": "Default fields plus effort",
+    "order": default["order"] + ["effort"],
+    "predefinedFieldsSettings": default["predefinedFieldsSettings"],
+    "additionalFieldsSettings": default["additionalFieldsSettings"]
+        + [{"name": "effort", "displayName": "Effort, hours", "type": "INTEGER"}],
+})
+client.set_project_issue_schema(project_id, schema["id"])   # before the first issue
+```
+
+### `get_issue_schemas`
+
+```python
+client.get_issue_schemas() -> list
+```
+
+`GET /customization/issues/`: all issue schemas. Each has the keys above plus `id`,
+`userId` (the author), `timestamp` and `structures`.
+
+### `get_issue_schema`
+
+```python
+client.get_issue_schema(schema_id) -> dict
+```
+
+`GET /customization/issues/{customizationId}/`: one schema. An unknown id is a 404
+("No customization with such id found").
+
+### `create_issue_schema`
+
+```python
+client.create_issue_schema(schema: dict) -> dict
+```
+
+`POST /customization/issues/` with `schema` as JSON, sent as is. `name`,
+`description`, `order`, `predefinedFieldsSettings` and `additionalFieldsSettings` are
+required (400 otherwise); an empty `predefinedFieldsSettings` gets Hive's 16 default
+fields. A field needs `name`, `displayName` and `type`. Two schemas may have the same
+name. Returns the new schema.
+
+### `update_issue_schema`
+
+```python
+client.update_issue_schema(schema_id, changes: dict) -> dict
+```
+
+Hive's `PUT /customization/issues/{customizationId}/` needs the whole schema (a PUT
+with only `name` is a 400), so the method reads the schema first, replaces the
+top-level keys given in `changes` and sends `name`, `description`, `order`,
+`predefinedFieldsSettings`, `additionalFieldsSettings`, `scoreMethod`,
+`assetVersion` (and `componentSettings` when present). A list such as
+`additionalFieldsSettings` is replaced as a whole: to add a field, read the schema
+and pass the extended list. `isDefault` is read-only. Projects linked earlier keep
+their copy. Returns the updated schema.
+
+### `delete_issue_schema`
+
+```python
+client.delete_issue_schema(schema_id) -> dict
+```
+
+`DELETE /customization/issues/{customizationId}/`. Projects that use the schema keep
+their copy. Returns the deleted schema; an unknown id is a 404.
+
+### `get_issue_fields`
+
+```python
+client.get_issue_fields() -> list
+```
+
+`GET /customization/issues/fields/`: the additional fields of all schemas, as
+`[{"name", "type", "isList", "allowedValues": [{"value"}]}]`. These are the names
+that can appear in `additionalFields` of issues.
+
+### `get_project_issue_schema`
+
+```python
+client.get_project_issue_schema(project_id) -> dict
+```
+
+`GET /project/{projectId}/settings/issues/`: the project's copy of its issue schema,
+with the `id` and `name` of the schema it was made from. An unknown project id is a
+500 on Hive 2026.11.1, not a 404.
+
+### `set_project_issue_schema`
+
+```python
+client.set_project_issue_schema(project_id, schema_id) -> dict
+```
+
+`PUT /project/{projectId}/settings/issues/` with `{"id": schema_id}`: gives the
+project a copy of the schema. Only while the project has no issues: otherwise Hive
+answers 403 ("Can not change issue settings if issues already exist on the
+project."). An unknown schema is a 404. Returns the project's new issue schema.
 
 ## Users and groups
 
@@ -529,6 +715,17 @@ client.get_statuses() -> list
 `draft`, `verified`, `ready`, `retest_required`, `fix_confirmed`, `fix_unconfirmed`),
 `displayName`, `color`, `icon`, `listOrder`, `system`, `author`, `syncing`.
 
+### `get_project_statuses`
+
+```python
+client.get_project_statuses(project_id) -> list
+```
+
+`GET /project/{projectId}/settings/issues/statuses/`: the issue statuses of a
+project, in the format of [`get_statuses`](#get_statuses). The same list as
+`get_statuses` unless the project has statuses of its own. An unknown project id
+returns the global list too, not a 404.
+
 ## Wiki and graph nodes
 
 ### `get_project_pages_metadata`
@@ -590,6 +787,12 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `GET /groups/editable/` | the groups the user may edit | [`get_groups`](#get_groups): `permissionType` `OWNER`/`EDIT` (admins: all) |
 | `GET /project/schema/accessible/fields/` | the same fields as `GET /project/schema/fields/`, values as `possibleValues` | [`get_project_fields`](#get_project_fields) |
 | `GET /project/editable/` | the projects the user may edit | [`get_projects`](#get_projects): `projectPermission` `ADMIN`/`OWNER`/`EDIT` |
+| `GET /project/{projectId}/graph/issues_id_list`, `GET /project/{projectId}/graph/issues_uuid_list` | the `id`s or `uuid`s of the project's issues | [`get_issues`](#get_issues) with `limit=-1` |
+| `GET /project/{projectId}/graph/issues/sources/` | the number of the project's issues per `issueSourceType` | [`get_issues`](#get_issues) with `limit=-1`, count `issueSourceType` |
+| `GET /project/{projectId}/issues_filter` | the values the web UI offers in the project's issue filter | [`get_issues`](#get_issues) (the values are in the issues) |
+| `GET /issues_filter/` | the fields the web UI offers in the filter of all issues: the additional fields of all schemas and `project` | [`get_issue_fields`](#get_issue_fields), [`get_issue_schemas`](#get_issue_schemas) |
+| `GET /issues_schema/` | all issue schemas merged into one, with a `project` field, for the web UI's list of all issues | [`get_issue_schemas`](#get_issue_schemas) |
+| `GET /info/issues/score_methods`, `GET /info/issues/scores` | fixed lists: the score methods (`SIMPLE`, `CVSS`) and the names of scores 1–3 (`low`, `medium`, `high`) | `scoreMethod` of [`get_issue_schema`](#get_issue_schema) |
 | `POST /project/data/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `data` filter |
 | `POST /project/inner_field/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `projectName`/`projectDescription` filter |
 | `GET /project/suggested/hints/` | input autocomplete of the web UI | [`get_projects`](#get_projects) (values are in `data`) |

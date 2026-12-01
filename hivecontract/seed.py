@@ -50,6 +50,7 @@ class Seeded:
 
     groups: Dict[str, str] = field(default_factory=dict)
     users: Dict[str, str] = field(default_factory=dict)
+    issue_schema: Optional[str] = None
     template: Optional[str] = None
     projects: Dict[str, str] = field(default_factory=dict)
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
@@ -62,8 +63,8 @@ def _api(client: AsyncRestClient, path: str) -> str:
 
 
 async def unseed(client: AsyncRestClient) -> Dict[str, int]:
-    """Delete the seed data: seed users, seed groups with every project in them, seed-named projects, templates."""
-    removed = {'users': 0, 'projects': 0, 'templates': 0, 'groups': 0}
+    """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas."""
+    removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0}
     for user in await client.get_users():
         if str(user.get('userName', '')).startswith(D.PREFIX):
             await client.http_client.delete(_api(client, f'/user/{user["userId"]}/'))
@@ -91,6 +92,11 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
         if str(template.get('name', '')).startswith(D.PREFIX):
             await client.http_client.delete(_api(client, f'/project/templates/{template["id"]}/'))
             removed['templates'] += 1
+
+    for schema in await client.http_client.get(_api(client, '/customization/issues/')):
+        if str(schema.get('name', '')).startswith(D.PREFIX):
+            await client.http_client.delete(_api(client, f'/customization/issues/{schema["id"]}/'))
+            removed['issue_schemas'] += 1
 
     for group_id in sorted(seed_groups):
         await client.http_client.delete(_api(client, f'/groups/{group_id}'))
@@ -152,6 +158,16 @@ async def seed(client: AsyncRestClient) -> Seeded:
         if spec.get('nodes'):
             created = await http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
             out.nodes[key] = [node['id'] for node in created]
+
+    default = next(s for s in await http.get(_api(client, '/customization/issues/')) if s.get('isDefault'))
+    schema = {key: copy.deepcopy(default[key])
+              for key in ('predefinedFieldsSettings', 'additionalFieldsSettings', 'order', 'scoreMethod')}
+    schema['additionalFieldsSettings'] += [dict(_FIELD_DEFAULTS, **f) for f in D.ISSUE_SCHEMA['fields']]
+    schema['order'] += [f['name'] for f in D.ISSUE_SCHEMA['fields']]
+    schema.update(name=D.ISSUE_SCHEMA['name'], description=D.ISSUE_SCHEMA['description'])
+    out.issue_schema = (await http.post(_api(client, '/customization/issues/'), json=schema))['id']
+    await http.put(_api(client, f'/project/{out.projects[D.ISSUE_SCHEMA["project"]]}/settings/issues/'),
+                   json={'id': out.issue_schema})
 
     for key, spec in D.ISSUES.items():
         pid = out.projects[spec['project']]

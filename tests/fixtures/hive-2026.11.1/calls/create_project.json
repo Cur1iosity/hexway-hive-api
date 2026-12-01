@@ -50,7 +50,7 @@
           "group_id": "00000000-0000-4000-8000-000000000004",
           "name": "hc-seed Created project",
           "projectScope": "10.0.0.0/24",
-          "projectTemplateID": "00000000-0000-4000-8000-000000000022",
+          "projectTemplateID": "00000000-0000-4000-8000-000000000023",
           "start_date": "2026-01-12T00:00:00.000000Z"
         }
       ],
@@ -68,7 +68,7 @@
               "projectName": "hc-seed Created project",
               "projectScope": "10.0.0.0/24",
               "projectStartDate": "2026-01-12T00:00:00.000000Z",
-              "projectTemplateID": "00000000-0000-4000-8000-000000000022"
+              "projectTemplateID": "00000000-0000-4000-8000-000000000023"
             }
           },
           "response": {
@@ -97,7 +97,7 @@
               "projectDescription": "Created by the snapshot",
               "projectEndDate": "2026-02-27T00:00:00.000000Z",
               "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-created-project",
-              "projectId": "00000000-0000-4000-8000-000000000027",
+              "projectId": "00000000-0000-4000-8000-000000000029",
               "projectIsArchived": false,
               "projectName": "hc-seed Created project",
               "projectPermission": "ADMIN",
