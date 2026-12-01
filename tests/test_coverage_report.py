@@ -44,6 +44,18 @@ def test_chart_is_embedded_from_the_assets_branch():
     assert chart_url() in readme and f'api_coverage_info/{REPORT_NAME}' in readme
 
 
+def test_chart_labels_every_version_that_changed_coverage():
+    """Long flat runs are thinned out, but a version that added operations keeps its label."""
+    from hivecontract.chart import chart_svg
+
+    counts = [1] * 24 + [2, 3, 4]  # 27 versions: every 2nd label in the flat run
+    versions = [{'library': f'0.{i}.0', 'hive': 'x', 'covered': c, 'total': 100, 'percent': float(c)}
+                for i, c in enumerate(counts)]
+    labels = {v['library'] for v in versions if f'>{v["library"]}</text>' in chart_svg({'versions': versions})}
+    assert {'0.0.0', '0.24.0', '0.25.0', '0.26.0'} <= labels
+    assert '0.1.0' not in labels and '0.2.0' in labels
+
+
 def test_report_was_generated_for_this_library_version():
     assert _load('coverage.json')['libraryVersion'] == library_version(), \
         f'pyproject.toml version changed; {REGENERATE} so the history gets this version'
