@@ -24,6 +24,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   `create_pack_issue_template()`, `get_issue_template()`,
   `update_issue_template()` (changes some keys, keeps the rest),
   `delete_issue_template()`.
+- `get_issue_history(project_id, issue_id, **params)`: the change history of an
+  issue (who changed which fields, from what to what), paginated.
 
 ## [0.7.0] - 2026-12-01
 

@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.8.0",
   "total": 246,
-  "covered": 84,
-  "percent": 34.1,
+  "covered": 85,
+  "percent": 34.6,
   "bySection": {
     "Issue settings & templates": {
       "covered": 29,
@@ -18,7 +18,7 @@
       "total": 17
     },
     "Issues": {
-      "covered": 9,
+      "covered": 10,
       "total": 26
     },
     "Saved filters": {
@@ -366,6 +366,13 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/issues/{issueId}/history/",
+      "section": "Issues",
+      "calls": [
+        "get_issue_history"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/settings/issues/",
       "section": "Issue settings & templates",
       "calls": [
@@ -700,8 +707,7 @@
       "GET /project/{projectId}/graph/issues/{issueId}/messages",
       "POST /project/{projectId}/graph/issues/{issueId}/messages",
       "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/",
-      "POST /project/{projectId}/issues/export/csv/",
-      "GET /project/{projectId}/issues/{issueId}/history/"
+      "POST /project/{projectId}/issues/export/csv/"
     ],
     "Project templates & schemas": [
       "POST /project/templates/",

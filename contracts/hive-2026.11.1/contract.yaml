@@ -18,6 +18,8 @@ tags:
   description: Operations about project schema
 - name: project
   description: Operations about project
+- name: history
+  description: Operations about history of objects
 - name: user
   description: Operations about user
 paths:
@@ -2191,6 +2193,68 @@ paths:
                 $ref: '#/components/schemas/CrossProjectIssuePaginatedListSchema'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /project/{projectId}/issues/{issueId}/history/:
+    get:
+      tags:
+      - history
+      summary: Get paginated list of issue changes
+      operationId: get_history_of_issues
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue node
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: actionType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/ActionTypeEnum'
+      - name: withTrackableChanges
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNodeHistorySchema'
+      x-openapi-router-controller: swagger_server.controllers.history_controller
   /user/:
     get:
       tags:
@@ -7062,6 +7126,134 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/UUIDSchema'
+    NodeFieldHistorySchema:
+      required:
+      - fieldLabel
+      - nextValue
+      - previousValue
+      properties:
+        fieldLabel:
+          type: string
+        previousValue:
+          $ref: '#/components/schemas/AnyValue'
+        nextValue:
+          $ref: '#/components/schemas/AnyValue'
+      example:
+        fieldLabel: fieldLabel
+        previousValue: ''
+    NodeHistorySchema:
+      required:
+      - actionType
+      - authorUuid
+      - created
+      - fieldsChanges
+      - meta
+      - nodeLabel
+      - nodeUuid
+      - projectUuid
+      - uuid
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        projectUuid:
+          type: string
+          format: uuid
+        nodeLabel:
+          type: string
+          example: Description
+        nodeUuid:
+          type: string
+          format: uuid
+        actionType:
+          $ref: '#/components/schemas/ActionTypeEnum'
+        authorUuid:
+          type: string
+          format: uuid
+        created:
+          type: string
+          format: datetime
+        meta:
+          type: object
+        fieldsChanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeFieldHistorySchema'
+      example:
+        actionType: CREATE
+        fieldsChanges:
+        - fieldLabel: fieldLabel
+          previousValue: ''
+        - fieldLabel: fieldLabel
+          previousValue: ''
+        authorUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        created: created
+        meta: {}
+        nodeUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        nodeLabel: Description
+        projectUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+    PaginatedNodeHistorySchema:
+      properties:
+        hasNext:
+          type: boolean
+          description: Is set in true if next paginated page of node history is exist
+          readOnly: true
+          example: true
+        offset:
+          type: integer
+          description: offset for pagination
+          readOnly: true
+          example: 0
+        totalCount:
+          type: integer
+          description: count of node history is connected to a project
+          readOnly: true
+        countForTheHighestLicense:
+          type: integer
+          description: count of node history that would be available if the license was the highest
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeHistorySchema'
+      example:
+        offset: 0
+        countForTheHighestLicense: 6
+        hasNext: true
+        totalCount: 0
+        items:
+        - actionType: CREATE
+          fieldsChanges:
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          authorUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          created: created
+          meta: {}
+          nodeUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          nodeLabel: Description
+          projectUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - actionType: CREATE
+          fieldsChanges:
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          authorUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          created: created
+          meta: {}
+          nodeUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          nodeLabel: Description
+          projectUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+    ActionTypeEnum:
+      type: string
+      enum:
+      - CREATE
+      - EDIT
     UserProjectsPermissions:
       required:
       - projects

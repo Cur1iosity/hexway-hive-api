@@ -54,6 +54,7 @@
     "PATCH /project/{projectId}/graph/issues/{issueId}",
     "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
     "GET /project/{projectId}/graph/nodes/{nodeId}",
+    "GET /project/{projectId}/issues/{issueId}/history/",
     "GET /project/{projectId}/settings/issues/",
     "PUT /project/{projectId}/settings/issues/",
     "GET /project/{projectId}/settings/issues/statuses/",

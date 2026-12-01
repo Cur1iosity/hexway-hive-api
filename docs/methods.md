@@ -47,6 +47,7 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_issue`](#delete_issue) | `DELETE /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`delete_issues`](#delete_issues) | `POST /project/{projectId}/graph/issues/mass_delete/` | ✅ | ✅ |
 | [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
+| [`get_issue_history`](#get_issue_history) | `GET /project/{projectId}/issues/{issueId}/history/` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
@@ -733,6 +734,39 @@ of an issue (by `uuid`), newest first. Each entry: `newValue` (the status set),
 `oldValue` (`null` on Hive 2026.11.1), `author` (the login), `datetime`, `source`
 (`local`), `issueId`, `projectId`. The status an issue was created with is the first
 entry. An unknown issue gives `[]`, not a 404.
+
+### `get_issue_history`
+
+```python
+client.get_issue_history(project_id, issue_id, **params) -> dict
+```
+
+`GET /project/{projectId}/issues/{issueId}/history/`: a page of the changes of an
+issue (by `uuid`), newest first:
+
+```json
+{
+  "items": [
+    {"uuid": "…", "actionType": "EDIT", "authorUuid": "…", "created": "2026-01-01T00:00:00.000000Z",
+     "fieldsChanges": [{"fieldLabel": "status", "previousValue": "ready", "nextValue": "accepted_risk"}],
+     "meta": {}, "nodeLabel": "Issue", "nodeUuid": "…", "projectUuid": "…"}
+  ],
+  "totalCount": 3, "offset": 0, "hasNext": false, "countForTheHighestLicense": 6
+}
+```
+
+`actionType` is `CREATE` (the fields the issue was created with) or `EDIT`.
+`params`: `offset`, `limit`, `actionType` (`CREATE` or `EDIT`; another value is a
+400) and `withTrackableChanges` (`True`: only entries with `fieldsChanges`, `False`:
+only those without).
+
+- The Hive edition limits the history: `totalCount` counts the entries this edition
+  shows, `countForTheHighestLicense` all of them. On the test stand (Hive 2026.11.1)
+  only the 3 newest of 6 were returned.
+- Changes of `additionalFields` are not listed: an [`update_issue`](#update_issue)
+  that changes only them leaves an `EDIT` entry with empty `fieldsChanges`.
+- An unknown issue or project is a 404 ("NotFoundError, No node found with <id> id",
+  "No project with such id found").
 
 ### `get_file`
 

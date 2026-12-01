@@ -87,6 +87,8 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'delete_issue': ((PROJECT_ID, ISSUE_ID), {}),
     'delete_issues': ((PROJECT_ID, [NODE_ID]), {}),
     'get_issue_status_changes': ((PROJECT_ID, ISSUE_ID), {}),
+    'get_issue_history': ((PROJECT_ID, ISSUE_ID), {'offset': 0, 'limit': 10, 'actionType': 'EDIT',
+                                                   'withTrackableChanges': True}),
     'create_group': (({'name': 'New group', 'parentId': GROUP_ID, 'description': 'Team'},), {}),
     'update_group': ((GROUP_ID, {'name': 'Renamed group'}), {}),
     'delete_group': ((GROUP_ID,), {}),

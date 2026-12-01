@@ -65,6 +65,7 @@ METHODS = {
     'delete_issue': _ID + [('issue_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'delete_issues': _ID + [('issue_ids', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_issue_status_changes': _ID + [('issue_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_history': _ID + [('issue_id', P.POSITIONAL_OR_KEYWORD, P.empty), ('params', P.VAR_KEYWORD, P.empty)],
     'create_group': [('fields', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'update_group': [('group_id', P.POSITIONAL_OR_KEYWORD, P.empty), ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'delete_group': [('group_id', P.POSITIONAL_OR_KEYWORD, P.empty)],

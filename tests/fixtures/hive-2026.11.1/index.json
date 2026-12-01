@@ -441,6 +441,16 @@
       "default",
       "not-found"
     ],
+    "get_issue_history": [
+      "all",
+      "page-of-2",
+      "created",
+      "with-changes",
+      "without-changes",
+      "unknown-action",
+      "unknown-issue",
+      "unknown-project"
+    ],
     "disconnect": [
       "logout"
     ]

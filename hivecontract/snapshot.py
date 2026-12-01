@@ -429,6 +429,20 @@ CASES: List[Case] = [
     Case('delete_issue_template_pack', 'with-details', lambda s: ([s.created['pack_detailed']], {})),
     Case('delete_issue_template_pack', 'default', lambda s: ([s.created['default_pack']], {}), fails=True),
     Case('delete_issue_template_pack', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    # The change history of the issue the cases above changed most.
+    Case('get_issue_history', 'all', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
+    Case('get_issue_history', 'page-of-2', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                      {'offset': 1, 'limit': 2})),
+    Case('get_issue_history', 'created', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                    {'actionType': 'CREATE'})),
+    Case('get_issue_history', 'with-changes', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                         {'withTrackableChanges': True})),
+    Case('get_issue_history', 'without-changes', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                            {'withTrackableChanges': False})),
+    Case('get_issue_history', 'unknown-action', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                           {'actionType': 'DELETE'}), fails=True),
+    Case('get_issue_history', 'unknown-issue', lambda s: ([s.projects['web'], MISSING_ID], {}), fails=True),
+    Case('get_issue_history', 'unknown-project', lambda s: ([MISSING_ID, s.issues['sqli']['uuid']], {}), fails=True),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 

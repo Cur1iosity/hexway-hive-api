@@ -741,6 +741,26 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/status_changes')
 
+    async def get_issue_history(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                                **params: Any) -> dict[str, Any]:
+        """Return a page of the change history of an issue, newest first.
+
+        ``GET /project/{projectId}/issues/{issueId}/history/``. The answer is
+        ``{"items", "totalCount", "offset", "hasNext",
+        "countForTheHighestLicense"}``; each entry has ``actionType`` (``CREATE``
+        or ``EDIT``), ``authorUuid``, ``created`` and ``fieldsChanges`` (a list of
+        ``fieldLabel``, ``previousValue``, ``nextValue``).
+
+        Args:
+            project_id: Project UUID.
+            issue_id: Issue UUID.
+            **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                only entries that changed fields, ``False``: only the others).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/issues/{issue_id}/history/',
+                                          params=_shared.query_params(params))
+
     async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Move a project to the archive.
 

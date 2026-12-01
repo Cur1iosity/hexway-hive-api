@@ -52,6 +52,7 @@ def blocking() -> None:
         assert_type(connected.delete_issue('p', 'i'), dict[str, Any])
         assert_type(connected.delete_issues('p', [42]), None)
         assert_type(connected.get_issue_status_changes('p', 'i'), list[dict[str, Any]])
+        assert_type(connected.get_issue_history('p', 'i', limit=10, withTrackableChanges=True), dict[str, Any])
         assert_type(connected.create_group({'name': 'n', 'parentId': 'g'}), dict[str, Any])
         assert_type(connected.update_group('g', {'name': 'n'}), dict[str, Any])
         assert_type(connected.delete_group('g'), dict[str, Any])

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**84 of 246 operations (34.1%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.8.0.
+**85 of 246 operations (34.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.8.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -15,7 +15,7 @@
 | Issue settings & templates | 29 | 31 | 93.5 |
 | Users & groups | 22 | 30 | 73.3 |
 | Projects | 11 | 17 | 64.7 |
-| Issues | 9 | 26 | 34.6 |
+| Issues | 10 | 26 | 38.5 |
 | Saved filters | 5 | 5 | 100.0 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
@@ -97,6 +97,7 @@
 | Issues | `DELETE /project/{projectId}/graph/issues/{issueId}` | `delete_issue` |
 | Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
 | Issues | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | `get_issue_status_changes` |
+| Issues | `GET /project/{projectId}/issues/{issueId}/history/` | `get_issue_history` |
 | Issues | `PATCH /project/{projectId}/graph/issues` | `update_issues` |
 | Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
 | Issues | `POST /issues_list/` | `get_all_issues` |
@@ -150,7 +151,7 @@
 
 </details>
 
-<details><summary>Issues (17)</summary>
+<details><summary>Issues (16)</summary>
 
 - `GET /issues/export/csv/meta/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
@@ -168,7 +169,6 @@
 - `POST /project/{projectId}/graph/issues/{issueId}/messages`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/`
 - `POST /project/{projectId}/issues/export/csv/`
-- `GET /project/{projectId}/issues/{issueId}/history/`
 
 </details>
 

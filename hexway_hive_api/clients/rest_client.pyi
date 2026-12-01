@@ -1249,6 +1249,45 @@ class RestClient:
 
     get_issue_status_changes: __get_issue_status_changes_spec
 
+    class __get_issue_history_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the change history of an issue, newest first.
+
+            ``GET /project/{projectId}/issues/{issueId}/history/``. The answer is
+            ``{"items", "totalCount", "offset", "hasNext",
+            "countForTheHighestLicense"}``; each entry has ``actionType`` (``CREATE``
+            or ``EDIT``), ``authorUuid``, ``created`` and ``fieldsChanges`` (a list of
+            ``fieldLabel``, ``previousValue``, ``nextValue``).
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID.
+                **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                    (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                    only entries that changed fields, ``False``: only the others).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the change history of an issue, newest first.
+
+            ``GET /project/{projectId}/issues/{issueId}/history/``. The answer is
+            ``{"items", "totalCount", "offset", "hasNext",
+            "countForTheHighestLicense"}``; each entry has ``actionType`` (``CREATE``
+            or ``EDIT``), ``authorUuid``, ``created`` and ``fieldsChanges`` (a list of
+            ``fieldLabel``, ``previousValue``, ``nextValue``).
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID.
+                **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                    (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                    only entries that changed fields, ``False``: only the others).
+            """
+            ...
+
+    get_issue_history: __get_issue_history_spec
+
     class __archive_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
             """Move a project to the archive.

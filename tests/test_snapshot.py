@@ -602,6 +602,26 @@ def test_issue_templates_on_real_hive():
     assert _error('delete_issue_template_pack', 'not-found')['status'] == 404
 
 
+def test_issue_history_on_real_hive():
+    history = _answer('get_issue_history', 'all')
+    # The stand's edition shows only part of the history; the rest is counted.
+    assert history['totalCount'] == len(history['items']) < history['countForTheHighestLicense']
+    newest, before, oldest = history['items']
+    assert newest['actionType'] == 'EDIT' and newest['nodeUuid'] == SEED['issues']['sqli']['uuid']
+    assert newest['fieldsChanges'] == [{'fieldLabel': 'status', 'previousValue': 'hc_seed_accepted_risk',
+                                        'nextValue': 'ready'}]
+    assert before['fieldsChanges'][0]['nextValue'] == 'hc_seed_accepted_risk'
+    assert oldest['fieldsChanges'] == []  # update_issue of additionalFields only: listed without the change
+    page = _answer('get_issue_history', 'page-of-2')
+    assert page['offset'] == 1 and page['items'] == [before, oldest]
+    assert _answer('get_issue_history', 'with-changes')['items'] == [newest, before]
+    assert _answer('get_issue_history', 'without-changes')['items'] == [oldest]
+    assert _answer('get_issue_history', 'created')['countForTheHighestLicense'] == 1
+    assert _error('get_issue_history', 'unknown-action')['status'] == 400
+    assert _error('get_issue_history', 'unknown-issue')['status'] == 404
+    assert _error('get_issue_history', 'unknown-project')['status'] == 404
+
+
 def test_file_download_is_bytes():
     assert _answer('get_file', 'issue-evidence').startswith(b'POST /login HTTP/1.1')
 
