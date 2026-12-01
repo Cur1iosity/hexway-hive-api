@@ -41,6 +41,7 @@ GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
 SCHEMA_ID = '6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817'
 TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
 USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
+FILTER_ID = '4d6f8a0c-2e4a-4c6e-8a0c-2e4a6c8e0a2c'
 
 # How each public client method is called. A new public method must be added
 # here (tests/test_contract.py fails until it is), otherwise its requests would
@@ -114,6 +115,12 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'delete_project': ((PROJECT_ID,), {}),
     'move_projects': (([PROJECT_ID],), {'group_id': GROUP_ID}),
     'get_statuses': ((), {}),
+    'get_saved_filters': ((PROJECT_ID,), {'library': False}),
+    'get_saved_filter': ((FILTER_ID,), {}),
+    'create_saved_filter': (({'filterName': 'Verified', 'filterText': 'status:verified', 'projectFilter': True,
+                              'projectUuid': PROJECT_ID},), {}),
+    'update_saved_filter': ((FILTER_ID, {'filterName': 'Verified issues'}), {}),
+    'delete_saved_filter': ((FILTER_ID,), {}),
     'get_project_pages_metadata': ((PROJECT_ID,), {}),
     'get_project_page_metadata': ((PROJECT_ID, NODE_ID), {}),
 }

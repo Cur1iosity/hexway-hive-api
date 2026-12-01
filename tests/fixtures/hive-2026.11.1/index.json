@@ -309,6 +309,40 @@
       "created",
       "not-found"
     ],
+    "get_saved_filters": [
+      "none-yet",
+      "library-and-user",
+      "with-project",
+      "project-only",
+      "other-project",
+      "project-kind-without-project",
+      "after-deletes"
+    ],
+    "create_saved_filter": [
+      "user",
+      "library-and-project",
+      "no-kind",
+      "project-without-id",
+      "unknown-project",
+      "without-name"
+    ],
+    "get_saved_filter": [
+      "user",
+      "project",
+      "not-found"
+    ],
+    "update_saved_filter": [
+      "rename",
+      "text",
+      "unknown-key",
+      "not-found"
+    ],
+    "delete_saved_filter": [
+      "user",
+      "library",
+      "project",
+      "not-found"
+    ],
     "disconnect": [
       "logout"
     ]

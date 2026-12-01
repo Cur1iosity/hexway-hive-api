@@ -72,6 +72,13 @@
       "expected": "date-time"
     }
   ],
+  "GET /filters/{filterId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
   "GET /groups/ 200": [
     {
       "at": "parentId",

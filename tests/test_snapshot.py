@@ -480,6 +480,40 @@ def test_user_management_on_real_hive():
     assert _answer('delete_user', 'created')['userId'] == created['userId']
 
 
+def test_saved_filters_on_real_hive():
+    assert _answer('get_saved_filters', 'none-yet') == {'libraryFilters': [], 'userFilters': []}
+    user = _answer('create_saved_filter', 'user')
+    assert list(user) == ['userFilter'] and user['userFilter']['filterText'] == 'ip == "10.20.0.10"'
+    both = _answer('create_saved_filter', 'library-and-project')
+    assert sorted(both) == ['libraryFilter', 'projectFilter']
+    assert both['libraryFilter']['filterUuid'] != both['projectFilter']['filterUuid']  # one filter per kind
+    assert _answer('create_saved_filter', 'no-kind') == {}
+    assert _error('create_saved_filter', 'project-without-id')['status'] == 400
+    assert _error('create_saved_filter', 'unknown-project')['status'] == 404
+    assert _error('create_saved_filter', 'without-name')['status'] == 400
+
+    # Without a project the library asks for no project filters (Hive needs a project for them).
+    sent = _cases('get_saved_filters')['library-and-user']['exchanges'][-1]['request']
+    assert sent['query'] == {'project': ['false']}
+    listed = _answer('get_saved_filters', 'library-and-user')
+    assert listed == {'libraryFilters': [both['libraryFilter']], 'userFilters': [user['userFilter']]}
+    assert _answer('get_saved_filters', 'with-project')['projectFilters'] == [both['projectFilter']]
+    assert _answer('get_saved_filters', 'project-only') == {'projectFilters': [both['projectFilter']]}
+    assert _answer('get_saved_filters', 'other-project') == {'projectFilters': []}
+    assert _error('get_saved_filters', 'project-kind-without-project')['status'] == 400
+
+    assert _answer('get_saved_filter', 'user') == user['userFilter']
+    assert _answer('get_saved_filter', 'project') == both['projectFilter']
+    assert _error('get_saved_filter', 'not-found')['json']['detail'] == 'A filter with the specified ID was not found.'
+    assert _answer('update_saved_filter', 'rename') == dict(user['userFilter'], filterName='hc-seed Web')
+    assert _answer('update_saved_filter', 'text')['filterText'] == 'port == 443 or port == 8443'
+    assert _answer('update_saved_filter', 'unknown-key') == both['projectFilter']  # ignored
+    assert _error('update_saved_filter', 'not-found')['status'] == 404
+    assert _error('delete_saved_filter', 'not-found')['status'] == 404
+    assert _answer('get_saved_filters', 'after-deletes') == {'libraryFilters': [], 'userFilters': [],
+                                                             'projectFilters': []}
+
+
 def test_file_download_is_bytes():
     assert _answer('get_file', 'issue-evidence').startswith(b'POST /login HTTP/1.1')
 

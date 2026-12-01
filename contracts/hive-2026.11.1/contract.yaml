@@ -770,6 +770,158 @@ paths:
           description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /filters:
+    get:
+      tags:
+      - filters
+      summary: Get filters by selected paramater
+      operationId: filters_get
+      parameters:
+      - name: library
+        in: query
+        description: Type of filter to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          default: true
+      - name: user
+        in: query
+        description: Type of filter to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          default: true
+      - name: project
+        in: query
+        description: Type of filter to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          default: true
+      - name: projectUuid
+        in: query
+        description: Uuid of project when getting project filters
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilterArray'
+        '400':
+          description: projectUuid should be specified to search for project filters.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+    post:
+      tags:
+      - filters
+      summary: Post new filter on a server
+      operationId: filters_post
+      requestBody:
+        description: Uploaded project object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterPost'
+        required: true
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: projectUuid should be specified to search for project filters.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+  /filters/{filterId}:
+    get:
+      tags:
+      - filters
+      summary: Get filters by selected paramater
+      operationId: filters_filter_id_get
+      parameters:
+      - name: filterId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Filter'
+                x-content-type: application/json
+        '404':
+          description: A filter with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+    delete:
+      tags:
+      - filters
+      summary: Delete existing filter
+      operationId: filters_filter_id_delete
+      parameters:
+      - name: filterId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You dont have rights to delete this filter.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+    patch:
+      tags:
+      - filters
+      summary: Post new filter on a server
+      operationId: filters_filter_id_patch
+      parameters:
+      - name: filterId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Update filter object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You dont have rights to edit this filter.
+        '404':
+          description: A filter with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
   /project/{projectId}/archive:
     put:
       tags:
@@ -2682,6 +2834,32 @@ components:
             format: date-time
             readOnly: true
             example: 2018-02-09 13:55:11+00:00
+    FilterPost:
+      required:
+      - filterName
+      - filterText
+      properties:
+        filterName:
+          type: string
+          description: name of a filter
+        filterText:
+          type: string
+          description: text of a filter itself
+        userFilter:
+          type: boolean
+          description: filter saved for a separate user
+          default: false
+        libraryFilter:
+          type: boolean
+          description: filter saved for a whole library
+          default: false
+        projectFilter:
+          type: boolean
+          description: filter saved for a separate project
+          default: false
+        projectUuid:
+          type: string
+          description: project uuid of a filter saved on project
     Asset:
       properties:
         id:
@@ -3316,6 +3494,60 @@ components:
           uuid:
             type: string
             description: uuid of an issue to patch, a required field
+    FilterPatch:
+      properties:
+        filterName:
+          type: string
+          description: name of a filter
+        filterText:
+          type: string
+          description: text of a filter itself
+    Filter:
+      properties:
+        filterName:
+          type: string
+          description: name of a filter
+        filterText:
+          type: string
+          description: text of a filter itself
+        filterUuid:
+          type: string
+          description: uuid of a filter
+      example:
+        filterName: filterName
+        filterText: filterText
+        filterUuid: filterUuid
+    FilterArray:
+      properties:
+        libraryFilters:
+          type: array
+          description: List of libary filters
+          items:
+            $ref: '#/components/schemas/Filter'
+        userFilters:
+          type: array
+          description: List of libary filters
+          items:
+            $ref: '#/components/schemas/Filter'
+        projectFilters:
+          type: array
+          description: List of libary filters
+          items:
+            $ref: '#/components/schemas/Filter'
+      example:
+        userFilters:
+        - null
+        - null
+        projectFilters:
+        - null
+        - null
+        libraryFilters:
+        - filterName: filterName
+          filterText: filterText
+          filterUuid: filterUuid
+        - filterName: filterName
+          filterText: filterText
+          filterUuid: filterUuid
     FileInfo:
       properties:
         uuid:

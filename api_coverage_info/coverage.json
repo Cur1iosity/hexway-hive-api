@@ -1,9 +1,9 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.7.0",
+  "libraryVersion": "0.8.0",
   "total": 246,
-  "covered": 60,
-  "percent": 24.4,
+  "covered": 65,
+  "percent": 26.4,
   "bySection": {
     "Users & groups": {
       "covered": 22,
@@ -20,6 +20,10 @@
     "Issues": {
       "covered": 9,
       "total": 26
+    },
+    "Saved filters": {
+      "covered": 5,
+      "total": 5
     },
     "Project templates & schemas": {
       "covered": 3,
@@ -56,10 +60,6 @@
     "Snapshots": {
       "covered": 0,
       "total": 7
-    },
-    "Saved filters": {
-      "covered": 0,
-      "total": 5
     },
     "Reports": {
       "covered": 0,
@@ -108,6 +108,41 @@
       "section": "Issue settings & templates",
       "calls": [
         "update_issue_schema"
+      ]
+    },
+    {
+      "operation": "GET /filters",
+      "section": "Saved filters",
+      "calls": [
+        "get_saved_filters"
+      ]
+    },
+    {
+      "operation": "POST /filters",
+      "section": "Saved filters",
+      "calls": [
+        "create_saved_filter"
+      ]
+    },
+    {
+      "operation": "DELETE /filters/{filterId}",
+      "section": "Saved filters",
+      "calls": [
+        "delete_saved_filter"
+      ]
+    },
+    {
+      "operation": "GET /filters/{filterId}",
+      "section": "Saved filters",
+      "calls": [
+        "get_saved_filter"
+      ]
+    },
+    {
+      "operation": "PATCH /filters/{filterId}",
+      "section": "Saved filters",
+      "calls": [
+        "update_saved_filter"
       ]
     },
     {
@@ -693,13 +728,6 @@
       "GET /project/{projectId}/graph/snapshots/{snapshotId}/",
       "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/",
       "GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/"
-    ],
-    "Saved filters": [
-      "GET /filters",
-      "POST /filters",
-      "DELETE /filters/{filterId}",
-      "GET /filters/{filterId}",
-      "PATCH /filters/{filterId}"
     ],
     "Reports": [
       "GET /templates/report",

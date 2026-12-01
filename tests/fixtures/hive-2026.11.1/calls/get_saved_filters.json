@@ -1,0 +1,253 @@
+{
+  "call": "get_saved_filters",
+  "cases": [
+    {
+      "case": "none-yet",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters",
+            "query": {
+              "project": [
+                "false"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "libraryFilters": [],
+              "userFilters": []
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "library-and-user",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters",
+            "query": {
+              "project": [
+                "false"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "libraryFilters": [
+                {
+                  "filterName": "hc-seed HTTPS",
+                  "filterText": "port == 443",
+                  "filterUuid": "00000000-0000-4000-8000-000000000038"
+                }
+              ],
+              "userFilters": [
+                {
+                  "filterName": "hc-seed Web server",
+                  "filterText": "ip == \"10.20.0.10\"",
+                  "filterUuid": "00000000-0000-4000-8000-000000000037"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters",
+            "query": {
+              "projectUuid": [
+                "00000000-0000-4000-8000-000000000006"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "libraryFilters": [
+                {
+                  "filterName": "hc-seed HTTPS",
+                  "filterText": "port == 443",
+                  "filterUuid": "00000000-0000-4000-8000-000000000038"
+                }
+              ],
+              "projectFilters": [
+                {
+                  "filterName": "hc-seed HTTPS",
+                  "filterText": "port == 443",
+                  "filterUuid": "00000000-0000-4000-8000-000000000039"
+                }
+              ],
+              "userFilters": [
+                {
+                  "filterName": "hc-seed Web server",
+                  "filterText": "ip == \"10.20.0.10\"",
+                  "filterUuid": "00000000-0000-4000-8000-000000000037"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "project-only",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "library": false,
+        "user": false
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters",
+            "query": {
+              "library": [
+                "false"
+              ],
+              "projectUuid": [
+                "00000000-0000-4000-8000-000000000006"
+              ],
+              "user": [
+                "false"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "projectFilters": [
+                {
+                  "filterName": "hc-seed HTTPS",
+                  "filterText": "port == 443",
+                  "filterUuid": "00000000-0000-4000-8000-000000000039"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "other-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {
+        "library": false,
+        "user": false
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters",
+            "query": {
+              "library": [
+                "false"
+              ],
+              "projectUuid": [
+                "00000000-0000-4000-8000-000000000005"
+              ],
+              "user": [
+                "false"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "projectFilters": []
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "project-kind-without-project",
+      "args": [],
+      "kwargs": {
+        "project": true
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters",
+            "query": {
+              "project": [
+                "true"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "projectUuid should be specified to search for project filters",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-deletes",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters",
+            "query": {
+              "projectUuid": [
+                "00000000-0000-4000-8000-000000000006"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "libraryFilters": [],
+              "projectFilters": [],
+              "userFilters": []
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -38,11 +38,6 @@ class DirtyStandError(RuntimeError):
     """The stand has data that is not ours."""
 
 
-# Ids of objects a case creates, kept for the later cases: call -> (handle in
-# ``Seeded.created``, key of the id in the answer).
-CREATES = {'create_user': ('user', 'userId')}
-
-
 @dataclass
 class Case:
     """One call of a client method in the snapshot."""
@@ -51,6 +46,9 @@ class Case:
     label: str
     args: Callable[[seed_mod.Seeded], Tuple[list, dict]]
     fails: bool = False  # Hive answers with an error status (recorded, replayed as HiveRestError)
+    # Ids of the objects the call creates, kept for later cases: answer -> {handle in
+    # ``Seeded.created``: id}.
+    keep: Optional[Callable[[Any], Dict[str, str]]] = None
 
 
 # Reads first, writes last (they change the data the reads would see).
@@ -248,7 +246,8 @@ CASES: List[Case] = [
     # Users (admin). The stand's edition allows 3 users: root, the analyst and one more.
     Case('create_user', 'without-role',
          lambda s: ([{'userName': f'{D.PREFIX} Contractor', 'userEmail': f'{D.PREFIX}.contractor@example.invalid',
-                      'userPassword': 'Seed-Contractor-Passw0rd!'}], {})),
+                      'userPassword': 'Seed-Contractor-Passw0rd!'}], {}),
+         keep=lambda user: {'user': user['userId']}),
     Case('create_user', 'edition-limit',
          lambda s: ([{'userName': f'{D.PREFIX} One too many', 'userEmail': f'{D.PREFIX}.extra@example.invalid',
                       'userPassword': 'Seed-Extra-Passw0rd!'}], {}), fails=True),
@@ -273,6 +272,47 @@ CASES: List[Case] = [
     Case('block_users', 'unknown-user', lambda s: ([[MISSING_ID]], {}), fails=True),
     Case('delete_user', 'created', lambda s: ([s.created['user']], {})),
     Case('delete_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    # Saved filters: queries of the project search bar in the web UI.
+    Case('get_saved_filters', 'none-yet', lambda s: ([], {})),
+    Case('create_saved_filter', 'user',
+         lambda s: ([{'filterName': f'{D.PREFIX} Web server', 'filterText': 'ip == "10.20.0.10"',
+                      'userFilter': True}], {}),
+         keep=lambda answer: {'user_filter': answer['userFilter']['filterUuid']}),
+    Case('create_saved_filter', 'library-and-project',
+         lambda s: ([{'filterName': f'{D.PREFIX} HTTPS', 'filterText': 'port == 443', 'libraryFilter': True,
+                      'projectFilter': True, 'projectUuid': s.projects['web']}], {}),
+         keep=lambda answer: {'library_filter': answer['libraryFilter']['filterUuid'],
+                              'project_filter': answer['projectFilter']['filterUuid']}),
+    Case('create_saved_filter', 'no-kind',
+         lambda s: ([{'filterName': f'{D.PREFIX} Nowhere', 'filterText': 'port == 22'}], {})),
+    Case('create_saved_filter', 'project-without-id',
+         lambda s: ([{'filterName': f'{D.PREFIX} Lost', 'filterText': 'port == 22', 'projectFilter': True}], {}),
+         fails=True),
+    Case('create_saved_filter', 'unknown-project',
+         lambda s: ([{'filterName': f'{D.PREFIX} Lost', 'filterText': 'port == 22', 'projectFilter': True,
+                      'projectUuid': MISSING_ID}], {}), fails=True),
+    Case('create_saved_filter', 'without-name', lambda s: ([{'filterText': 'port == 22', 'userFilter': True}], {}),
+         fails=True),
+    Case('get_saved_filters', 'library-and-user', lambda s: ([], {})),
+    Case('get_saved_filters', 'with-project', lambda s: ([s.projects['web']], {})),
+    Case('get_saved_filters', 'project-only', lambda s: ([s.projects['web']], {'library': False, 'user': False})),
+    Case('get_saved_filters', 'other-project', lambda s: ([s.projects['internal']], {'library': False, 'user': False})),
+    Case('get_saved_filters', 'project-kind-without-project', lambda s: ([], {'project': True}), fails=True),
+    Case('get_saved_filter', 'user', lambda s: ([s.created['user_filter']], {})),
+    Case('get_saved_filter', 'project', lambda s: ([s.created['project_filter']], {})),
+    Case('get_saved_filter', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('update_saved_filter', 'rename',
+         lambda s: ([s.created['user_filter'], {'filterName': f'{D.PREFIX} Web'}], {})),
+    Case('update_saved_filter', 'text',
+         lambda s: ([s.created['library_filter'], {'filterText': 'port == 443 or port == 8443'}], {})),
+    Case('update_saved_filter', 'unknown-key', lambda s: ([s.created['project_filter'], {'shared': True}], {})),
+    Case('update_saved_filter', 'not-found', lambda s: ([MISSING_ID, {'filterName': 'No such filter'}], {}),
+         fails=True),
+    Case('delete_saved_filter', 'user', lambda s: ([s.created['user_filter']], {})),
+    Case('delete_saved_filter', 'library', lambda s: ([s.created['library_filter']], {})),
+    Case('delete_saved_filter', 'project', lambda s: ([s.created['project_filter']], {})),
+    Case('delete_saved_filter', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_saved_filters', 'after-deletes', lambda s: ([s.projects['web']], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -363,9 +403,8 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
                     else:
                         if case.fails:
                             raise AssertionError(f'{case.call}/{case.label}: Hive answered without an error')
-                        if case.call in CREATES:
-                            handle, key = CREATES[case.call]
-                            seeded.created[handle] = result[key]
+                        if case.keep is not None:
+                            seeded.created.update(case.keep(result))
             recording.append({'call': case.call, 'case': case.label, 'args': args, 'kwargs': kwargs,
                               'exchanges': tap.exchanges})
     finally:

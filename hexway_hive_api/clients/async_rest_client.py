@@ -1035,6 +1035,70 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/settings/issues/statuses/')
 
+    async def get_saved_filters(self, project_id: Optional[Union[str, UUID]] = None, **params: Any) -> dict[str, Any]:
+        """Return the saved filters the user can see, by kind.
+
+        ``GET /filters``. The answer is ``{"libraryFilters", "userFilters",
+        "projectFilters"}``, each a list of ``{"filterUuid", "filterName",
+        "filterText"}``. Without ``project_id`` there are no project filters (the
+        library sends ``project=false``: Hive needs a project for them).
+
+        Args:
+            project_id: Project UUID: adds the filters of this project.
+            **params: Query parameters: ``library``, ``user`` and ``project``
+                (``False`` leaves that kind out).
+        """
+        query = {'projectUuid': str(project_id)} if project_id is not None else {'project': False}
+        return await self.http_client.get(f'{self.api_url}/filters', params=_shared.query_params({**query, **params}))
+
+    async def get_saved_filter(self, filter_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return a saved filter by id.
+
+        ``GET /filters/{filterId}``: ``{"filterUuid", "filterName", "filterText"}``.
+
+        Args:
+            filter_id: Filter UUID (``filterUuid``).
+        """
+        return await self.http_client.get(f'{self.api_url}/filters/{filter_id}')
+
+    async def create_saved_filter(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Save a filter.
+
+        ``POST /filters`` with ``fields`` as JSON. Hive saves one filter for each
+        kind set to ``True`` and returns them by kind: ``{"userFilter": {...},
+        "libraryFilter": {...}, "projectFilter": {...}}`` (``{}`` when no kind is
+        set).
+
+        Args:
+            fields: ``filterName`` and ``filterText`` are required; the kinds:
+                ``userFilter`` (only for the user), ``libraryFilter`` (for
+                everyone), ``projectFilter`` (for the members of the project
+                ``projectUuid``).
+        """
+        return await self.http_client.post(f'{self.api_url}/filters', json=fields)
+
+    async def update_saved_filter(self, filter_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Change the name or the text of a saved filter.
+
+        ``PATCH /filters/{filterId}`` with ``changes`` as JSON. Returns the filter.
+
+        Args:
+            filter_id: Filter UUID.
+            changes: New ``filterName`` and/or ``filterText``. Hive ignores other
+                keys.
+        """
+        return await self.http_client.patch(f'{self.api_url}/filters/{filter_id}', json=changes)
+
+    async def delete_saved_filter(self, filter_id: Union[str, UUID]) -> None:
+        """Delete a saved filter.
+
+        ``DELETE /filters/{filterId}``.
+
+        Args:
+            filter_id: Filter UUID.
+        """
+        await self.http_client.delete(f'{self.api_url}/filters/{filter_id}')
+
     @property
     def proxies(self) -> MutableMapping[str, str]:
         """HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``."""

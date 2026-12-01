@@ -73,6 +73,13 @@ def blocking() -> None:
         assert_type(connected.add_user_to_projects('u', ['p'], 'EDIT'), list[dict[str, Any]])
         assert_type(connected.remove_user_from_projects('u', ['p']), list[dict[str, Any]])
         assert_type(connected.add_users_to_projects(['u'], ['p'], 'READONLY'), list[dict[str, Any]])
+        assert_type(connected.get_saved_filters(), dict[str, Any])
+        assert_type(connected.get_saved_filters('p', library=False), dict[str, Any])
+        assert_type(connected.get_saved_filter('f'), dict[str, Any])
+        assert_type(connected.create_saved_filter({'filterName': 'n', 'filterText': 't', 'userFilter': True}),
+                    dict[str, Any])
+        assert_type(connected.update_saved_filter('f', {'filterName': 'n'}), dict[str, Any])
+        assert_type(connected.delete_saved_filter('f'), None)
     assert_type(client.connect(server='https://hive.example.com', username='u', password='p'), RestClient)
     assert_type(client.disconnect(), bool)
     assert_type(RestClient.make_api_url_from('https://hive.example.com'), str)

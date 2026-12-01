@@ -94,6 +94,12 @@ METHODS = {
                               ('project_ids', P.POSITIONAL_OR_KEYWORD, P.empty),
                               ('permission', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_statuses': [],
+    'get_saved_filters': [('project_id', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
+    'get_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'create_saved_filter': [('fields', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                            ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_project_pages_metadata': _ID,
     'get_project_page_metadata': _ID + [('node_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
 }

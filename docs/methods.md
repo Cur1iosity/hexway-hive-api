@@ -76,6 +76,11 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`set_project_issue_schema`](#set_project_issue_schema) | `PUT /project/{projectId}/settings/issues/` | ✅ | ✅ |
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
 | [`get_project_statuses`](#get_project_statuses) | `GET /project/{projectId}/settings/issues/statuses/` | ✅ | ✅ |
+| [`get_saved_filters`](#get_saved_filters) | `GET /filters` | ✅ | ✅ |
+| [`get_saved_filter`](#get_saved_filter) | `GET /filters/{filterId}` | ✅ | ✅ |
+| [`create_saved_filter`](#create_saved_filter) | `POST /filters` | ✅ | ✅ |
+| [`update_saved_filter`](#update_saved_filter) | `PATCH /filters/{filterId}` | ✅ | ✅ |
+| [`delete_saved_filter`](#delete_saved_filter) | `DELETE /filters/{filterId}` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
@@ -1137,6 +1142,100 @@ client.get_project_statuses(project_id) -> list
 project, in the format of [`get_statuses`](#get_statuses). The same list as
 `get_statuses` unless the project has statuses of its own. An unknown project id
 returns the global list too, not a 404.
+
+## Saved filters
+
+A saved filter is a named query of the search bar of a project in Hive's web UI:
+`filterName`, `filterText` (e.g. `ip == "10.20.0.10"`, `port == 443`; Hive stores it
+as given and does not check it) and `filterUuid`. There are three kinds:
+
+- **user** filters are seen only by their author;
+- **library** filters are seen by every user; other users may not change or delete
+  them (403 "You dont have rights to edit this filter");
+- **project** filters belong to one project and are seen by its members.
+
+```python
+created = client.create_saved_filter({
+    "filterName": "Web server",
+    "filterText": 'ip == "10.20.0.10"',
+    "projectFilter": True,
+    "projectUuid": project_id,
+})
+filter_id = created["projectFilter"]["filterUuid"]
+client.update_saved_filter(filter_id, {"filterText": 'ip == "10.20.0.11"'})
+client.delete_saved_filter(filter_id)
+```
+
+### `get_saved_filters`
+
+```python
+client.get_saved_filters(project_id=None, **params) -> dict
+```
+
+`GET /filters`: the filters the user can see, by kind:
+
+```json
+{
+  "libraryFilters": [{"filterUuid": "…", "filterName": "HTTPS", "filterText": "port == 443"}],
+  "userFilters": [{"filterUuid": "…", "filterName": "Web server", "filterText": "ip == \"10.20.0.10\""}],
+  "projectFilters": []
+}
+```
+
+With `project_id` the answer also has the filters of that project (`projectUuid`);
+without it the library sends `project=false` and `projectFilters` is left out (Hive
+answers 400 "projectUuid should be specified to search for project filters" to a
+request for project filters without a project). `params`: `library`, `user`,
+`project` (`False` leaves that kind out of the answer). An unknown project gives an
+empty `projectFilters`, not a 404; a project the user is not a member of is a 403.
+
+### `get_saved_filter`
+
+```python
+client.get_saved_filter(filter_id) -> dict
+```
+
+`GET /filters/{filterId}`: one filter, `{"filterUuid", "filterName", "filterText"}`
+(the spec says a list; Hive returns the object). Its kind is not in the answer. An
+unknown id, or the user filter of another user, is a 404 ("A filter with the
+specified ID was not found.").
+
+### `create_saved_filter`
+
+```python
+client.create_saved_filter(fields: dict) -> dict
+```
+
+`POST /filters` with `fields` as JSON, sent as is. `filterName` and `filterText`
+are required (400). The kind is set by `userFilter`, `libraryFilter` and
+`projectFilter` (with `projectUuid`, else 400; an unknown project is a 404). Hive
+saves one filter for each kind that is `True`, each with its own `filterUuid`, and
+returns them by kind:
+
+```json
+{"libraryFilter": {"filterUuid": "…", "filterName": "HTTPS", "filterText": "port == 443"},
+ "projectFilter": {"filterUuid": "…", "filterName": "HTTPS", "filterText": "port == 443"}}
+```
+
+With no kind set Hive saves nothing and returns `{}`. Names need not be unique.
+
+### `update_saved_filter`
+
+```python
+client.update_saved_filter(filter_id, changes: dict) -> dict
+```
+
+`PATCH /filters/{filterId}` with `changes` as JSON: a new `filterName` and/or
+`filterText`. Hive ignores other keys (the kind of a filter cannot be changed).
+Returns the filter. An unknown id is a 404.
+
+### `delete_saved_filter`
+
+```python
+client.delete_saved_filter(filter_id) -> None
+```
+
+`DELETE /filters/{filterId}`. An unknown id is a 404.
 
 ## Wiki and graph nodes
 

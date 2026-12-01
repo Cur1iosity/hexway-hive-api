@@ -1,0 +1,213 @@
+{
+  "call": "create_saved_filter",
+  "cases": [
+    {
+      "case": "user",
+      "args": [
+        {
+          "filterName": "hc-seed Web server",
+          "filterText": "ip == \"10.20.0.10\"",
+          "userFilter": true
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/filters",
+            "json": {
+              "filterName": "hc-seed Web server",
+              "filterText": "ip == \"10.20.0.10\"",
+              "userFilter": true
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "userFilter": {
+                "filterName": "hc-seed Web server",
+                "filterText": "ip == \"10.20.0.10\"",
+                "filterUuid": "00000000-0000-4000-8000-000000000037"
+              }
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "library-and-project",
+      "args": [
+        {
+          "filterName": "hc-seed HTTPS",
+          "filterText": "port == 443",
+          "libraryFilter": true,
+          "projectFilter": true,
+          "projectUuid": "00000000-0000-4000-8000-000000000006"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/filters",
+            "json": {
+              "filterName": "hc-seed HTTPS",
+              "filterText": "port == 443",
+              "libraryFilter": true,
+              "projectFilter": true,
+              "projectUuid": "00000000-0000-4000-8000-000000000006"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "libraryFilter": {
+                "filterName": "hc-seed HTTPS",
+                "filterText": "port == 443",
+                "filterUuid": "00000000-0000-4000-8000-000000000038"
+              },
+              "projectFilter": {
+                "filterName": "hc-seed HTTPS",
+                "filterText": "port == 443",
+                "filterUuid": "00000000-0000-4000-8000-000000000039"
+              }
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-kind",
+      "args": [
+        {
+          "filterName": "hc-seed Nowhere",
+          "filterText": "port == 22"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/filters",
+            "json": {
+              "filterName": "hc-seed Nowhere",
+              "filterText": "port == 22"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {},
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "project-without-id",
+      "args": [
+        {
+          "filterName": "hc-seed Lost",
+          "filterText": "port == 22",
+          "projectFilter": true
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/filters",
+            "json": {
+              "filterName": "hc-seed Lost",
+              "filterText": "port == 22",
+              "projectFilter": true
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "projectUuid should be specified to add project filter",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        {
+          "filterName": "hc-seed Lost",
+          "filterText": "port == 22",
+          "projectFilter": true,
+          "projectUuid": "00000000-0000-4000-8000-000000000009"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/filters",
+            "json": {
+              "filterName": "hc-seed Lost",
+              "filterText": "port == 22",
+              "projectFilter": true,
+              "projectUuid": "00000000-0000-4000-8000-000000000009"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A project with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "without-name",
+      "args": [
+        {
+          "filterText": "port == 22",
+          "userFilter": true
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/filters",
+            "json": {
+              "filterText": "port == 22",
+              "userFilter": true
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'filterName' is a required property",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

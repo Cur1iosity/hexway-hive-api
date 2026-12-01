@@ -1,0 +1,90 @@
+{
+  "call": "delete_saved_filter",
+  "cases": [
+    {
+      "case": "user",
+      "args": [
+        "00000000-0000-4000-8000-000000000037"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/filters/00000000-0000-4000-8000-000000000037"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": "Deleted succesfully",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "library",
+      "args": [
+        "00000000-0000-4000-8000-000000000038"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/filters/00000000-0000-4000-8000-000000000038"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": "Deleted succesfully",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "project",
+      "args": [
+        "00000000-0000-4000-8000-000000000039"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/filters/00000000-0000-4000-8000-000000000039"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": "Deleted succesfully",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/filters/00000000-0000-4000-8000-000000000009"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A filter with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

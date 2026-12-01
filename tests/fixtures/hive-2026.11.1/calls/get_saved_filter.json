@@ -1,0 +1,78 @@
+{
+  "call": "get_saved_filter",
+  "cases": [
+    {
+      "case": "user",
+      "args": [
+        "00000000-0000-4000-8000-000000000037"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters/00000000-0000-4000-8000-000000000037"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "filterName": "hc-seed Web server",
+              "filterText": "ip == \"10.20.0.10\"",
+              "filterUuid": "00000000-0000-4000-8000-000000000037"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "project",
+      "args": [
+        "00000000-0000-4000-8000-000000000039"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters/00000000-0000-4000-8000-000000000039"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "filterName": "hc-seed HTTPS",
+              "filterText": "port == 443",
+              "filterUuid": "00000000-0000-4000-8000-000000000039"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/filters/00000000-0000-4000-8000-000000000009"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A filter with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

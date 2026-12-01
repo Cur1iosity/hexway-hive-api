@@ -1870,6 +1870,147 @@ class RestClient:
 
     get_statuses: __get_statuses_spec
 
+    class __get_saved_filters_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID, None] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return the saved filters the user can see, by kind.
+
+            ``GET /filters``. The answer is ``{"libraryFilters", "userFilters",
+            "projectFilters"}``, each a list of ``{"filterUuid", "filterName",
+            "filterText"}``. Without ``project_id`` there are no project filters (the
+            library sends ``project=false``: Hive needs a project for them).
+
+            Args:
+                project_id: Project UUID: adds the filters of this project.
+                **params: Query parameters: ``library``, ``user`` and ``project``
+                    (``False`` leaves that kind out).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID, None] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return the saved filters the user can see, by kind.
+
+            ``GET /filters``. The answer is ``{"libraryFilters", "userFilters",
+            "projectFilters"}``, each a list of ``{"filterUuid", "filterName",
+            "filterText"}``. Without ``project_id`` there are no project filters (the
+            library sends ``project=false``: Hive needs a project for them).
+
+            Args:
+                project_id: Project UUID: adds the filters of this project.
+                **params: Query parameters: ``library``, ``user`` and ``project``
+                    (``False`` leaves that kind out).
+            """
+            ...
+
+    get_saved_filters: __get_saved_filters_spec
+
+    class __get_saved_filter_spec(typing_extensions.Protocol):
+        def __call__(self, /, filter_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return a saved filter by id.
+
+            ``GET /filters/{filterId}``: ``{"filterUuid", "filterName", "filterText"}``.
+
+            Args:
+                filter_id: Filter UUID (``filterUuid``).
+            """
+            ...
+
+        async def aio(self, /, filter_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return a saved filter by id.
+
+            ``GET /filters/{filterId}``: ``{"filterUuid", "filterName", "filterText"}``.
+
+            Args:
+                filter_id: Filter UUID (``filterUuid``).
+            """
+            ...
+
+    get_saved_filter: __get_saved_filter_spec
+
+    class __create_saved_filter_spec(typing_extensions.Protocol):
+        def __call__(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Save a filter.
+
+            ``POST /filters`` with ``fields`` as JSON. Hive saves one filter for each
+            kind set to ``True`` and returns them by kind: ``{"userFilter": {...},
+            "libraryFilter": {...}, "projectFilter": {...}}`` (``{}`` when no kind is
+            set).
+
+            Args:
+                fields: ``filterName`` and ``filterText`` are required; the kinds:
+                    ``userFilter`` (only for the user), ``libraryFilter`` (for
+                    everyone), ``projectFilter`` (for the members of the project
+                    ``projectUuid``).
+            """
+            ...
+
+        async def aio(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Save a filter.
+
+            ``POST /filters`` with ``fields`` as JSON. Hive saves one filter for each
+            kind set to ``True`` and returns them by kind: ``{"userFilter": {...},
+            "libraryFilter": {...}, "projectFilter": {...}}`` (``{}`` when no kind is
+            set).
+
+            Args:
+                fields: ``filterName`` and ``filterText`` are required; the kinds:
+                    ``userFilter`` (only for the user), ``libraryFilter`` (for
+                    everyone), ``projectFilter`` (for the members of the project
+                    ``projectUuid``).
+            """
+            ...
+
+    create_saved_filter: __create_saved_filter_spec
+
+    class __update_saved_filter_spec(typing_extensions.Protocol):
+        def __call__(self, /, filter_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change the name or the text of a saved filter.
+
+            ``PATCH /filters/{filterId}`` with ``changes`` as JSON. Returns the filter.
+
+            Args:
+                filter_id: Filter UUID.
+                changes: New ``filterName`` and/or ``filterText``. Hive ignores other
+                    keys.
+            """
+            ...
+
+        async def aio(self, /, filter_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change the name or the text of a saved filter.
+
+            ``PATCH /filters/{filterId}`` with ``changes`` as JSON. Returns the filter.
+
+            Args:
+                filter_id: Filter UUID.
+                changes: New ``filterName`` and/or ``filterText``. Hive ignores other
+                    keys.
+            """
+            ...
+
+    update_saved_filter: __update_saved_filter_spec
+
+    class __delete_saved_filter_spec(typing_extensions.Protocol):
+        def __call__(self, /, filter_id: typing.Union[str, uuid.UUID]) -> None:
+            """Delete a saved filter.
+
+            ``DELETE /filters/{filterId}``.
+
+            Args:
+                filter_id: Filter UUID.
+            """
+            ...
+
+        async def aio(self, /, filter_id: typing.Union[str, uuid.UUID]) -> None:
+            """Delete a saved filter.
+
+            ``DELETE /filters/{filterId}``.
+
+            Args:
+                filter_id: Filter UUID.
+            """
+            ...
+
+    delete_saved_filter: __delete_saved_filter_spec
+
     @property
     def proxies(self) -> typing.MutableMapping[str, str]:
         """HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``."""

@@ -224,6 +224,14 @@
       "hive": "2026.11.1",
       "total": 246,
       "percent": 24.4
+    },
+    {
+      "library": "0.8.0",
+      "covered": 65,
+      "source": "current",
+      "hive": "2026.11.1",
+      "total": 246,
+      "percent": 26.4
     }
   ]
 }

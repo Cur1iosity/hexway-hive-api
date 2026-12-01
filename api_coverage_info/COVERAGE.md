@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**60 of 246 operations (24.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
+**65 of 246 operations (26.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.8.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -16,6 +16,7 @@
 | Projects | 11 | 17 | 64.7 |
 | Issue settings & templates | 10 | 31 | 32.3 |
 | Issues | 9 | 26 | 34.6 |
+| Saved filters | 5 | 5 | 100.0 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
@@ -25,7 +26,6 @@
 | Server & administration | 0 | 25 | 0.0 |
 | Components | 0 | 18 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
-| Saved filters | 0 | 5 | 0.0 |
 | Reports | 0 | 4 | 0.0 |
 
 ## Covered operations
@@ -84,6 +84,11 @@
 | Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Issues | `POST /project/{projectId}/graph/issues` | `create_issue`, `create_issues` |
 | Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
+| Saved filters | `DELETE /filters/{filterId}` | `delete_saved_filter` |
+| Saved filters | `GET /filters` | `get_saved_filters` |
+| Saved filters | `GET /filters/{filterId}` | `get_saved_filter` |
+| Saved filters | `PATCH /filters/{filterId}` | `update_saved_filter` |
+| Saved filters | `POST /filters` | `create_saved_filter` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
@@ -329,16 +334,6 @@
 - `GET /project/{projectId}/graph/snapshots/{snapshotId}/`
 - `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/`
 - `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/`
-
-</details>
-
-<details><summary>Saved filters (5)</summary>
-
-- `GET /filters`
-- `POST /filters`
-- `DELETE /filters/{filterId}`
-- `GET /filters/{filterId}`
-- `PATCH /filters/{filterId}`
 
 </details>
 
