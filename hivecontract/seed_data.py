@@ -27,8 +27,12 @@ Hive rules this data follows (found on Hive 2026.11.1):
   ``GET /project/{id}/users`` lists the project's own members, not its group's.
 * issue ``assets`` are ignored by ``POST``/``PATCH .../graph/issues``: they are added
   with ``POST .../issues/{uuid}/assets/``.
-* Hive does not delete a user who is the last owner of a project (403), so ``unseed``
-  deletes projects first.
+* Hive refused (403 "Impossible delete user") to delete the only owner of a project
+  that had other members, so ``unseed`` deletes projects first.
+* the stand's edition allows 3 users (root, the analyst and one the snapshot creates);
+  one more is a 500 LimitExceededError.
+* blocking a user (``PATCH /users/block/``) clears ``userIsConfirmed``, the flag
+  ``PUT /user/{id}/confirm`` sets; such a user cannot log in (403).
 """
 
 PREFIX = 'hc-seed'

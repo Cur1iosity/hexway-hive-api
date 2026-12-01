@@ -1619,6 +1619,33 @@ paths:
                   $ref: '#/components/schemas/UserOutput'
                 x-content-type: application/json
       x-openapi-router-controller: swagger_server.controllers.user_controller
+    post:
+      tags:
+      - user
+      summary: Post new user on a server. Can be accessed without login
+      operationId: user_post
+      requestBody:
+        description: Uploaded user object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserInput'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutput'
+        '400':
+          description: Wrong email or password format.
+        '403':
+          description: User limit exceeded for the current edition.
+        '409':
+          description: Conflict. User with this email already exists.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
   /user/me/:
     get:
       tags:
@@ -1661,6 +1688,107 @@ paths:
           description: You lack sufficient rights to access this endpoint.
         '404':
           description: A User with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+    delete:
+      tags:
+      - user
+      summary: Delete existing user
+      operationId: user_user_id_delete
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to delete.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutput'
+        '403':
+          description: You lack sufficient rights to access this endpoint. OR Can not delete last admin.
+        '404':
+          description: A user with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+    patch:
+      tags:
+      - user
+      summary: Change name or password of a user
+      operationId: user_user_id_patch
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to patch.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Updated to user object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutput'
+        '400':
+          description: Wrong password format.
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A user with the specified ID was not found.
+        '409':
+          description: Conflict. User with this email already exists.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/{userId}/confirm:
+    put:
+      tags:
+      - user
+      summary: Confirm user or revoke confirmation
+      operationId: user_user_id_confirm_put
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to confirm.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Desired status of confirmation
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Confirmed'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOutput'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A user with the specified ID was not found.
+        '409':
+          description: Status of a user was not changed, because it is already in that state.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.user_controller
   /user/{userId}/add-permission/projects/:
     post:
@@ -1724,6 +1852,50 @@ paths:
           description: Occurred the unexpected error
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /users/block/:
+    patch:
+      tags:
+      - user
+      summary: Bulk blocking users
+      operationId: bulk_blocking_users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserBulkBlockUnblock'
+      responses:
+        '200':
+          description: Users are blocked successfully
+        '400':
+          description: Invalid request Body
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: User was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+  /users/unblock/:
+    patch:
+      tags:
+      - user
+      summary: Bulk unblocking users
+      operationId: bulk_unblocking_users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserBulkBlockUnblock'
+      responses:
+        '200':
+          description: Users are unblocked successfully
+        '400':
+          description: Invalid request Body
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: User was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
   /users/add-permission/projects/:
     post:
       tags:
@@ -5410,6 +5582,60 @@ components:
         id: 506
         uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         parentId: 505
+    Confirmed:
+      required:
+      - confirmed
+      properties:
+        confirmed:
+          type: boolean
+          description: Confirmation status.
+          example: true
+    UserInput:
+      required:
+      - userEmail
+      - userName
+      - userPassword
+      properties:
+        userName:
+          type: string
+          description: Name of a user to register
+          example: not_admin
+        userEmail:
+          type: string
+          description: Email of a user to register
+          format: email
+          example: notadmin@input.io
+        userPassword:
+          type: string
+          description: Password of a user to register
+          format: password
+          example: not_admin
+        role:
+          type: string
+          example: EDITOR
+        additionalInfo:
+          type: string
+    UserPatch:
+      properties:
+        userName:
+          type: string
+          description: Name of user to register
+          example: not_admin
+        userPassword:
+          type: string
+          description: Password of a user to register
+          format: password
+          example: not_admin
+        userEmail:
+          type: string
+          description: Email of a user to register
+          format: email
+          example: not_admin
+        role:
+          type: string
+          example: EDITOR
+        additionalInfo:
+          type: string
     UserOutput:
       properties:
         userId:
@@ -5865,6 +6091,10 @@ components:
       - ADMIN_HEALTH_CHECK
       - COMPONENT_READ
       - ADMIN_COMPONENT_WRITE
+    UserBulkBlockUnblock:
+      type: array
+      items:
+        $ref: '#/components/schemas/UUIDSchema'
     UsersBulkProjectsAddingPermission:
       allOf:
       - $ref: '#/components/schemas/UserProjectsAddingPermissions'

@@ -38,6 +38,11 @@ class DirtyStandError(RuntimeError):
     """The stand has data that is not ours."""
 
 
+# Ids of objects a case creates, kept for the later cases: call -> (handle in
+# ``Seeded.created``, key of the id in the answer).
+CREATES = {'create_user': ('user', 'userId')}
+
+
 @dataclass
 class Case:
     """One call of a client method in the snapshot."""
@@ -240,6 +245,34 @@ CASES: List[Case] = [
     Case('remove_user_from_projects', 'owner', lambda s: ([s.users['analyst'], [s.projects['web']]], {})),
     Case('remove_user_from_projects', 'last-owner', lambda s: ([s.me, [s.projects['web']]], {})),
     Case('get_project_users', 'no-members-left', lambda s: ([s.projects['web']], {})),
+    # Users (admin). The stand's edition allows 3 users: root, the analyst and one more.
+    Case('create_user', 'without-role',
+         lambda s: ([{'userName': f'{D.PREFIX} Contractor', 'userEmail': f'{D.PREFIX}.contractor@example.invalid',
+                      'userPassword': 'Seed-Contractor-Passw0rd!'}], {})),
+    Case('create_user', 'edition-limit',
+         lambda s: ([{'userName': f'{D.PREFIX} One too many', 'userEmail': f'{D.PREFIX}.extra@example.invalid',
+                      'userPassword': 'Seed-Extra-Passw0rd!'}], {}), fails=True),
+    Case('create_user', 'bad-email',
+         lambda s: ([{'userName': f'{D.PREFIX} Bad', 'userEmail': 'not-an-email', 'userPassword': 'Seed-Bad-Passw0rd!'}],
+                    {}), fails=True),
+    Case('update_user', 'rename-and-role',
+         lambda s: ([s.created['user'], {'userName': f'{D.PREFIX} Contractor (read only)', 'role': 'READONLY',
+                                        'additionalInfo': 'External contractor'}], {})),
+    Case('update_user', 'email-taken',
+         lambda s: ([s.created['user'], {'userEmail': D.USERS['analyst']['email']}], {}), fails=True),
+    Case('update_user', 'unknown-field', lambda s: ([s.created['user'], {'login': 'contractor'}], {}), fails=True),
+    Case('update_user', 'not-found', lambda s: ([MISSING_ID, {'userName': 'No such user'}], {}), fails=True),
+    Case('confirm_user', 'revoke', lambda s: ([s.created['user']], {'confirmed': False})),
+    Case('confirm_user', 'confirm', lambda s: ([s.created['user']], {})),
+    Case('confirm_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('block_users', 'one', lambda s: ([[s.created['user']]], {})),
+    Case('block_users', 'already-blocked', lambda s: ([[s.created['user']]], {}), fails=True),
+    Case('get_user', 'blocked', lambda s: ([s.created['user']], {})),
+    Case('unblock_users', 'one', lambda s: ([[s.created['user']]], {})),
+    Case('unblock_users', 'already-active', lambda s: ([[s.created['user']]], {}), fails=True),
+    Case('block_users', 'unknown-user', lambda s: ([[MISSING_ID]], {}), fails=True),
+    Case('delete_user', 'created', lambda s: ([s.created['user']], {})),
+    Case('delete_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -323,13 +356,16 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
                     await client.connect(server=server, username=login, password=password)
                 else:
                     try:
-                        await getattr(client, case.call)(*args, **kwargs)
+                        result = await getattr(client, case.call)(*args, **kwargs)
                     except HiveRestError:
                         if not case.fails:
                             raise
                     else:
                         if case.fails:
                             raise AssertionError(f'{case.call}/{case.label}: Hive answered without an error')
+                        if case.call in CREATES:
+                            handle, key = CREATES[case.call]
+                            seeded.created[handle] = result[key]
             recording.append({'call': case.call, 'case': case.label, 'args': args, 'kwargs': kwargs,
                               'exchanges': tap.exchanges})
     finally:

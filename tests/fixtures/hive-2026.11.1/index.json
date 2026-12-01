@@ -106,7 +106,8 @@
     ],
     "get_user": [
       "seed-user",
-      "not-found"
+      "not-found",
+      "blocked"
     ],
     "get_me": [
       "root"
@@ -278,6 +279,35 @@
     "add_users_to_projects": [
       "two-users",
       "unknown-user"
+    ],
+    "create_user": [
+      "without-role",
+      "edition-limit",
+      "bad-email"
+    ],
+    "update_user": [
+      "rename-and-role",
+      "email-taken",
+      "unknown-field",
+      "not-found"
+    ],
+    "confirm_user": [
+      "revoke",
+      "confirm",
+      "not-found"
+    ],
+    "block_users": [
+      "one",
+      "already-blocked",
+      "unknown-user"
+    ],
+    "unblock_users": [
+      "one",
+      "already-active"
+    ],
+    "delete_user": [
+      "created",
+      "not-found"
     ],
     "disconnect": [
       "logout"

@@ -588,6 +588,172 @@ class RestClient:
 
     get_me: __get_me_spec
 
+    class __create_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a user (admins).
+
+            ``POST /user/`` with ``fields`` as JSON. A user created by an admin is
+            confirmed and can log in with the e-mail at once. Returns the new user.
+
+            Args:
+                fields: ``userName``, ``userEmail`` and ``userPassword`` are required;
+                    ``role`` (``ADMIN``, ``EDITOR`` by default, ``READONLY``) and
+                    ``additionalInfo`` are optional.
+            """
+            ...
+
+        async def aio(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a user (admins).
+
+            ``POST /user/`` with ``fields`` as JSON. A user created by an admin is
+            confirmed and can log in with the e-mail at once. Returns the new user.
+
+            Args:
+                fields: ``userName``, ``userEmail`` and ``userPassword`` are required;
+                    ``role`` (``ADMIN``, ``EDITOR`` by default, ``READONLY``) and
+                    ``additionalInfo`` are optional.
+            """
+            ...
+
+    create_user: __create_user_spec
+
+    class __update_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of a user.
+
+            ``PATCH /user/{userId}/`` with ``changes`` as JSON. Admins change any user;
+            others only themselves, and Hive ignores ``role`` then. Returns the user.
+
+            Args:
+                user_id: User UUID.
+                changes: New values of ``userName``, ``userEmail`` (the login),
+                    ``userPassword``, ``role`` or ``additionalInfo``. Other keys are a
+                    400.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of a user.
+
+            ``PATCH /user/{userId}/`` with ``changes`` as JSON. Admins change any user;
+            others only themselves, and Hive ignores ``role`` then. Returns the user.
+
+            Args:
+                user_id: User UUID.
+                changes: New values of ``userName``, ``userEmail`` (the login),
+                    ``userPassword``, ``role`` or ``additionalInfo``. Other keys are a
+                    400.
+            """
+            ...
+
+    update_user: __update_user_spec
+
+    class __delete_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a user (admins).
+
+            ``DELETE /user/{userId}/``. Returns the deleted user.
+
+            Args:
+                user_id: User UUID.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a user (admins).
+
+            ``DELETE /user/{userId}/``. Returns the deleted user.
+
+            Args:
+                user_id: User UUID.
+            """
+            ...
+
+    delete_user: __delete_user_spec
+
+    class __confirm_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID], confirmed: bool = True) -> dict[str, typing.Any]:
+            """Confirm a user, or take the confirmation back (admins).
+
+            ``PUT /user/{userId}/confirm``. A user who is not confirmed cannot log in;
+            this is the flag ``block_users`` and ``unblock_users`` set too. Returns the
+            user.
+
+            Args:
+                user_id: User UUID.
+                confirmed: ``False`` takes the confirmation back.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID], confirmed: bool = True) -> dict[str, typing.Any]:
+            """Confirm a user, or take the confirmation back (admins).
+
+            ``PUT /user/{userId}/confirm``. A user who is not confirmed cannot log in;
+            this is the flag ``block_users`` and ``unblock_users`` set too. Returns the
+            user.
+
+            Args:
+                user_id: User UUID.
+                confirmed: ``False`` takes the confirmation back.
+            """
+            ...
+
+    confirm_user: __confirm_user_spec
+
+    class __block_users_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Block users so they cannot log in (admins).
+
+            ``PATCH /users/block/``, one request for all users. Hive refuses the whole
+            request (400) if one of them is blocked already, and 404 for an unknown id.
+            Returns the users.
+
+            Args:
+                user_ids: User UUIDs.
+            """
+            ...
+
+        async def aio(self, /, user_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Block users so they cannot log in (admins).
+
+            ``PATCH /users/block/``, one request for all users. Hive refuses the whole
+            request (400) if one of them is blocked already, and 404 for an unknown id.
+            Returns the users.
+
+            Args:
+                user_ids: User UUIDs.
+            """
+            ...
+
+    block_users: __block_users_spec
+
+    class __unblock_users_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Unblock users (admins).
+
+            ``PATCH /users/unblock/``, one request for all users. Hive refuses the
+            whole request (400) if one of them is not blocked, and 404 for an unknown
+            id. Returns the users.
+
+            Args:
+                user_ids: User UUIDs.
+            """
+            ...
+
+        async def aio(self, /, user_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Unblock users (admins).
+
+            ``PATCH /users/unblock/``, one request for all users. Hive refuses the
+            whole request (400) if one of them is not blocked, and 404 for an unknown
+            id. Returns the users.
+
+            Args:
+                user_ids: User UUIDs.
+            """
+            ...
+
+    unblock_users: __unblock_users_spec
+
     class __get_groups_spec(typing_extensions.Protocol):
         def __call__(self, /) -> dict[str, typing.Any]:
             """Return the tree of groups the user can see.

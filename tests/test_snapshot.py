@@ -183,6 +183,9 @@ def test_no_match_is_an_empty_answer():
     ('update_group', 'not-found', 'No project group with such id found'),
     ('delete_group', 'not-found', 'No project group with such id found'),
     ('get_project_users', 'unknown-project', 'A Project with the specified ID was not found.'),
+    ('update_user', 'not-found', 'No user with such id found'),
+    ('delete_user', 'not-found', 'No user with such id found'),
+    ('confirm_user', 'not-found', 'A User with the specified ID was not found.'),
     ('get_user_projects', 'not-found', "UserDB with '{id}' was not found."),
 ])
 def test_unknown_id_is_404(call, label, detail):
@@ -444,6 +447,31 @@ def test_permissions_of_a_user_in_projects():
     # unlike remove_project_user (409), the last owner goes too
     assert _answer('remove_user_from_projects', 'last-owner')[0]['projectId'] == projects['web']
     assert _answer('get_project_users', 'no-members-left') == []
+
+
+def test_user_management_on_real_hive():
+    created = _answer('create_user', 'without-role')
+    assert created['role'] == 'EDITOR' and created['userIsConfirmed'] and created['userLogin'] == 'hc-seed.contractor'
+    sent = _cases('create_user')['without-role']['exchanges'][-1]['request']['json']
+    assert sent['userPassword'] == '<redacted>'  # never stored in the fixtures
+    limit = _error('create_user', 'edition-limit')
+    assert limit['status'] == 500 and limit['json']['detail'].startswith('LimitExceededError')
+    assert _error('create_user', 'bad-email')['status'] == 400
+    changed = _answer('update_user', 'rename-and-role')
+    assert (changed['userName'], changed['role'], changed['additionalInfo']) == (
+        'hc-seed Contractor (read only)', 'READONLY', 'External contractor')
+    assert changed['userId'] == created['userId'] and changed['userEmail'] == created['userEmail']
+    assert _error('update_user', 'unknown-field')['json']['detail'] == "{'login': ['Unknown field.']}"
+    assert _error('update_user', 'email-taken')['status'] == 400
+    assert _answer('confirm_user', 'revoke')['userIsConfirmed'] is False
+    assert _answer('confirm_user', 'confirm')['userIsConfirmed'] is True
+    assert [u['userId'] for u in _answer('block_users', 'one')] == [created['userId']]
+    assert _answer('get_user', 'blocked')['userIsConfirmed'] is False  # blocking clears the confirmation
+    assert _error('block_users', 'already-blocked')['status'] == 400
+    assert _answer('unblock_users', 'one')[0]['userIsConfirmed'] is True
+    assert _error('unblock_users', 'already-active')['status'] == 400
+    assert _error('block_users', 'unknown-user')['status'] == 404
+    assert _answer('delete_user', 'created')['userId'] == created['userId']
 
 
 def test_file_download_is_bytes():

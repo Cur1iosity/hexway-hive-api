@@ -60,6 +60,18 @@
       "expected": "string"
     }
   ],
+  "DELETE /user/{userId}/ 200": [
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
   "GET /groups/ 200": [
     {
       "at": "parentId",
@@ -278,6 +290,18 @@
       "expected": "string"
     }
   ],
+  "PATCH /user/{userId}/ 200": [
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
   "POST /project 200": [
     {
       "at": "connectionName",
@@ -371,6 +395,23 @@
       "expected": "string"
     }
   ],
+  "POST /user/ 200": [
+    {
+      "at": "additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
   "PUT /project/{projectId} 200": [
     {
       "at": "connectionName",
@@ -433,6 +474,18 @@
       "at": "projectScope",
       "rule": "type",
       "expected": "string"
+    }
+  ],
+  "PUT /user/{userId}/confirm 200": [
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
     }
   ]
 }

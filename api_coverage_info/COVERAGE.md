@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**54 of 266 operations (20.3%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
+**60 of 266 operations (22.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,7 +12,7 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| Users & groups | 16 | 31 | 51.6 |
+| Users & groups | 22 | 31 | 71.0 |
 | Projects | 11 | 24 | 45.8 |
 | Issue settings & templates | 10 | 31 | 32.3 |
 | Issues | 9 | 27 | 33.3 |
@@ -35,6 +35,7 @@
 |---|---|---|
 | Users & groups | `DELETE /groups/{groupId}` | `delete_group` |
 | Users & groups | `DELETE /groups/{groupId}/users/{userId}` | `remove_group_user` |
+| Users & groups | `DELETE /user/{userId}/` | `delete_user` |
 | Users & groups | `GET /groups/` | `get_groups` |
 | Users & groups | `GET /groups/{groupId}` | `get_group` |
 | Users & groups | `GET /groups/{groupId}/users/` | `get_group_users` |
@@ -44,11 +45,16 @@
 | Users & groups | `GET /user/{userId}/projects/` | `get_user_projects` |
 | Users & groups | `PATCH /groups/{groupId}` | `update_group` |
 | Users & groups | `PATCH /groups/{groupId}/users/{userId}` | `update_group_user` |
+| Users & groups | `PATCH /user/{userId}/` | `update_user` |
+| Users & groups | `PATCH /users/block/` | `block_users` |
+| Users & groups | `PATCH /users/unblock/` | `unblock_users` |
 | Users & groups | `POST /groups/` | `create_group` |
 | Users & groups | `POST /groups/{groupId}/users/` | `add_group_users` |
+| Users & groups | `POST /user/` | `create_user` |
 | Users & groups | `POST /user/{userId}/add-permission/projects/` | `add_user_to_projects` |
 | Users & groups | `POST /user/{userId}/remove-permission/projects/` | `remove_user_from_projects` |
 | Users & groups | `POST /users/add-permission/projects/` | `add_users_to_projects` |
+| Users & groups | `PUT /user/{userId}/confirm` | `confirm_user` |
 | Projects | `DELETE /project/{projectId}` | `delete_project` |
 | Projects | `DELETE /project/{projectId}/users/{userId}` | `remove_project_user` |
 | Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
@@ -90,23 +96,17 @@
 
 ## Not covered yet
 
-<details><summary>Users &amp; groups (15)</summary>
+<details><summary>Users &amp; groups (9)</summary>
 
 - `GET /notifications/`
 - `POST /notifications/{notificationID}/read/`
-- `POST /user/`
 - `GET /user/settings/notifications/`
 - `PATCH /user/settings/notifications/`
-- `DELETE /user/{userId}/`
-- `PATCH /user/{userId}/`
 - `PUT /user/{userId}/admin-status`
-- `PUT /user/{userId}/confirm`
 - `POST /user/{userId}/feed/`
 - `DELETE /user/{userId}/mfa/`
 - `POST /user/{userId}/mfa/`
 - `POST /user/{userId}/mfa/confirm/`
-- `PATCH /users/block/`
-- `PATCH /users/unblock/`
 
 </details>
 

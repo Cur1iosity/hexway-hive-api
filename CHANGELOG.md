@@ -20,6 +20,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   `update_project_user()`, `remove_project_user()`.
 - The projects of a user (admins): `get_user_projects()`, `add_user_to_projects()`,
   `remove_user_from_projects()`, `add_users_to_projects()`.
+- Users (admins): `create_user()`, `update_user()`, `delete_user()`,
+  `confirm_user()`, `block_users()`, `unblock_users()`.
 
 ### Changed
 

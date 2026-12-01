@@ -425,6 +425,80 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/user/me/')
 
+    async def create_user(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Create a user (admins).
+
+        ``POST /user/`` with ``fields`` as JSON. A user created by an admin is
+        confirmed and can log in with the e-mail at once. Returns the new user.
+
+        Args:
+            fields: ``userName``, ``userEmail`` and ``userPassword`` are required;
+                ``role`` (``ADMIN``, ``EDITOR`` by default, ``READONLY``) and
+                ``additionalInfo`` are optional.
+        """
+        return await self.http_client.post(f'{self.api_url}/user/', json=fields)
+
+    async def update_user(self, user_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of a user.
+
+        ``PATCH /user/{userId}/`` with ``changes`` as JSON. Admins change any user;
+        others only themselves, and Hive ignores ``role`` then. Returns the user.
+
+        Args:
+            user_id: User UUID.
+            changes: New values of ``userName``, ``userEmail`` (the login),
+                ``userPassword``, ``role`` or ``additionalInfo``. Other keys are a
+                400.
+        """
+        return await self.http_client.patch(f'{self.api_url}/user/{user_id}/', json=changes)
+
+    async def delete_user(self, user_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a user (admins).
+
+        ``DELETE /user/{userId}/``. Returns the deleted user.
+
+        Args:
+            user_id: User UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/user/{user_id}/')
+
+    async def confirm_user(self, user_id: Union[str, UUID], confirmed: bool = True) -> dict[str, Any]:
+        """Confirm a user, or take the confirmation back (admins).
+
+        ``PUT /user/{userId}/confirm``. A user who is not confirmed cannot log in;
+        this is the flag ``block_users`` and ``unblock_users`` set too. Returns the
+        user.
+
+        Args:
+            user_id: User UUID.
+            confirmed: ``False`` takes the confirmation back.
+        """
+        return await self.http_client.put(f'{self.api_url}/user/{user_id}/confirm', json={'confirmed': confirmed})
+
+    async def block_users(self, user_ids: Iterable[Union[str, UUID]]) -> list[dict[str, Any]]:
+        """Block users so they cannot log in (admins).
+
+        ``PATCH /users/block/``, one request for all users. Hive refuses the whole
+        request (400) if one of them is blocked already, and 404 for an unknown id.
+        Returns the users.
+
+        Args:
+            user_ids: User UUIDs.
+        """
+        return await self.http_client.patch(f'{self.api_url}/users/block/', json=[str(i) for i in user_ids])
+
+    async def unblock_users(self, user_ids: Iterable[Union[str, UUID]]) -> list[dict[str, Any]]:
+        """Unblock users (admins).
+
+        ``PATCH /users/unblock/``, one request for all users. Hive refuses the
+        whole request (400) if one of them is not blocked, and 404 for an unknown
+        id. Returns the users.
+
+        Args:
+            user_ids: User UUIDs.
+        """
+        return await self.http_client.patch(f'{self.api_url}/users/unblock/', json=[str(i) for i in user_ids])
+
     async def get_groups(self) -> dict[str, Any]:
         """Return the tree of groups the user can see.
 

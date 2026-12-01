@@ -57,6 +57,7 @@ class Seeded:
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
     files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
     nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
+    created: Dict[str, str] = field(default_factory=dict)  # ids of objects the snapshot cases create
 
 
 def _api(client: AsyncRestClient, path: str) -> str:

@@ -51,6 +51,12 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
 | [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
+| [`create_user`](#create_user) | `POST /user/` | ✅ | ✅ |
+| [`update_user`](#update_user) | `PATCH /user/{userId}/` | ✅ | ✅ |
+| [`delete_user`](#delete_user) | `DELETE /user/{userId}/` | ✅ | ✅ |
+| [`confirm_user`](#confirm_user) | `PUT /user/{userId}/confirm` | ✅ | ✅ |
+| [`block_users`](#block_users) | `PATCH /users/block/` | ✅ | ✅ |
+| [`unblock_users`](#unblock_users) | `PATCH /users/unblock/` | ✅ | ✅ |
 | [`get_groups`](#get_groups) | `GET /groups/` | ✅ | ✅ |
 | [`get_group`](#get_group) | `GET /groups/{groupId}` | ✅ | ✅ |
 | [`create_group`](#create_group) | `POST /groups/` | ✅ | ✅ |
@@ -906,6 +912,83 @@ client.get_me() -> dict
 ```
 
 `GET /user/me/`: the logged-in user, the same fields as in [`get_users`](#get_users).
+
+### `create_user`
+
+```python
+client.create_user(fields: dict) -> dict
+```
+
+`POST /user/` with `fields` as JSON: `userName`, `userEmail` and `userPassword` are
+required (400 without them, or with an e-mail that is not one); `role` (`ADMIN`,
+`EDITOR`, `READONLY`; `EDITOR` by default) and `additionalInfo` are optional.
+Returns the new user, in the format of [`get_users`](#get_users). A user created by
+an admin is confirmed and logs in with the e-mail at once; `userLogin` is the part
+of the e-mail before `@`. The number of users is limited by the Hive edition: one
+more is a 500 ("LimitExceededError, Limit exceeded for users for the current
+edition.").
+
+```python
+user = client.create_user({"userName": "Jane Doe", "userEmail": "jane@example.com",
+                           "userPassword": "...", "role": "READONLY"})
+```
+
+### `update_user`
+
+```python
+client.update_user(user_id, changes: dict) -> dict
+```
+
+`PATCH /user/{userId}/` with `changes` as JSON: `userName`, `userEmail` (the user
+logs in with the new one; `userLogin` does not change), `userPassword`, `role`,
+`additionalInfo`. Other keys are a 400 ("Unknown field."), an e-mail of another
+user is a 400. Returns the user. Admins change any user. Other users can change
+only themselves, and Hive ignores `role` then (200, the role stays). Admin rights
+are `{"role": "ADMIN"}`.
+
+### `delete_user`
+
+```python
+client.delete_user(user_id) -> dict
+```
+
+`DELETE /user/{userId}/`; returns the deleted user. Admins only. An unknown id is a
+404. Hive 2026.11.1 refused (403 "Impossible delete user") to delete the only
+`OWNER` of a project that had other members; the spec also names the last admin.
+
+### `confirm_user`
+
+```python
+client.confirm_user(user_id, confirmed=True) -> dict
+```
+
+`PUT /user/{userId}/confirm` with `{"confirmed": ...}`; `confirmed=False` takes the
+confirmation back. A user who is not confirmed cannot log in (403). This is the
+same flag ([`get_users`](#get_users): `userIsConfirmed`) that
+[`block_users`](#block_users) clears. The state the user is in already is a 409
+("User is already in that state"). Returns the user. Admins only.
+
+### `block_users`
+
+```python
+client.block_users(user_ids) -> list
+```
+
+`PATCH /users/block/` with the list of user ids: blocked users cannot log in (403).
+Blocking sets `userIsConfirmed` to `false` (see [`confirm_user`](#confirm_user)).
+Returns the users (the spec says no body). The whole request is refused if one of
+the users is blocked already (400 "You're trying to block users that are already
+blocked") or unknown (404). Admins only.
+
+### `unblock_users`
+
+```python
+client.unblock_users(user_ids) -> list
+```
+
+`PATCH /users/unblock/`, the reverse of [`block_users`](#block_users). The whole
+request is refused if one of the users is not blocked (400 "You're trying to
+unblock users that are already active") or unknown (404).
 
 ### `get_groups`
 

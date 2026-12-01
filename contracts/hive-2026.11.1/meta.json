@@ -60,11 +60,17 @@
     "POST /session",
     "GET /settings/issues/statuses/",
     "GET /user/",
+    "POST /user/",
     "GET /user/me/",
+    "DELETE /user/{userId}/",
     "GET /user/{userId}/",
+    "PATCH /user/{userId}/",
     "POST /user/{userId}/add-permission/projects/",
+    "PUT /user/{userId}/confirm",
     "GET /user/{userId}/projects/",
     "POST /user/{userId}/remove-permission/projects/",
-    "POST /users/add-permission/projects/"
+    "POST /users/add-permission/projects/",
+    "PATCH /users/block/",
+    "PATCH /users/unblock/"
   ]
 }

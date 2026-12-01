@@ -1,0 +1,116 @@
+{
+  "call": "block_users",
+  "cases": [
+    {
+      "case": "one",
+      "args": [
+        [
+          "00000000-0000-4000-8000-000000000036"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/users/block/",
+            "json": [
+              "00000000-0000-4000-8000-000000000036"
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalInfo": "External contractor",
+                "lastLoginDate": null,
+                "mfaConfirmed": false,
+                "passwordChangeRequired": false,
+                "permissions": [
+                  "PROJECT_APP_READ",
+                  "PROJECT_WIKI_READ",
+                  "PROJECT_ISSUES_READ",
+                  "PROJECT_CREDENTIALS_READ",
+                  "PROJECT_CHECKLIST_READ",
+                  "PROJECT_DATA_READ"
+                ],
+                "role": "READONLY",
+                "sessionRefreshDate": null,
+                "userCreateDate": "2026-01-01T00:00:00.000000Z",
+                "userEmail": "hc-seed.contractor@example.invalid",
+                "userId": "00000000-0000-4000-8000-000000000036",
+                "userIsAdmin": false,
+                "userIsConfirmed": false,
+                "userLastConfirmed": "2026-01-01T00:00:00.000000",
+                "userLogin": "hc-seed.contractor",
+                "userName": "hc-seed Contractor (read only)",
+                "userType": "LOCAL"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "already-blocked",
+      "args": [
+        [
+          "00000000-0000-4000-8000-000000000036"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/users/block/",
+            "json": [
+              "00000000-0000-4000-8000-000000000036"
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, You're trying to block users that are already blocked",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-user",
+      "args": [
+        [
+          "00000000-0000-4000-8000-000000000009"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/users/block/",
+            "json": [
+              "00000000-0000-4000-8000-000000000009"
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Users 00000000-0000-4000-8000-000000000009 was not found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

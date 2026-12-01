@@ -2,11 +2,11 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.7.0",
   "total": 266,
-  "covered": 54,
-  "percent": 20.3,
+  "covered": 60,
+  "percent": 22.6,
   "bySection": {
     "Users & groups": {
-      "covered": 16,
+      "covered": 22,
       "total": 31
     },
     "Projects": {
@@ -412,10 +412,24 @@
       ]
     },
     {
+      "operation": "POST /user/",
+      "section": "Users & groups",
+      "calls": [
+        "create_user"
+      ]
+    },
+    {
       "operation": "GET /user/me/",
       "section": "Users & groups",
       "calls": [
         "get_me"
+      ]
+    },
+    {
+      "operation": "DELETE /user/{userId}/",
+      "section": "Users & groups",
+      "calls": [
+        "delete_user"
       ]
     },
     {
@@ -426,10 +440,24 @@
       ]
     },
     {
+      "operation": "PATCH /user/{userId}/",
+      "section": "Users & groups",
+      "calls": [
+        "update_user"
+      ]
+    },
+    {
       "operation": "POST /user/{userId}/add-permission/projects/",
       "section": "Users & groups",
       "calls": [
         "add_user_to_projects"
+      ]
+    },
+    {
+      "operation": "PUT /user/{userId}/confirm",
+      "section": "Users & groups",
+      "calls": [
+        "confirm_user"
       ]
     },
     {
@@ -452,25 +480,33 @@
       "calls": [
         "add_users_to_projects"
       ]
+    },
+    {
+      "operation": "PATCH /users/block/",
+      "section": "Users & groups",
+      "calls": [
+        "block_users"
+      ]
+    },
+    {
+      "operation": "PATCH /users/unblock/",
+      "section": "Users & groups",
+      "calls": [
+        "unblock_users"
+      ]
     }
   ],
   "notCovered": {
     "Users & groups": [
       "GET /notifications/",
       "POST /notifications/{notificationID}/read/",
-      "POST /user/",
       "GET /user/settings/notifications/",
       "PATCH /user/settings/notifications/",
-      "DELETE /user/{userId}/",
-      "PATCH /user/{userId}/",
       "PUT /user/{userId}/admin-status",
-      "PUT /user/{userId}/confirm",
       "POST /user/{userId}/feed/",
       "DELETE /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/confirm/",
-      "PATCH /users/block/",
-      "PATCH /users/unblock/"
+      "POST /user/{userId}/mfa/confirm/"
     ],
     "Projects": [
       "DELETE /project/{projectId}/connections",
