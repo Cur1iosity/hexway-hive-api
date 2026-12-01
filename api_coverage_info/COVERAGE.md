@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**60 of 266 operations (22.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
+**60 of 265 operations (22.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,7 +12,7 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| Users & groups | 22 | 31 | 71.0 |
+| Users & groups | 22 | 30 | 73.3 |
 | Projects | 11 | 24 | 45.8 |
 | Issue settings & templates | 10 | 31 | 32.3 |
 | Issues | 9 | 27 | 33.3 |
@@ -96,13 +96,12 @@
 
 ## Not covered yet
 
-<details><summary>Users &amp; groups (9)</summary>
+<details><summary>Users &amp; groups (8)</summary>
 
 - `GET /notifications/`
 - `POST /notifications/{notificationID}/read/`
 - `GET /user/settings/notifications/`
 - `PATCH /user/settings/notifications/`
-- `PUT /user/{userId}/admin-status`
 - `POST /user/{userId}/feed/`
 - `DELETE /user/{userId}/mfa/`
 - `POST /user/{userId}/mfa/`
@@ -385,7 +384,7 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (31)</summary>
+<details><summary>Not counted (32)</summary>
 
 | Operation | Why |
 |---|---|
@@ -420,5 +419,6 @@
 | `GET /session` | duplicate: the same answer as GET /user/me/ (get_me) |
 | `GET /user/settings/project/` | web UI helper: the user's field order in the UI |
 | `PUT /user/settings/project/` | web UI helper: the user's field order in the UI |
+| `PUT /user/{userId}/admin-status` | deprecated in the spec: PATCH /user/{userId}/ (update_user) sets the role |
 
 </details>

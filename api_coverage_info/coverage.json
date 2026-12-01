@@ -1,13 +1,13 @@
 {
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.7.0",
-  "total": 266,
+  "total": 265,
   "covered": 60,
   "percent": 22.6,
   "bySection": {
     "Users & groups": {
       "covered": 22,
-      "total": 31
+      "total": 30
     },
     "Projects": {
       "covered": 11,
@@ -502,7 +502,6 @@
       "POST /notifications/{notificationID}/read/",
       "GET /user/settings/notifications/",
       "PATCH /user/settings/notifications/",
-      "PUT /user/{userId}/admin-status",
       "POST /user/{userId}/feed/",
       "DELETE /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/",
@@ -765,6 +764,7 @@
     "GET /project/{projectId}/issues_filter": "web UI helper: values for the project's issue filter",
     "GET /session": "duplicate: the same answer as GET /user/me/ (get_me)",
     "GET /user/settings/project/": "web UI helper: the user's field order in the UI",
-    "PUT /user/settings/project/": "web UI helper: the user's field order in the UI"
+    "PUT /user/settings/project/": "web UI helper: the user's field order in the UI",
+    "PUT /user/{userId}/admin-status": "deprecated in the spec: PATCH /user/{userId}/ (update_user) sets the role"
   }
 }

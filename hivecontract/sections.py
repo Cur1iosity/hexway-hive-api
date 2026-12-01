@@ -59,6 +59,7 @@ NOT_COUNTED: Dict[str, str] = {
     'PATCH /project/{projectId}': 'deprecated in the spec',
     'GET /project/{projectId}/graph': 'deprecated in the spec',
     'POST /project/{projectId}/graph/search': 'deprecated in the spec',
+    'PUT /user/{userId}/admin-status': 'deprecated in the spec: PATCH /user/{userId}/ (update_user) sets the role',
 }
 
 

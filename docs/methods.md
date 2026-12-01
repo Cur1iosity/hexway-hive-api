@@ -1217,3 +1217,4 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `POST /convey/message/`, `POST /convey/report/` | internal Hive-to-Hive transport | — |
 | `PATCH /project/{projectId}` | deprecated in the spec | [`update_project`](#update_project) |
 | `GET /project/{projectId}/graph`, `POST /project/{projectId}/graph/search` | deprecated in the spec | — |
+| `PUT /user/{userId}/admin-status` | deprecated in the spec; `{"isAdmin": true}` / `false` sets the role `ADMIN` / `EDITOR` | [`update_user`](#update_user) with `{"role": "ADMIN"}` |
