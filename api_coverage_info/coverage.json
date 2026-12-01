@@ -1,13 +1,13 @@
 {
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.6.0",
-  "total": 274,
+  "total": 266,
   "covered": 34,
-  "percent": 12.4,
+  "percent": 12.8,
   "bySection": {
     "Issue settings & templates": {
       "covered": 10,
-      "total": 33
+      "total": 31
     },
     "Projects": {
       "covered": 7,
@@ -19,7 +19,7 @@
     },
     "Issues": {
       "covered": 4,
-      "total": 33
+      "total": 27
     },
     "Project templates & schemas": {
       "covered": 3,
@@ -315,8 +315,6 @@
   ],
   "notCovered": {
     "Issue settings & templates": [
-      "GET /info/issues/score_methods",
-      "GET /info/issues/scores",
       "POST /project/{projectId}/settings/issues/statuses/",
       "DELETE /project/{projectId}/settings/issues/statuses/{statusName}",
       "PATCH /project/{projectId}/settings/issues/statuses/{statusName}",
@@ -388,8 +386,6 @@
     ],
     "Issues": [
       "GET /issues/export/csv/meta/",
-      "GET /issues_filter/",
-      "GET /issues_schema/",
       "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /project/{projectId}/graph/assets/filter/",
@@ -398,7 +394,6 @@
       "POST /project/{projectId}/graph/issues/export_items/",
       "POST /project/{projectId}/graph/issues/import_items/",
       "POST /project/{projectId}/graph/issues/mass_delete/",
-      "GET /project/{projectId}/graph/issues/sources/",
       "DELETE /project/{projectId}/graph/issues/{issueId}",
       "GET /project/{projectId}/graph/issues/{issueId}/assets/",
       "POST /project/{projectId}/graph/issues/{issueId}/assets/",
@@ -411,11 +406,8 @@
       "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/",
       "POST /project/{projectId}/graph/issues/{issueId}/send",
       "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
-      "GET /project/{projectId}/graph/issues_id_list",
-      "GET /project/{projectId}/graph/issues_uuid_list",
       "POST /project/{projectId}/issues/export/csv/",
-      "GET /project/{projectId}/issues/{issueId}/history/",
-      "GET /project/{projectId}/issues_filter"
+      "GET /project/{projectId}/issues/{issueId}/history/"
     ],
     "Project templates & schemas": [
       "POST /project/templates/",
@@ -591,7 +583,11 @@
     "POST /convey/report/": "internal: Hive-to-Hive transport (\"internal use only\")",
     "GET /groups/editable/": "duplicate: the groups of GET /groups/ (get_groups) the user may edit",
     "GET /groups/list/": "duplicate: the groups of GET /groups/ (get_groups) as a flat list",
+    "GET /info/issues/score_methods": "web UI helper: a fixed list of score methods (SIMPLE, CVSS)",
+    "GET /info/issues/scores": "web UI helper: fixed names of scores 1-3 (low, medium, high)",
+    "GET /issues_filter/": "web UI helper: fields for the filter of all issues (get_issue_fields plus project)",
     "GET /issues_filter/{technicalFieldName}/allowed_values/": "web UI helper: values for input autocomplete",
+    "GET /issues_schema/": "web UI helper: all issue schemas merged into one for the list of all issues",
     "GET /oidc/{provider}/callback/": "browser-only: OIDC login redirect",
     "GET /oidc/{provider}/redirect/": "browser-only: OIDC login redirect",
     "POST /project/data/{fieldName}/filter/": "web UI helper: values for input autocomplete",
@@ -604,8 +600,12 @@
     "PATCH /project/{projectId}": "deprecated in the spec",
     "HEAD /project/{projectId}/feed": "HEAD only duplicates a GET",
     "GET /project/{projectId}/graph": "deprecated in the spec",
+    "GET /project/{projectId}/graph/issues/sources/": "duplicate: issueSourceType of the issues of get_issues, counted",
+    "GET /project/{projectId}/graph/issues_id_list": "duplicate: the ids of the issues of get_issues",
+    "GET /project/{projectId}/graph/issues_uuid_list": "duplicate: the uuids of the issues of get_issues",
     "POST /project/{projectId}/graph/search": "deprecated in the spec",
     "GET /project/{projectId}/graph/search/quick": "web UI helper: values for input autocomplete",
+    "GET /project/{projectId}/issues_filter": "web UI helper: values for the project's issue filter",
     "GET /session": "duplicate: the same answer as GET /user/me/ (get_me)",
     "GET /user/settings/project/": "web UI helper: the user's field order in the UI",
     "PUT /user/settings/project/": "web UI helper: the user's field order in the UI"

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**34 of 274 operations (12.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.6.0.
+**34 of 266 operations (12.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.6.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,10 +12,10 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| Issue settings & templates | 10 | 33 | 30.3 |
+| Issue settings & templates | 10 | 31 | 32.3 |
 | Projects | 7 | 24 | 29.2 |
 | Users & groups | 5 | 31 | 16.1 |
-| Issues | 4 | 33 | 12.1 |
+| Issues | 4 | 27 | 14.8 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
@@ -70,10 +70,8 @@
 
 ## Not covered yet
 
-<details><summary>Issue settings &amp; templates (23)</summary>
+<details><summary>Issue settings &amp; templates (21)</summary>
 
-- `GET /info/issues/score_methods`
-- `GET /info/issues/scores`
 - `POST /project/{projectId}/settings/issues/statuses/`
 - `DELETE /project/{projectId}/settings/issues/statuses/{statusName}`
 - `PATCH /project/{projectId}/settings/issues/statuses/{statusName}`
@@ -151,11 +149,9 @@
 
 </details>
 
-<details><summary>Issues (29)</summary>
+<details><summary>Issues (23)</summary>
 
 - `GET /issues/export/csv/meta/`
-- `GET /issues_filter/`
-- `GET /issues_schema/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /project/{projectId}/graph/assets/filter/`
@@ -164,7 +160,6 @@
 - `POST /project/{projectId}/graph/issues/export_items/`
 - `POST /project/{projectId}/graph/issues/import_items/`
 - `POST /project/{projectId}/graph/issues/mass_delete/`
-- `GET /project/{projectId}/graph/issues/sources/`
 - `DELETE /project/{projectId}/graph/issues/{issueId}`
 - `GET /project/{projectId}/graph/issues/{issueId}/assets/`
 - `POST /project/{projectId}/graph/issues/{issueId}/assets/`
@@ -177,11 +172,8 @@
 - `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/`
 - `POST /project/{projectId}/graph/issues/{issueId}/send`
 - `GET /project/{projectId}/graph/issues/{issueId}/status_changes`
-- `GET /project/{projectId}/graph/issues_id_list`
-- `GET /project/{projectId}/graph/issues_uuid_list`
 - `POST /project/{projectId}/issues/export/csv/`
 - `GET /project/{projectId}/issues/{issueId}/history/`
-- `GET /project/{projectId}/issues_filter`
 
 </details>
 
@@ -393,7 +385,7 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (23)</summary>
+<details><summary>Not counted (31)</summary>
 
 | Operation | Why |
 |---|---|
@@ -402,7 +394,11 @@
 | `POST /convey/report/` | internal: Hive-to-Hive transport ("internal use only") |
 | `GET /groups/editable/` | duplicate: the groups of GET /groups/ (get_groups) the user may edit |
 | `GET /groups/list/` | duplicate: the groups of GET /groups/ (get_groups) as a flat list |
+| `GET /info/issues/score_methods` | web UI helper: a fixed list of score methods (SIMPLE, CVSS) |
+| `GET /info/issues/scores` | web UI helper: fixed names of scores 1-3 (low, medium, high) |
+| `GET /issues_filter/` | web UI helper: fields for the filter of all issues (get_issue_fields plus project) |
 | `GET /issues_filter/{technicalFieldName}/allowed_values/` | web UI helper: values for input autocomplete |
+| `GET /issues_schema/` | web UI helper: all issue schemas merged into one for the list of all issues |
 | `GET /oidc/{provider}/callback/` | browser-only: OIDC login redirect |
 | `GET /oidc/{provider}/redirect/` | browser-only: OIDC login redirect |
 | `POST /project/data/{fieldName}/filter/` | web UI helper: values for input autocomplete |
@@ -415,8 +411,12 @@
 | `PATCH /project/{projectId}` | deprecated in the spec |
 | `HEAD /project/{projectId}/feed` | HEAD only duplicates a GET |
 | `GET /project/{projectId}/graph` | deprecated in the spec |
+| `GET /project/{projectId}/graph/issues/sources/` | duplicate: issueSourceType of the issues of get_issues, counted |
+| `GET /project/{projectId}/graph/issues_id_list` | duplicate: the ids of the issues of get_issues |
+| `GET /project/{projectId}/graph/issues_uuid_list` | duplicate: the uuids of the issues of get_issues |
 | `POST /project/{projectId}/graph/search` | deprecated in the spec |
 | `GET /project/{projectId}/graph/search/quick` | web UI helper: values for input autocomplete |
+| `GET /project/{projectId}/issues_filter` | web UI helper: values for the project's issue filter |
 | `GET /session` | duplicate: the same answer as GET /user/me/ (get_me) |
 | `GET /user/settings/project/` | web UI helper: the user's field order in the UI |
 | `PUT /user/settings/project/` | web UI helper: the user's field order in the UI |

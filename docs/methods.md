@@ -787,6 +787,12 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `GET /groups/editable/` | the groups the user may edit | [`get_groups`](#get_groups): `permissionType` `OWNER`/`EDIT` (admins: all) |
 | `GET /project/schema/accessible/fields/` | the same fields as `GET /project/schema/fields/`, values as `possibleValues` | [`get_project_fields`](#get_project_fields) |
 | `GET /project/editable/` | the projects the user may edit | [`get_projects`](#get_projects): `projectPermission` `ADMIN`/`OWNER`/`EDIT` |
+| `GET /project/{projectId}/graph/issues_id_list`, `GET /project/{projectId}/graph/issues_uuid_list` | the `id`s or `uuid`s of the project's issues | [`get_issues`](#get_issues) with `limit=-1` |
+| `GET /project/{projectId}/graph/issues/sources/` | the number of the project's issues per `issueSourceType` | [`get_issues`](#get_issues) with `limit=-1`, count `issueSourceType` |
+| `GET /project/{projectId}/issues_filter` | the values the web UI offers in the project's issue filter | [`get_issues`](#get_issues) (the values are in the issues) |
+| `GET /issues_filter/` | the fields the web UI offers in the filter of all issues: the additional fields of all schemas and `project` | [`get_issue_fields`](#get_issue_fields), [`get_issue_schemas`](#get_issue_schemas) |
+| `GET /issues_schema/` | all issue schemas merged into one, with a `project` field, for the web UI's list of all issues | [`get_issue_schemas`](#get_issue_schemas) |
+| `GET /info/issues/score_methods`, `GET /info/issues/scores` | fixed lists: the score methods (`SIMPLE`, `CVSS`) and the names of scores 1–3 (`low`, `medium`, `high`) | `scoreMethod` of [`get_issue_schema`](#get_issue_schema) |
 | `POST /project/data/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `data` filter |
 | `POST /project/inner_field/{fieldName}/filter/` | input autocomplete of the web UI | [`get_projects`](#get_projects) with a `projectName`/`projectDescription` filter |
 | `GET /project/suggested/hints/` | input autocomplete of the web UI | [`get_projects`](#get_projects) (values are in `data`) |
