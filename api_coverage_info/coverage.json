@@ -1,25 +1,25 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.6.0",
-  "total": 266,
-  "covered": 34,
-  "percent": 12.8,
+  "libraryVersion": "0.7.0",
+  "total": 246,
+  "covered": 60,
+  "percent": 24.4,
   "bySection": {
+    "Users & groups": {
+      "covered": 22,
+      "total": 30
+    },
+    "Projects": {
+      "covered": 11,
+      "total": 17
+    },
     "Issue settings & templates": {
       "covered": 10,
       "total": 31
     },
-    "Projects": {
-      "covered": 7,
-      "total": 24
-    },
-    "Users & groups": {
-      "covered": 5,
-      "total": 31
-    },
     "Issues": {
-      "covered": 4,
-      "total": 27
+      "covered": 9,
+      "total": 26
     },
     "Project templates & schemas": {
       "covered": 3,
@@ -43,19 +43,15 @@
     },
     "Checklists": {
       "covered": 0,
-      "total": 32
+      "total": 31
     },
     "Server & administration": {
       "covered": 0,
-      "total": 26
+      "total": 25
     },
     "Components": {
       "covered": 0,
       "total": 18
-    },
-    "Integrations": {
-      "covered": 0,
-      "total": 9
     },
     "Snapshots": {
       "covered": 0,
@@ -122,10 +118,59 @@
       ]
     },
     {
+      "operation": "POST /groups/",
+      "section": "Users & groups",
+      "calls": [
+        "create_group"
+      ]
+    },
+    {
+      "operation": "DELETE /groups/{groupId}",
+      "section": "Users & groups",
+      "calls": [
+        "delete_group"
+      ]
+    },
+    {
       "operation": "GET /groups/{groupId}",
       "section": "Users & groups",
       "calls": [
         "get_group"
+      ]
+    },
+    {
+      "operation": "PATCH /groups/{groupId}",
+      "section": "Users & groups",
+      "calls": [
+        "update_group"
+      ]
+    },
+    {
+      "operation": "GET /groups/{groupId}/users/",
+      "section": "Users & groups",
+      "calls": [
+        "get_group_users"
+      ]
+    },
+    {
+      "operation": "POST /groups/{groupId}/users/",
+      "section": "Users & groups",
+      "calls": [
+        "add_group_users"
+      ]
+    },
+    {
+      "operation": "DELETE /groups/{groupId}/users/{userId}",
+      "section": "Users & groups",
+      "calls": [
+        "remove_group_user"
+      ]
+    },
+    {
+      "operation": "PATCH /groups/{groupId}/users/{userId}",
+      "section": "Users & groups",
+      "calls": [
+        "update_group_user"
       ]
     },
     {
@@ -229,6 +274,35 @@
       ]
     },
     {
+      "operation": "PATCH /project/{projectId}/graph/issues",
+      "section": "Issues",
+      "calls": [
+        "update_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues",
+      "section": "Issues",
+      "calls": [
+        "create_issue",
+        "create_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues/mass_delete/",
+      "section": "Issues",
+      "calls": [
+        "delete_issues"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/issues/{issueId}",
+      "section": "Issues",
+      "calls": [
+        "delete_issue"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/issues/{issueId}",
       "section": "Issues",
       "calls": [
@@ -240,6 +314,13 @@
       "section": "Issues",
       "calls": [
         "update_issue"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
+      "section": "Issues",
+      "calls": [
+        "get_issue_status_changes"
       ]
     },
     {
@@ -271,6 +352,34 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/users",
+      "section": "Projects",
+      "calls": [
+        "get_project_users"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/users",
+      "section": "Projects",
+      "calls": [
+        "add_project_users"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/users/{userId}",
+      "section": "Projects",
+      "calls": [
+        "remove_project_user"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/users/{userId}",
+      "section": "Projects",
+      "calls": [
+        "update_project_user"
+      ]
+    },
+    {
       "operation": "DELETE /session",
       "section": "Session & login",
       "calls": [
@@ -299,10 +408,24 @@
       ]
     },
     {
+      "operation": "POST /user/",
+      "section": "Users & groups",
+      "calls": [
+        "create_user"
+      ]
+    },
+    {
       "operation": "GET /user/me/",
       "section": "Users & groups",
       "calls": [
         "get_me"
+      ]
+    },
+    {
+      "operation": "DELETE /user/{userId}/",
+      "section": "Users & groups",
+      "calls": [
+        "delete_user"
       ]
     },
     {
@@ -311,9 +434,83 @@
       "calls": [
         "get_user"
       ]
+    },
+    {
+      "operation": "PATCH /user/{userId}/",
+      "section": "Users & groups",
+      "calls": [
+        "update_user"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/add-permission/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "add_user_to_projects"
+      ]
+    },
+    {
+      "operation": "PUT /user/{userId}/confirm",
+      "section": "Users & groups",
+      "calls": [
+        "confirm_user"
+      ]
+    },
+    {
+      "operation": "GET /user/{userId}/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "get_user_projects"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/remove-permission/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "remove_user_from_projects"
+      ]
+    },
+    {
+      "operation": "POST /users/add-permission/projects/",
+      "section": "Users & groups",
+      "calls": [
+        "add_users_to_projects"
+      ]
+    },
+    {
+      "operation": "PATCH /users/block/",
+      "section": "Users & groups",
+      "calls": [
+        "block_users"
+      ]
+    },
+    {
+      "operation": "PATCH /users/unblock/",
+      "section": "Users & groups",
+      "calls": [
+        "unblock_users"
+      ]
     }
   ],
   "notCovered": {
+    "Users & groups": [
+      "GET /notifications/",
+      "POST /notifications/{notificationID}/read/",
+      "GET /user/settings/notifications/",
+      "PATCH /user/settings/notifications/",
+      "POST /user/{userId}/feed/",
+      "DELETE /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/confirm/"
+    ],
+    "Projects": [
+      "GET /project/{projectId}/dashboard/",
+      "GET /project/{projectId}/feed",
+      "GET /project/{projectId}/tasks",
+      "GET /project/{projectId}/tasks/{taskId}",
+      "GET /project/{projectId}/tasks/{taskId}/result/",
+      "GET /project/{projectId}/users/timeline/"
+    ],
     "Issue settings & templates": [
       "POST /project/{projectId}/settings/issues/statuses/",
       "DELETE /project/{projectId}/settings/issues/statuses/{statusName}",
@@ -337,64 +534,13 @@
       "GET /templates/issues/packs/{packId}/{templateId}",
       "PUT /templates/issues/packs/{packId}/{templateId}"
     ],
-    "Projects": [
-      "DELETE /project/{projectId}/connections",
-      "POST /project/{projectId}/connections",
-      "GET /project/{projectId}/connections/status/",
-      "GET /project/{projectId}/dashboard/",
-      "GET /project/{projectId}/feed",
-      "DELETE /project/{projectId}/status-mapping/",
-      "GET /project/{projectId}/status-mapping/",
-      "PATCH /project/{projectId}/status-mapping/",
-      "POST /project/{projectId}/status-mapping/",
-      "GET /project/{projectId}/tasks",
-      "GET /project/{projectId}/tasks/{taskId}",
-      "GET /project/{projectId}/tasks/{taskId}/result/",
-      "GET /project/{projectId}/users",
-      "POST /project/{projectId}/users",
-      "GET /project/{projectId}/users/timeline/",
-      "DELETE /project/{projectId}/users/{userId}",
-      "PATCH /project/{projectId}/users/{userId}"
-    ],
-    "Users & groups": [
-      "POST /groups/",
-      "DELETE /groups/{groupId}",
-      "PATCH /groups/{groupId}",
-      "GET /groups/{groupId}/users/",
-      "POST /groups/{groupId}/users/",
-      "DELETE /groups/{groupId}/users/{userId}",
-      "PATCH /groups/{groupId}/users/{userId}",
-      "GET /notifications/",
-      "POST /notifications/{notificationID}/read/",
-      "POST /user/",
-      "GET /user/settings/notifications/",
-      "PATCH /user/settings/notifications/",
-      "DELETE /user/{userId}/",
-      "PATCH /user/{userId}/",
-      "POST /user/{userId}/add-permission/projects/",
-      "PUT /user/{userId}/admin-status",
-      "PUT /user/{userId}/confirm",
-      "POST /user/{userId}/feed/",
-      "DELETE /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/confirm/",
-      "GET /user/{userId}/projects/",
-      "POST /user/{userId}/remove-permission/projects/",
-      "POST /users/add-permission/projects/",
-      "PATCH /users/block/",
-      "PATCH /users/unblock/"
-    ],
     "Issues": [
       "GET /issues/export/csv/meta/",
       "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /project/{projectId}/graph/assets/filter/",
-      "PATCH /project/{projectId}/graph/issues",
-      "POST /project/{projectId}/graph/issues",
       "POST /project/{projectId}/graph/issues/export_items/",
       "POST /project/{projectId}/graph/issues/import_items/",
-      "POST /project/{projectId}/graph/issues/mass_delete/",
-      "DELETE /project/{projectId}/graph/issues/{issueId}",
       "GET /project/{projectId}/graph/issues/{issueId}/assets/",
       "POST /project/{projectId}/graph/issues/{issueId}/assets/",
       "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
@@ -404,8 +550,6 @@
       "GET /project/{projectId}/graph/issues/{issueId}/messages",
       "POST /project/{projectId}/graph/issues/{issueId}/messages",
       "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/",
-      "POST /project/{projectId}/graph/issues/{issueId}/send",
-      "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
       "POST /project/{projectId}/issues/export/csv/",
       "GET /project/{projectId}/issues/{issueId}/history/"
     ],
@@ -482,7 +626,6 @@
       "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}",
       "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
       "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
-      "POST /project/{projectId}/graph/checklist/send",
       "PUT /project/{projectId}/graph/checklist/set_assignee/",
       "PUT /project/{projectId}/graph/checklist/unset_assignee/",
       "DELETE /settings/checklist/status/{name}/",
@@ -504,7 +647,6 @@
       "GET /license/counter/",
       "GET /license/counter/expired/",
       "GET /ping",
-      "GET /service/hawser_statuses/{hawserID}/",
       "GET /service/info/",
       "DELETE /service/ldap/",
       "GET /service/ldap/",
@@ -543,17 +685,6 @@
       "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
       "PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/"
     ],
-    "Integrations": [
-      "GET /application_connects/",
-      "POST /application_connects/",
-      "DELETE /application_connects/{applicationConnectID}/",
-      "PATCH /application_connects/{applicationConnectID}/",
-      "GET /application_connects/{applicationConnectID}/projects/",
-      "POST /application_connects/{applicationConnectID}/projects/",
-      "GET /application_connects/{applicationConnectID}/resources/groups/",
-      "GET /application_connects/{applicationConnectID}/resources/statuses/",
-      "GET /application_connects/{applicationConnectID}/resources/users/"
-    ],
     "Snapshots": [
       "GET /project/{projectId}/graph/snapshots/",
       "POST /project/{projectId}/graph/snapshots/",
@@ -579,6 +710,15 @@
   },
   "notCounted": {
     "POST /ai/help/": "web UI helper: the editor's AI text assistant (ChatGPT)",
+    "GET /application_connects/": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /application_connects/": "internal: Hive-to-Hive sync (Hawser)",
+    "DELETE /application_connects/{applicationConnectID}/": "internal: Hive-to-Hive sync (Hawser)",
+    "PATCH /application_connects/{applicationConnectID}/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/projects/": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /application_connects/{applicationConnectID}/projects/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/resources/groups/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/resources/statuses/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /application_connects/{applicationConnectID}/resources/users/": "internal: Hive-to-Hive sync (Hawser)",
     "POST /convey/message/": "internal: Hive-to-Hive transport (\"internal use only\")",
     "POST /convey/report/": "internal: Hive-to-Hive transport (\"internal use only\")",
     "GET /groups/editable/": "duplicate: the groups of GET /groups/ (get_groups) the user may edit",
@@ -598,16 +738,27 @@
     "PUT /project/schema/user/settings/": "web UI helper: the user's field order in the UI",
     "GET /project/suggested/hints/": "web UI helper: values for input autocomplete",
     "PATCH /project/{projectId}": "deprecated in the spec",
+    "DELETE /project/{projectId}/connections": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /project/{projectId}/connections": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /project/{projectId}/connections/status/": "internal: Hive-to-Hive sync (Hawser)",
     "HEAD /project/{projectId}/feed": "HEAD only duplicates a GET",
     "GET /project/{projectId}/graph": "deprecated in the spec",
+    "POST /project/{projectId}/graph/checklist/send": "internal: Hive-to-Hive sync (Hawser)",
     "GET /project/{projectId}/graph/issues/sources/": "duplicate: issueSourceType of the issues of get_issues, counted",
+    "POST /project/{projectId}/graph/issues/{issueId}/send": "internal: Hive-to-Hive sync (Hawser)",
     "GET /project/{projectId}/graph/issues_id_list": "duplicate: the ids of the issues of get_issues",
     "GET /project/{projectId}/graph/issues_uuid_list": "duplicate: the uuids of the issues of get_issues",
     "POST /project/{projectId}/graph/search": "deprecated in the spec",
     "GET /project/{projectId}/graph/search/quick": "web UI helper: values for input autocomplete",
     "GET /project/{projectId}/issues_filter": "web UI helper: values for the project's issue filter",
+    "DELETE /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "PATCH /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "POST /project/{projectId}/status-mapping/": "internal: Hive-to-Hive sync (Hawser)",
+    "GET /service/hawser_statuses/{hawserID}/": "internal: Hive-to-Hive sync (Hawser)",
     "GET /session": "duplicate: the same answer as GET /user/me/ (get_me)",
     "GET /user/settings/project/": "web UI helper: the user's field order in the UI",
-    "PUT /user/settings/project/": "web UI helper: the user's field order in the UI"
+    "PUT /user/settings/project/": "web UI helper: the user's field order in the UI",
+    "PUT /user/{userId}/admin-status": "deprecated in the spec: PATCH /user/{userId}/ (update_user) sets the role"
   }
 }

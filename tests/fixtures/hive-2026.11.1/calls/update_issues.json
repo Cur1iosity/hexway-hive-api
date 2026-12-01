@@ -1,0 +1,189 @@
+{
+  "call": "update_issues",
+  "cases": [
+    {
+      "case": "two-issues",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          {
+            "status": "verified",
+            "uuid": "00000000-0000-4000-8000-000000000015"
+          },
+          {
+            "criticalityScore": 2,
+            "uuid": "00000000-0000-4000-8000-000000000017"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues",
+            "json": [
+              {
+                "status": "verified",
+                "uuid": "00000000-0000-4000-8000-000000000015"
+              },
+              {
+                "criticalityScore": 2,
+                "uuid": "00000000-0000-4000-8000-000000000017"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalFields": {
+                  "effort": null,
+                  "environment": null,
+                  "generalDescription": null,
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [
+                  {
+                    "hostname": "app.example.test",
+                    "id": 1005,
+                    "ip": null,
+                    "optional": null,
+                    "path": "/search",
+                    "port": null,
+                    "protocol": null,
+                    "uuid": "00000000-0000-4000-8000-000000000014"
+                  }
+                ],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": 2,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [],
+                "id": 1006,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "Reflected XSS in search",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": 3,
+                "requests": [],
+                "status": "verified",
+                "syncStatus": "new",
+                "totalScore": 3,
+                "uuid": "00000000-0000-4000-8000-000000000015",
+                "weaknessType": "CWE-79"
+              },
+              {
+                "additionalFields": {
+                  "effort": null,
+                  "environment": null,
+                  "generalDescription": null,
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [
+                  {
+                    "hostname": null,
+                    "id": 1007,
+                    "ip": "10.20.0.10",
+                    "optional": null,
+                    "path": null,
+                    "port": 443,
+                    "protocol": "tcp",
+                    "uuid": "00000000-0000-4000-8000-000000000016"
+                  }
+                ],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": 2,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [],
+                "id": 1008,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "Outdated TLS configuration",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": 1,
+                "requests": [],
+                "status": "fix_confirmed",
+                "syncStatus": "new",
+                "totalScore": 1,
+                "uuid": "00000000-0000-4000-8000-000000000017",
+                "weaknessType": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "stops-at-unknown-uuid",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          {
+            "name": "Reflected XSS in search (bulk)",
+            "uuid": "00000000-0000-4000-8000-000000000015"
+          },
+          {
+            "name": "No such issue",
+            "uuid": "00000000-0000-4000-8000-000000000009"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues",
+            "json": [
+              {
+                "name": "Reflected XSS in search (bulk)",
+                "uuid": "00000000-0000-4000-8000-000000000015"
+              },
+              {
+                "name": "No such issue",
+                "uuid": "00000000-0000-4000-8000-000000000009"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No node found with 00000000-0000-4000-8000-000000000009 id ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

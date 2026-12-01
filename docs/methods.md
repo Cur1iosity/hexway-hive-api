@@ -26,6 +26,14 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`create_project`](#create_project) | `POST /project` | ✅ | ✅ |
 | [`delete_project`](#delete_project) | `DELETE /project/{projectId}` | ✅ | ✅ |
 | [`move_projects`](#move_projects) | `POST /project/update/group/` | ✅ | ✅ |
+| [`get_project_users`](#get_project_users) | `GET /project/{projectId}/users` | ✅ | ✅ |
+| [`add_project_users`](#add_project_users) | `POST /project/{projectId}/users` | ✅ | ✅ |
+| [`update_project_user`](#update_project_user) | `PATCH /project/{projectId}/users/{userId}` | ✅ | ✅ |
+| [`remove_project_user`](#remove_project_user) | `DELETE /project/{projectId}/users/{userId}` | ✅ | ✅ |
+| [`get_user_projects`](#get_user_projects) | `GET /user/{userId}/projects/` | ✅ | ✅ |
+| [`add_user_to_projects`](#add_user_to_projects) | `POST /user/{userId}/add-permission/projects/` | ✅ | ✅ |
+| [`remove_user_from_projects`](#remove_user_from_projects) | `POST /user/{userId}/remove-permission/projects/` | ✅ | ✅ |
+| [`add_users_to_projects`](#add_users_to_projects) | `POST /users/add-permission/projects/` | ✅ | ✅ |
 | [`get_project_templates`](#get_project_templates) | `GET /project/templates/` | ✅ | ✅ |
 | [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
@@ -33,12 +41,31 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`get_all_issues`](#get_all_issues) | `POST /issues_list/` | ✅ | ✅ |
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`update_issues`](#update_issues) | `PATCH /project/{projectId}/graph/issues` | ✅ | ✅ |
+| [`create_issues`](#create_issues) | `POST /project/{projectId}/graph/issues` | ✅ | ✅ |
+| [`create_issue`](#create_issue) | `POST /project/{projectId}/graph/issues` | ✅ | ✅ |
+| [`delete_issue`](#delete_issue) | `DELETE /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`delete_issues`](#delete_issues) | `POST /project/{projectId}/graph/issues/mass_delete/` | ✅ | ✅ |
+| [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
 | [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
+| [`create_user`](#create_user) | `POST /user/` | ✅ | ✅ |
+| [`update_user`](#update_user) | `PATCH /user/{userId}/` | ✅ | ✅ |
+| [`delete_user`](#delete_user) | `DELETE /user/{userId}/` | ✅ | ✅ |
+| [`confirm_user`](#confirm_user) | `PUT /user/{userId}/confirm` | ✅ | ✅ |
+| [`block_users`](#block_users) | `PATCH /users/block/` | ✅ | ✅ |
+| [`unblock_users`](#unblock_users) | `PATCH /users/unblock/` | ✅ | ✅ |
 | [`get_groups`](#get_groups) | `GET /groups/` | ✅ | ✅ |
 | [`get_group`](#get_group) | `GET /groups/{groupId}` | ✅ | ✅ |
+| [`create_group`](#create_group) | `POST /groups/` | ✅ | ✅ |
+| [`update_group`](#update_group) | `PATCH /groups/{groupId}` | ✅ | ✅ |
+| [`delete_group`](#delete_group) | `DELETE /groups/{groupId}` | ✅ | ✅ |
+| [`get_group_users`](#get_group_users) | `GET /groups/{groupId}/users/` | ✅ | ✅ |
+| [`add_group_users`](#add_group_users) | `POST /groups/{groupId}/users/` | ✅ | ✅ |
+| [`update_group_user`](#update_group_user) | `PATCH /groups/{groupId}/users/{userId}` | ✅ | ✅ |
+| [`remove_group_user`](#remove_group_user) | `DELETE /groups/{groupId}/users/{userId}` | ✅ | ✅ |
 | [`get_issue_schemas`](#get_issue_schemas) | `GET /customization/issues/` | ✅ | ✅ |
 | [`get_issue_schema`](#get_issue_schema) | `GET /customization/issues/{customizationId}/` | ✅ | ✅ |
 | [`create_issue_schema`](#create_issue_schema) | `POST /customization/issues/` | ✅ | ✅ |
@@ -83,12 +110,18 @@ body is `None`); other answers as `bytes`.
 ### `connect`
 
 ```python
-client.connect(*, server=None, api_url=None, username=None, password=None, **other) -> None
+client.connect(*, server=None, api_url=None, username=None, password=None, **other) -> client
 ```
 
 Logs in with `POST /session` (`{"userLogin", "userPassword"}`) and keeps the
 `BSESSIONID` cookie for the following requests. Arguments not given here are taken
 from the constructor (`RestClient(server=..., username=..., password=...)`).
+Returns the client itself, so the login can be chained:
+
+```python
+hive = RestClient().connect(server=..., username=..., password=...)
+client = await AsyncRestClient().connect(server=..., username=..., password=...)
+```
 
 - `server`: `http(s)://host[:port][/path]`; the API URL becomes
   `scheme://host:port[/path]/api` (port 443/80 by default). `api_url` sets the API URL
@@ -308,6 +341,118 @@ unknown or the user may not edit it, none is moved and Hive answers 400 ("Not al
 projects are found or available for editing (<ids>)"); an empty list is a 400 too.
 One project can also be moved with `update_project(project_id, {"group_id": ...})`.
 
+### `get_project_users`
+
+```python
+client.get_project_users(project_id) -> list
+```
+
+`GET /project/{projectId}/users`: the members of the project itself,
+`[{"userId", "userName", "userEmail", "permissionType"}]` with `OWNER`, `EDIT` or
+`READONLY`. Members of the project's group are not listed: group membership is
+separate (see [`get_group_users`](#get_group_users)). Project `OWNER`s and admins
+can read the list; a user who is only a member of the project's group gets a 403.
+An unknown project is a 404.
+
+### `add_project_users`
+
+```python
+client.add_project_users(project_id, users) -> dict
+```
+
+`POST /project/{projectId}/users` with `[{"userId", "permissionType"}]`. Returns the
+project, as [`get_project`](#get_project). Unlike
+[`add_group_users`](#add_group_users), Hive keeps the `permissionType` given. A user
+who is a member already keeps their permission: change it with
+[`update_project_user`](#update_project_user). An unknown user or project is a 404;
+a `permissionType` other than `OWNER`, `EDIT`, `READONLY` is a 400.
+
+```python
+client.add_project_users(project_id, [{"userId": user_id, "permissionType": "EDIT"}])
+```
+
+### `update_project_user`
+
+```python
+client.update_project_user(project_id, user_id, permission) -> dict
+```
+
+`PATCH /project/{projectId}/users/{userId}` with `{"permissionType": permission}`.
+Returns the project. A user who is not a member is a 500 on Hive 2026.11.1, not a
+404.
+
+### `remove_project_user`
+
+```python
+client.remove_project_user(project_id, user_id) -> dict
+```
+
+`DELETE /project/{projectId}/users/{userId}`. Returns the project. The last `OWNER`
+cannot be removed (409 "Can not delete last owner from project <id>"). A user who
+is not a member of the project, also one who is only a member of its group, is a 404
+("No relationship between project <id> and user <id> found").
+
+The next four methods work from the user's side, over several projects. They are for
+admins: other users get a 403.
+
+### `get_user_projects`
+
+```python
+client.get_user_projects(user_id) -> dict
+```
+
+`GET /user/{userId}/projects/`: which projects a user is a member of. The answer is
+the whole group tree of [`get_groups`](#get_groups) with every project in the
+`children` of its group (a project has `projectId`, a group has `id`). Each project
+has `userTeamLevel`: the user's permission as a member of the project (`OWNER`,
+`EDIT`, `READONLY`), or `None`. Group membership does not count here. The spec
+describes a paginated list; Hive 2026.11.1 returns the tree. An unknown user is a
+404.
+
+```python
+def projects(node):
+    for child in node["children"]:
+        yield from projects(child) if "projectId" not in child else [child]
+
+member_of = {p["projectName"]: p["userTeamLevel"]
+             for p in projects(client.get_user_projects(user_id)) if p["userTeamLevel"]}
+```
+
+### `add_user_to_projects`
+
+```python
+client.add_user_to_projects(user_id, project_ids, permission) -> list
+```
+
+`POST /user/{userId}/add-permission/projects/` with `{"projects": [...],
+"permissionType": permission}`: makes the user a member of each project. Unlike
+[`add_project_users`](#add_project_users), a user who is a member already gets the
+new permission. If one project or the user is unknown, nothing changes (404).
+Returns the projects (the spec says no body).
+
+### `remove_user_from_projects`
+
+```python
+client.remove_user_from_projects(user_id, project_ids) -> list
+```
+
+`POST /user/{userId}/remove-permission/projects/` with `{"projects": [...]}`.
+Returns the projects the user was removed from (`[]` if the user was a member of
+none). **Unlike [`remove_project_user`](#remove_project_user), Hive removes the last
+`OWNER` too**, which can leave a project with no members (admins can still manage
+it). An unknown project is a 404.
+
+### `add_users_to_projects`
+
+```python
+client.add_users_to_projects(user_ids, project_ids, permission) -> list
+```
+
+`POST /users/add-permission/projects/` with `{"users", "projects",
+"permissionType"}`: [`add_user_to_projects`](#add_user_to_projects) for several
+users in one request. If one user or project is unknown, nothing changes (404
+"Users <id> was not found"). Returns the projects.
+
 ### `archive_project`
 
 ```python
@@ -456,16 +601,113 @@ client.update_issue(project_id, issue_id, fields: dict) -> dict
 ```
 
 `PATCH /project/{projectId}/graph/issues/{issueId}` with `fields` as JSON; `issue_id`
-is the issue's `uuid`. Hive accepts: `name`, `criticalityScore`, `probabilityScore`
-(0..4), `weaknessType`, `assets`, `ips`, `hostnames`, `generalDescription`,
-`technicalDescription`, `reproduceDescription`, `risksDescription`,
-`recommendations`, and `additionalFields` (the fields of the project's
-[issue schema](#issue-schemas); merged key by key, the others keep their values).
-Returns the updated issue.
+is the issue's `uuid` (the graph `id` is a 404). Only the fields sent change. Hive
+accepts:
+
+- `name`, `criticalityScore`, `probabilityScore` (0..4), `weaknessType`, `ips`,
+  `hostnames`;
+- `status`, a status `name` from [`get_statuses`](#get_statuses) (not in the spec,
+  but it works; an unknown status is a 403 "Such status is not supported");
+- `generalDescription`, `technicalDescription`, `reproduceDescription`,
+  `risksDescription`, `recommendations`: stored in `additionalFields`;
+- `additionalFields`: the descriptions and the fields of the project's
+  [issue schema](#issue-schemas), merged key by key (the others keep their values,
+  `None` clears one). Hive checks the types (400) and drops fields the schema does
+  not have.
+
+Hive ignores `assets` (they have endpoints of their own) and unknown keys. Returns
+the updated issue.
 
 ```python
-client.update_issue(project_id, issue["uuid"], {"name": "SQL injection (confirmed)", "criticalityScore": 3})
+client.update_issue(project_id, issue["uuid"], {"status": "verified", "criticalityScore": 3,
+                                                "additionalFields": {"effort": 8}})
 ```
+
+### `update_issues`
+
+```python
+client.update_issues(project_id, changes) -> list
+```
+
+`PATCH /project/{projectId}/graph/issues` with a list of `{"uuid": ..., <fields>}`:
+changes several issues in one request, each like [`update_issue`](#update_issue).
+Returns the updated issues. Hive applies the items in order and stops at the first
+unknown `uuid` (404 "No node found with <uuid> id"): **the items before it stay
+changed**. An item without `uuid` is a 400; an empty list returns `[]`.
+
+```python
+client.update_issues(project_id, [{"uuid": i["uuid"], "status": "retest_required"} for i in fixed])
+```
+
+### `create_issues`
+
+```python
+client.create_issues(project_id, issues, **params) -> list
+```
+
+`POST /project/{projectId}/graph/issues` with the list of issues as JSON, one request
+for all; returns the new issues in the same order, with their `uuid` and `id`. An
+issue takes the fields of [`update_issue`](#update_issue): `name` is required (400
+without it), `status` defaults to `draft`. `assets` are ignored here too. An unknown
+project is a 404.
+
+`params` go to the query string: `sourceType` is stored as the issues'
+`issueSourceType`, as given (`Nessus`); without it, `Manual`.
+
+```python
+created = client.create_issues(project_id, [
+    {"name": "Open redirect in logout", "status": "draft", "criticalityScore": 2,
+     "weaknessType": "CWE-601", "additionalFields": {"generalDescription": "Redirects to any URL"}},
+    {"name": "Missing security headers"},
+])
+```
+
+### `create_issue`
+
+```python
+client.create_issue(project_id, issue: dict, **params) -> dict
+```
+
+[`create_issues`](#create_issues) with one issue; returns the new issue.
+
+### `delete_issue`
+
+```python
+client.delete_issue(project_id, issue_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/issues/{issueId}` by the issue's `uuid`; returns
+the deleted issue. The graph `id`, an issue of another project and an unknown uuid
+are a 404 ("No node found with <id> id").
+
+### `delete_issues`
+
+```python
+client.delete_issues(project_id, issue_ids) -> None
+```
+
+`POST /project/{projectId}/graph/issues/mass_delete/` with `{"idList": [...]}`:
+deletes several issues in one request. Unlike [`delete_issue`](#delete_issue), it
+takes the **graph ids** (`id`, integers); a UUID is a 400 ("... is not of type
+'integer'"). Ids that are not issues of this project (issues of other projects,
+hosts and other nodes, unknown ids) are skipped without an error.
+
+```python
+done = client.get_issues(project_id, limit=-1, filters={"status": ["fix_confirmed"]})["items"]
+client.delete_issues(project_id, [i["id"] for i in done])
+```
+
+### `get_issue_status_changes`
+
+```python
+client.get_issue_status_changes(project_id, issue_id) -> list
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}/status_changes`: the status history
+of an issue (by `uuid`), newest first. Each entry: `newValue` (the status set),
+`oldValue` (`null` on Hive 2026.11.1), `author` (the login), `datetime`, `source`
+(`local`), `issueId`, `projectId`. The status an issue was created with is the first
+entry. An unknown issue gives `[]`, not a 404.
 
 ### `get_file`
 
@@ -616,6 +858,12 @@ User ids and group ids are both UUID strings; they are different objects (a grou
 id is never a user id). Any logged-in user can list users and read users and
 groups by id; the group tree shows only the groups the user is a member of.
 
+A user gets rights in two separate places, both with `OWNER`, `EDIT` or `READONLY`:
+as a member of a group ([`get_group_users`](#get_group_users) and the methods after
+it) and as a member of a project ([`get_project_users`](#get_project_users) and the
+methods after it). The lists do not mix: a group member is not listed among the
+members of the group's projects, and project methods do not see them.
+
 ### `get_users`
 
 ```python
@@ -665,6 +913,83 @@ client.get_me() -> dict
 
 `GET /user/me/`: the logged-in user, the same fields as in [`get_users`](#get_users).
 
+### `create_user`
+
+```python
+client.create_user(fields: dict) -> dict
+```
+
+`POST /user/` with `fields` as JSON: `userName`, `userEmail` and `userPassword` are
+required (400 without them, or with an e-mail that is not one); `role` (`ADMIN`,
+`EDITOR`, `READONLY`; `EDITOR` by default) and `additionalInfo` are optional.
+Returns the new user, in the format of [`get_users`](#get_users). A user created by
+an admin is confirmed and logs in with the e-mail at once; `userLogin` is the part
+of the e-mail before `@`. The number of users is limited by the Hive edition: one
+more is a 500 ("LimitExceededError, Limit exceeded for users for the current
+edition.").
+
+```python
+user = client.create_user({"userName": "Jane Doe", "userEmail": "jane@example.com",
+                           "userPassword": "...", "role": "READONLY"})
+```
+
+### `update_user`
+
+```python
+client.update_user(user_id, changes: dict) -> dict
+```
+
+`PATCH /user/{userId}/` with `changes` as JSON: `userName`, `userEmail` (the user
+logs in with the new one; `userLogin` does not change), `userPassword`, `role`,
+`additionalInfo`. Other keys are a 400 ("Unknown field."), an e-mail of another
+user is a 400. Returns the user. Admins change any user. Other users can change
+only themselves, and Hive ignores `role` then (200, the role stays). Admin rights
+are `{"role": "ADMIN"}`.
+
+### `delete_user`
+
+```python
+client.delete_user(user_id) -> dict
+```
+
+`DELETE /user/{userId}/`; returns the deleted user. Admins only. An unknown id is a
+404. Hive 2026.11.1 refused (403 "Impossible delete user") to delete the only
+`OWNER` of a project that had other members; the spec also names the last admin.
+
+### `confirm_user`
+
+```python
+client.confirm_user(user_id, confirmed=True) -> dict
+```
+
+`PUT /user/{userId}/confirm` with `{"confirmed": ...}`; `confirmed=False` takes the
+confirmation back. A user who is not confirmed cannot log in (403). This is the
+same flag ([`get_users`](#get_users): `userIsConfirmed`) that
+[`block_users`](#block_users) clears. The state the user is in already is a 409
+("User is already in that state"). Returns the user. Admins only.
+
+### `block_users`
+
+```python
+client.block_users(user_ids) -> list
+```
+
+`PATCH /users/block/` with the list of user ids: blocked users cannot log in (403).
+Blocking sets `userIsConfirmed` to `false` (see [`confirm_user`](#confirm_user)).
+Returns the users (the spec says no body). The whole request is refused if one of
+the users is blocked already (400 "You're trying to block users that are already
+blocked") or unknown (404). Admins only.
+
+### `unblock_users`
+
+```python
+client.unblock_users(user_ids) -> list
+```
+
+`PATCH /users/unblock/`, the reverse of [`block_users`](#block_users). The whole
+request is refused if one of the users is not blocked (400 "You're trying to
+unblock users that are already active") or unknown (404).
+
 ### `get_groups`
 
 ```python
@@ -702,6 +1027,93 @@ the fields of [`get_groups`](#get_groups) and `permissionType`, the user's right
 it (`null` when the user has none: a user can read any group by id, also one the
 tree does not show them). An unknown id raises `HiveRestError` with `status_code`
 404 ("No project group with such id found").
+
+### `create_group`
+
+```python
+client.create_group(fields: dict) -> dict
+```
+
+`POST /groups/` with `fields` as JSON: `name` and `parentId` are required (the root
+group's id is `client.get_groups()["id"]`), `description` and `slug` are optional
+(the slug is made from the name). Returns the new group, in the format of
+[`get_groups`](#get_groups); the user who creates it is its `OWNER`. An unknown
+`parentId` is a 500 on Hive 2026.11.1, not a 404.
+
+```python
+team = client.create_group({"name": "Web team", "parentId": client.get_groups()["id"]})
+```
+
+### `update_group`
+
+```python
+client.update_group(group_id, changes: dict) -> dict
+```
+
+`PATCH /groups/{groupId}` with `changes` as JSON: `name`, `description`, `slug` or
+`parentId` (moves the group). Other keys are ignored;
+renaming keeps the slug. Returns the group (a `dict`, although the spec says a
+list). An unknown id is a 404; moving a group into its own subgroup is a 500 on
+Hive 2026.11.1.
+
+### `delete_group`
+
+```python
+client.delete_group(group_id) -> dict
+```
+
+`DELETE /groups/{groupId}`: deletes an empty group and returns it. A group with
+projects or subgroups is a 403 ("Can not delete group with existing projects or
+child groups"): move or delete them first. An unknown id is a 404.
+
+### `get_group_users`
+
+```python
+client.get_group_users(group_id) -> list
+```
+
+`GET /groups/{groupId}/users/`: the members of a group,
+`[{"userId", "userName", "userEmail", "permissionType"}]`, the same as `users` of
+[`get_group`](#get_group). An unknown id is a 404.
+
+### `add_group_users`
+
+```python
+client.add_group_users(group_id, users) -> dict
+```
+
+`POST /groups/{groupId}/users/` with `[{"userId", "permissionType"}]`. Returns the
+group with its `users`. **Hive 2026.11.1 adds every new member as `READONLY`,
+whatever `permissionType` says**; set the permission with
+[`update_group_user`](#update_group_user) afterwards. A user who is a member already
+keeps their permission. An unknown user is a 404 ("No user with such id found"); a
+`permissionType` other than `OWNER`, `EDIT`, `READONLY` is a 400.
+
+```python
+client.add_group_users(group_id, [{"userId": user_id, "permissionType": "READONLY"}])
+client.update_group_user(group_id, user_id, "EDIT")
+```
+
+### `update_group_user`
+
+```python
+client.update_group_user(group_id, user_id, permission) -> dict
+```
+
+`PATCH /groups/{groupId}/users/{userId}` with `{"permissionType": permission}`.
+Returns the group with its `users`. A user who is not a member is a 404 ("No
+relationship between group and user found").
+
+### `remove_group_user`
+
+```python
+client.remove_group_user(group_id, user_id) -> dict
+```
+
+`DELETE /groups/{groupId}/users/{userId}`. Returns the group with its `users`. A
+user who is not a member is a 404 (the message of
+[`update_group_user`](#update_group_user)). Removing the only `OWNER` of a group is
+a 500 on Hive 2026.11.1 (the spec says 409).
 
 ## Settings
 
@@ -803,5 +1215,11 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `POST /ai/help/` | the web UI editor's AI text assistant | — |
 | `GET /oidc/{provider}/redirect/`, `GET /oidc/{provider}/callback/` | browser-only OIDC login | — |
 | `POST /convey/message/`, `POST /convey/report/` | internal Hive-to-Hive transport | — |
+| `POST`, `DELETE /project/{projectId}/connections`, `GET /project/{projectId}/connections/status/`, `GET /service/hawser_statuses/{hawserID}/` | Hive-to-Hive sync (Hawser): the connection of a project to another Hive and its state | — |
+| `GET`, `POST`, `PATCH`, `DELETE /project/{projectId}/status-mapping/` | Hive-to-Hive sync: how issue statuses map between the two Hives (Frigate and Brig) | — |
+| `POST /project/{projectId}/graph/issues/{issueId}/send`, `POST /project/{projectId}/graph/checklist/send` | Hive-to-Hive sync: sends an issue or the checklist to the other Hive | — |
+| `GET`, `POST /application_connects/`, `PATCH`, `DELETE /application_connects/{applicationConnectID}/`, `GET`, `POST /application_connects/{applicationConnectID}/projects/` | Hive-to-Hive: application connects (a `PRIMARY` or `SECONDARY` Hive) and the projects made through them | — |
+| `GET /application_connects/{applicationConnectID}/resources/groups/`, `GET /application_connects/{applicationConnectID}/resources/statuses/`, `GET /application_connects/{applicationConnectID}/resources/users/` | Hive-to-Hive: groups, issue statuses and users of the other Hive | — |
 | `PATCH /project/{projectId}` | deprecated in the spec | [`update_project`](#update_project) |
 | `GET /project/{projectId}/graph`, `POST /project/{projectId}/graph/search` | deprecated in the spec | — |
+| `PUT /user/{userId}/admin-status` | deprecated in the spec; `{"isAdmin": true}` / `false` sets the role `ADMIN` / `EDITOR` | [`update_user`](#update_user) with `{"role": "ADMIN"}` |

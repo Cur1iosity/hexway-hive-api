@@ -73,6 +73,29 @@ def test_connection_context_manager(hive):
     assert client.state is ClientState.DISCONNECTED and _async_client_of(client).http_client.session is None
 
 
+def test_connect_returns_the_client(hive):
+    """connect() returns the client itself, so the call can be chained."""
+    fake, url = hive
+    client = RestClient()
+    try:
+        assert client.connect(server=url, **AUTH) is client
+    finally:
+        client.disconnect()
+    chained = RestClient(server=url, **AUTH).connect()
+    try:
+        assert isinstance(chained, RestClient) and chained.get_project('p')['user'] == 'user@ro.ot'
+    finally:
+        chained.disconnect()
+
+    async def run():
+        async with running() as (_fake, async_url):
+            native = AsyncRestClient(server=async_url, **AUTH)
+            assert await native.connect() is native
+            await native.disconnect()
+
+    asyncio.run(run())
+
+
 def test_reconnect(hive):
     fake, url = hive
     client = RestClient(server=url, **AUTH)

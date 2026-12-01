@@ -1,0 +1,100 @@
+{
+  "call": "delete_issue",
+  "cases": [
+    {
+      "case": "by-uuid",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000017"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000017"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalFields": {
+                "effort": null,
+                "environment": null,
+                "generalDescription": null,
+                "recommendations": null,
+                "reproduceDescription": null,
+                "risksDescription": null,
+                "technicalDescription": null
+              },
+              "assets": [
+                {
+                  "hostname": null,
+                  "id": 1007,
+                  "ip": "10.20.0.10",
+                  "optional": null,
+                  "path": null,
+                  "port": 443,
+                  "protocol": "tcp",
+                  "uuid": "00000000-0000-4000-8000-000000000016"
+                }
+              ],
+              "checkmarks": [],
+              "creatorUuid": "00000000-0000-4000-8000-000000000001",
+              "criticalityScore": 2,
+              "cvssScore": null,
+              "cvssVector": null,
+              "editTime": "2026-01-01T00:00:00.000000Z",
+              "files": [],
+              "hostnames": [],
+              "id": 1008,
+              "ips": [],
+              "issueSourceType": "Manual",
+              "labels": [
+                "Issue"
+              ],
+              "name": "Outdated TLS configuration",
+              "nodeId": null,
+              "notes": [],
+              "parentId": null,
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "probabilityScore": 1,
+              "requests": [],
+              "status": "fix_confirmed",
+              "syncStatus": "new",
+              "totalScore": 1,
+              "uuid": "00000000-0000-4000-8000-000000000017",
+              "weaknessType": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "by-graph-id",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        1006
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/1006"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No node found with 1006 id ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

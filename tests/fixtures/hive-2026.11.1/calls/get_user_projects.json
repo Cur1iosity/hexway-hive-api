@@ -1,0 +1,252 @@
+{
+  "call": "get_user_projects",
+  "cases": [
+    {
+      "case": "member-of-two",
+      "args": [
+        "00000000-0000-4000-8000-000000000021"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/00000000-0000-4000-8000-000000000021/projects/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [
+                {
+                  "children": [
+                    {
+                      "applicationConnect": null,
+                      "connectionName": null,
+                      "data": {
+                        "budget": 5000,
+                        "customer": "Example Corp"
+                      },
+                      "defaultReportTemplateName": "",
+                      "group": {
+                        "description": "Internal tests",
+                        "fullSlug": "/default/hc-seed-blue-team",
+                        "id": "00000000-0000-4000-8000-000000000004",
+                        "name": "hc-seed Blue Team (internal)",
+                        "slug": "hc-seed-blue-team"
+                      },
+                      "lastIncomingPong": null,
+                      "lastOutgoingPing": null,
+                      "projectArchiveDate": null,
+                      "projectConnectionId": null,
+                      "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                      "projectDescription": "Created by the snapshot",
+                      "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                      "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-created-project",
+                      "projectGroupId": "00000000-0000-4000-8000-000000000004",
+                      "projectId": "00000000-0000-4000-8000-000000000035",
+                      "projectIsArchived": false,
+                      "projectName": "hc-seed Created project",
+                      "projectPermission": "ADMIN",
+                      "projectScope": "10.0.0.0/24",
+                      "projectSlug": "hc-seed-created-project",
+                      "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                      "projectUpdateDate": null,
+                      "userTeamLevel": null
+                    }
+                  ],
+                  "createDate": "2026-01-01T00:00:00.000000Z",
+                  "description": "Internal tests",
+                  "fullSlug": "/default/hc-seed-blue-team",
+                  "id": "00000000-0000-4000-8000-000000000004",
+                  "lastUpdated": "2026-01-01T00:00:00.000000Z",
+                  "name": "hc-seed Blue Team (internal)",
+                  "parentId": "00000000-0000-4000-8000-000000000024",
+                  "slug": "hc-seed-blue-team",
+                  "users": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    },
+                    {
+                      "permissionType": "READONLY",
+                      "userEmail": "hc-seed.analyst@example.invalid",
+                      "userId": "00000000-0000-4000-8000-000000000021",
+                      "userName": "hc-seed Analyst"
+                    }
+                  ]
+                },
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "createDate": "2026-01-01T00:00:00.000000Z",
+                      "description": "Web testers",
+                      "fullSlug": "/default/hc-seed-red-team/hc-seed-red-team-web",
+                      "id": "00000000-0000-4000-8000-000000000034",
+                      "lastUpdated": "2026-01-01T00:00:00.000000Z",
+                      "name": "hc-seed Red Team web",
+                      "parentId": "00000000-0000-4000-8000-000000000002",
+                      "slug": "hc-seed-red-team-web",
+                      "users": [
+                        {
+                          "permissionType": "OWNER",
+                          "userEmail": "root@ro.ot",
+                          "userId": "00000000-0000-4000-8000-000000000001",
+                          "userName": "root@ro.ot"
+                        }
+                      ]
+                    },
+                    {
+                      "applicationConnect": null,
+                      "connectionName": null,
+                      "data": {},
+                      "defaultReportTemplateName": "",
+                      "group": {
+                        "description": null,
+                        "fullSlug": "/default/hc-seed-red-team",
+                        "id": "00000000-0000-4000-8000-000000000002",
+                        "name": "hc-seed Red Team",
+                        "slug": "hc-seed-red-team"
+                      },
+                      "lastIncomingPong": null,
+                      "lastOutgoingPing": null,
+                      "projectArchiveDate": null,
+                      "projectConnectionId": null,
+                      "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                      "projectDescription": "Internal network, phase 2",
+                      "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                      "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-internal-network",
+                      "projectGroupId": "00000000-0000-4000-8000-000000000002",
+                      "projectId": "00000000-0000-4000-8000-000000000005",
+                      "projectIsArchived": false,
+                      "projectName": "hc-seed Internal network",
+                      "projectPermission": "ADMIN",
+                      "projectScope": null,
+                      "projectSlug": "hc-seed-internal-network",
+                      "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                      "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+                      "userTeamLevel": "EDIT"
+                    },
+                    {
+                      "applicationConnect": null,
+                      "connectionName": null,
+                      "data": {
+                        "budget": 15000,
+                        "customer": "Example Corp",
+                        "environment": [
+                          "production"
+                        ],
+                        "inScope": true,
+                        "kickoff": "2026-01-12",
+                        "notes": "**Prod only** after 18:00"
+                      },
+                      "defaultReportTemplateName": "",
+                      "group": {
+                        "description": null,
+                        "fullSlug": "/default/hc-seed-red-team",
+                        "id": "00000000-0000-4000-8000-000000000002",
+                        "name": "hc-seed Red Team",
+                        "slug": "hc-seed-red-team"
+                      },
+                      "lastIncomingPong": null,
+                      "lastOutgoingPing": null,
+                      "projectArchiveDate": null,
+                      "projectConnectionId": null,
+                      "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+                      "projectDescription": "External web application assessment",
+                      "projectEndDate": "2026-02-27T00:00:00.000000Z",
+                      "projectFullSlug": "/default/hc-seed-red-team/hc-seed-web-application-pentest",
+                      "projectGroupId": "00000000-0000-4000-8000-000000000002",
+                      "projectId": "00000000-0000-4000-8000-000000000006",
+                      "projectIsArchived": false,
+                      "projectName": "hc-seed Web application pentest (retest)",
+                      "projectPermission": "ADMIN",
+                      "projectScope": "app.example.com",
+                      "projectSlug": "hc-seed-web-application-pentest",
+                      "projectStartDate": "2026-01-12T00:00:00.000000Z",
+                      "projectUpdateDate": "2026-01-01T00:00:00.000000Z",
+                      "userTeamLevel": "OWNER"
+                    }
+                  ],
+                  "createDate": "2026-01-01T00:00:00.000000Z",
+                  "description": null,
+                  "fullSlug": "/default/hc-seed-red-team",
+                  "id": "00000000-0000-4000-8000-000000000002",
+                  "lastUpdated": "2026-01-01T00:00:00.000000Z",
+                  "name": "hc-seed Red Team",
+                  "parentId": "00000000-0000-4000-8000-000000000024",
+                  "slug": "hc-seed-red-team",
+                  "users": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    },
+                    {
+                      "permissionType": "READONLY",
+                      "userEmail": "hc-seed.analyst@example.invalid",
+                      "userId": "00000000-0000-4000-8000-000000000021",
+                      "userName": "hc-seed Analyst"
+                    }
+                  ]
+                }
+              ],
+              "createDate": "2026-01-01T00:00:00.000000Z",
+              "description": "default group",
+              "fullSlug": "/default",
+              "id": "00000000-0000-4000-8000-000000000024",
+              "lastUpdated": "2026-01-01T00:00:00.000000Z",
+              "name": "default",
+              "parentId": null,
+              "permissionType": "EDIT",
+              "slug": "default",
+              "users": [
+                {
+                  "permissionType": "EDIT",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                },
+                {
+                  "permissionType": "EDIT",
+                  "userEmail": "hc-seed.analyst@example.invalid",
+                  "userId": "00000000-0000-4000-8000-000000000021",
+                  "userName": "hc-seed Analyst"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/00000000-0000-4000-8000-000000000009/projects/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "UserDB with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

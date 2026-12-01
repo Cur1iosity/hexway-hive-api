@@ -6,7 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
-## [0.6.0] - Unreleased
+## [0.7.0] - 2026-12-01
+
+### Added
+
+- Issues: `create_issues()` and `create_issue()`, `update_issues()` (several issues in
+  one request), `delete_issue()`, `delete_issues()` (by graph ids) and
+  `get_issue_status_changes()`.
+- Groups: `create_group()`, `update_group()`, `delete_group()`, and their members:
+  `get_group_users()`, `add_group_users()`, `update_group_user()`,
+  `remove_group_user()`.
+- Project members: `get_project_users()`, `add_project_users()`,
+  `update_project_user()`, `remove_project_user()`.
+- The projects of a user (admins): `get_user_projects()`, `add_user_to_projects()`,
+  `remove_user_from_projects()`, `add_users_to_projects()`.
+- Users (admins): `create_user()`, `update_user()`, `delete_user()`,
+  `confirm_user()`, `block_users()`, `unblock_users()`.
+
+### Changed
+
+- `connect()` returns the client instead of `None`, so the login can be chained:
+  `hive = RestClient().connect(**AUTH)`.
+
+## [0.6.0] - 2026-12-01
 
 ### Added
 
@@ -30,7 +52,7 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   format, `2026-05-01T00:00:00.000000Z`, and also accept `date` and `datetime`
   objects (a naive `datetime` is taken as UTC).
 
-## [0.5.0] - Unreleased
+## [0.5.0] - 2026-12-01
 
 ### Added
 
@@ -275,7 +297,8 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
-[0.6.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.7.0]: https://pypi.org/project/hexway-hive-api/0.7.0/
+[0.6.0]: https://pypi.org/project/hexway-hive-api/0.6.0/
 [0.5.0]: https://pypi.org/project/hexway-hive-api/0.5.0/
 [0.4.0]: https://pypi.org/project/hexway-hive-api/0.4.0/
 [0.3.1]: https://pypi.org/project/hexway-hive-api/0.3.1/

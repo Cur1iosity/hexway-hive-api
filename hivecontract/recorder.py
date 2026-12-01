@@ -76,6 +76,36 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_group': ((GROUP_ID,), {}),
     'update_project': ((PROJECT_ID, {'name': 'Renamed project', 'data': {'scope': 'new'}}), {}),
     'update_issue': ((PROJECT_ID, ISSUE_ID, {'name': 'Renamed issue'}), {}),
+    'update_issues': ((PROJECT_ID, [{'uuid': ISSUE_ID, 'status': 'verified'}]), {}),
+    'create_issues': ((PROJECT_ID, [{'name': 'New issue', 'status': 'draft', 'criticalityScore': 2,
+                                     'additionalFields': {'generalDescription': 'Found by hand'}}]),
+                      {'sourceType': 'Manual'}),
+    'create_issue': ((PROJECT_ID, {'name': 'New issue'}), {}),
+    'delete_issue': ((PROJECT_ID, ISSUE_ID), {}),
+    'delete_issues': ((PROJECT_ID, [NODE_ID]), {}),
+    'get_issue_status_changes': ((PROJECT_ID, ISSUE_ID), {}),
+    'create_group': (({'name': 'New group', 'parentId': GROUP_ID, 'description': 'Team'},), {}),
+    'update_group': ((GROUP_ID, {'name': 'Renamed group'}), {}),
+    'delete_group': ((GROUP_ID,), {}),
+    'get_group_users': ((GROUP_ID,), {}),
+    'add_group_users': ((GROUP_ID, [{'userId': USER_ID, 'permissionType': 'READONLY'}]), {}),
+    'update_group_user': ((GROUP_ID, USER_ID, 'EDIT'), {}),
+    'remove_group_user': ((GROUP_ID, USER_ID), {}),
+    'get_project_users': ((PROJECT_ID,), {}),
+    'add_project_users': ((PROJECT_ID, [{'userId': USER_ID, 'permissionType': 'EDIT'}]), {}),
+    'update_project_user': ((PROJECT_ID, USER_ID, 'OWNER'), {}),
+    'remove_project_user': ((PROJECT_ID, USER_ID), {}),
+    'create_user': (({'userName': 'New user', 'userEmail': 'new.user@example.invalid', 'userPassword': 'pw',
+                      'role': 'EDITOR'},), {}),
+    'update_user': ((USER_ID, {'userName': 'Renamed user', 'role': 'READONLY'}), {}),
+    'delete_user': ((USER_ID,), {}),
+    'confirm_user': ((USER_ID,), {'confirmed': False}),
+    'block_users': (([USER_ID],), {}),
+    'unblock_users': (([USER_ID],), {}),
+    'get_user_projects': ((USER_ID,), {}),
+    'add_user_to_projects': ((USER_ID, [PROJECT_ID], 'EDIT'), {}),
+    'remove_user_from_projects': ((USER_ID, [PROJECT_ID]), {}),
+    'add_users_to_projects': (([USER_ID], [PROJECT_ID], 'READONLY'), {}),
     'archive_project': ((PROJECT_ID,), {}),
     'activate_project': ((PROJECT_ID,), {}),
     'create_project': (({'name': 'New project', 'group_id': GROUP_ID, 'start_date': '2026-01-01T00:00:00.000000Z',
@@ -161,6 +191,8 @@ def _response_body(method: str, path: Optional[str]) -> Any:
         return dict(_PROJECT, data=dict(_PROJECT['data']))
     if method == 'GET' and path is not None and re.fullmatch(r'/customization/issues/[^/]+/', path):
         return dict(_ISSUE_SCHEMA)
+    if method == 'POST' and path is not None and re.fullmatch(r'/project/[^/]+/graph/issues', path):
+        return [{}]  # create_issue returns the first created issue
     return {}
 
 

@@ -1,0 +1,110 @@
+{
+  "call": "get_project_users",
+  "cases": [
+    {
+      "case": "group-member-not-listed",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/users"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "permissionType": "OWNER",
+                "userEmail": "root@ro.ot",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "userName": "root@ro.ot"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000009/users"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A Project with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-added-member",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/users"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "permissionType": "EDIT",
+                "userEmail": "hc-seed.analyst@example.invalid",
+                "userId": "00000000-0000-4000-8000-000000000021",
+                "userName": "hc-seed Analyst"
+              },
+              {
+                "permissionType": "OWNER",
+                "userEmail": "root@ro.ot",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "userName": "root@ro.ot"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-members-left",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/users"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

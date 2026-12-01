@@ -1,0 +1,72 @@
+{
+  "call": "remove_group_user",
+  "cases": [
+    {
+      "case": "member",
+      "args": [
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000021"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/groups/00000000-0000-4000-8000-000000000004/users/00000000-0000-4000-8000-000000000021"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [],
+              "createDate": "2026-01-01T00:00:00.000000Z",
+              "description": "Internal tests",
+              "fullSlug": "/default/hc-seed-blue-team",
+              "id": "00000000-0000-4000-8000-000000000004",
+              "lastUpdated": "2026-01-01T00:00:00.000000Z",
+              "name": "hc-seed Blue Team (internal)",
+              "parentId": "00000000-0000-4000-8000-000000000024",
+              "permissionType": "OWNER",
+              "projectPermission": "OWNER",
+              "slug": "hc-seed-blue-team",
+              "users": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-a-member",
+      "args": [
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000021"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/groups/00000000-0000-4000-8000-000000000004/users/00000000-0000-4000-8000-000000000021"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No relationship between group and user found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

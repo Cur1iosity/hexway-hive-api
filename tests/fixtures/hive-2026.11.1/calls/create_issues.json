@@ -1,0 +1,290 @@
+{
+  "call": "create_issues",
+  "cases": [
+    {
+      "case": "two-with-fields",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          {
+            "additionalFields": {
+              "effort": 1,
+              "environment": "staging",
+              "generalDescription": "Redirects to any URL"
+            },
+            "criticalityScore": 2,
+            "hostnames": [
+              "app.example.test"
+            ],
+            "name": "Open redirect in logout",
+            "probabilityScore": 2,
+            "status": "draft",
+            "weaknessType": "CWE-601"
+          },
+          {
+            "name": "Missing security headers"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues",
+            "json": [
+              {
+                "additionalFields": {
+                  "effort": 1,
+                  "environment": "staging",
+                  "generalDescription": "Redirects to any URL"
+                },
+                "criticalityScore": 2,
+                "hostnames": [
+                  "app.example.test"
+                ],
+                "name": "Open redirect in logout",
+                "probabilityScore": 2,
+                "status": "draft",
+                "weaknessType": "CWE-601"
+              },
+              {
+                "name": "Missing security headers"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalFields": {
+                  "effort": 1,
+                  "environment": "staging",
+                  "generalDescription": "Redirects to any URL",
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": 2,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [
+                  "app.example.test"
+                ],
+                "id": 1017,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "Open redirect in logout",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": 2,
+                "requests": [],
+                "status": "draft",
+                "syncStatus": "new",
+                "totalScore": 2,
+                "uuid": "00000000-0000-4000-8000-000000000029",
+                "weaknessType": "CWE-601"
+              },
+              {
+                "additionalFields": {
+                  "effort": null,
+                  "environment": null,
+                  "generalDescription": null,
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": null,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [],
+                "id": 1018,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "Missing security headers",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": null,
+                "requests": [],
+                "status": "draft",
+                "syncStatus": "new",
+                "totalScore": null,
+                "uuid": "00000000-0000-4000-8000-000000000030",
+                "weaknessType": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "source-type",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          {
+            "name": "Imported finding"
+          }
+        ]
+      ],
+      "kwargs": {
+        "sourceType": "Nessus"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues",
+            "query": {
+              "sourceType": [
+                "Nessus"
+              ]
+            },
+            "json": [
+              {
+                "name": "Imported finding"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalFields": {
+                  "effort": null,
+                  "environment": null,
+                  "generalDescription": null,
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": null,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [],
+                "id": 1019,
+                "ips": [],
+                "issueSourceType": "Nessus",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "Imported finding",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": null,
+                "requests": [],
+                "status": "draft",
+                "syncStatus": "new",
+                "totalScore": null,
+                "uuid": "00000000-0000-4000-8000-000000000031",
+                "weaknessType": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "missing-name",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          {
+            "status": "draft"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues",
+            "json": [
+              {
+                "status": "draft"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'name' is a required property - '0'",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009",
+        [
+          {
+            "name": "Lost issue"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000009/graph/issues",
+            "json": [
+              {
+                "name": "Lost issue"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No project with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

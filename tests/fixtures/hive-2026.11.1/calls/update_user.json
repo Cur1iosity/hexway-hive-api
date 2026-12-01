@@ -1,0 +1,152 @@
+{
+  "call": "update_user",
+  "cases": [
+    {
+      "case": "rename-and-role",
+      "args": [
+        "00000000-0000-4000-8000-000000000036",
+        {
+          "additionalInfo": "External contractor",
+          "role": "READONLY",
+          "userName": "hc-seed Contractor (read only)"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/user/00000000-0000-4000-8000-000000000036/",
+            "json": {
+              "additionalInfo": "External contractor",
+              "role": "READONLY",
+              "userName": "hc-seed Contractor (read only)"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalInfo": "External contractor",
+              "lastLoginDate": null,
+              "mfaConfirmed": false,
+              "passwordChangeRequired": false,
+              "permissions": [
+                "PROJECT_APP_READ",
+                "PROJECT_WIKI_READ",
+                "PROJECT_ISSUES_READ",
+                "PROJECT_CREDENTIALS_READ",
+                "PROJECT_CHECKLIST_READ",
+                "PROJECT_DATA_READ"
+              ],
+              "role": "READONLY",
+              "sessionRefreshDate": null,
+              "userCreateDate": "2026-01-01T00:00:00.000000Z",
+              "userEmail": "hc-seed.contractor@example.invalid",
+              "userId": "00000000-0000-4000-8000-000000000036",
+              "userIsAdmin": false,
+              "userIsConfirmed": true,
+              "userLastConfirmed": "2026-01-01T00:00:00.000000",
+              "userLogin": "hc-seed.contractor",
+              "userName": "hc-seed Contractor (read only)",
+              "userType": "LOCAL"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "email-taken",
+      "args": [
+        "00000000-0000-4000-8000-000000000036",
+        {
+          "userEmail": "hc-seed.analyst@example.invalid"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/user/00000000-0000-4000-8000-000000000036/",
+            "json": {
+              "userEmail": "hc-seed.analyst@example.invalid"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, Can not set this email, another user with this email already exists",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-field",
+      "args": [
+        "00000000-0000-4000-8000-000000000036",
+        {
+          "login": "contractor"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/user/00000000-0000-4000-8000-000000000036/",
+            "json": {
+              "login": "contractor"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "{'login': ['Unknown field.']}",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009",
+        {
+          "userName": "No such user"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/user/00000000-0000-4000-8000-000000000009/",
+            "json": {
+              "userName": "No such user"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No user with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

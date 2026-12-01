@@ -38,6 +38,11 @@ class DirtyStandError(RuntimeError):
     """The stand has data that is not ours."""
 
 
+# Ids of objects a case creates, kept for the later cases: call -> (handle in
+# ``Seeded.created``, key of the id in the answer).
+CREATES = {'create_user': ('user', 'userId')}
+
+
 @dataclass
 class Case:
     """One call of a client method in the snapshot."""
@@ -105,6 +110,13 @@ CASES: List[Case] = [
     Case('get_groups', 'tree', lambda s: ([], {})),
     Case('get_group', 'with-member', lambda s: ([s.groups['red']], {})),
     Case('get_group', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_group_users', 'with-member', lambda s: ([s.groups['red']], {})),
+    Case('get_group_users', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    # The analyst is a member of the web project's group, not of the project.
+    Case('get_project_users', 'group-member-not-listed', lambda s: ([s.projects['web']], {})),
+    Case('get_project_users', 'unknown-project', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_issue_status_changes', 'created-verified', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
+    Case('get_issue_status_changes', 'unknown-issue', lambda s: ([s.projects['web'], MISSING_ID], {})),
     Case('get_statuses', 'defaults', lambda s: ([], {})),
     Case('get_file', 'issue-evidence', lambda s: ([s.projects['web'], s.files['sqli']], {})),
     Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {})),
@@ -117,6 +129,43 @@ CASES: List[Case] = [
     Case('update_issue', 'rename-and-rescore',
          lambda s: ([s.projects['web'], s.issues['sqli']['uuid'],
                      {'name': 'SQL injection in login form (confirmed)', 'criticalityScore': 3}], {})),
+    Case('update_issue', 'status-and-description',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid'],
+                     {'status': 'ready', 'generalDescription': 'The login form builds SQL from user input.'}], {})),
+    Case('update_issue', 'one-custom-field',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid'], {'additionalFields': {'effort': 8}}], {})),
+    Case('get_issue_status_changes', 'after-status-change',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
+    Case('update_issues', 'two-issues',
+         lambda s: ([s.projects['web'], [{'uuid': s.issues['xss']['uuid'], 'status': 'verified'},
+                                         {'uuid': s.issues['tls']['uuid'], 'criticalityScore': 2}]], {})),
+    # Not atomic: the first item is applied before Hive stops at the unknown one.
+    Case('update_issues', 'stops-at-unknown-uuid',
+         lambda s: ([s.projects['web'], [{'uuid': s.issues['xss']['uuid'], 'name': 'Reflected XSS in search (bulk)'},
+                                         {'uuid': MISSING_ID, 'name': 'No such issue'}]], {}), fails=True),
+    Case('get_issue', 'after-failed-bulk-update', lambda s: ([s.projects['web'], s.issues['xss']['uuid']], {})),
+    Case('create_issues', 'two-with-fields',
+         lambda s: ([s.projects['web'], [
+             {'name': 'Open redirect in logout', 'status': 'draft', 'criticalityScore': 2, 'probabilityScore': 2,
+              'weaknessType': 'CWE-601', 'hostnames': ['app.example.test'],
+              'additionalFields': {'generalDescription': 'Redirects to any URL', 'environment': 'staging',
+                                   'effort': 1}},
+             {'name': 'Missing security headers'}]], {})),
+    Case('create_issues', 'source-type', lambda s: ([s.projects['web'], [{'name': 'Imported finding'}]],
+                                                    {'sourceType': 'Nessus'})),
+    Case('create_issues', 'missing-name', lambda s: ([s.projects['web'], [{'status': 'draft'}]], {}), fails=True),
+    Case('create_issues', 'unknown-project', lambda s: ([MISSING_ID, [{'name': 'Lost issue'}]], {}), fails=True),
+    # The internal project has the default issue schema: Hive drops `effort`.
+    Case('create_issue', 'field-not-in-schema',
+         lambda s: ([s.projects['internal'], {'name': 'Weak password policy', 'additionalFields': {'effort': 3}}], {})),
+    Case('delete_issue', 'by-uuid', lambda s: ([s.projects['web'], s.issues['tls']['uuid']], {})),
+    Case('delete_issue', 'by-graph-id', lambda s: ([s.projects['web'], s.issues['xss']['id']], {}), fails=True),
+    Case('delete_issues', 'by-graph-id', lambda s: ([s.projects['web'], [s.issues['xss']['id']]], {})),
+    Case('delete_issues', 'uuid-instead-of-id', lambda s: ([s.projects['web'], [s.issues['sqli']['uuid']]], {}),
+         fails=True),
+    Case('delete_issues', 'issue-of-another-project', lambda s: ([s.projects['web'], [s.issues['smb']['id']]], {})),
+    Case('get_issues', 'after-deletes', lambda s: ([s.projects['web']], {'order': 'name'})),
+    Case('get_issues', 'other-project-kept', lambda s: ([s.projects['internal']], {'order': 'name'})),
     Case('update_project', 'set-scope', lambda s: ([s.projects['web'], {'projectScope': 'app.example.com'}], {})),
     Case('archive_project', 'internal', lambda s: ([s.projects['internal']], {})),
     Case('activate_project', 'internal', lambda s: ([s.projects['internal']], {})),
@@ -133,6 +182,38 @@ CASES: List[Case] = [
                     {})),
     Case('delete_issue_schema', 'seed', lambda s: ([s.issue_schema], {})),
     Case('delete_issue_schema', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('create_group', 'subgroup',
+         lambda s: ([{'name': f'{D.PREFIX} Red Team web', 'parentId': s.groups['red'], 'description': 'Web testers'}],
+                    {})),
+    Case('create_group', 'unknown-parent', lambda s: ([{'name': f'{D.PREFIX} Lost', 'parentId': MISSING_ID}], {}),
+         fails=True),
+    Case('update_group', 'rename-and-describe',
+         lambda s: ([s.groups['blue'], {'name': f'{D.PREFIX} Blue Team (internal)', 'description': 'Internal tests'}],
+                    {})),
+    Case('update_group', 'move', lambda s: ([s.groups['spare'], {'parentId': s.groups['blue']}], {})),
+    Case('update_group', 'not-found', lambda s: ([MISSING_ID, {'name': 'No such group'}], {}), fails=True),
+    Case('delete_group', 'empty', lambda s: ([s.groups['spare']], {})),
+    Case('delete_group', 'with-projects', lambda s: ([s.groups['red']], {}), fails=True),
+    Case('delete_group', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('add_group_users', 'edit-becomes-readonly',
+         lambda s: ([s.groups['blue'], [{'userId': s.users['analyst'], 'permissionType': 'EDIT'}]], {})),
+    Case('add_group_users', 'unknown-user',
+         lambda s: ([s.groups['blue'], [{'userId': MISSING_ID, 'permissionType': 'READONLY'}]], {}), fails=True),
+    Case('update_group_user', 'to-edit', lambda s: ([s.groups['blue'], s.users['analyst'], 'EDIT'], {})),
+    Case('update_group_user', 'not-a-member', lambda s: ([s.groups['blue'], MISSING_ID, 'EDIT'], {}), fails=True),
+    Case('remove_group_user', 'member', lambda s: ([s.groups['blue'], s.users['analyst']], {})),
+    Case('remove_group_user', 'not-a-member', lambda s: ([s.groups['blue'], s.users['analyst']], {}), fails=True),
+    Case('add_project_users', 'analyst-edit',
+         lambda s: ([s.projects['internal'], [{'userId': s.users['analyst'], 'permissionType': 'EDIT'}]], {})),
+    Case('add_project_users', 'bad-permission',
+         lambda s: ([s.projects['internal'], [{'userId': s.users['analyst'], 'permissionType': 'ADMIN'}]], {}),
+         fails=True),
+    Case('get_project_users', 'with-added-member', lambda s: ([s.projects['internal']], {})),
+    Case('update_project_user', 'to-owner', lambda s: ([s.projects['internal'], s.users['analyst'], 'OWNER'], {})),
+    Case('remove_project_user', 'member', lambda s: ([s.projects['internal'], s.users['analyst']], {})),
+    Case('remove_project_user', 'group-member-only', lambda s: ([s.projects['web'], s.users['analyst']], {}),
+         fails=True),
+    Case('remove_project_user', 'last-owner', lambda s: ([s.projects['web'], s.me], {}), fails=True),
     Case('move_projects', 'internal-to-red', lambda s: ([[s.projects['internal']], s.groups['red']], {})),
     Case('move_projects', 'unknown-project', lambda s: ([[MISSING_ID], s.groups['red']], {}), fails=True),
     # The stand's Hive edition allows 3 projects and the seed has 3: delete one before creating.
@@ -145,6 +226,53 @@ CASES: List[Case] = [
          lambda s: ([{'name': f'{D.PREFIX} Created project', 'group_id': s.groups['blue'], 'start_date': D.START,
                       'end_date': D.END, 'description': 'Created by the snapshot', 'projectScope': '10.0.0.0/24',
                       'projectTemplateID': s.template, 'data': {'customer': 'Example Corp', 'budget': 5000}}], {})),
+    # Permissions of a user in several projects (admin endpoints). Last: they leave the web
+    # project without members.
+    Case('add_user_to_projects', 'analyst-to-two',
+         lambda s: ([s.users['analyst'], [s.projects['web'], s.projects['internal']], 'EDIT'], {})),
+    Case('add_user_to_projects', 'changes-permission', lambda s: ([s.users['analyst'], [s.projects['web']], 'OWNER'], {})),
+    Case('add_user_to_projects', 'unknown-project',
+         lambda s: ([s.users['analyst'], [s.projects['internal'], MISSING_ID], 'READONLY'], {}), fails=True),
+    Case('get_user_projects', 'member-of-two', lambda s: ([s.users['analyst']], {})),
+    Case('get_user_projects', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('remove_user_from_projects', 'from-internal', lambda s: ([s.users['analyst'], [s.projects['internal']]], {})),
+    Case('remove_user_from_projects', 'not-a-member', lambda s: ([s.users['analyst'], [s.projects['internal']]], {})),
+    Case('add_users_to_projects', 'two-users',
+         lambda s: ([[s.users['analyst'], s.me], [s.projects['internal']], 'OWNER'], {})),
+    Case('add_users_to_projects', 'unknown-user',
+         lambda s: ([[s.users['analyst'], MISSING_ID], [s.projects['web']], 'READONLY'], {}), fails=True),
+    # Unlike remove_project_user, this removes the last owner: the web project ends with no members.
+    Case('remove_user_from_projects', 'owner', lambda s: ([s.users['analyst'], [s.projects['web']]], {})),
+    Case('remove_user_from_projects', 'last-owner', lambda s: ([s.me, [s.projects['web']]], {})),
+    Case('get_project_users', 'no-members-left', lambda s: ([s.projects['web']], {})),
+    # Users (admin). The stand's edition allows 3 users: root, the analyst and one more.
+    Case('create_user', 'without-role',
+         lambda s: ([{'userName': f'{D.PREFIX} Contractor', 'userEmail': f'{D.PREFIX}.contractor@example.invalid',
+                      'userPassword': 'Seed-Contractor-Passw0rd!'}], {})),
+    Case('create_user', 'edition-limit',
+         lambda s: ([{'userName': f'{D.PREFIX} One too many', 'userEmail': f'{D.PREFIX}.extra@example.invalid',
+                      'userPassword': 'Seed-Extra-Passw0rd!'}], {}), fails=True),
+    Case('create_user', 'bad-email',
+         lambda s: ([{'userName': f'{D.PREFIX} Bad', 'userEmail': 'not-an-email', 'userPassword': 'Seed-Bad-Passw0rd!'}],
+                    {}), fails=True),
+    Case('update_user', 'rename-and-role',
+         lambda s: ([s.created['user'], {'userName': f'{D.PREFIX} Contractor (read only)', 'role': 'READONLY',
+                                        'additionalInfo': 'External contractor'}], {})),
+    Case('update_user', 'email-taken',
+         lambda s: ([s.created['user'], {'userEmail': D.USERS['analyst']['email']}], {}), fails=True),
+    Case('update_user', 'unknown-field', lambda s: ([s.created['user'], {'login': 'contractor'}], {}), fails=True),
+    Case('update_user', 'not-found', lambda s: ([MISSING_ID, {'userName': 'No such user'}], {}), fails=True),
+    Case('confirm_user', 'revoke', lambda s: ([s.created['user']], {'confirmed': False})),
+    Case('confirm_user', 'confirm', lambda s: ([s.created['user']], {})),
+    Case('confirm_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('block_users', 'one', lambda s: ([[s.created['user']]], {})),
+    Case('block_users', 'already-blocked', lambda s: ([[s.created['user']]], {}), fails=True),
+    Case('get_user', 'blocked', lambda s: ([s.created['user']], {})),
+    Case('unblock_users', 'one', lambda s: ([[s.created['user']]], {})),
+    Case('unblock_users', 'already-active', lambda s: ([[s.created['user']]], {}), fails=True),
+    Case('block_users', 'unknown-user', lambda s: ([[MISSING_ID]], {}), fails=True),
+    Case('delete_user', 'created', lambda s: ([s.created['user']], {})),
+    Case('delete_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -228,13 +356,16 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
                     await client.connect(server=server, username=login, password=password)
                 else:
                     try:
-                        await getattr(client, case.call)(*args, **kwargs)
+                        result = await getattr(client, case.call)(*args, **kwargs)
                     except HiveRestError:
                         if not case.fails:
                             raise
                     else:
                         if case.fails:
                             raise AssertionError(f'{case.call}/{case.label}: Hive answered without an error')
+                        if case.call in CREATES:
+                            handle, key = CREATES[case.call]
+                            seeded.created[handle] = result[key]
             recording.append({'call': case.call, 'case': case.label, 'args': args, 'kwargs': kwargs,
                               'exchanges': tap.exchanges})
     finally:
@@ -253,6 +384,32 @@ def _keep_values() -> List[str]:
     return keep
 
 
+# Hive returns these lists in no stable order and they take no ``order``: the
+# recorded answer is sorted by this key before the ids are numbered.
+UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName', 'get_project_users': 'userName'}
+
+
+def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:
+    key = UNORDERED_ANSWERS.get(call)
+    items = response.get('json')
+    if key is None or not isinstance(items, list) or not all(isinstance(i, dict) and key in i for i in items):
+        return response
+    return dict(response, json=sorted(items, key=lambda i: str(i[key])))
+
+
+def _int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _normalized_arg(norm: normalize.Normalizer, arg: Any) -> Any:
+    """A call argument: an integer or a list of integers is a graph id (or ids)."""
+    if _int(arg):
+        return norm.int_id(arg)
+    if isinstance(arg, list) and arg and all(_int(a) for a in arg):
+        return [norm.int_id(a) for a in arg]
+    return norm.value(arg)
+
+
 def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, contract: Dict[str, Any],
                    version: str) -> Dict[str, Any]:
     """Normalize the recording and lay it out as files: {relative path: JSON value}."""
@@ -266,9 +423,9 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             for key in ('query', 'json', 'form'):
                 if key in request:
                     request[key] = norm.value(request[key])
-            exchanges.append({'request': request, 'response': norm.value(exchange['response'])})
-        args = [norm.int_id(a) if isinstance(a, int) and not isinstance(a, bool) else norm.value(a)
-                for a in item['args']]
+            response = _sorted_answer(item['call'], exchange['response'])
+            exchanges.append({'request': request, 'response': norm.value(response)})
+        args = [_normalized_arg(norm, a) for a in item['args']]
         cases.setdefault(item['call'], []).append({
             'case': item['case'], 'args': args, 'kwargs': norm.value(item['kwargs']), 'exchanges': exchanges})
 
@@ -299,6 +456,7 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
                 'template': norm.uuid(seeded.template),
                 'issueSchema': norm.uuid(seeded.issue_schema),
                 'users': {k: norm.uuid(v) for k, v in seeded.users.items()},
+                'me': norm.uuid(seeded.me),
                 'projects': {k: norm.uuid(v) for k, v in seeded.projects.items()},
                 'issues': {k: {'uuid': norm.uuid(v['uuid']), 'id': norm.int_id(v['id'])}
                            for k, v in seeded.issues.items()},

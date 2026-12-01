@@ -52,15 +52,19 @@ def chart_svg(history: Dict[str, Any]) -> str:
         points = ' '.join(f'{x(i):.1f},{y(v["percent"]):.1f}' for i, v in enumerate(versions))
         out.append(f'<polygon class="a" points="{x(0):.1f},{y(0):.1f} {points} {x(len(versions) - 1):.1f},{y(0):.1f}"/>')
         out.append(f'<polyline class="l" points="{points}"/>')
+        # A long run of versions with the same coverage (the 0.2.x patches) gets every
+        # n-th label; the first, the last and every version that changed the coverage
+        # always get theirs.
         label_every = max(1, len(versions) // 12)
         for i, v in enumerate(versions):
             out.append(f'<circle class="p" cx="{x(i):.1f}" cy="{y(v["percent"]):.1f}" r="3.5">'
                        f'<title>{escape(v["library"])}: {v["covered"]}/{v["total"]} ({v["percent"]}%)</title></circle>')
             last = i == len(versions) - 1
-            if i % label_every == 0 or last:
+            changed = last or i == 0 or v['covered'] != versions[i - 1]['covered']
+            if changed or i % label_every == 0:
                 out.append(f'<text class="t" x="{x(i):.1f}" y="{height - bottom + 18}" text-anchor="end" '
                            f'transform="rotate(-35 {x(i):.1f} {height - bottom + 18})">{escape(v["library"])}</text>')
-            if last or i == 0 or v['covered'] != versions[i - 1]['covered']:
+            if changed:
                 out.append(f'<text class="v" x="{x(i):.1f}" y="{y(v["percent"]) - 9:.1f}" text-anchor="middle">'
                            f'{v["covered"]}</text>')
     out.append('</svg>')

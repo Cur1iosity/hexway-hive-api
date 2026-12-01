@@ -22,6 +22,7 @@ COUNTED_METHODS = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
 
 _AUTOCOMPLETE = 'web UI helper: values for input autocomplete'
 _UI_LAYOUT = "web UI helper: the user's field order in the UI"
+_HIVE_TO_HIVE = 'internal: Hive-to-Hive sync (Hawser)'
 # Operations a library user has no use for, with the reason: helpers of Hive's own
 # web UI, duplicates of a wrapped operation, browser-only and internal endpoints,
 # deprecated ones. Not counted either. `coverage` fails if the library calls one,
@@ -42,6 +43,25 @@ NOT_COUNTED: Dict[str, str] = {
     'GET /oidc/{provider}/callback/': 'browser-only: OIDC login redirect',
     'POST /convey/message/': 'internal: Hive-to-Hive transport ("internal use only")',
     'POST /convey/report/': 'internal: Hive-to-Hive transport ("internal use only")',
+    'POST /project/{projectId}/connections': _HIVE_TO_HIVE,
+    'DELETE /project/{projectId}/connections': _HIVE_TO_HIVE,
+    'GET /project/{projectId}/connections/status/': _HIVE_TO_HIVE,
+    'GET /service/hawser_statuses/{hawserID}/': _HIVE_TO_HIVE,
+    'GET /project/{projectId}/status-mapping/': _HIVE_TO_HIVE,
+    'POST /project/{projectId}/status-mapping/': _HIVE_TO_HIVE,
+    'PATCH /project/{projectId}/status-mapping/': _HIVE_TO_HIVE,
+    'DELETE /project/{projectId}/status-mapping/': _HIVE_TO_HIVE,
+    'POST /project/{projectId}/graph/issues/{issueId}/send': _HIVE_TO_HIVE,
+    'POST /project/{projectId}/graph/checklist/send': _HIVE_TO_HIVE,
+    'GET /application_connects/': _HIVE_TO_HIVE,
+    'POST /application_connects/': _HIVE_TO_HIVE,
+    'PATCH /application_connects/{applicationConnectID}/': _HIVE_TO_HIVE,
+    'DELETE /application_connects/{applicationConnectID}/': _HIVE_TO_HIVE,
+    'GET /application_connects/{applicationConnectID}/projects/': _HIVE_TO_HIVE,
+    'POST /application_connects/{applicationConnectID}/projects/': _HIVE_TO_HIVE,
+    'GET /application_connects/{applicationConnectID}/resources/groups/': _HIVE_TO_HIVE,
+    'GET /application_connects/{applicationConnectID}/resources/statuses/': _HIVE_TO_HIVE,
+    'GET /application_connects/{applicationConnectID}/resources/users/': _HIVE_TO_HIVE,
     'GET /session': 'duplicate: the same answer as GET /user/me/ (get_me)',
     'GET /groups/list/': 'duplicate: the groups of GET /groups/ (get_groups) as a flat list',
     'GET /groups/editable/': 'duplicate: the groups of GET /groups/ (get_groups) the user may edit',
@@ -59,6 +79,7 @@ NOT_COUNTED: Dict[str, str] = {
     'PATCH /project/{projectId}': 'deprecated in the spec',
     'GET /project/{projectId}/graph': 'deprecated in the spec',
     'POST /project/{projectId}/graph/search': 'deprecated in the spec',
+    'PUT /user/{userId}/admin-status': 'deprecated in the spec: PATCH /user/{userId}/ (update_user) sets the role',
 }
 
 

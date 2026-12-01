@@ -91,7 +91,8 @@ def test_replay(param):
     if _returns_nothing(call):
         assert result is None
     elif call not in ('connect', 'disconnect') and answer['status'] < 400:
-        assert result == response_body(answer)
+        expected = response_body(answer)
+        assert result == (expected[0] if call == 'create_issue' else expected)  # create_issue: one of a list
 
 
 def test_every_client_call_has_fixtures():
@@ -177,6 +178,15 @@ def test_no_match_is_an_empty_answer():
     ('get_issues', 'unknown-project', 'A Project with the specified ID was not found.'),
     ('get_issue_schema', 'not-found', 'No customization with such id found'),
     ('delete_issue_schema', 'not-found', 'No customization with such id found'),
+    ('create_issues', 'unknown-project', 'No project with such id found'),
+    ('get_group_users', 'not-found', 'No project group with such id found'),
+    ('update_group', 'not-found', 'No project group with such id found'),
+    ('delete_group', 'not-found', 'No project group with such id found'),
+    ('get_project_users', 'unknown-project', 'A Project with the specified ID was not found.'),
+    ('update_user', 'not-found', 'No user with such id found'),
+    ('delete_user', 'not-found', 'No user with such id found'),
+    ('confirm_user', 'not-found', 'A User with the specified ID was not found.'),
+    ('get_user_projects', 'not-found', "UserDB with '{id}' was not found."),
 ])
 def test_unknown_id_is_404(call, label, detail):
     case = _cases(call)[label]
@@ -315,12 +325,153 @@ def test_group_tree_and_detail():
     root = _answer('get_groups', 'tree')
     assert root['name'] == 'default' and root['parentId'] is None
     children = {g['name']: g for g in root['children']}
-    assert set(children) == {'hc-seed Red Team', 'hc-seed Blue Team'}
+    assert set(children) == {'hc-seed Red Team', 'hc-seed Blue Team', 'hc-seed Spare Team'}
     red = _answer('get_group', 'with-member')
     assert red['id'] == SEED['groups']['red'] == children['hc-seed Red Team']['id']
     assert red['parentId'] == root['id']
     members = {u['userId']: u['permissionType'] for u in red['users']}
     assert members[SEED['users']['analyst']] == 'READONLY'
+
+
+def _error(call, label):
+    return _cases(call)[label]['exchanges'][-1]['response']
+
+
+def _members(users):
+    return {u['userId']: u['permissionType'] for u in users}
+
+
+def test_create_issues_on_real_hive():
+    created = _answer('create_issues', 'two-with-fields')
+    assert [i['name'] for i in created] == ['Open redirect in logout', 'Missing security headers']  # order kept
+    assert all(i['status'] == 'draft' and i['issueSourceType'] == 'Manual' for i in created)
+    fields = created[0]['additionalFields']
+    assert (fields['generalDescription'], fields['environment'], fields['effort']) == ('Redirects to any URL', 'staging', 1)
+    assert _answer('create_issues', 'source-type')[0]['issueSourceType'] == 'Nessus'
+    assert 'effort' not in _answer('create_issue', 'field-not-in-schema')[0]['additionalFields']  # not in its schema
+    assert _error('create_issues', 'missing-name')['status'] == 400
+
+
+def test_update_issue_changes_only_what_it_sends():
+    renamed = _answer('update_issue', 'rename-and-rescore')
+    described = _answer('update_issue', 'status-and-description')
+    assert described['status'] == 'ready' and described['name'] == renamed['name']
+    description = described['additionalFields']['generalDescription']  # a top-level key, stored here
+    assert description.startswith('The login form')
+    fields = _answer('update_issue', 'one-custom-field')['additionalFields']
+    assert (fields['effort'], fields['environment'], fields['generalDescription']) == (8, 'production', description)
+    assert [c['newValue'] for c in _answer('get_issue_status_changes', 'after-status-change')] == ['ready', 'verified']
+    assert [c['newValue'] for c in _answer('get_issue_status_changes', 'created-verified')] == ['verified']
+    assert _answer('get_issue_status_changes', 'unknown-issue') == []
+
+
+def test_bulk_issue_update_is_not_atomic():
+    first, second = _answer('update_issues', 'two-issues')
+    assert first['status'] == 'verified' and second['criticalityScore'] == 2
+    assert _error('update_issues', 'stops-at-unknown-uuid')['status'] == 404
+    assert _answer('get_issue', 'after-failed-bulk-update')['name'] == 'Reflected XSS in search (bulk)'
+
+
+def test_issue_deletes_by_uuid_and_by_graph_id():
+    assert _answer('delete_issue', 'by-uuid')['uuid'] == SEED['issues']['tls']['uuid']
+    assert _error('delete_issue', 'by-graph-id')['status'] == 404
+    mass = _cases('delete_issues')['by-graph-id']['exchanges'][-1]
+    assert mass['request']['json'] == {'idList': [SEED['issues']['xss']['id']]} and mass['response']['status'] == 204
+    assert _error('delete_issues', 'uuid-instead-of-id')['status'] == 400
+    left = [i['name'] for i in _answer('get_issues', 'after-deletes')['items']]
+    assert 'Outdated TLS configuration' not in left and not any(n.startswith('Reflected XSS') for n in left)
+    other = [i['name'] for i in _answer('get_issues', 'other-project-kept')['items']]
+    assert 'SMB signing not required' in other  # its id was skipped by the web project's mass delete
+
+
+def test_group_lifecycle_on_real_hive():
+    sub = _answer('create_group', 'subgroup')
+    assert sub['parentId'] == SEED['groups']['red'] and sub['slug'] == 'hc-seed-red-team-web'
+    assert _members(sub['users']) == {SEED['me']: 'OWNER'}
+    assert _error('create_group', 'unknown-parent')['status'] == 500
+    renamed = _answer('update_group', 'rename-and-describe')
+    assert renamed['name'] == 'hc-seed Blue Team (internal)' and renamed['slug'] == 'hc-seed-blue-team'
+    assert _answer('update_group', 'move')['parentId'] == SEED['groups']['blue']
+    assert _answer('delete_group', 'empty')['id'] == SEED['groups']['spare']
+    refused = _error('delete_group', 'with-projects')
+    assert refused['status'] == 403 and 'existing projects or child groups' in refused['json']['detail']
+
+
+def test_group_members_on_real_hive():
+    analyst, me = SEED['users']['analyst'], SEED['me']
+    assert _members(_answer('get_group_users', 'with-member')) == {analyst: 'READONLY', me: 'OWNER'}
+    sent = _cases('add_group_users')['edit-becomes-readonly']['exchanges'][-1]['request']['json']
+    added = _answer('add_group_users', 'edit-becomes-readonly')
+    assert sent[0]['permissionType'] == 'EDIT' and _members(added['users'])[analyst] == 'READONLY'
+    assert _members(_answer('update_group_user', 'to-edit')['users'])[analyst] == 'EDIT'
+    assert analyst not in _members(_answer('remove_group_user', 'member')['users'])
+    for call in ('update_group_user', 'remove_group_user'):
+        error = _error(call, 'not-a-member')
+        assert error['status'] == 404 and error['json']['detail'] == 'No relationship between group and user found'
+
+
+def test_project_members_are_separate_from_group_members():
+    analyst, me = SEED['users']['analyst'], SEED['me']
+    # The analyst is a member of the web project's group, not of the project.
+    assert _members(_answer('get_project_users', 'group-member-not-listed')) == {me: 'OWNER'}
+    group_only = _error('remove_project_user', 'group-member-only')
+    assert group_only['status'] == 404 and group_only['json']['detail'].startswith('No relationship between project')
+    assert _answer('add_project_users', 'analyst-edit')['projectId'] == SEED['projects']['internal']
+    assert _members(_answer('get_project_users', 'with-added-member')) == {analyst: 'EDIT', me: 'OWNER'}
+    assert _answer('update_project_user', 'to-owner')['projectId'] == SEED['projects']['internal']
+    assert _answer('remove_project_user', 'member')['projectId'] == SEED['projects']['internal']
+    assert _error('add_project_users', 'bad-permission')['status'] == 400
+    assert _error('remove_project_user', 'last-owner')['status'] == 409
+
+
+def _projects_in(node):
+    for child in node['children']:
+        yield from ([child] if 'projectId' in child else _projects_in(child))
+
+
+def test_permissions_of_a_user_in_projects():
+    analyst, me, projects = SEED['users']['analyst'], SEED['me'], SEED['projects']
+    sent = _cases('add_user_to_projects')['analyst-to-two']['exchanges'][-1]['request']['json']
+    assert sent == {'projects': [projects['web'], projects['internal']], 'permissionType': 'EDIT'}
+    assert {p['projectId'] for p in _answer('add_user_to_projects', 'analyst-to-two')} == {projects['web'], projects['internal']}
+    assert _error('add_user_to_projects', 'unknown-project')['status'] == 404
+    levels = {p['projectId']: p['userTeamLevel'] for p in _projects_in(_answer('get_user_projects', 'member-of-two'))}
+    # OWNER after the second call: a member gets the new permission
+    assert levels.pop(projects['web']) == 'OWNER' and levels.pop(projects['internal']) == 'EDIT'
+    assert levels and set(levels.values()) == {None}  # the other projects: not a member
+    assert [p['projectId'] for p in _answer('remove_user_from_projects', 'from-internal')] == [projects['internal']]
+    assert _answer('remove_user_from_projects', 'not-a-member') == []
+    sent = _cases('add_users_to_projects')['two-users']['exchanges'][-1]['request']['json']
+    assert sent == {'users': [analyst, me], 'projects': [projects['internal']], 'permissionType': 'OWNER'}
+    assert _error('add_users_to_projects', 'unknown-user')['status'] == 404
+    # unlike remove_project_user (409), the last owner goes too
+    assert _answer('remove_user_from_projects', 'last-owner')[0]['projectId'] == projects['web']
+    assert _answer('get_project_users', 'no-members-left') == []
+
+
+def test_user_management_on_real_hive():
+    created = _answer('create_user', 'without-role')
+    assert created['role'] == 'EDITOR' and created['userIsConfirmed'] and created['userLogin'] == 'hc-seed.contractor'
+    sent = _cases('create_user')['without-role']['exchanges'][-1]['request']['json']
+    assert sent['userPassword'] == '<redacted>'  # never stored in the fixtures
+    limit = _error('create_user', 'edition-limit')
+    assert limit['status'] == 500 and limit['json']['detail'].startswith('LimitExceededError')
+    assert _error('create_user', 'bad-email')['status'] == 400
+    changed = _answer('update_user', 'rename-and-role')
+    assert (changed['userName'], changed['role'], changed['additionalInfo']) == (
+        'hc-seed Contractor (read only)', 'READONLY', 'External contractor')
+    assert changed['userId'] == created['userId'] and changed['userEmail'] == created['userEmail']
+    assert _error('update_user', 'unknown-field')['json']['detail'] == "{'login': ['Unknown field.']}"
+    assert _error('update_user', 'email-taken')['status'] == 400
+    assert _answer('confirm_user', 'revoke')['userIsConfirmed'] is False
+    assert _answer('confirm_user', 'confirm')['userIsConfirmed'] is True
+    assert [u['userId'] for u in _answer('block_users', 'one')] == [created['userId']]
+    assert _answer('get_user', 'blocked')['userIsConfirmed'] is False  # blocking clears the confirmation
+    assert _error('block_users', 'already-blocked')['status'] == 400
+    assert _answer('unblock_users', 'one')[0]['userIsConfirmed'] is True
+    assert _error('unblock_users', 'already-active')['status'] == 400
+    assert _error('block_users', 'unknown-user')['status'] == 404
+    assert _answer('delete_user', 'created')['userId'] == created['userId']
 
 
 def test_file_download_is_bytes():

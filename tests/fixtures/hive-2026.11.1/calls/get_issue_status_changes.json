@@ -1,0 +1,97 @@
+{
+  "call": "get_issue_status_changes",
+  "cases": [
+    {
+      "case": "created-verified",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000013/status_changes"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "author": "root@ro.ot",
+                "datetime": "2026-01-01T00:00:00.000000Z",
+                "issueId": "00000000-0000-4000-8000-000000000013",
+                "newValue": "verified",
+                "oldValue": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "source": "local"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-issue",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000009/status_changes"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-status-change",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000013/status_changes"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "author": "root@ro.ot",
+                "datetime": "2026-01-01T00:00:00.000000Z",
+                "issueId": "00000000-0000-4000-8000-000000000013",
+                "newValue": "ready",
+                "oldValue": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "source": "local"
+              },
+              {
+                "author": "root@ro.ot",
+                "datetime": "2026-01-01T00:00:00.000000Z",
+                "issueId": "00000000-0000-4000-8000-000000000013",
+                "newValue": "verified",
+                "oldValue": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "source": "local"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

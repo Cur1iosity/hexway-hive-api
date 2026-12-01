@@ -136,6 +136,94 @@
           }
         }
       ]
+    },
+    {
+      "case": "after-failed-bulk-update",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000015"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000015"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalFields": {
+                "effort": null,
+                "environment": null,
+                "generalDescription": null,
+                "recommendations": null,
+                "reproduceDescription": null,
+                "risksDescription": null,
+                "technicalDescription": null
+              },
+              "assets": [
+                {
+                  "hostname": "app.example.test",
+                  "id": 1005,
+                  "ip": null,
+                  "optional": null,
+                  "path": "/search",
+                  "port": null,
+                  "protocol": null,
+                  "uuid": "00000000-0000-4000-8000-000000000014"
+                }
+              ],
+              "checkmarks": [],
+              "criticalityScore": 2,
+              "cvssScore": null,
+              "cvssVector": null,
+              "editTime": "2026-01-01T00:00:00.000000Z",
+              "files": [],
+              "hostnames": [],
+              "id": 1006,
+              "ips": [],
+              "issueSourceType": "Manual",
+              "labels": [
+                "Issue"
+              ],
+              "name": "Reflected XSS in search (bulk)",
+              "nodeCreator": {
+                "additionalInfo": null,
+                "lastLoginDate": "2026-01-01T00:00:00.000000Z",
+                "mfaConfirmed": null,
+                "passwordChangeRequired": true,
+                "permissions": [
+                  "ALL"
+                ],
+                "role": "ADMIN",
+                "sessionRefreshDate": "2026-01-01T00:00:00.000000Z",
+                "userCreateDate": "2026-01-01T00:00:00.000000Z",
+                "userEmail": "root@ro.ot",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "userIsAdmin": true,
+                "userIsConfirmed": true,
+                "userLastConfirmed": "2026-01-01T00:00:00.000000",
+                "userLogin": "root@ro.ot",
+                "userName": "root@ro.ot",
+                "userType": "LOCAL"
+              },
+              "nodeId": null,
+              "notes": [],
+              "parentId": null,
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "probabilityScore": 3,
+              "requests": [],
+              "status": "verified",
+              "syncStatus": "new",
+              "totalScore": 3,
+              "uuid": "00000000-0000-4000-8000-000000000015",
+              "weaknessType": "CWE-79"
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

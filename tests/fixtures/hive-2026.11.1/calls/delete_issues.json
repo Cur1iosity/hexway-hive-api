@@ -1,0 +1,94 @@
+{
+  "call": "delete_issues",
+  "cases": [
+    {
+      "case": "by-graph-id",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          1006
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/mass_delete/",
+            "json": {
+              "idList": [
+                1006
+              ]
+            }
+          },
+          "response": {
+            "contentType": "text/html",
+            "status": 204,
+            "text": ""
+          }
+        }
+      ]
+    },
+    {
+      "case": "uuid-instead-of-id",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          "00000000-0000-4000-8000-000000000013"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/mass_delete/",
+            "json": {
+              "idList": [
+                "00000000-0000-4000-8000-000000000013"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'00000000-0000-4000-8000-000000000013' is not of type 'integer' - 'idList.0'",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "issue-of-another-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          1010
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/mass_delete/",
+            "json": {
+              "idList": [
+                1010
+              ]
+            }
+          },
+          "response": {
+            "contentType": "text/html",
+            "status": 204,
+            "text": ""
+          }
+        }
+      ]
+    }
+  ]
+}

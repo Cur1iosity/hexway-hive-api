@@ -82,10 +82,10 @@
               },
               "defaultReportTemplateName": "",
               "group": {
-                "description": null,
+                "description": "Internal tests",
                 "fullSlug": "/default/hc-seed-blue-team",
                 "id": "00000000-0000-4000-8000-000000000004",
-                "name": "hc-seed Blue Team",
+                "name": "hc-seed Blue Team (internal)",
                 "slug": "hc-seed-blue-team"
               },
               "issueSettings": null,
@@ -97,7 +97,7 @@
               "projectDescription": "Created by the snapshot",
               "projectEndDate": "2026-02-27T00:00:00.000000Z",
               "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-created-project",
-              "projectId": "00000000-0000-4000-8000-000000000029",
+              "projectId": "00000000-0000-4000-8000-000000000035",
               "projectIsArchived": false,
               "projectName": "hc-seed Created project",
               "projectPermission": "ADMIN",

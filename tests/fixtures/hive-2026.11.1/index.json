@@ -5,13 +5,15 @@
   "seed": {
     "groups": {
       "red": "00000000-0000-4000-8000-000000000002",
-      "blue": "00000000-0000-4000-8000-000000000004"
+      "blue": "00000000-0000-4000-8000-000000000004",
+      "spare": "00000000-0000-4000-8000-000000000025"
     },
     "template": "00000000-0000-4000-8000-000000000023",
     "issueSchema": "00000000-0000-4000-8000-000000000007",
     "users": {
       "analyst": "00000000-0000-4000-8000-000000000021"
     },
+    "me": "00000000-0000-4000-8000-000000000001",
     "projects": {
       "web": "00000000-0000-4000-8000-000000000006",
       "internal": "00000000-0000-4000-8000-000000000005",
@@ -65,11 +67,14 @@
       "find-and-order",
       "by-asset-ip",
       "no-match",
-      "unknown-project"
+      "unknown-project",
+      "after-deletes",
+      "other-project-kept"
     ],
     "get_issue": [
       "by-uuid",
-      "by-graph-id"
+      "by-graph-id",
+      "after-failed-bulk-update"
     ],
     "get_issue_schemas": [
       "default-and-seed"
@@ -101,7 +106,8 @@
     ],
     "get_user": [
       "seed-user",
-      "not-found"
+      "not-found",
+      "blocked"
     ],
     "get_me": [
       "root"
@@ -126,6 +132,21 @@
       "with-member",
       "not-found"
     ],
+    "get_group_users": [
+      "with-member",
+      "not-found"
+    ],
+    "get_project_users": [
+      "group-member-not-listed",
+      "unknown-project",
+      "with-added-member",
+      "no-members-left"
+    ],
+    "get_issue_status_changes": [
+      "created-verified",
+      "unknown-issue",
+      "after-status-change"
+    ],
     "get_statuses": [
       "defaults"
     ],
@@ -144,7 +165,31 @@
       "set-scope"
     ],
     "update_issue": [
-      "rename-and-rescore"
+      "rename-and-rescore",
+      "status-and-description",
+      "one-custom-field"
+    ],
+    "update_issues": [
+      "two-issues",
+      "stops-at-unknown-uuid"
+    ],
+    "create_issues": [
+      "two-with-fields",
+      "source-type",
+      "missing-name",
+      "unknown-project"
+    ],
+    "create_issue": [
+      "field-not-in-schema"
+    ],
+    "delete_issue": [
+      "by-uuid",
+      "by-graph-id"
+    ],
+    "delete_issues": [
+      "by-graph-id",
+      "uuid-instead-of-id",
+      "issue-of-another-project"
     ],
     "archive_project": [
       "internal"
@@ -166,6 +211,44 @@
       "seed",
       "not-found"
     ],
+    "create_group": [
+      "subgroup",
+      "unknown-parent"
+    ],
+    "update_group": [
+      "rename-and-describe",
+      "move",
+      "not-found"
+    ],
+    "delete_group": [
+      "empty",
+      "with-projects",
+      "not-found"
+    ],
+    "add_group_users": [
+      "edit-becomes-readonly",
+      "unknown-user"
+    ],
+    "update_group_user": [
+      "to-edit",
+      "not-a-member"
+    ],
+    "remove_group_user": [
+      "member",
+      "not-a-member"
+    ],
+    "add_project_users": [
+      "analyst-edit",
+      "bad-permission"
+    ],
+    "update_project_user": [
+      "to-owner"
+    ],
+    "remove_project_user": [
+      "member",
+      "group-member-only",
+      "last-owner"
+    ],
     "move_projects": [
       "internal-to-red",
       "unknown-project"
@@ -177,6 +260,54 @@
     "create_project": [
       "data-without-template",
       "from-template-with-data"
+    ],
+    "add_user_to_projects": [
+      "analyst-to-two",
+      "changes-permission",
+      "unknown-project"
+    ],
+    "get_user_projects": [
+      "member-of-two",
+      "not-found"
+    ],
+    "remove_user_from_projects": [
+      "from-internal",
+      "not-a-member",
+      "owner",
+      "last-owner"
+    ],
+    "add_users_to_projects": [
+      "two-users",
+      "unknown-user"
+    ],
+    "create_user": [
+      "without-role",
+      "edition-limit",
+      "bad-email"
+    ],
+    "update_user": [
+      "rename-and-role",
+      "email-taken",
+      "unknown-field",
+      "not-found"
+    ],
+    "confirm_user": [
+      "revoke",
+      "confirm",
+      "not-found"
+    ],
+    "block_users": [
+      "one",
+      "already-blocked",
+      "unknown-user"
+    ],
+    "unblock_users": [
+      "one",
+      "already-active"
+    ],
+    "delete_user": [
+      "created",
+      "not-found"
     ],
     "disconnect": [
       "logout"

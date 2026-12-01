@@ -33,12 +33,17 @@ from hexway_hive_api import AsyncRestClient, RestClient
 
 AUTH = {"server": "https://hive.example.com", "username": "someuser", "password": "somepassword"}
 
-# Blocking client. connection() logs in and logs out at the end of the block
+# Blocking client: log in once, then call its methods
+hive = RestClient().connect(**AUTH)
+# Active projects with "web" in the name, description or custom fields
+projects = hive.get_projects({"isArchived": False, "search": "web"})["items"]
+# Rename the first one. Its other fields do not change
+hive.update_project(projects[0]["projectId"], {"name": "Web pentest (retest)"})
+
+# Or stay logged in for a with block only. The logout at the end
+# ends every session of this user, also in the browser
 with RestClient().connection(**AUTH) as client:
-    # Active projects with "web" in the name, description or custom fields
-    projects = client.get_projects({"isArchived": False, "search": "web"})["items"]
-    # Rename the first one. Its other fields do not change
-    client.update_project(projects[0]["projectId"], {"name": "Web pentest (retest)"})
+    print(client.get_me()["userName"])
 
 
 # Async client. The same methods, called with await
