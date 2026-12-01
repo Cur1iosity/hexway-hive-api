@@ -1,0 +1,324 @@
+{
+  "call": "create_issue_schema",
+  "cases": [
+    {
+      "case": "minimal",
+      "args": [
+        {
+          "additionalFieldsSettings": [
+            {
+              "displayName": "Effort",
+              "name": "effort",
+              "type": "INTEGER"
+            }
+          ],
+          "description": "",
+          "name": "hc-seed Created schema",
+          "order": [
+            "effort"
+          ],
+          "predefinedFieldsSettings": []
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/customization/issues/",
+            "json": {
+              "additionalFieldsSettings": [
+                {
+                  "displayName": "Effort",
+                  "name": "effort",
+                  "type": "INTEGER"
+                }
+              ],
+              "description": "",
+              "name": "hc-seed Created schema",
+              "order": [
+                "effort"
+              ],
+              "predefinedFieldsSettings": []
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalFieldsSettings": [
+                {
+                  "allowedValues": [],
+                  "displayName": "Effort",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "effort",
+                  "required": false,
+                  "type": "INTEGER"
+                }
+              ],
+              "assetVersion": "SIMPLE",
+              "description": "",
+              "id": "00000000-0000-4000-8000-000000000028",
+              "isDefault": false,
+              "name": "hc-seed Created schema",
+              "order": [
+                "effort"
+              ],
+              "predefinedFieldsSettings": [
+                {
+                  "allowedValues": [],
+                  "displayName": "Title",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {
+                    "placeholder": "Issue title here..."
+                  },
+                  "name": "name",
+                  "required": true,
+                  "type": "TEXT"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "uuid",
+                  "hidden": true,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "uuid",
+                  "required": false,
+                  "type": "UUID"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Created",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "postTime",
+                  "required": false,
+                  "type": "DATETIME"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Edited",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "editTime",
+                  "required": false,
+                  "type": "DATETIME"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "IP addresses",
+                  "hidden": false,
+                  "isList": true,
+                  "metadata": {
+                    "fieldset": "affectedAssets",
+                    "fieldsetDisplayName": "Affected assets",
+                    "select": true
+                  },
+                  "name": "ips",
+                  "required": false,
+                  "type": "IP"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Hostnames",
+                  "hidden": false,
+                  "isList": true,
+                  "metadata": {
+                    "fieldset": "affectedAssets",
+                    "fieldsetDisplayName": "Affected assets",
+                    "select": true
+                  },
+                  "name": "hostnames",
+                  "required": false,
+                  "type": "HOSTNAME"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Assets",
+                  "hidden": false,
+                  "isList": true,
+                  "metadata": {
+                    "fieldset": "affectedAssets",
+                    "fieldsetDisplayName": "Affected assets",
+                    "select": true,
+                    "structure": "assetStructure"
+                  },
+                  "name": "assets",
+                  "required": false,
+                  "type": "ASSET"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "HTTP requests",
+                  "hidden": false,
+                  "isList": true,
+                  "metadata": {
+                    "initiallyCollapsed": true,
+                    "requestLabel": "HTTP request",
+                    "responseLabel": "HTTP response"
+                  },
+                  "name": "requests",
+                  "required": false,
+                  "type": "REQUEST"
+                },
+                {
+                  "allowedValues": [
+                    {
+                      "displayValue": "Low",
+                      "value": 1
+                    },
+                    {
+                      "displayValue": "Medium",
+                      "value": 2
+                    },
+                    {
+                      "displayValue": "High",
+                      "value": 3
+                    }
+                  ],
+                  "displayName": "Criticality",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {
+                    "fieldset": "totalScore",
+                    "fieldsetDisplayName": "Total score"
+                  },
+                  "name": "criticalityScore",
+                  "required": false,
+                  "type": "INTEGER"
+                },
+                {
+                  "allowedValues": [
+                    {
+                      "displayValue": "Low",
+                      "value": 1
+                    },
+                    {
+                      "displayValue": "Medium",
+                      "value": 2
+                    },
+                    {
+                      "displayValue": "High",
+                      "value": 3
+                    }
+                  ],
+                  "displayName": "Probability",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {
+                    "fieldset": "totalScore",
+                    "fieldsetDisplayName": "Total score"
+                  },
+                  "name": "probabilityScore",
+                  "required": false,
+                  "type": "INTEGER"
+                },
+                {
+                  "allowedValues": [
+                    {
+                      "displayValue": "Info",
+                      "value": 0
+                    },
+                    {
+                      "displayValue": "Low",
+                      "value": 1
+                    },
+                    {
+                      "displayValue": "Medium",
+                      "value": 2
+                    },
+                    {
+                      "displayValue": "High",
+                      "value": 3
+                    },
+                    {
+                      "displayValue": "Critical",
+                      "value": 4
+                    }
+                  ],
+                  "displayName": "Total risk",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {
+                    "fieldset": "totalScore",
+                    "fieldsetDisplayName": "Total score"
+                  },
+                  "name": "totalScore",
+                  "required": false,
+                  "type": "INTEGER"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "CVSS vector",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {
+                    "fieldset": "totalScore",
+                    "placeholder": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+                  },
+                  "name": "cvssVector",
+                  "required": false,
+                  "type": "CVSS_BASE_VECTOR"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "CVSS score",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {
+                    "fieldset": "totalScore",
+                    "placeholder": "5.5"
+                  },
+                  "name": "cvssScore",
+                  "required": false,
+                  "type": "CVSS_BASE_SCORE"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Weakness type",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {
+                    "placeholder": "CWE-79"
+                  },
+                  "name": "weaknessType",
+                  "required": false,
+                  "type": "TEXT"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Status",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "status",
+                  "required": true,
+                  "type": "STATUS"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Datasource",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "issueSourceType",
+                  "required": false,
+                  "type": "DATASOURCE"
+                }
+              ],
+              "scoreMethod": "SIMPLE",
+              "structures": [],
+              "timestamp": "2026-01-01T00:00:00.000000Z",
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

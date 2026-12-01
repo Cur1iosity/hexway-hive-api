@@ -4,14 +4,14 @@
     {
       "case": "with-schema",
       "args": [
-        "00000000-0000-4000-8000-000000000022"
+        "00000000-0000-4000-8000-000000000023"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/project/templates/00000000-0000-4000-8000-000000000022/"
+            "path": "/project/templates/00000000-0000-4000-8000-000000000023/"
           },
           "response": {
             "contentType": "application/json",
@@ -37,7 +37,7 @@
               "defaultIssueSchemaID": null,
               "defaultReportTemplateName": "",
               "description": "Template with a project schema for the seed data",
-              "id": "00000000-0000-4000-8000-000000000022",
+              "id": "00000000-0000-4000-8000-000000000023",
               "isDefault": false,
               "name": "hc-seed Pentest template",
               "projectSchema": {

@@ -551,6 +551,116 @@ class AsyncRestClient:
                                     json={'idList': [str(i) for i in project_ids], 'groupID': str(group_id)},
                                     expect='empty')
 
+    async def get_issue_schemas(self) -> list[dict[str, Any]]:
+        """Return all issue schemas.
+
+        ``GET /customization/issues/``. An issue schema (Hive calls it a
+        customization) defines the fields of the issues of the projects it is
+        linked to; ``isDefault`` marks the one new projects get.
+        """
+        return await self.http_client.get(f'{self.api_url}/customization/issues/')
+
+    async def get_issue_schema(self, schema_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return an issue schema by id.
+
+        ``GET /customization/issues/{customizationId}/``.
+
+        Args:
+            schema_id: Issue schema UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/customization/issues/{schema_id}/')
+
+    async def create_issue_schema(self, schema: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue schema.
+
+        ``POST /customization/issues/``. Returns the new schema.
+
+        Args:
+            schema: Hive's schema body, sent as is: ``name``, ``description``,
+                ``order``, ``predefinedFieldsSettings`` and
+                ``additionalFieldsSettings`` are required. Start from the default
+                schema and add fields to ``additionalFieldsSettings`` (and their
+                names to ``order``). Field names must be unique and may not be
+                names of Hive's own issue fields such as ``tags`` or ``notes``
+                (403).
+        """
+        return await self.http_client.post(f'{self.api_url}/customization/issues/', json=schema)
+
+    async def update_issue_schema(self, schema_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some keys of an issue schema and keep the others.
+
+        Reads the schema (``GET /customization/issues/{customizationId}/``),
+        replaces the keys given in ``changes`` and writes it back (``PUT``), since
+        Hive's PUT needs the whole schema. Projects linked to the schema before
+        keep their copy. Returns the updated schema.
+
+        Args:
+            schema_id: Issue schema UUID.
+            changes: New values of top-level keys: ``name``, ``description``,
+                ``order``, ``additionalFieldsSettings``, ... A list such as
+                ``additionalFieldsSettings`` is replaced as a whole. Other keys are
+                not sent.
+        """
+        schema = await self.get_issue_schema(schema_id)
+        return await self.http_client.put(f'{self.api_url}/customization/issues/{schema_id}/',
+                                          json=_shared.issue_schema_update_body(schema, changes))
+
+    async def delete_issue_schema(self, schema_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an issue schema.
+
+        ``DELETE /customization/issues/{customizationId}/``. Projects linked to it
+        keep their copy. Returns the deleted schema.
+
+        Args:
+            schema_id: Issue schema UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/customization/issues/{schema_id}/')
+
+    async def get_issue_fields(self) -> list[dict[str, Any]]:
+        """Return the additional issue fields of all issue schemas.
+
+        ``GET /customization/issues/fields/``. Each field has ``name``, ``type``,
+        ``isList`` and ``allowedValues``.
+        """
+        return await self.http_client.get(f'{self.api_url}/customization/issues/fields/')
+
+    async def get_project_issue_schema(self, project_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return the issue schema of a project.
+
+        ``GET /project/{projectId}/settings/issues/``. That is the project's copy of
+        the schema it was linked to.
+
+        Args:
+            project_id: Project UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/settings/issues/')
+
+    async def set_project_issue_schema(self, project_id: Union[str, UUID],
+                                       schema_id: Union[str, UUID]) -> dict[str, Any]:
+        """Link an issue schema to a project.
+
+        ``PUT /project/{projectId}/settings/issues/`` with ``{"id": schema_id}``. The
+        project gets a copy of the schema. Hive allows it only while the project has
+        no issues. Returns the project's issue schema.
+
+        Args:
+            project_id: Project UUID.
+            schema_id: Issue schema UUID.
+        """
+        return await self.http_client.put(f'{self.api_url}/project/{project_id}/settings/issues/',
+                                          json={'id': str(schema_id)})
+
+    async def get_project_statuses(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the issue statuses of a project.
+
+        ``GET /project/{projectId}/settings/issues/statuses/``. The same as
+        ``get_statuses`` unless the project has statuses of its own.
+
+        Args:
+            project_id: Project UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/settings/issues/statuses/')
+
     async def get_statuses(self) -> list[dict[str, Any]]:
         """Return the issue statuses.
 

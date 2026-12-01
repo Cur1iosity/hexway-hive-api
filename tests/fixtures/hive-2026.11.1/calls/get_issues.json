@@ -29,6 +29,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -101,6 +103,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -151,6 +155,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -239,6 +245,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -425,6 +433,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -475,6 +485,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -596,6 +608,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -646,6 +660,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -767,6 +783,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,
@@ -817,6 +835,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
                     "generalDescription": null,
                     "recommendations": null,
                     "reproduceDescription": null,

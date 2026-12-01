@@ -98,13 +98,42 @@
                     "name": "reproduceDescription",
                     "required": false,
                     "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Production",
+                        "value": "production"
+                      },
+                      {
+                        "displayValue": "Staging",
+                        "value": "staging"
+                      }
+                    ],
+                    "displayName": "Environment",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "environment",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Effort, hours",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "effort",
+                    "required": false,
+                    "type": "INTEGER"
                   }
                 ],
                 "assetVersion": "SIMPLE",
-                "description": "default",
+                "description": "Issue fields of the seed web project",
                 "id": "00000000-0000-4000-8000-000000000007",
-                "isDefault": true,
-                "name": "default",
+                "isDefault": false,
+                "name": "hc-seed Pentest issues",
                 "order": [
                   "name",
                   "status",
@@ -123,7 +152,9 @@
                   "recommendations",
                   "reproduceDescription",
                   "requests",
-                  "issueSourceType"
+                  "issueSourceType",
+                  "environment",
+                  "effort"
                 ],
                 "predefinedFieldsSettings": [
                   {
@@ -371,53 +402,7 @@
                   }
                 ],
                 "scoreMethod": "SIMPLE",
-                "structures": [
-                  {
-                    "fields": [
-                      {
-                        "allowedValues": [],
-                        "displayName": "IP",
-                        "hidden": false,
-                        "isList": false,
-                        "metadata": {},
-                        "type": "IP"
-                      },
-                      {
-                        "allowedValues": [],
-                        "displayName": "Hostname",
-                        "hidden": false,
-                        "isList": false,
-                        "metadata": {},
-                        "type": "HOSTNAME"
-                      },
-                      {
-                        "allowedValues": [],
-                        "displayName": "Port",
-                        "hidden": false,
-                        "isList": false,
-                        "metadata": {},
-                        "type": "INTEGER"
-                      },
-                      {
-                        "allowedValues": [],
-                        "displayName": "Path",
-                        "hidden": false,
-                        "isList": false,
-                        "metadata": {},
-                        "type": "TEXT"
-                      },
-                      {
-                        "allowedValues": [],
-                        "displayName": "Optional",
-                        "hidden": false,
-                        "isList": false,
-                        "metadata": {},
-                        "type": "TEXT"
-                      }
-                    ],
-                    "name": "assetStructure"
-                  }
-                ],
+                "structures": [],
                 "timestamp": "2026-01-01T00:00:00.000000Z",
                 "userId": "00000000-0000-4000-8000-000000000001"
               },

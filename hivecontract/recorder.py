@@ -38,6 +38,7 @@ ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
 FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
+SCHEMA_ID = '6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817'
 TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
 USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 
@@ -52,6 +53,18 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_issues': ((PROJECT_ID,), {'offset': 0, 'limit': 100, 'filters': {'findFilter': 'sql', 'status': ['verified']},
                                    'order': ['status', 'name']}),
     'get_issue': ((PROJECT_ID, ISSUE_ID), {}),
+    'get_issue_schemas': ((), {}),
+    'get_issue_schema': ((SCHEMA_ID,), {}),
+    'create_issue_schema': (({'name': 'New schema', 'description': '', 'order': ['effort'],
+                              'predefinedFieldsSettings': [],
+                              'additionalFieldsSettings': [{'name': 'effort', 'displayName': 'Effort',
+                                                            'type': 'INTEGER'}]},), {}),
+    'update_issue_schema': ((SCHEMA_ID, {'description': 'Changed', 'unknown': 1}), {}),
+    'delete_issue_schema': ((SCHEMA_ID,), {}),
+    'get_issue_fields': ((), {}),
+    'get_project_issue_schema': ((PROJECT_ID,), {}),
+    'set_project_issue_schema': ((PROJECT_ID, SCHEMA_ID), {}),
+    'get_project_statuses': ((PROJECT_ID,), {}),
     'get_all_issues': ((), {'filters': {'findFilter': 'sql'}, 'limit': 50, 'order': 'name'}),
     'get_users': ((), {'search': 'analyst', 'role': 'EDITOR', 'confirmed': True, 'order': 'userName'}),
     'get_user': ((USER_ID,), {}),
@@ -134,9 +147,20 @@ def _accepted_kwargs(func: Callable) -> Optional[Set[str]]:
 _AIOHTTP_KWARGS = _accepted_kwargs(aiohttp.ClientSession._request)
 
 
+# Minimal GET /customization/issues/{customizationId}/ answer: update_issue_schema reads the schema first.
+_ISSUE_SCHEMA = {
+    'id': SCHEMA_ID, 'name': 'Contract schema', 'description': 'old', 'order': ['effort'], 'isDefault': False,
+    'scoreMethod': 'SIMPLE', 'assetVersion': 'SIMPLE', 'predefinedFieldsSettings': [],
+    'additionalFieldsSettings': [{'name': 'effort', 'displayName': 'Effort', 'type': 'INTEGER'}],
+    'structures': [], 'timestamp': '2026-01-01T00:00:00.000000Z', 'userId': USER_ID,
+}
+
+
 def _response_body(method: str, path: Optional[str]) -> Any:
     if method == 'GET' and path is not None and re.fullmatch(r'/project/[^/]+', path):
         return dict(_PROJECT, data=dict(_PROJECT['data']))
+    if method == 'GET' and path is not None and re.fullmatch(r'/customization/issues/[^/]+/', path):
+        return dict(_ISSUE_SCHEMA)
     return {}
 
 

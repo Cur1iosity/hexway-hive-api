@@ -133,6 +133,13 @@
       "expected": "list"
     }
   ],
+  "GET /project/{projectId}/settings/issues/statuses/ 200": [
+    {
+      "at": "*/syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "GET /settings/issues/statuses/ 200": [
     {
       "at": "<value>",

@@ -7,9 +7,10 @@
       "red": "00000000-0000-4000-8000-000000000002",
       "blue": "00000000-0000-4000-8000-000000000004"
     },
-    "template": "00000000-0000-4000-8000-000000000022",
+    "template": "00000000-0000-4000-8000-000000000023",
+    "issueSchema": "00000000-0000-4000-8000-000000000007",
     "users": {
-      "analyst": "00000000-0000-4000-8000-000000000020"
+      "analyst": "00000000-0000-4000-8000-000000000021"
     },
     "projects": {
       "web": "00000000-0000-4000-8000-000000000006",
@@ -69,6 +70,23 @@
     "get_issue": [
       "by-uuid",
       "by-graph-id"
+    ],
+    "get_issue_schemas": [
+      "default-and-seed"
+    ],
+    "get_issue_schema": [
+      "seed",
+      "not-found"
+    ],
+    "get_issue_fields": [
+      "all-schemas"
+    ],
+    "get_project_issue_schema": [
+      "seed-schema",
+      "default"
+    ],
+    "get_project_statuses": [
+      "defaults"
     ],
     "get_all_issues": [
       "all",
@@ -133,6 +151,20 @@
     ],
     "activate_project": [
       "internal"
+    ],
+    "set_project_issue_schema": [
+      "project-with-issues",
+      "project-without-issues"
+    ],
+    "update_issue_schema": [
+      "rename"
+    ],
+    "create_issue_schema": [
+      "minimal"
+    ],
+    "delete_issue_schema": [
+      "seed",
+      "not-found"
     ],
     "move_projects": [
       "internal-to-red",

@@ -15,6 +15,12 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   text search, status, weakness type, IPs, hostnames, sorting by several fields.
 - `get_issue(project_id, issue_id)`: one issue by its UUID, with its checkmarks.
 - `get_all_issues(filters=None, **params)`: the issues of all projects in one list.
+- Issue schemas (Hive's "customizations"): `get_issue_schemas()`,
+  `get_issue_schema()`, `create_issue_schema()`, `update_issue_schema()` (changes
+  some keys, keeps the rest), `delete_issue_schema()` and `get_issue_fields()`.
+- `get_project_issue_schema()` and `set_project_issue_schema()`: the issue schema of
+  a project, and linking one to a project that has no issues yet.
+- `get_project_statuses(project_id)`: the issue statuses of a project.
 
 ## [0.5.0] - Unreleased
 

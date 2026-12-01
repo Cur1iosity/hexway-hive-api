@@ -26,6 +26,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "project": [],
                     "recommendations": null,
@@ -114,6 +116,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "project": [],
                     "recommendations": null,
@@ -202,6 +206,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "project": [],
                     "recommendations": null,
@@ -281,6 +287,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
                     "generalDescription": null,
                     "project": [],
                     "recommendations": null,
@@ -415,6 +423,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": 6,
+                    "environment": "production",
                     "generalDescription": null,
                     "project": [],
                     "recommendations": null,
@@ -550,6 +560,8 @@
               "items": [
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "project": [],
                     "recommendations": null,
@@ -638,6 +650,8 @@
                 },
                 {
                   "additionalFields": {
+                    "effort": null,
+                    "environment": null,
                     "generalDescription": null,
                     "project": [],
                     "recommendations": null,

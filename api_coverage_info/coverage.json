@@ -2,9 +2,13 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.6.0",
   "total": 274,
-  "covered": 25,
-  "percent": 9.1,
+  "covered": 34,
+  "percent": 12.4,
   "bySection": {
+    "Issue settings & templates": {
+      "covered": 10,
+      "total": 33
+    },
     "Projects": {
       "covered": 7,
       "total": 24
@@ -28,10 +32,6 @@
     "Graph (hosts, services, apps)": {
       "covered": 1,
       "total": 34
-    },
-    "Issue settings & templates": {
-      "covered": 1,
-      "total": 33
     },
     "Files": {
       "covered": 1,
@@ -71,6 +71,49 @@
     }
   },
   "coveredOperations": [
+    {
+      "operation": "GET /customization/issues/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_schemas"
+      ]
+    },
+    {
+      "operation": "POST /customization/issues/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "create_issue_schema"
+      ]
+    },
+    {
+      "operation": "GET /customization/issues/fields/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_fields"
+      ]
+    },
+    {
+      "operation": "DELETE /customization/issues/{customizationId}/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "delete_issue_schema"
+      ]
+    },
+    {
+      "operation": "GET /customization/issues/{customizationId}/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_schema",
+        "update_issue_schema"
+      ]
+    },
+    {
+      "operation": "PUT /customization/issues/{customizationId}/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "update_issue_schema"
+      ]
+    },
     {
       "operation": "GET /groups/",
       "section": "Users & groups",
@@ -207,6 +250,27 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/settings/issues/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_project_issue_schema"
+      ]
+    },
+    {
+      "operation": "PUT /project/{projectId}/settings/issues/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "set_project_issue_schema"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/settings/issues/statuses/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_project_statuses"
+      ]
+    },
+    {
       "operation": "DELETE /session",
       "section": "Session & login",
       "calls": [
@@ -250,6 +314,31 @@
     }
   ],
   "notCovered": {
+    "Issue settings & templates": [
+      "GET /info/issues/score_methods",
+      "GET /info/issues/scores",
+      "POST /project/{projectId}/settings/issues/statuses/",
+      "DELETE /project/{projectId}/settings/issues/statuses/{statusName}",
+      "PATCH /project/{projectId}/settings/issues/statuses/{statusName}",
+      "POST /settings/issues/statuses/",
+      "DELETE /settings/issues/statuses/{statusName}",
+      "PATCH /settings/issues/statuses/{statusName}",
+      "GET /templates/issues",
+      "POST /templates/issues",
+      "GET /templates/issues/fields/",
+      "GET /templates/issues/packs",
+      "POST /templates/issues/packs",
+      "POST /templates/issues/packs/export/",
+      "POST /templates/issues/packs/import/",
+      "GET /templates/issues/packs/{packId}",
+      "POST /templates/issues/packs/{packId}",
+      "DELETE /templates/issues/packs/{packId}/info",
+      "GET /templates/issues/packs/{packId}/info",
+      "PATCH /templates/issues/packs/{packId}/info",
+      "DELETE /templates/issues/packs/{packId}/{templateId}",
+      "GET /templates/issues/packs/{packId}/{templateId}",
+      "PUT /templates/issues/packs/{packId}/{templateId}"
+    ],
     "Projects": [
       "DELETE /project/{projectId}/connections",
       "POST /project/{projectId}/connections",
@@ -369,40 +458,6 @@
       "DELETE /project/{projectId}/graph/relationships/{nodeId}",
       "POST /project/{projectId}/graph/search/paginated/",
       "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
-    ],
-    "Issue settings & templates": [
-      "GET /customization/issues/",
-      "POST /customization/issues/",
-      "GET /customization/issues/fields/",
-      "DELETE /customization/issues/{customizationId}/",
-      "GET /customization/issues/{customizationId}/",
-      "PUT /customization/issues/{customizationId}/",
-      "GET /info/issues/score_methods",
-      "GET /info/issues/scores",
-      "GET /project/{projectId}/settings/issues/",
-      "PUT /project/{projectId}/settings/issues/",
-      "GET /project/{projectId}/settings/issues/statuses/",
-      "POST /project/{projectId}/settings/issues/statuses/",
-      "DELETE /project/{projectId}/settings/issues/statuses/{statusName}",
-      "PATCH /project/{projectId}/settings/issues/statuses/{statusName}",
-      "POST /settings/issues/statuses/",
-      "DELETE /settings/issues/statuses/{statusName}",
-      "PATCH /settings/issues/statuses/{statusName}",
-      "GET /templates/issues",
-      "POST /templates/issues",
-      "GET /templates/issues/fields/",
-      "GET /templates/issues/packs",
-      "POST /templates/issues/packs",
-      "POST /templates/issues/packs/export/",
-      "POST /templates/issues/packs/import/",
-      "GET /templates/issues/packs/{packId}",
-      "POST /templates/issues/packs/{packId}",
-      "DELETE /templates/issues/packs/{packId}/info",
-      "GET /templates/issues/packs/{packId}/info",
-      "PATCH /templates/issues/packs/{packId}/info",
-      "DELETE /templates/issues/packs/{packId}/{templateId}",
-      "GET /templates/issues/packs/{packId}/{templateId}",
-      "PUT /templates/issues/packs/{packId}/{templateId}"
     ],
     "Files": [
       "GET /files/{fileId}/",

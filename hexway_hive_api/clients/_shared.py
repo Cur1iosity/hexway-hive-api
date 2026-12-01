@@ -92,6 +92,23 @@ def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], f
     return form
 
 
+#: Fields of an issue schema that ``PUT /customization/issues/{customizationId}/`` takes.
+ISSUE_SCHEMA_FIELDS = ('name', 'description', 'order', 'predefinedFieldsSettings', 'additionalFieldsSettings',
+                       'scoreMethod', 'assetVersion', 'componentSettings')
+
+
+def issue_schema_update_body(schema: Dict[str, Any], changes: Dict[str, Any]) -> Dict[str, Any]:
+    """Build the body of ``PUT /customization/issues/{customizationId}/`` from a schema and the changes.
+
+    Hive's PUT needs the whole schema, so the keys of ``changes`` replace those of
+    ``schema`` and the rest is sent as read. Only ``ISSUE_SCHEMA_FIELDS`` are sent:
+    the read-only keys of an answer (``id``, ``userId``, ``timestamp``,
+    ``structures``) and unknown keys are left out. Neither argument is changed.
+    """
+    merged = {**schema, **changes}
+    return {name: merged[name] for name in ISSUE_SCHEMA_FIELDS if name in merged}
+
+
 def project_create_form(fields: Dict[str, Any]) -> Dict[str, Any]:
     """Build the form of ``POST /project`` from the fields of a new project.
 

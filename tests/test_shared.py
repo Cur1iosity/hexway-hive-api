@@ -178,3 +178,12 @@ def test_update_form_sends_scope_slug_and_report_template_only_when_given():
     assert not set(_shared.PROJECT_OPTIONAL_FORM_FIELDS) & set(form)  # Hive keeps them when they are not sent
     form = _shared.project_update_form(project, 'p', {'projectScope': 'new'})
     assert form['projectScope'] == 'new' and 'projectSlug' not in form
+
+
+def test_issue_schema_update_body_replaces_given_keys_and_drops_read_only_ones():
+    schema = {'id': 's', 'userId': 'u', 'timestamp': 't', 'structures': [], 'isDefault': False, 'name': 'Old',
+              'description': 'd', 'order': ['a'], 'predefinedFieldsSettings': [], 'additionalFieldsSettings': [{'name': 'a'}]}
+    body = _shared.issue_schema_update_body(schema, {'name': 'New', 'unknown': 1})
+    assert body == {'name': 'New', 'description': 'd', 'order': ['a'], 'predefinedFieldsSettings': [],
+                    'additionalFieldsSettings': [{'name': 'a'}]}
+    assert schema['name'] == 'Old'  # the schema read from Hive is not changed
