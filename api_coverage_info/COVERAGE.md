@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**34 of 266 operations (12.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.6.0.
+**39 of 266 operations (14.7%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -13,9 +13,9 @@
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
 | Issue settings & templates | 10 | 31 | 32.3 |
+| Issues | 9 | 27 | 33.3 |
 | Projects | 7 | 24 | 29.2 |
 | Users & groups | 5 | 31 | 16.1 |
-| Issues | 4 | 27 | 14.8 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
@@ -43,6 +43,15 @@
 | Issue settings & templates | `POST /customization/issues/` | `create_issue_schema` |
 | Issue settings & templates | `PUT /customization/issues/{customizationId}/` | `update_issue_schema` |
 | Issue settings & templates | `PUT /project/{projectId}/settings/issues/` | `set_project_issue_schema` |
+| Issues | `DELETE /project/{projectId}/graph/issues/{issueId}` | `delete_issue` |
+| Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
+| Issues | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | `get_issue_status_changes` |
+| Issues | `PATCH /project/{projectId}/graph/issues` | `update_issues` |
+| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
+| Issues | `POST /issues_list/` | `get_all_issues` |
+| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
+| Issues | `POST /project/{projectId}/graph/issues` | `create_issue`, `create_issues` |
+| Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
 | Projects | `DELETE /project/{projectId}` | `delete_project` |
 | Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
 | Projects | `POST /project` | `create_project` |
@@ -55,10 +64,6 @@
 | Users & groups | `GET /user/` | `get_users` |
 | Users & groups | `GET /user/me/` | `get_me` |
 | Users & groups | `GET /user/{userId}/` | `get_user` |
-| Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
-| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
-| Issues | `POST /issues_list/` | `get_all_issues` |
-| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
@@ -93,6 +98,29 @@
 - `DELETE /templates/issues/packs/{packId}/{templateId}`
 - `GET /templates/issues/packs/{packId}/{templateId}`
 - `PUT /templates/issues/packs/{packId}/{templateId}`
+
+</details>
+
+<details><summary>Issues (18)</summary>
+
+- `GET /issues/export/csv/meta/`
+- `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+- `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+- `POST /project/{projectId}/graph/assets/filter/`
+- `POST /project/{projectId}/graph/issues/export_items/`
+- `POST /project/{projectId}/graph/issues/import_items/`
+- `GET /project/{projectId}/graph/issues/{issueId}/assets/`
+- `POST /project/{projectId}/graph/issues/{issueId}/assets/`
+- `DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
+- `GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
+- `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
+- `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`
+- `GET /project/{projectId}/graph/issues/{issueId}/messages`
+- `POST /project/{projectId}/graph/issues/{issueId}/messages`
+- `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/`
+- `POST /project/{projectId}/graph/issues/{issueId}/send`
+- `POST /project/{projectId}/issues/export/csv/`
+- `GET /project/{projectId}/issues/{issueId}/history/`
 
 </details>
 
@@ -146,34 +174,6 @@
 - `POST /users/add-permission/projects/`
 - `PATCH /users/block/`
 - `PATCH /users/unblock/`
-
-</details>
-
-<details><summary>Issues (23)</summary>
-
-- `GET /issues/export/csv/meta/`
-- `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
-- `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
-- `POST /project/{projectId}/graph/assets/filter/`
-- `PATCH /project/{projectId}/graph/issues`
-- `POST /project/{projectId}/graph/issues`
-- `POST /project/{projectId}/graph/issues/export_items/`
-- `POST /project/{projectId}/graph/issues/import_items/`
-- `POST /project/{projectId}/graph/issues/mass_delete/`
-- `DELETE /project/{projectId}/graph/issues/{issueId}`
-- `GET /project/{projectId}/graph/issues/{issueId}/assets/`
-- `POST /project/{projectId}/graph/issues/{issueId}/assets/`
-- `DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
-- `GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
-- `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
-- `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`
-- `GET /project/{projectId}/graph/issues/{issueId}/messages`
-- `POST /project/{projectId}/graph/issues/{issueId}/messages`
-- `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/`
-- `POST /project/{projectId}/graph/issues/{issueId}/send`
-- `GET /project/{projectId}/graph/issues/{issueId}/status_changes`
-- `POST /project/{projectId}/issues/export/csv/`
-- `GET /project/{projectId}/issues/{issueId}/history/`
 
 </details>
 

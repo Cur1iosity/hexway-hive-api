@@ -479,15 +479,102 @@ class AsyncRestClient:
         """Change some fields of an issue.
 
         ``PATCH /project/{projectId}/graph/issues/{issueId}`` with ``fields`` as
-        JSON. Returns the updated issue.
+        JSON. Fields that are not sent keep their values. Returns the updated issue.
 
         Args:
             project_id: Project UUID.
             issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
             fields: New values under Hive's names, e.g. ``{"name": "...",
-                "criticalityScore": 3}``.
+                "status": "verified", "criticalityScore": 3}``.
+                ``additionalFields`` changes the fields it names and keeps the
+                others (``None`` clears one). Hive ignores ``assets`` and unknown
+                keys.
         """
         return await self.http_client.patch(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}', json=fields)
+
+    async def update_issues(self, project_id: Union[str, UUID], changes: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Change some fields of several issues in one request.
+
+        ``PATCH /project/{projectId}/graph/issues``. Each item is applied like
+        ``update_issue``. Hive applies them in order and stops at the first unknown
+        issue (404), so the items before it stay changed. Returns the updated issues.
+
+        Args:
+            project_id: Project UUID.
+            changes: One dict per issue: ``uuid`` (required) and the new values,
+                e.g. ``[{"uuid": "...", "status": "verified"}]``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/project/{project_id}/graph/issues', json=list(changes))
+
+    async def create_issues(self, project_id: Union[str, UUID], issues: Iterable[dict[str, Any]],
+                            **params: Any) -> list[dict[str, Any]]:
+        """Create issues in a project.
+
+        ``POST /project/{projectId}/graph/issues``, one request for all issues.
+        Returns the new issues in the order given.
+
+        Args:
+            project_id: Project UUID.
+            issues: Issues under Hive's names: ``name`` (required), ``status``,
+                ``criticalityScore``, ``probabilityScore``, ``weaknessType``,
+                ``ips``, ``hostnames``, ``additionalFields`` (descriptions and the
+                fields of the project's issue schema).
+            **params: Query parameters: ``sourceType``, stored as the issues'
+                ``issueSourceType`` (``Manual`` if not given).
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/issues',
+                                           params=_shared.query_params(params), json=list(issues))
+
+    async def create_issue(self, project_id: Union[str, UUID], issue: dict[str, Any], **params: Any) -> dict[str, Any]:
+        """Create an issue in a project.
+
+        ``create_issues`` with one issue. Returns the new issue.
+
+        Args:
+            project_id: Project UUID.
+            issue: The issue, as for ``create_issues``.
+            **params: Query parameters, as for ``create_issues``.
+        """
+        return (await self.create_issues(project_id, [issue], **params))[0]
+
+    async def delete_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an issue.
+
+        ``DELETE /project/{projectId}/graph/issues/{issueId}``. Returns the deleted
+        issue.
+
+        Args:
+            project_id: Project UUID.
+            issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}')
+
+    async def delete_issues(self, project_id: Union[str, UUID], issue_ids: Iterable[int]) -> None:
+        """Delete several issues in one request.
+
+        ``POST /project/{projectId}/graph/issues/mass_delete/``. Ids that are not
+        issues of this project are skipped without an error.
+
+        Args:
+            project_id: Project UUID.
+            issue_ids: Graph ids of the issues (``id``, integers), not their UUIDs.
+        """
+        await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/issues/mass_delete/',
+                                    json={'idList': list(issue_ids)}, expect='empty')
+
+    async def get_issue_status_changes(self, project_id: Union[str, UUID],
+                                       issue_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the status history of an issue, newest first.
+
+        ``GET /project/{projectId}/graph/issues/{issueId}/status_changes``. Each
+        entry has ``newValue`` (the status), ``author``, ``datetime`` and
+        ``source``.
+
+        Args:
+            project_id: Project UUID.
+            issue_id: Issue UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/status_changes')
 
     async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Move a project to the archive.

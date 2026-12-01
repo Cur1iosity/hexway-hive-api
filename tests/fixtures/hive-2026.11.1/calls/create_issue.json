@@ -1,0 +1,76 @@
+{
+  "call": "create_issue",
+  "cases": [
+    {
+      "case": "field-not-in-schema",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        {
+          "additionalFields": {
+            "effort": 3
+          },
+          "name": "Weak password policy"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/issues",
+            "json": [
+              {
+                "additionalFields": {
+                  "effort": 3
+                },
+                "name": "Weak password policy"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalFields": {
+                  "generalDescription": null,
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": null,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [],
+                "id": 1020,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "Weak password policy",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": null,
+                "requests": [],
+                "status": "draft",
+                "syncStatus": "new",
+                "totalScore": null,
+                "uuid": "00000000-0000-4000-8000-000000000031",
+                "weaknessType": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

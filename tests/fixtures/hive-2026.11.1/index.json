@@ -65,11 +65,14 @@
       "find-and-order",
       "by-asset-ip",
       "no-match",
-      "unknown-project"
+      "unknown-project",
+      "after-deletes",
+      "other-project-kept"
     ],
     "get_issue": [
       "by-uuid",
-      "by-graph-id"
+      "by-graph-id",
+      "after-failed-bulk-update"
     ],
     "get_issue_schemas": [
       "default-and-seed"
@@ -126,6 +129,11 @@
       "with-member",
       "not-found"
     ],
+    "get_issue_status_changes": [
+      "created-verified",
+      "unknown-issue",
+      "after-status-change"
+    ],
     "get_statuses": [
       "defaults"
     ],
@@ -144,7 +152,31 @@
       "set-scope"
     ],
     "update_issue": [
-      "rename-and-rescore"
+      "rename-and-rescore",
+      "status-and-description",
+      "one-custom-field"
+    ],
+    "update_issues": [
+      "two-issues",
+      "stops-at-unknown-uuid"
+    ],
+    "create_issues": [
+      "two-with-fields",
+      "source-type",
+      "missing-name",
+      "unknown-project"
+    ],
+    "create_issue": [
+      "field-not-in-schema"
+    ],
+    "delete_issue": [
+      "by-uuid",
+      "by-graph-id"
+    ],
+    "delete_issues": [
+      "by-graph-id",
+      "uuid-instead-of-id",
+      "issue-of-another-project"
     ],
     "archive_project": [
       "internal"

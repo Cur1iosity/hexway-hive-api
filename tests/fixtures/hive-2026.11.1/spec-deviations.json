@@ -126,6 +126,13 @@
       "expected": "string"
     }
   ],
+  "GET /project/{projectId}/graph/issues/{issueId}/status_changes 200": [
+    {
+      "at": "*/oldValue",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "GET /project/{projectId}/graph/nodes/{nodeId} 200": [
     {
       "at": "<value>",
@@ -265,6 +272,13 @@
       "at": "items/*/projectScope",
       "rule": "type",
       "expected": "string"
+    }
+  ],
+  "POST /project/{projectId}/graph/issues 200": [
+    {
+      "at": "*/totalScore",
+      "rule": "type",
+      "expected": "integer"
     }
   ],
   "PUT /project/{projectId} 200": [

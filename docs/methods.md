@@ -33,6 +33,12 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`get_all_issues`](#get_all_issues) | `POST /issues_list/` | ✅ | ✅ |
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`update_issues`](#update_issues) | `PATCH /project/{projectId}/graph/issues` | ✅ | ✅ |
+| [`create_issues`](#create_issues) | `POST /project/{projectId}/graph/issues` | ✅ | ✅ |
+| [`create_issue`](#create_issue) | `POST /project/{projectId}/graph/issues` | ✅ | ✅ |
+| [`delete_issue`](#delete_issue) | `DELETE /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`delete_issues`](#delete_issues) | `POST /project/{projectId}/graph/issues/mass_delete/` | ✅ | ✅ |
+| [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
@@ -456,16 +462,113 @@ client.update_issue(project_id, issue_id, fields: dict) -> dict
 ```
 
 `PATCH /project/{projectId}/graph/issues/{issueId}` with `fields` as JSON; `issue_id`
-is the issue's `uuid`. Hive accepts: `name`, `criticalityScore`, `probabilityScore`
-(0..4), `weaknessType`, `assets`, `ips`, `hostnames`, `generalDescription`,
-`technicalDescription`, `reproduceDescription`, `risksDescription`,
-`recommendations`, and `additionalFields` (the fields of the project's
-[issue schema](#issue-schemas); merged key by key, the others keep their values).
-Returns the updated issue.
+is the issue's `uuid` (the graph `id` is a 404). Only the fields sent change. Hive
+accepts:
+
+- `name`, `criticalityScore`, `probabilityScore` (0..4), `weaknessType`, `ips`,
+  `hostnames`;
+- `status`, a status `name` from [`get_statuses`](#get_statuses) (not in the spec,
+  but it works; an unknown status is a 403 "Such status is not supported");
+- `generalDescription`, `technicalDescription`, `reproduceDescription`,
+  `risksDescription`, `recommendations`: stored in `additionalFields`;
+- `additionalFields`: the descriptions and the fields of the project's
+  [issue schema](#issue-schemas), merged key by key (the others keep their values,
+  `None` clears one). Hive checks the types (400) and drops fields the schema does
+  not have.
+
+Hive ignores `assets` (they have endpoints of their own) and unknown keys. Returns
+the updated issue.
 
 ```python
-client.update_issue(project_id, issue["uuid"], {"name": "SQL injection (confirmed)", "criticalityScore": 3})
+client.update_issue(project_id, issue["uuid"], {"status": "verified", "criticalityScore": 3,
+                                                "additionalFields": {"effort": 8}})
 ```
+
+### `update_issues`
+
+```python
+client.update_issues(project_id, changes) -> list
+```
+
+`PATCH /project/{projectId}/graph/issues` with a list of `{"uuid": ..., <fields>}`:
+changes several issues in one request, each like [`update_issue`](#update_issue).
+Returns the updated issues. Hive applies the items in order and stops at the first
+unknown `uuid` (404 "No node found with <uuid> id"): **the items before it stay
+changed**. An item without `uuid` is a 400; an empty list returns `[]`.
+
+```python
+client.update_issues(project_id, [{"uuid": i["uuid"], "status": "retest_required"} for i in fixed])
+```
+
+### `create_issues`
+
+```python
+client.create_issues(project_id, issues, **params) -> list
+```
+
+`POST /project/{projectId}/graph/issues` with the list of issues as JSON, one request
+for all; returns the new issues in the same order, with their `uuid` and `id`. An
+issue takes the fields of [`update_issue`](#update_issue): `name` is required (400
+without it), `status` defaults to `draft`. `assets` are ignored here too. An unknown
+project is a 404.
+
+`params` go to the query string: `sourceType` is stored as the issues'
+`issueSourceType`, as given (`Nessus`); without it, `Manual`.
+
+```python
+created = client.create_issues(project_id, [
+    {"name": "Open redirect in logout", "status": "draft", "criticalityScore": 2,
+     "weaknessType": "CWE-601", "additionalFields": {"generalDescription": "Redirects to any URL"}},
+    {"name": "Missing security headers"},
+])
+```
+
+### `create_issue`
+
+```python
+client.create_issue(project_id, issue: dict, **params) -> dict
+```
+
+[`create_issues`](#create_issues) with one issue; returns the new issue.
+
+### `delete_issue`
+
+```python
+client.delete_issue(project_id, issue_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/issues/{issueId}` by the issue's `uuid`; returns
+the deleted issue. The graph `id`, an issue of another project and an unknown uuid
+are a 404 ("No node found with <id> id").
+
+### `delete_issues`
+
+```python
+client.delete_issues(project_id, issue_ids) -> None
+```
+
+`POST /project/{projectId}/graph/issues/mass_delete/` with `{"idList": [...]}`:
+deletes several issues in one request. Unlike [`delete_issue`](#delete_issue), it
+takes the **graph ids** (`id`, integers); a UUID is a 400 ("... is not of type
+'integer'"). Ids that are not issues of this project (issues of other projects,
+hosts and other nodes, unknown ids) are skipped without an error.
+
+```python
+done = client.get_issues(project_id, limit=-1, filters={"status": ["fix_confirmed"]})["items"]
+client.delete_issues(project_id, [i["id"] for i in done])
+```
+
+### `get_issue_status_changes`
+
+```python
+client.get_issue_status_changes(project_id, issue_id) -> list
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}/status_changes`: the status history
+of an issue (by `uuid`), newest first. Each entry: `newValue` (the status set),
+`oldValue` (`null` on Hive 2026.11.1), `author` (the login), `datetime`, `source`
+(`local`), `issueId`, `projectId`. The status an issue was created with is the first
+entry. An unknown issue gives `[]`, not a 404.
 
 ### `get_file`
 

@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [0.7.0] - 2026-12-01
+
+### Added
+
+- Issues: `create_issues()` and `create_issue()`, `update_issues()` (several issues in
+  one request), `delete_issue()`, `delete_issues()` (by graph ids) and
+  `get_issue_status_changes()`.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added
@@ -275,6 +283,7 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
+[0.7.0]: https://pypi.org/project/hexway-hive-api/0.7.0/
 [0.6.0]: https://pypi.org/project/hexway-hive-api/0.6.0/
 [0.5.0]: https://pypi.org/project/hexway-hive-api/0.5.0/
 [0.4.0]: https://pypi.org/project/hexway-hive-api/0.4.0/

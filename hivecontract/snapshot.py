@@ -105,6 +105,8 @@ CASES: List[Case] = [
     Case('get_groups', 'tree', lambda s: ([], {})),
     Case('get_group', 'with-member', lambda s: ([s.groups['red']], {})),
     Case('get_group', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_issue_status_changes', 'created-verified', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
+    Case('get_issue_status_changes', 'unknown-issue', lambda s: ([s.projects['web'], MISSING_ID], {})),
     Case('get_statuses', 'defaults', lambda s: ([], {})),
     Case('get_file', 'issue-evidence', lambda s: ([s.projects['web'], s.files['sqli']], {})),
     Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {})),
@@ -117,6 +119,43 @@ CASES: List[Case] = [
     Case('update_issue', 'rename-and-rescore',
          lambda s: ([s.projects['web'], s.issues['sqli']['uuid'],
                      {'name': 'SQL injection in login form (confirmed)', 'criticalityScore': 3}], {})),
+    Case('update_issue', 'status-and-description',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid'],
+                     {'status': 'ready', 'generalDescription': 'The login form builds SQL from user input.'}], {})),
+    Case('update_issue', 'one-custom-field',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid'], {'additionalFields': {'effort': 8}}], {})),
+    Case('get_issue_status_changes', 'after-status-change',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
+    Case('update_issues', 'two-issues',
+         lambda s: ([s.projects['web'], [{'uuid': s.issues['xss']['uuid'], 'status': 'verified'},
+                                         {'uuid': s.issues['tls']['uuid'], 'criticalityScore': 2}]], {})),
+    # Not atomic: the first item is applied before Hive stops at the unknown one.
+    Case('update_issues', 'stops-at-unknown-uuid',
+         lambda s: ([s.projects['web'], [{'uuid': s.issues['xss']['uuid'], 'name': 'Reflected XSS in search (bulk)'},
+                                         {'uuid': MISSING_ID, 'name': 'No such issue'}]], {}), fails=True),
+    Case('get_issue', 'after-failed-bulk-update', lambda s: ([s.projects['web'], s.issues['xss']['uuid']], {})),
+    Case('create_issues', 'two-with-fields',
+         lambda s: ([s.projects['web'], [
+             {'name': 'Open redirect in logout', 'status': 'draft', 'criticalityScore': 2, 'probabilityScore': 2,
+              'weaknessType': 'CWE-601', 'hostnames': ['app.example.test'],
+              'additionalFields': {'generalDescription': 'Redirects to any URL', 'environment': 'staging',
+                                   'effort': 1}},
+             {'name': 'Missing security headers'}]], {})),
+    Case('create_issues', 'source-type', lambda s: ([s.projects['web'], [{'name': 'Imported finding'}]],
+                                                    {'sourceType': 'Nessus'})),
+    Case('create_issues', 'missing-name', lambda s: ([s.projects['web'], [{'status': 'draft'}]], {}), fails=True),
+    Case('create_issues', 'unknown-project', lambda s: ([MISSING_ID, [{'name': 'Lost issue'}]], {}), fails=True),
+    # The internal project has the default issue schema: Hive drops `effort`.
+    Case('create_issue', 'field-not-in-schema',
+         lambda s: ([s.projects['internal'], {'name': 'Weak password policy', 'additionalFields': {'effort': 3}}], {})),
+    Case('delete_issue', 'by-uuid', lambda s: ([s.projects['web'], s.issues['tls']['uuid']], {})),
+    Case('delete_issue', 'by-graph-id', lambda s: ([s.projects['web'], s.issues['xss']['id']], {}), fails=True),
+    Case('delete_issues', 'by-graph-id', lambda s: ([s.projects['web'], [s.issues['xss']['id']]], {})),
+    Case('delete_issues', 'uuid-instead-of-id', lambda s: ([s.projects['web'], [s.issues['sqli']['uuid']]], {}),
+         fails=True),
+    Case('delete_issues', 'issue-of-another-project', lambda s: ([s.projects['web'], [s.issues['smb']['id']]], {})),
+    Case('get_issues', 'after-deletes', lambda s: ([s.projects['web']], {'order': 'name'})),
+    Case('get_issues', 'other-project-kept', lambda s: ([s.projects['internal']], {'order': 'name'})),
     Case('update_project', 'set-scope', lambda s: ([s.projects['web'], {'projectScope': 'app.example.com'}], {})),
     Case('archive_project', 'internal', lambda s: ([s.projects['internal']], {})),
     Case('activate_project', 'internal', lambda s: ([s.projects['internal']], {})),
@@ -253,6 +292,32 @@ def _keep_values() -> List[str]:
     return keep
 
 
+# Hive returns these lists in no stable order and they take no ``order``: the
+# recorded answer is sorted by this key before the ids are numbered.
+UNORDERED_ANSWERS = {'get_issue_schemas': 'name'}
+
+
+def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:
+    key = UNORDERED_ANSWERS.get(call)
+    items = response.get('json')
+    if key is None or not isinstance(items, list) or not all(isinstance(i, dict) and key in i for i in items):
+        return response
+    return dict(response, json=sorted(items, key=lambda i: str(i[key])))
+
+
+def _int(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _normalized_arg(norm: normalize.Normalizer, arg: Any) -> Any:
+    """A call argument: an integer or a list of integers is a graph id (or ids)."""
+    if _int(arg):
+        return norm.int_id(arg)
+    if isinstance(arg, list) and arg and all(_int(a) for a in arg):
+        return [norm.int_id(a) for a in arg]
+    return norm.value(arg)
+
+
 def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, contract: Dict[str, Any],
                    version: str) -> Dict[str, Any]:
     """Normalize the recording and lay it out as files: {relative path: JSON value}."""
@@ -266,9 +331,9 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             for key in ('query', 'json', 'form'):
                 if key in request:
                     request[key] = norm.value(request[key])
-            exchanges.append({'request': request, 'response': norm.value(exchange['response'])})
-        args = [norm.int_id(a) if isinstance(a, int) and not isinstance(a, bool) else norm.value(a)
-                for a in item['args']]
+            response = _sorted_answer(item['call'], exchange['response'])
+            exchanges.append({'request': request, 'response': norm.value(response)})
+        args = [_normalized_arg(norm, a) for a in item['args']]
         cases.setdefault(item['call'], []).append({
             'case': item['case'], 'args': args, 'kwargs': norm.value(item['kwargs']), 'exchanges': exchanges})
 

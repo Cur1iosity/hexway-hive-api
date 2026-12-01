@@ -684,6 +684,118 @@ paths:
           description: A Project with the specified ID was not found.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues:
+    post:
+      tags:
+      - project
+      summary: Post issue to a project
+      operationId: project_project_id_graph_issues_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to post issues to
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: sourceType
+        in: query
+        description: Type of a datasource. If none, will be 'manual'
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/IssueInfoPost'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueInfoPost'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: Patch several issues at the same time
+      operationId: project_project_id_graph_issues_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to edit issues on
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/IssueInfoPatchBatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueInfoPost'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/mass_delete/:
+    post:
+      tags:
+      - project
+      summary: Post issue to a project
+      operationId: project_project_id_graph_issues_mass_delete_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to post issues to
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueMassDelete'
+        required: true
+      responses:
+        '204':
+          description: OK
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issues/{issueId}:
     get:
       tags:
@@ -694,6 +806,38 @@ paths:
       - name: projectId
         in: path
         description: UUID of a project to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueInfoPost'
+        '404':
+          description: A Project or issue with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: Delete a single issue by id. Copies function of deleting as other nodes
+      operationId: project_project_id_graph_issues_issue_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to delete issues from
         required: true
         style: simple
         explode: false
@@ -756,6 +900,46 @@ paths:
         '404':
           description: A Project or issue with the specified ID was not found.
       x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/{issueId}/status_changes:
+    get:
+      tags:
+      - project
+      summary: Get history of issue status changes
+      operationId: project_graph_issues_status_changes
+      parameters:
+      - name: issueId
+        in: path
+        description: ID of a issue to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          format: uuid
+      - name: projectId
+        in: path
+        description: ID of a project to get issue from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueStatusChangeEntrySchema'
+                x-content-type: application/json
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Issue with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/nodes/{nodeId}:
     get:
@@ -1958,6 +2142,13 @@ components:
           id: 506
           uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 505
+    IssueMassDelete:
+      properties:
+        idList:
+          type: array
+          description: ids of issues to delete
+          items:
+            type: integer
     IssueFilterParamsSchema:
       type: object
       properties:
@@ -2437,6 +2628,16 @@ components:
           description: Vulnerable assets.
           items:
             $ref: '#/components/schemas/AssetInfo'
+    IssueInfoPatchBatch:
+      allOf:
+      - $ref: '#/components/schemas/IssueInfoPatch'
+      - required:
+        - uuid
+        type: object
+        properties:
+          uuid:
+            type: string
+            description: uuid of an issue to patch, a required field
     FileInfo:
       properties:
         uuid:
@@ -4848,6 +5049,32 @@ components:
           description: Mfa token for login
           nullable: true
           example: '352403'
+    IssueStatusChangeEntrySchema:
+      properties:
+        oldValue:
+          type: string
+          example: new_issue
+        newValue:
+          type: string
+          example: retest_required
+        author:
+          type: string
+          example: example@dot.com
+        source:
+          type: string
+          example: local
+          enum:
+          - local
+          - external
+        datetime:
+          type: string
+          format: date-time
+      example:
+        newValue: retest_required
+        datetime: 2000-01-23 04:56:07+00:00
+        author: example@dot.com
+        oldValue: new_issue
+        source: local
     FieldBaseSchema:
       required:
       - displayName

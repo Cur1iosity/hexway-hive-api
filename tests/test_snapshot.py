@@ -91,7 +91,8 @@ def test_replay(param):
     if _returns_nothing(call):
         assert result is None
     elif call not in ('connect', 'disconnect') and answer['status'] < 400:
-        assert result == response_body(answer)
+        expected = response_body(answer)
+        assert result == (expected[0] if call == 'create_issue' else expected)  # create_issue: one of a list
 
 
 def test_every_client_call_has_fixtures():
@@ -177,6 +178,7 @@ def test_no_match_is_an_empty_answer():
     ('get_issues', 'unknown-project', 'A Project with the specified ID was not found.'),
     ('get_issue_schema', 'not-found', 'No customization with such id found'),
     ('delete_issue_schema', 'not-found', 'No customization with such id found'),
+    ('create_issues', 'unknown-project', 'No project with such id found'),
 ])
 def test_unknown_id_is_404(call, label, detail):
     case = _cases(call)[label]
@@ -321,6 +323,53 @@ def test_group_tree_and_detail():
     assert red['parentId'] == root['id']
     members = {u['userId']: u['permissionType'] for u in red['users']}
     assert members[SEED['users']['analyst']] == 'READONLY'
+
+
+def _error(call, label):
+    return _cases(call)[label]['exchanges'][-1]['response']
+
+
+def test_create_issues_on_real_hive():
+    created = _answer('create_issues', 'two-with-fields')
+    assert [i['name'] for i in created] == ['Open redirect in logout', 'Missing security headers']  # order kept
+    assert all(i['status'] == 'draft' and i['issueSourceType'] == 'Manual' for i in created)
+    fields = created[0]['additionalFields']
+    assert (fields['generalDescription'], fields['environment'], fields['effort']) == ('Redirects to any URL', 'staging', 1)
+    assert _answer('create_issues', 'source-type')[0]['issueSourceType'] == 'Nessus'
+    assert 'effort' not in _answer('create_issue', 'field-not-in-schema')[0]['additionalFields']  # not in its schema
+    assert _error('create_issues', 'missing-name')['status'] == 400
+
+
+def test_update_issue_changes_only_what_it_sends():
+    renamed = _answer('update_issue', 'rename-and-rescore')
+    described = _answer('update_issue', 'status-and-description')
+    assert described['status'] == 'ready' and described['name'] == renamed['name']
+    description = described['additionalFields']['generalDescription']  # a top-level key, stored here
+    assert description.startswith('The login form')
+    fields = _answer('update_issue', 'one-custom-field')['additionalFields']
+    assert (fields['effort'], fields['environment'], fields['generalDescription']) == (8, 'production', description)
+    assert [c['newValue'] for c in _answer('get_issue_status_changes', 'after-status-change')] == ['ready', 'verified']
+    assert [c['newValue'] for c in _answer('get_issue_status_changes', 'created-verified')] == ['verified']
+    assert _answer('get_issue_status_changes', 'unknown-issue') == []
+
+
+def test_bulk_issue_update_is_not_atomic():
+    first, second = _answer('update_issues', 'two-issues')
+    assert first['status'] == 'verified' and second['criticalityScore'] == 2
+    assert _error('update_issues', 'stops-at-unknown-uuid')['status'] == 404
+    assert _answer('get_issue', 'after-failed-bulk-update')['name'] == 'Reflected XSS in search (bulk)'
+
+
+def test_issue_deletes_by_uuid_and_by_graph_id():
+    assert _answer('delete_issue', 'by-uuid')['uuid'] == SEED['issues']['tls']['uuid']
+    assert _error('delete_issue', 'by-graph-id')['status'] == 404
+    mass = _cases('delete_issues')['by-graph-id']['exchanges'][-1]
+    assert mass['request']['json'] == {'idList': [SEED['issues']['xss']['id']]} and mass['response']['status'] == 204
+    assert _error('delete_issues', 'uuid-instead-of-id')['status'] == 400
+    left = [i['name'] for i in _answer('get_issues', 'after-deletes')['items']]
+    assert 'Outdated TLS configuration' not in left and not any(n.startswith('Reflected XSS') for n in left)
+    other = [i['name'] for i in _answer('get_issues', 'other-project-kept')['items']]
+    assert 'SMB signing not required' in other  # its id was skipped by the web project's mass delete
 
 
 def test_file_download_is_bytes():

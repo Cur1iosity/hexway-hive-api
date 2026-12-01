@@ -1,13 +1,17 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.6.0",
+  "libraryVersion": "0.7.0",
   "total": 266,
-  "covered": 34,
-  "percent": 12.8,
+  "covered": 39,
+  "percent": 14.7,
   "bySection": {
     "Issue settings & templates": {
       "covered": 10,
       "total": 31
+    },
+    "Issues": {
+      "covered": 9,
+      "total": 27
     },
     "Projects": {
       "covered": 7,
@@ -16,10 +20,6 @@
     "Users & groups": {
       "covered": 5,
       "total": 31
-    },
-    "Issues": {
-      "covered": 4,
-      "total": 27
     },
     "Project templates & schemas": {
       "covered": 3,
@@ -229,6 +229,35 @@
       ]
     },
     {
+      "operation": "PATCH /project/{projectId}/graph/issues",
+      "section": "Issues",
+      "calls": [
+        "update_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues",
+      "section": "Issues",
+      "calls": [
+        "create_issue",
+        "create_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues/mass_delete/",
+      "section": "Issues",
+      "calls": [
+        "delete_issues"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/issues/{issueId}",
+      "section": "Issues",
+      "calls": [
+        "delete_issue"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/issues/{issueId}",
       "section": "Issues",
       "calls": [
@@ -240,6 +269,13 @@
       "section": "Issues",
       "calls": [
         "update_issue"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
+      "section": "Issues",
+      "calls": [
+        "get_issue_status_changes"
       ]
     },
     {
@@ -337,6 +373,26 @@
       "GET /templates/issues/packs/{packId}/{templateId}",
       "PUT /templates/issues/packs/{packId}/{templateId}"
     ],
+    "Issues": [
+      "GET /issues/export/csv/meta/",
+      "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "POST /project/{projectId}/graph/assets/filter/",
+      "POST /project/{projectId}/graph/issues/export_items/",
+      "POST /project/{projectId}/graph/issues/import_items/",
+      "GET /project/{projectId}/graph/issues/{issueId}/assets/",
+      "POST /project/{projectId}/graph/issues/{issueId}/assets/",
+      "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
+      "GET /project/{projectId}/graph/issues/{issueId}/messages",
+      "POST /project/{projectId}/graph/issues/{issueId}/messages",
+      "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/",
+      "POST /project/{projectId}/graph/issues/{issueId}/send",
+      "POST /project/{projectId}/issues/export/csv/",
+      "GET /project/{projectId}/issues/{issueId}/history/"
+    ],
     "Projects": [
       "DELETE /project/{projectId}/connections",
       "POST /project/{projectId}/connections",
@@ -383,31 +439,6 @@
       "POST /users/add-permission/projects/",
       "PATCH /users/block/",
       "PATCH /users/unblock/"
-    ],
-    "Issues": [
-      "GET /issues/export/csv/meta/",
-      "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
-      "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
-      "POST /project/{projectId}/graph/assets/filter/",
-      "PATCH /project/{projectId}/graph/issues",
-      "POST /project/{projectId}/graph/issues",
-      "POST /project/{projectId}/graph/issues/export_items/",
-      "POST /project/{projectId}/graph/issues/import_items/",
-      "POST /project/{projectId}/graph/issues/mass_delete/",
-      "DELETE /project/{projectId}/graph/issues/{issueId}",
-      "GET /project/{projectId}/graph/issues/{issueId}/assets/",
-      "POST /project/{projectId}/graph/issues/{issueId}/assets/",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
-      "GET /project/{projectId}/graph/issues/{issueId}/messages",
-      "POST /project/{projectId}/graph/issues/{issueId}/messages",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/",
-      "POST /project/{projectId}/graph/issues/{issueId}/send",
-      "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
-      "POST /project/{projectId}/issues/export/csv/",
-      "GET /project/{projectId}/issues/{issueId}/history/"
     ],
     "Project templates & schemas": [
       "POST /project/templates/",

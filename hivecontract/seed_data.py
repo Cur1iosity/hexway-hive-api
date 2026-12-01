@@ -22,6 +22,8 @@ Hive rules this data follows (found on Hive 2026.11.1):
 * allowed values of an issue field need ``value`` and ``displayValue``.
 * a user created by an admin (``POST /user/``) is confirmed at once; the login is the
   e-mail. A READONLY member of a group sees the group, not the projects in it.
+* issue ``assets`` are ignored by ``POST``/``PATCH .../graph/issues``: they are added
+  with ``POST .../issues/{uuid}/assets/``.
 """
 
 PREFIX = 'hc-seed'

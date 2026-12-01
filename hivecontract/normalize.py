@@ -2,7 +2,8 @@
 
 * UUIDs (anywhere in strings: bodies, URL paths, JSON inside form fields) become
   ``00000000-0000-4000-8000-<n>`` in order of first appearance.
-* integer graph ids (keys ending in ``id`` and integer URL path segments) become 1001, 1002, ...
+* integer graph ids (keys ending in ``id`` or ``idList``, integer URL path segments and
+  the id in "No node found with <id> id") become 1001, 1002, ...
 * timestamps become 2026-01-01T00:00:00 with the original precision and zone kept,
   except values the seed itself set (``keep``), such as project start/end dates.
 * values of secret-looking keys (token, secret, password, csrf) are redacted.
@@ -21,6 +22,8 @@ UUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{
 DATETIME_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?P<frac>\.\d+)?(?P<tz>Z|[+-]\d{2}:?\d{2})?$')
 SECRET_KEY_RE = re.compile(r'token|secret|password|csrf', re.IGNORECASE)
 INT_PATH_SEGMENT_RE = re.compile(r'(?<=/)\d+(?=/|$)')
+# A graph id in Hive's error text: "NotFoundError, No node found with 4001 id ".
+NODE_ID_IN_TEXT_RE = re.compile(r'(?<=No node found with )\d+(?= id)')
 
 
 class Normalizer:
@@ -56,6 +59,7 @@ class Normalizer:
                 pass
             else:
                 return json.dumps(self.value(inner))
+        value = NODE_ID_IN_TEXT_RE.sub(lambda m: str(self.int_id(int(m.group(0)))), value)
         return UUID_RE.sub(lambda m: self.uuid(m.group(0)), value)
 
     def path(self, value: str) -> str:
@@ -72,7 +76,7 @@ class Normalizer:
             return value
         if key and SECRET_KEY_RE.search(key) and isinstance(value, str) and value:
             return '<redacted>'
-        if isinstance(value, int) and key.lower().endswith('id'):
+        if isinstance(value, int) and key.lower().endswith(('id', 'idlist')):  # idList: [graph ids]
             return self.int_id(value)
         if isinstance(value, str):
             return self.string(value)

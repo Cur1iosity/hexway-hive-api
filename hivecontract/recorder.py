@@ -76,6 +76,14 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_group': ((GROUP_ID,), {}),
     'update_project': ((PROJECT_ID, {'name': 'Renamed project', 'data': {'scope': 'new'}}), {}),
     'update_issue': ((PROJECT_ID, ISSUE_ID, {'name': 'Renamed issue'}), {}),
+    'update_issues': ((PROJECT_ID, [{'uuid': ISSUE_ID, 'status': 'verified'}]), {}),
+    'create_issues': ((PROJECT_ID, [{'name': 'New issue', 'status': 'draft', 'criticalityScore': 2,
+                                     'additionalFields': {'generalDescription': 'Found by hand'}}]),
+                      {'sourceType': 'Manual'}),
+    'create_issue': ((PROJECT_ID, {'name': 'New issue'}), {}),
+    'delete_issue': ((PROJECT_ID, ISSUE_ID), {}),
+    'delete_issues': ((PROJECT_ID, [NODE_ID]), {}),
+    'get_issue_status_changes': ((PROJECT_ID, ISSUE_ID), {}),
     'archive_project': ((PROJECT_ID,), {}),
     'activate_project': ((PROJECT_ID,), {}),
     'create_project': (({'name': 'New project', 'group_id': GROUP_ID, 'start_date': '2026-01-01T00:00:00.000000Z',
@@ -161,6 +169,8 @@ def _response_body(method: str, path: Optional[str]) -> Any:
         return dict(_PROJECT, data=dict(_PROJECT['data']))
     if method == 'GET' and path is not None and re.fullmatch(r'/customization/issues/[^/]+/', path):
         return dict(_ISSUE_SCHEMA)
+    if method == 'POST' and path is not None and re.fullmatch(r'/project/[^/]+/graph/issues', path):
+        return [{}]  # create_issue returns the first created issue
     return {}
 
 

@@ -676,13 +676,16 @@ class RestClient:
             """Change some fields of an issue.
 
             ``PATCH /project/{projectId}/graph/issues/{issueId}`` with ``fields`` as
-            JSON. Returns the updated issue.
+            JSON. Fields that are not sent keep their values. Returns the updated issue.
 
             Args:
                 project_id: Project UUID.
                 issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
                 fields: New values under Hive's names, e.g. ``{"name": "...",
-                    "criticalityScore": 3}``.
+                    "status": "verified", "criticalityScore": 3}``.
+                    ``additionalFields`` changes the fields it names and keeps the
+                    others (``None`` clears one). Hive ignores ``assets`` and unknown
+                    keys.
             """
             ...
 
@@ -690,17 +693,198 @@ class RestClient:
             """Change some fields of an issue.
 
             ``PATCH /project/{projectId}/graph/issues/{issueId}`` with ``fields`` as
-            JSON. Returns the updated issue.
+            JSON. Fields that are not sent keep their values. Returns the updated issue.
 
             Args:
                 project_id: Project UUID.
                 issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
                 fields: New values under Hive's names, e.g. ``{"name": "...",
-                    "criticalityScore": 3}``.
+                    "status": "verified", "criticalityScore": 3}``.
+                    ``additionalFields`` changes the fields it names and keeps the
+                    others (``None`` clears one). Hive ignores ``assets`` and unknown
+                    keys.
             """
             ...
 
     update_issue: __update_issue_spec
+
+    class __update_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], changes: typing.Iterable[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Change some fields of several issues in one request.
+
+            ``PATCH /project/{projectId}/graph/issues``. Each item is applied like
+            ``update_issue``. Hive applies them in order and stops at the first unknown
+            issue (404), so the items before it stay changed. Returns the updated issues.
+
+            Args:
+                project_id: Project UUID.
+                changes: One dict per issue: ``uuid`` (required) and the new values,
+                    e.g. ``[{"uuid": "...", "status": "verified"}]``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], changes: typing.Iterable[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Change some fields of several issues in one request.
+
+            ``PATCH /project/{projectId}/graph/issues``. Each item is applied like
+            ``update_issue``. Hive applies them in order and stops at the first unknown
+            issue (404), so the items before it stay changed. Returns the updated issues.
+
+            Args:
+                project_id: Project UUID.
+                changes: One dict per issue: ``uuid`` (required) and the new values,
+                    e.g. ``[{"uuid": "...", "status": "verified"}]``.
+            """
+            ...
+
+    update_issues: __update_issues_spec
+
+    class __create_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issues: typing.Iterable[dict[str, typing.Any]], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Create issues in a project.
+
+            ``POST /project/{projectId}/graph/issues``, one request for all issues.
+            Returns the new issues in the order given.
+
+            Args:
+                project_id: Project UUID.
+                issues: Issues under Hive's names: ``name`` (required), ``status``,
+                    ``criticalityScore``, ``probabilityScore``, ``weaknessType``,
+                    ``ips``, ``hostnames``, ``additionalFields`` (descriptions and the
+                    fields of the project's issue schema).
+                **params: Query parameters: ``sourceType``, stored as the issues'
+                    ``issueSourceType`` (``Manual`` if not given).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issues: typing.Iterable[dict[str, typing.Any]], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Create issues in a project.
+
+            ``POST /project/{projectId}/graph/issues``, one request for all issues.
+            Returns the new issues in the order given.
+
+            Args:
+                project_id: Project UUID.
+                issues: Issues under Hive's names: ``name`` (required), ``status``,
+                    ``criticalityScore``, ``probabilityScore``, ``weaknessType``,
+                    ``ips``, ``hostnames``, ``additionalFields`` (descriptions and the
+                    fields of the project's issue schema).
+                **params: Query parameters: ``sourceType``, stored as the issues'
+                    ``issueSourceType`` (``Manual`` if not given).
+            """
+            ...
+
+    create_issues: __create_issues_spec
+
+    class __create_issue_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue: dict[str, typing.Any], **params: typing.Any) -> dict[str, typing.Any]:
+            """Create an issue in a project.
+
+            ``create_issues`` with one issue. Returns the new issue.
+
+            Args:
+                project_id: Project UUID.
+                issue: The issue, as for ``create_issues``.
+                **params: Query parameters, as for ``create_issues``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue: dict[str, typing.Any], **params: typing.Any) -> dict[str, typing.Any]:
+            """Create an issue in a project.
+
+            ``create_issues`` with one issue. Returns the new issue.
+
+            Args:
+                project_id: Project UUID.
+                issue: The issue, as for ``create_issues``.
+                **params: Query parameters, as for ``create_issues``.
+            """
+            ...
+
+    create_issue: __create_issue_spec
+
+    class __delete_issue_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}``. Returns the deleted
+            issue.
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}``. Returns the deleted
+            issue.
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID (``uuid`` of an issue, not its graph ``id``).
+            """
+            ...
+
+    delete_issue: __delete_issue_spec
+
+    class __delete_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[int]) -> None:
+            """Delete several issues in one request.
+
+            ``POST /project/{projectId}/graph/issues/mass_delete/``. Ids that are not
+            issues of this project are skipped without an error.
+
+            Args:
+                project_id: Project UUID.
+                issue_ids: Graph ids of the issues (``id``, integers), not their UUIDs.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[int]) -> None:
+            """Delete several issues in one request.
+
+            ``POST /project/{projectId}/graph/issues/mass_delete/``. Ids that are not
+            issues of this project are skipped without an error.
+
+            Args:
+                project_id: Project UUID.
+                issue_ids: Graph ids of the issues (``id``, integers), not their UUIDs.
+            """
+            ...
+
+    delete_issues: __delete_issues_spec
+
+    class __get_issue_status_changes_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the status history of an issue, newest first.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/status_changes``. Each
+            entry has ``newValue`` (the status), ``author``, ``datetime`` and
+            ``source``.
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the status history of an issue, newest first.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/status_changes``. Each
+            entry has ``newValue`` (the status), ``author``, ``datetime`` and
+            ``source``.
+
+            Args:
+                project_id: Project UUID.
+                issue_id: Issue UUID.
+            """
+            ...
+
+    get_issue_status_changes: __get_issue_status_changes_spec
 
     class __archive_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
