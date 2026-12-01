@@ -343,8 +343,9 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}', expect='bytes')
 
-    async def get_issues(self, project_id: Union[str, UUID], offset: int = 0, limit: int = 100) -> dict[str, Any]:
-        """Return a page of the issues of a project.
+    async def get_issues(self, project_id: Union[str, UUID], offset: int = 0, limit: int = 100,
+                         filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
+        """Return a page of the issues of a project that match a filter.
 
         ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
         "totalCount", "offset", "hasNext"}``.
@@ -352,12 +353,44 @@ class AsyncRestClient:
         Args:
             project_id: Project UUID.
             offset: Number of issues to skip.
-            limit: Page size.
+            limit: Page size, ``-1`` for no limit.
+            filters: Hive's filter body, sent as is: ``findFilter`` (text in the
+                name, weakness type, status and descriptions), ``status``,
+                ``weaknessType``, ``ips``, ``hostnames``, ... ``None`` gives all
+                issues.
+            **params: More query parameters: ``order`` (a field name, ``-name``
+                for descending, or a list of them) and ``sourceType``.
         """
-        response = await self.http_client.post(
-            url=f'{self.api_url}/project/{project_id}/graph/issue_list?offset={offset}&limit={limit}',
-            json={})
-        return response
+        query = _shared.query_params({'offset': offset, 'limit': limit, **params})
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/issue_list',
+                                           params=query, json=dict(filters or {}))
+
+    async def get_issue(self, project_id: Union[str, UUID], issue_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return an issue by its UUID.
+
+        ``GET /project/{projectId}/graph/issues/{issueId}``. The graph id of an issue
+        (``id``, an integer) does not work here.
+
+        Args:
+            project_id: UUID of the project the issue belongs to.
+            issue_id: Issue UUID (``uuid`` of an issue).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}')
+
+    async def get_all_issues(self, filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
+        """Return a page of the issues of all projects the user can see.
+
+        ``POST /issues_list/``. The answer is ``{"items", "totalCount", "offset",
+        "hasNext", "totalProjects"}``; each issue has ``project``, the project it
+        belongs to.
+
+        Args:
+            filters: The filter body of ``get_issues``.
+            **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                limit), ``order`` and ``sourceType``.
+        """
+        return await self.http_client.post(f'{self.api_url}/issues_list/', params=_shared.query_params(params),
+                                           json=dict(filters or {}))
 
     async def get_users(self, **params: Any) -> list[dict[str, Any]]:
         """Return the users that match the filters.

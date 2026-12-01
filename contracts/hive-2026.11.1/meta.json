@@ -14,6 +14,7 @@
   "operations": [
     "GET /groups/",
     "GET /groups/{groupId}",
+    "POST /issues_list/",
     "POST /project",
     "POST /project/filter/",
     "GET /project/schema/fields/",
@@ -27,6 +28,7 @@
     "GET /project/{projectId}/description",
     "GET /project/{projectId}/graph/file/{fileId}",
     "POST /project/{projectId}/graph/issue_list",
+    "GET /project/{projectId}/graph/issues/{issueId}",
     "PATCH /project/{projectId}/graph/issues/{issueId}",
     "GET /project/{projectId}/graph/nodes/{nodeId}",
     "DELETE /session",

@@ -168,15 +168,16 @@ def test_no_match_is_an_empty_answer():
     assert _answer('get_users', 'unconfirmed') == []
 
 
-@pytest.mark.parametrize('call, detail', [
-    ('get_project', 'A Project with the specified ID was not found.'),
-    ('get_user', 'A User with the specified ID was not found.'),
-    ('get_group', 'No project group with such id found'),
-    ('get_project_template', "ProjectTemplate with '{id}' was not found."),
-    ('delete_project', 'A Project with the specified ID was not found.'),
+@pytest.mark.parametrize('call, label, detail', [
+    ('get_project', 'not-found', 'A Project with the specified ID was not found.'),
+    ('get_user', 'not-found', 'A User with the specified ID was not found.'),
+    ('get_group', 'not-found', 'No project group with such id found'),
+    ('get_project_template', 'not-found', "ProjectTemplate with '{id}' was not found."),
+    ('delete_project', 'not-found', 'A Project with the specified ID was not found.'),
+    ('get_issues', 'unknown-project', 'A Project with the specified ID was not found.'),
 ])
-def test_unknown_id_is_404(call, detail):
-    case = _cases(call)['not-found']
+def test_unknown_id_is_404(call, label, detail):
+    case = _cases(call)[label]
     answer = case['exchanges'][-1]['response']
     assert answer['status'] == 404 and answer['json']['detail'] == detail.format(id=case['args'][0])
 
@@ -202,6 +203,36 @@ def test_project_fields_are_the_template_fields():
     schema = _answer('get_project_template', 'with-schema')['projectSchema']
     assert set(fields) == {f['name'] for f in schema['additionalFieldsSettings']}
     assert fields['environment']['allowedValues'] == [{'value': 'production'}, {'value': 'staging'}]
+
+
+def _issue_names(call, label):
+    return [i['name'] for i in _answer(call, label)['items']]
+
+
+def test_issue_filters_on_real_hive():
+    assert _issue_names('get_issues', 'by-status') == ['Reflected XSS in search', 'SQL injection in login form']
+    assert _issue_names('get_issues', 'find-and-order') == ['Reflected XSS in search', 'SQL injection in login form']
+    assert len(_issue_names('get_issues', 'by-asset-ip')) == 2
+    assert _answer('get_issues', 'no-match')['items'] == [] and _answer('get_issues', 'no-match')['totalCount'] == 0
+    request = _cases('get_issues')['find-and-order']['exchanges'][-1]['request']
+    assert request['query']['order'] == ['status', 'name'] and request['json'] == {'findFilter': 'cwe'}  # query vs body
+
+
+def test_issue_by_uuid_not_by_graph_id():
+    by_uuid = _answer('get_issue', 'by-uuid')
+    assert by_uuid['uuid'] == SEED['issues']['sqli']['uuid'] and by_uuid['id'] == SEED['issues']['sqli']['id']
+    assert 'checkmarks' in by_uuid  # the detail has the checkmarks, the list only their count
+    refused = _cases('get_issue')['by-graph-id']['exchanges'][-1]['response']
+    assert refused['status'] == 404 and refused['json']['detail'] == 'A issue with the specified ID was not found.'
+
+
+def test_issues_of_all_projects():
+    page = _answer('get_all_issues', 'all')
+    assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',
+                                                  'SMB signing not required', 'SQL injection in login form']
+    assert page['totalProjects'] == 2 and all('project' in i for i in page['items'])
+    assert _issue_names('get_all_issues', 'by-status') == ['SQL injection in login form']
+    assert _answer('get_all_issues', 'page-of-2')['hasNext'] is True
 
 
 def test_project_lifecycle_on_real_hive():

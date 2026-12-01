@@ -49,7 +49,10 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_projects': (({'search': 'web', 'isArchived': False, 'projectGroupIDs': [GROUP_ID],
                        'projectName': {'ilike': 'pentest'}},), {'offset': 0, 'limit': 10, 'order': 'projectName'}),
     'get_file': ((PROJECT_ID, FILE_ID), {}),
-    'get_issues': ((PROJECT_ID,), {'offset': 0, 'limit': 100}),
+    'get_issues': ((PROJECT_ID,), {'offset': 0, 'limit': 100, 'filters': {'findFilter': 'sql', 'status': ['verified']},
+                                   'order': ['status', 'name']}),
+    'get_issue': ((PROJECT_ID, ISSUE_ID), {}),
+    'get_all_issues': ((), {'filters': {'findFilter': 'sql'}, 'limit': 50, 'order': 'name'}),
     'get_users': ((), {'search': 'analyst', 'role': 'EDITOR', 'confirmed': True, 'order': 'userName'}),
     'get_user': ((USER_ID,), {}),
     'get_me': ((), {}),
@@ -162,8 +165,8 @@ class _Recorder:
         base = f'{split.scheme}://{split.netloc}{split.path}'
         path = base[len(API_URL):] if base.startswith(API_URL) else None
         query = {k: v for k, v in parse_qs(split.query, keep_blank_values=True).items()}
-        for key, value in (kwargs.get('params') or {}).items():
-            query.setdefault(key, []).append(str(value))
+        for key, value in (kwargs.get('params') or {}).items():  # a list is a repeated key, as aiohttp sends it
+            query.setdefault(key, []).extend(str(v) for v in (value if isinstance(value, (list, tuple)) else [value]))
         request = RecordedRequest(
             client=self.client, call=self.call, method=method.upper(), url=str(url), path=path,
             query=query, json_body=kwargs.get('json'), has_json='json' in kwargs,

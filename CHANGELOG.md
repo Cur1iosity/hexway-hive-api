@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [0.6.0] - Unreleased
+
+### Added
+
+- `get_issues()` takes Hive's issue filter and more query parameters, e.g.
+  `get_issues(project_id, filters={"status": ["verified"]}, order="-totalScore")`:
+  text search, status, weakness type, IPs, hostnames, sorting by several fields.
+- `get_issue(project_id, issue_id)`: one issue by its UUID, with its checkmarks.
+- `get_all_issues(filters=None, **params)`: the issues of all projects in one list.
+
 ## [0.5.0] - Unreleased
 
 ### Added
@@ -251,7 +261,8 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
-[0.5.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.6.0]: https://github.com/Cur1iosity/hexway-hive-api/commits/dev
+[0.5.0]: https://pypi.org/project/hexway-hive-api/0.5.0/
 [0.4.0]: https://pypi.org/project/hexway-hive-api/0.4.0/
 [0.3.1]: https://pypi.org/project/hexway-hive-api/0.3.1/
 [0.3.0]: https://pypi.org/project/hexway-hive-api/0.3.0/

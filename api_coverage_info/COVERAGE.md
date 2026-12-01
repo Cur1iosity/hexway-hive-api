@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**23 of 274 operations (8.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.5.0.
+**25 of 274 operations (9.1%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.6.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -14,8 +14,8 @@
 |---|---:|---:|---:|
 | Projects | 7 | 24 | 29.2 |
 | Users & groups | 5 | 31 | 16.1 |
+| Issues | 4 | 33 | 12.1 |
 | Project templates & schemas | 3 | 8 | 37.5 |
-| Issues | 2 | 33 | 6.1 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
 | Issue settings & templates | 1 | 33 | 3.0 |
@@ -45,11 +45,13 @@
 | Users & groups | `GET /user/` | `get_users` |
 | Users & groups | `GET /user/me/` | `get_me` |
 | Users & groups | `GET /user/{userId}/` | `get_user` |
+| Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
+| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
+| Issues | `POST /issues_list/` | `get_all_issues` |
+| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
-| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
-| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Session & login | `DELETE /session` | `disconnect` |
 | Session & login | `POST /session` | `connect` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
@@ -112,21 +114,10 @@
 
 </details>
 
-<details><summary>Project templates &amp; schemas (5)</summary>
-
-- `POST /project/templates/`
-- `POST /project/templates/import/`
-- `DELETE /project/templates/{projectTemplateID}/`
-- `PATCH /project/templates/{projectTemplateID}/`
-- `GET /project/templates/{projectTemplateID}/export/`
-
-</details>
-
-<details><summary>Issues (31)</summary>
+<details><summary>Issues (29)</summary>
 
 - `GET /issues/export/csv/meta/`
 - `GET /issues_filter/`
-- `POST /issues_list/`
 - `GET /issues_schema/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
@@ -138,7 +129,6 @@
 - `POST /project/{projectId}/graph/issues/mass_delete/`
 - `GET /project/{projectId}/graph/issues/sources/`
 - `DELETE /project/{projectId}/graph/issues/{issueId}`
-- `GET /project/{projectId}/graph/issues/{issueId}`
 - `GET /project/{projectId}/graph/issues/{issueId}/assets/`
 - `POST /project/{projectId}/graph/issues/{issueId}/assets/`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
@@ -155,6 +145,16 @@
 - `POST /project/{projectId}/issues/export/csv/`
 - `GET /project/{projectId}/issues/{issueId}/history/`
 - `GET /project/{projectId}/issues_filter`
+
+</details>
+
+<details><summary>Project templates &amp; schemas (5)</summary>
+
+- `POST /project/templates/`
+- `POST /project/templates/import/`
+- `DELETE /project/templates/{projectTemplateID}/`
+- `PATCH /project/templates/{projectTemplateID}/`
+- `GET /project/templates/{projectTemplateID}/export/`
 
 </details>
 

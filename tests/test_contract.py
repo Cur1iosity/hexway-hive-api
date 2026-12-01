@@ -122,9 +122,15 @@ def test_request_fits_the_contract(request_: recorder.RecordedRequest) -> None:
         if name not in declared:
             problems.append(f'query parameter {name!r} is not declared (declared: {sorted(declared)})')
             continue
+        schema = declared[name].get('schema', {})
+        resolved = spec_mod.resolve(CONTRACT_SPEC, schema)
+        if resolved.get('type') == 'array':  # OpenAPI's default (form, explode): one key per item
+            value = [_coerce(resolved.get('items', {}), raw) for raw in values]
+            problems += [f'query {name}: {e}' for e in _validate(schema, value)]
+            continue
         for raw in values:
-            value = _coerce(declared[name].get('schema', {}), raw)
-            problems += [f'query {name}: {e}' for e in _validate(declared[name].get('schema', {}), value)]
+            value = _coerce(schema, raw)
+            problems += [f'query {name}: {e}' for e in _validate(schema, value)]
     for name, param in declared.items():
         if param.get('required') and name not in request_.query:
             problems.append(f'required query parameter {name!r} is missing')

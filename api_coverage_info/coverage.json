@@ -1,9 +1,9 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.5.0",
+  "libraryVersion": "0.6.0",
   "total": 274,
-  "covered": 23,
-  "percent": 8.4,
+  "covered": 25,
+  "percent": 9.1,
   "bySection": {
     "Projects": {
       "covered": 7,
@@ -13,13 +13,13 @@
       "covered": 5,
       "total": 31
     },
+    "Issues": {
+      "covered": 4,
+      "total": 33
+    },
     "Project templates & schemas": {
       "covered": 3,
       "total": 8
-    },
-    "Issues": {
-      "covered": 2,
-      "total": 33
     },
     "Session & login": {
       "covered": 2,
@@ -83,6 +83,13 @@
       "section": "Users & groups",
       "calls": [
         "get_group"
+      ]
+    },
+    {
+      "operation": "POST /issues_list/",
+      "section": "Issues",
+      "calls": [
+        "get_all_issues"
       ]
     },
     {
@@ -176,6 +183,13 @@
       "section": "Issues",
       "calls": [
         "get_issues"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues/{issueId}",
+      "section": "Issues",
+      "calls": [
+        "get_issue"
       ]
     },
     {
@@ -283,17 +297,9 @@
       "PATCH /users/block/",
       "PATCH /users/unblock/"
     ],
-    "Project templates & schemas": [
-      "POST /project/templates/",
-      "POST /project/templates/import/",
-      "DELETE /project/templates/{projectTemplateID}/",
-      "PATCH /project/templates/{projectTemplateID}/",
-      "GET /project/templates/{projectTemplateID}/export/"
-    ],
     "Issues": [
       "GET /issues/export/csv/meta/",
       "GET /issues_filter/",
-      "POST /issues_list/",
       "GET /issues_schema/",
       "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
@@ -305,7 +311,6 @@
       "POST /project/{projectId}/graph/issues/mass_delete/",
       "GET /project/{projectId}/graph/issues/sources/",
       "DELETE /project/{projectId}/graph/issues/{issueId}",
-      "GET /project/{projectId}/graph/issues/{issueId}",
       "GET /project/{projectId}/graph/issues/{issueId}/assets/",
       "POST /project/{projectId}/graph/issues/{issueId}/assets/",
       "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
@@ -322,6 +327,13 @@
       "POST /project/{projectId}/issues/export/csv/",
       "GET /project/{projectId}/issues/{issueId}/history/",
       "GET /project/{projectId}/issues_filter"
+    ],
+    "Project templates & schemas": [
+      "POST /project/templates/",
+      "POST /project/templates/import/",
+      "DELETE /project/templates/{projectTemplateID}/",
+      "PATCH /project/templates/{projectTemplateID}/",
+      "GET /project/templates/{projectTemplateID}/export/"
     ],
     "Graph (hosts, services, apps)": [
       "DELETE /project/{projectId}/graph",

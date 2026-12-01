@@ -59,7 +59,21 @@
     "get_issues": [
       "three-issues",
       "page-of-1",
-      "project-without-schema"
+      "project-without-schema",
+      "by-status",
+      "find-and-order",
+      "by-asset-ip",
+      "no-match",
+      "unknown-project"
+    ],
+    "get_issue": [
+      "by-uuid",
+      "by-graph-id"
+    ],
+    "get_all_issues": [
+      "all",
+      "by-status",
+      "page-of-2"
     ],
     "get_users": [
       "all",

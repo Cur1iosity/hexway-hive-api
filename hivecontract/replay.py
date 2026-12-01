@@ -28,8 +28,8 @@ def describe_request(api_url: str, method: str, url: str, kwargs: Dict[str, Any]
     base = f'{split.scheme}://{split.netloc}{split.path}'
     path = base[len(api_url):] if base.startswith(api_url) else base
     query = parse_qs(split.query, keep_blank_values=True)
-    for key, value in (kwargs.get('params') or {}).items():
-        query.setdefault(key, []).append(str(value))
+    for key, value in (kwargs.get('params') or {}).items():  # a list is a repeated key, as aiohttp sends it
+        query.setdefault(key, []).extend(str(v) for v in (value if isinstance(value, (list, tuple)) else [value]))
     request: Dict[str, Any] = {'method': method.upper(), 'path': path}
     if query:
         request['query'] = query

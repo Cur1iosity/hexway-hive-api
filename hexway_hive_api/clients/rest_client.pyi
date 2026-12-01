@@ -417,8 +417,8 @@ class RestClient:
     get_file: __get_file_spec
 
     class __get_issues_spec(typing_extensions.Protocol):
-        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100) -> dict[str, typing.Any]:
-            """Return a page of the issues of a project.
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of a project that match a filter.
 
             ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
             "totalCount", "offset", "hasNext"}``.
@@ -426,12 +426,18 @@ class RestClient:
             Args:
                 project_id: Project UUID.
                 offset: Number of issues to skip.
-                limit: Page size.
+                limit: Page size, ``-1`` for no limit.
+                filters: Hive's filter body, sent as is: ``findFilter`` (text in the
+                    name, weakness type, status and descriptions), ``status``,
+                    ``weaknessType``, ``ips``, ``hostnames``, ... ``None`` gives all
+                    issues.
+                **params: More query parameters: ``order`` (a field name, ``-name``
+                    for descending, or a list of them) and ``sourceType``.
             """
             ...
 
-        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100) -> dict[str, typing.Any]:
-            """Return a page of the issues of a project.
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of a project that match a filter.
 
             ``POST /project/{projectId}/graph/issue_list``. The answer is ``{"items",
             "totalCount", "offset", "hasNext"}``.
@@ -439,11 +445,75 @@ class RestClient:
             Args:
                 project_id: Project UUID.
                 offset: Number of issues to skip.
-                limit: Page size.
+                limit: Page size, ``-1`` for no limit.
+                filters: Hive's filter body, sent as is: ``findFilter`` (text in the
+                    name, weakness type, status and descriptions), ``status``,
+                    ``weaknessType``, ``ips``, ``hostnames``, ... ``None`` gives all
+                    issues.
+                **params: More query parameters: ``order`` (a field name, ``-name``
+                    for descending, or a list of them) and ``sourceType``.
             """
             ...
 
     get_issues: __get_issues_spec
+
+    class __get_issue_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}``. The graph id of an issue
+            (``id``, an integer) does not work here.
+
+            Args:
+                project_id: UUID of the project the issue belongs to.
+                issue_id: Issue UUID (``uuid`` of an issue).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}``. The graph id of an issue
+            (``id``, an integer) does not work here.
+
+            Args:
+                project_id: UUID of the project the issue belongs to.
+                issue_id: Issue UUID (``uuid`` of an issue).
+            """
+            ...
+
+    get_issue: __get_issue_spec
+
+    class __get_all_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of all projects the user can see.
+
+            ``POST /issues_list/``. The answer is ``{"items", "totalCount", "offset",
+            "hasNext", "totalProjects"}``; each issue has ``project``, the project it
+            belongs to.
+
+            Args:
+                filters: The filter body of ``get_issues``.
+                **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                    limit), ``order`` and ``sourceType``.
+            """
+            ...
+
+        async def aio(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the issues of all projects the user can see.
+
+            ``POST /issues_list/``. The answer is ``{"items", "totalCount", "offset",
+            "hasNext", "totalProjects"}``; each issue has ``project``, the project it
+            belongs to.
+
+            Args:
+                filters: The filter body of ``get_issues``.
+                **params: Query parameters: ``offset``, ``limit`` (``-1`` for no
+                    limit), ``order`` and ``sourceType``.
+            """
+            ...
+
+    get_all_issues: __get_all_issues_spec
 
     class __get_users_spec(typing_extensions.Protocol):
         def __call__(self, /, **params: typing.Any) -> list[dict[str, typing.Any]]:

@@ -30,6 +30,8 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
 | [`get_issues`](#get_issues) | `POST /project/{projectId}/graph/issue_list` | ✅ | ✅ |
+| [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`get_all_issues`](#get_all_issues) | `POST /issues_list/` | ✅ | ✅ |
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
@@ -371,11 +373,29 @@ fields included). These are the names to use in `data` filters of
 ### `get_issues`
 
 ```python
-client.get_issues(project_id, offset=0, limit=100) -> dict
+client.get_issues(project_id, offset=0, limit=100, filters=None, **params) -> dict
 ```
 
-`POST /project/{projectId}/graph/issue_list?offset=&limit=` with an empty filter.
-Returns a page: `{"items": [issue, ...], "totalCount", "offset", "hasNext"}`.
+`POST /project/{projectId}/graph/issue_list`. `offset` and `limit` (`-1` for all) go
+to the query string, `filters` is the JSON body (sent as is, `None` = all issues),
+`params` are more query parameters. Returns a page: `{"items": [issue, ...],
+"totalCount", "offset", "hasNext"}`; no match gives `"items": []`. An unknown project
+is a 404.
+
+| `filters` key | Keeps the issues |
+|---|---|
+| `findFilter` | with the text (case-insensitive) in the name, weakness type, status or descriptions; IPs and hostnames are not searched |
+| `status` | with one of these statuses, e.g. `["verified", "draft"]` (a single string works too) |
+| `weaknessType`, `issueSourceType`, `syncStatus`, `criticalityScore` | with one of these values, e.g. `{"weaknessType": ["CWE-89"]}` |
+| `ips`, `hostnames` | with an asset on one of these IPs / hostnames |
+
+Several keys must all match. An unknown key is a 400 ("Invalid filter or order field").
+The spec lists only `findFilter`; the other keys were checked on Hive 2026.11.1.
+
+| `params` | |
+|---|---|
+| `order` | sort by a field (`name`, `status`, `totalScore`, `postTime`, ...), `-name` for descending; a list sorts by several (`["status", "name"]`). An unknown field is a 400. |
+| `sourceType` | only issues from this source, e.g. `Manual` (case-sensitive) |
 
 Issue fields: `uuid` (use it with `update_issue`), `id` (graph node id, integer),
 `name`, `status` (a status `name` from [`get_statuses`](#get_statuses)),
@@ -389,9 +409,33 @@ Issue fields: `uuid` (use it with `update_issue`), `id` (graph node id, integer)
 `hexway_hive_api.Issue(**item)` turns an item into a model.
 
 ```python
-page = client.get_issues(project_id, limit=500)
+page = client.get_issues(project_id, limit=-1, filters={"status": ["verified"]}, order="-totalScore")
 critical = [i for i in page["items"] if i["criticalityScore"] >= 3]
 ```
+
+### `get_issue`
+
+```python
+client.get_issue(project_id, issue_id) -> dict
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}`: one issue by its **UUID**
+(`uuid`). The graph id (`id`, an integer) gives a 404, as does an issue of another
+project. The fields of [`get_issues`](#get_issues), with `checkmarks` (the linked
+checklist items) and `nodeCreator` instead of `checkmarkCount`, `creatorUuid` and the
+message counts.
+
+### `get_all_issues`
+
+```python
+client.get_all_issues(filters=None, **params) -> dict
+```
+
+`POST /issues_list/`: the issues of all projects the user can see, with the
+`filters` and `params` of [`get_issues`](#get_issues) (`offset`, `limit`, `order`,
+`sourceType` go in `params` here). Returns `{"items", "totalCount", "offset",
+"hasNext", "totalProjects"}`; each issue also has `project`, the project it belongs
+to, and `order` accepts `project` too.
 
 ### `update_issue`
 

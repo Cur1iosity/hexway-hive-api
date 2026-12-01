@@ -460,6 +460,38 @@ paths:
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issues/{issueId}:
+    get:
+      tags:
+      - project
+      summary: Show a single issue by id. Copies function of just getting as other nodes
+      operationId: project_project_id_graph_issues_issue_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueInfoPost'
+        '404':
+          description: A Project or issue with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
     patch:
       tags:
       - project
@@ -619,6 +651,61 @@ paths:
         '404':
           description: Not found
       x-openapi-router-controller: swagger_server.controllers.project_template_controller
+  /issues_list/:
+    post:
+      tags:
+      - issue
+      summary: Show issues list, that user has access
+      operationId: issue_list_by_filter
+      parameters:
+      - name: sourceType
+        in: query
+        description: Issue Source type to search by
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: offset
+        in: query
+        description: Offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: Limit for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: order
+        in: query
+        description: Order for sorting
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueFilterParamsSchema'
+      responses:
+        '200':
+          description: Issues list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CrossProjectIssuePaginatedListSchema'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
   /user/:
     get:
       tags:
@@ -1529,6 +1616,14 @@ components:
           messageCountFrigate: 5
           criticalityScore: 1
           status: draft
+    CrossProjectIssuePaginatedListSchema:
+      allOf:
+      - $ref: '#/components/schemas/IssuePaginatedListSchema'
+      - type: object
+        properties:
+          totalProjects:
+            type: integer
+            description: Count of projects
     IssueInfoPost:
       required:
       - name
