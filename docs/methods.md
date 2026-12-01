@@ -75,7 +75,13 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_issue_schema`](#get_project_issue_schema) | `GET /project/{projectId}/settings/issues/` | ✅ | ✅ |
 | [`set_project_issue_schema`](#set_project_issue_schema) | `PUT /project/{projectId}/settings/issues/` | ✅ | ✅ |
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
+| [`create_status`](#create_status) | `POST /settings/issues/statuses/` | ✅ | ✅ |
+| [`update_status`](#update_status) | `PATCH /settings/issues/statuses/{statusName}` | ✅ | ✅ |
+| [`delete_status`](#delete_status) | `DELETE /settings/issues/statuses/{statusName}` | ✅ | ✅ |
 | [`get_project_statuses`](#get_project_statuses) | `GET /project/{projectId}/settings/issues/statuses/` | ✅ | ✅ |
+| [`create_project_status`](#create_project_status) | `POST /project/{projectId}/settings/issues/statuses/` | ✅ | ✅ |
+| [`update_project_status`](#update_project_status) | `PATCH /project/{projectId}/settings/issues/statuses/{statusName}` | ✅ | ✅ |
+| [`delete_project_status`](#delete_project_status) | `DELETE /project/{projectId}/settings/issues/statuses/{statusName}` | ✅ | ✅ |
 | [`get_saved_filters`](#get_saved_filters) | `GET /filters` | ✅ | ✅ |
 | [`get_saved_filter`](#get_saved_filter) | `GET /filters/{filterId}` | ✅ | ✅ |
 | [`create_saved_filter`](#create_saved_filter) | `POST /filters` | ✅ | ✅ |
@@ -560,7 +566,7 @@ The spec lists only `findFilter`; the other keys were checked on Hive 2026.11.1.
 | `sourceType` | only issues from this source, e.g. `Manual` (case-sensitive) |
 
 Issue fields: `uuid` (use it with `update_issue`), `id` (graph node id, integer),
-`name`, `status` (a status `name` from [`get_statuses`](#get_statuses)),
+`name`, `status` (the `name` of one of the project's [statuses](#issue-statuses)),
 `criticalityScore` and `probabilityScore` (0..4), `totalScore`, `cvssScore`,
 `cvssVector`, `weaknessType`, `assets` (`ip`, `hostname`, `port`, `protocol`, `path`),
 `files` (attached files: `uuid`, `filename`, `caption`, `mimetype`, `filesize`),
@@ -611,8 +617,9 @@ accepts:
 
 - `name`, `criticalityScore`, `probabilityScore` (0..4), `weaknessType`, `ips`,
   `hostnames`;
-- `status`, a status `name` from [`get_statuses`](#get_statuses) (not in the spec,
-  but it works; an unknown status is a 403 "Such status is not supported");
+- `status`, the `name` of one of the project's statuses
+  ([`get_project_statuses`](#get_project_statuses); not in the spec, but it works;
+  another status is a 403 "Such status is not supported");
 - `generalDescription`, `technicalDescription`, `reproduceDescription`,
   `risksDescription`, `recommendations`: stored in `additionalFields`;
 - `additionalFields`: the descriptions and the fields of the project's
@@ -1120,7 +1127,36 @@ user who is not a member is a 404 (the message of
 [`update_group_user`](#update_group_user)). Removing the only `OWNER` of a group is
 a 500 on Hive 2026.11.1 (the spec says 409).
 
-## Settings
+## Issue statuses
+
+The `status` of an issue is the `name` of a status. Each status: `name` (e.g.
+`draft`, `verified`, `ready`, `retest_required`, `fix_confirmed`, `fix_unconfirmed`),
+`displayName`, `color`, `icon`, `listOrder`, `system`, `author` (`system` or the
+login of who created it), `syncing` (Hive-to-Hive sync: `NO`, `IN`, `OUT`).
+
+- **Global:** the statuses of [`get_statuses`](#get_statuses).
+- **Project:** a project gets a copy of the global statuses when it is created and
+  keeps its own list from then on: global statuses created, changed or deleted later
+  do not reach existing projects. Change a project's list with
+  [`create_project_status`](#create_project_status) and the methods after it. An
+  issue's status must be in its project's list (403 "Such status is not
+  supported").
+
+A new status needs `name` (lower-case letters, digits and `_`; 400 "String does not
+match expected pattern." otherwise), `displayName`, `listOrder`, `color` (hex:
+`#5C6BC0`, `#abc`) and `icon`, one of `$common-ghost`, `$common-cool-face`,
+`$common-nerd-face`, `$common-happy-face`, `$common-smile`, `$common-scared-face`,
+`$common-poker-face`, `$common-sad-face`, `$common-dead-face`, `$common-confused`,
+`$common-devil`, `$common-skull`. Other keys (`system`, `syncing`, ...) are a 400.
+System statuses (`system: true`) can be changed but not deleted.
+
+```python
+client.create_project_status(project_id, {
+    "name": "accepted_risk", "displayName": "Accepted risk", "listOrder": 6,
+    "color": "#8D6E63", "icon": "$common-cool-face",
+})
+client.update_issue(project_id, issue_id, {"status": "accepted_risk"})
+```
 
 ### `get_statuses`
 
@@ -1128,9 +1164,39 @@ a 500 on Hive 2026.11.1 (the spec says 409).
 client.get_statuses() -> list
 ```
 
-`GET /settings/issues/statuses/`. Each status: `name` (the code issues use, e.g.
-`draft`, `verified`, `ready`, `retest_required`, `fix_confirmed`, `fix_unconfirmed`),
-`displayName`, `color`, `icon`, `listOrder`, `system`, `author`, `syncing`.
+`GET /settings/issues/statuses/`: the global statuses.
+
+### `create_status`
+
+```python
+client.create_status(status: dict) -> dict
+```
+
+`POST /settings/issues/statuses/` with `status` as JSON, sent as is. Returns the
+status. A name that exists is a 403 ("NotUniqueError, Status with the name draft
+already exists."). Only projects created afterwards get the status.
+
+### `update_status`
+
+```python
+client.update_status(name, changes: dict) -> dict
+```
+
+`PATCH /settings/issues/statuses/{statusName}` with `changes` as JSON: new
+`displayName`, `listOrder`, `color` or `icon`. Returns the status. An unknown name
+is a 404 ("NotFoundError, <name> status template was not found."). The name cannot
+be changed: do not send `name`, Hive renames the status but answers 500.
+
+### `delete_status`
+
+```python
+client.delete_status(name) -> dict
+```
+
+`DELETE /settings/issues/statuses/{statusName}`. Returns the deleted status. A
+system status is a 403 ("Can not delete system created status"), and so is an
+unknown name ("There is no status with the name <name> in this project.").
+Projects keep their copy of the status.
 
 ### `get_project_statuses`
 
@@ -1139,9 +1205,39 @@ client.get_project_statuses(project_id) -> list
 ```
 
 `GET /project/{projectId}/settings/issues/statuses/`: the issue statuses of a
-project, in the format of [`get_statuses`](#get_statuses). The same list as
-`get_statuses` unless the project has statuses of its own. An unknown project id
-returns the global list too, not a 404.
+project. An unknown project id returns the global list, not a 404.
+
+### `create_project_status`
+
+```python
+client.create_project_status(project_id, status: dict) -> dict
+```
+
+`POST /project/{projectId}/settings/issues/statuses/` with `status` as JSON, as for
+[`create_status`](#create_status). Returns the status. A name the project has is a
+403 (NotUniqueError); an unknown project is a 500.
+
+### `update_project_status`
+
+```python
+client.update_project_status(project_id, name, changes: dict) -> dict
+```
+
+`PATCH /project/{projectId}/settings/issues/statuses/{statusName}`, as
+[`update_status`](#update_status) but for the project's copy. Issues keep their
+status (the `name` does not change). Returns the status. A name the project does not
+have is a 403 ("NotAllowedError, <name> status template was not found.").
+
+### `delete_project_status`
+
+```python
+client.delete_project_status(project_id, name) -> dict
+```
+
+`DELETE /project/{projectId}/settings/issues/statuses/{statusName}`. Returns the
+deleted status. Hive refuses with 403 a system status ("Can not delete system
+status draft."), a status issues of the project have ("There are issues with
+status <name>. Can not delete") and a name the project does not have.
 
 ## Saved filters
 

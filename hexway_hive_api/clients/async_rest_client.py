@@ -1019,13 +1019,55 @@ class AsyncRestClient:
     async def get_project_statuses(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Return the issue statuses of a project.
 
-        ``GET /project/{projectId}/settings/issues/statuses/``. The same as
-        ``get_statuses`` unless the project has statuses of its own.
+        ``GET /project/{projectId}/settings/issues/statuses/``. A project gets a copy
+        of the global statuses (``get_statuses``) when it is created and keeps its
+        own list from then on.
 
         Args:
             project_id: Project UUID.
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/settings/issues/statuses/')
+
+    async def create_project_status(self, project_id: Union[str, UUID], status: dict[str, Any]) -> dict[str, Any]:
+        """Add an issue status to a project.
+
+        ``POST /project/{projectId}/settings/issues/statuses/`` with ``status`` as
+        JSON. Returns the status.
+
+        Args:
+            project_id: Project UUID.
+            status: As for ``create_status``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/settings/issues/statuses/',
+                                           json=status)
+
+    async def update_project_status(self, project_id: Union[str, UUID], name: str,
+                                    changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue status of a project.
+
+        ``PATCH /project/{projectId}/settings/issues/statuses/{statusName}`` with
+        ``changes`` as JSON. Returns the status.
+
+        Args:
+            project_id: Project UUID.
+            name: Status name, e.g. ``verified``.
+            changes: As for ``update_status``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/project/{project_id}/settings/issues/statuses/{name}',
+                                            json=changes)
+
+    async def delete_project_status(self, project_id: Union[str, UUID], name: str) -> dict[str, Any]:
+        """Delete an issue status of a project.
+
+        ``DELETE /project/{projectId}/settings/issues/statuses/{statusName}``. Hive
+        refuses (403) for system statuses and for a status issues of the project
+        have. Returns the deleted status.
+
+        Args:
+            project_id: Project UUID.
+            name: Status name.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/settings/issues/statuses/{name}')
 
     async def get_statuses(self) -> list[dict[str, Any]]:
         """Return the issue statuses.
@@ -1034,6 +1076,47 @@ class AsyncRestClient:
         ``name`` of one of them.
         """
         return await self.http_client.get(f'{self.api_url}/settings/issues/statuses/')
+
+    async def create_status(self, status: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue status.
+
+        ``POST /settings/issues/statuses/`` with ``status`` as JSON. Projects
+        created later get it; existing projects keep their own list (see
+        ``create_project_status``). Returns the status.
+
+        Args:
+            status: ``name`` (the value of an issue's ``status``: lower-case
+                letters, digits and ``_``), ``displayName``, ``listOrder``,
+                ``color`` (hex, e.g. ``#5C6BC0``) and ``icon`` (e.g.
+                ``$common-ghost``) are required.
+        """
+        return await self.http_client.post(f'{self.api_url}/settings/issues/statuses/', json=status)
+
+    async def update_status(self, name: str, changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue status.
+
+        ``PATCH /settings/issues/statuses/{statusName}`` with ``changes`` as JSON.
+        System statuses can be changed too. Existing projects keep their copy.
+        Returns the status.
+
+        Args:
+            name: Status name, e.g. ``verified``.
+            changes: New ``displayName``, ``listOrder``, ``color`` or ``icon``. Do
+                not send ``name``: Hive renames the status but answers 500.
+        """
+        return await self.http_client.patch(f'{self.api_url}/settings/issues/statuses/{name}', json=changes)
+
+    async def delete_status(self, name: str) -> dict[str, Any]:
+        """Delete an issue status.
+
+        ``DELETE /settings/issues/statuses/{statusName}``. System statuses cannot be
+        deleted (403). Existing projects keep their copy. Returns the deleted
+        status.
+
+        Args:
+            name: Status name.
+        """
+        return await self.http_client.delete(f'{self.api_url}/settings/issues/statuses/{name}')
 
     async def get_saved_filters(self, project_id: Optional[Union[str, UUID]] = None, **params: Any) -> dict[str, Any]:
         """Return the saved filters the user can see, by kind.

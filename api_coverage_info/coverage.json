@@ -2,20 +2,20 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.8.0",
   "total": 246,
-  "covered": 65,
-  "percent": 26.4,
+  "covered": 71,
+  "percent": 28.9,
   "bySection": {
     "Users & groups": {
       "covered": 22,
       "total": 30
     },
+    "Issue settings & templates": {
+      "covered": 16,
+      "total": 31
+    },
     "Projects": {
       "covered": 11,
       "total": 17
-    },
-    "Issue settings & templates": {
-      "covered": 10,
-      "total": 31
     },
     "Issues": {
       "covered": 9,
@@ -387,6 +387,27 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/settings/issues/statuses/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "create_project_status"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/settings/issues/statuses/{statusName}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "delete_project_status"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/settings/issues/statuses/{statusName}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "update_project_status"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/users",
       "section": "Projects",
       "calls": [
@@ -433,6 +454,27 @@
       "section": "Issue settings & templates",
       "calls": [
         "get_statuses"
+      ]
+    },
+    {
+      "operation": "POST /settings/issues/statuses/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "create_status"
+      ]
+    },
+    {
+      "operation": "DELETE /settings/issues/statuses/{statusName}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "delete_status"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/issues/statuses/{statusName}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "update_status"
       ]
     },
     {
@@ -538,21 +580,7 @@
       "POST /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/confirm/"
     ],
-    "Projects": [
-      "GET /project/{projectId}/dashboard/",
-      "GET /project/{projectId}/feed",
-      "GET /project/{projectId}/tasks",
-      "GET /project/{projectId}/tasks/{taskId}",
-      "GET /project/{projectId}/tasks/{taskId}/result/",
-      "GET /project/{projectId}/users/timeline/"
-    ],
     "Issue settings & templates": [
-      "POST /project/{projectId}/settings/issues/statuses/",
-      "DELETE /project/{projectId}/settings/issues/statuses/{statusName}",
-      "PATCH /project/{projectId}/settings/issues/statuses/{statusName}",
-      "POST /settings/issues/statuses/",
-      "DELETE /settings/issues/statuses/{statusName}",
-      "PATCH /settings/issues/statuses/{statusName}",
       "GET /templates/issues",
       "POST /templates/issues",
       "GET /templates/issues/fields/",
@@ -568,6 +596,14 @@
       "DELETE /templates/issues/packs/{packId}/{templateId}",
       "GET /templates/issues/packs/{packId}/{templateId}",
       "PUT /templates/issues/packs/{packId}/{templateId}"
+    ],
+    "Projects": [
+      "GET /project/{projectId}/dashboard/",
+      "GET /project/{projectId}/feed",
+      "GET /project/{projectId}/tasks",
+      "GET /project/{projectId}/tasks/{taskId}",
+      "GET /project/{projectId}/tasks/{taskId}/result/",
+      "GET /project/{projectId}/users/timeline/"
     ],
     "Issues": [
       "GET /issues/export/csv/meta/",

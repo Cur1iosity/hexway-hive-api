@@ -1830,8 +1830,9 @@ class RestClient:
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
             """Return the issue statuses of a project.
 
-            ``GET /project/{projectId}/settings/issues/statuses/``. The same as
-            ``get_statuses`` unless the project has statuses of its own.
+            ``GET /project/{projectId}/settings/issues/statuses/``. A project gets a copy
+            of the global statuses (``get_statuses``) when it is created and keeps its
+            own list from then on.
 
             Args:
                 project_id: Project UUID.
@@ -1841,8 +1842,9 @@ class RestClient:
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
             """Return the issue statuses of a project.
 
-            ``GET /project/{projectId}/settings/issues/statuses/``. The same as
-            ``get_statuses`` unless the project has statuses of its own.
+            ``GET /project/{projectId}/settings/issues/statuses/``. A project gets a copy
+            of the global statuses (``get_statuses``) when it is created and keeps its
+            own list from then on.
 
             Args:
                 project_id: Project UUID.
@@ -1850,6 +1852,91 @@ class RestClient:
             ...
 
     get_project_statuses: __get_project_statuses_spec
+
+    class __create_project_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Add an issue status to a project.
+
+            ``POST /project/{projectId}/settings/issues/statuses/`` with ``status`` as
+            JSON. Returns the status.
+
+            Args:
+                project_id: Project UUID.
+                status: As for ``create_status``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Add an issue status to a project.
+
+            ``POST /project/{projectId}/settings/issues/statuses/`` with ``status`` as
+            JSON. Returns the status.
+
+            Args:
+                project_id: Project UUID.
+                status: As for ``create_status``.
+            """
+            ...
+
+    create_project_status: __create_project_status_spec
+
+    class __update_project_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue status of a project.
+
+            ``PATCH /project/{projectId}/settings/issues/statuses/{statusName}`` with
+            ``changes`` as JSON. Returns the status.
+
+            Args:
+                project_id: Project UUID.
+                name: Status name, e.g. ``verified``.
+                changes: As for ``update_status``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue status of a project.
+
+            ``PATCH /project/{projectId}/settings/issues/statuses/{statusName}`` with
+            ``changes`` as JSON. Returns the status.
+
+            Args:
+                project_id: Project UUID.
+                name: Status name, e.g. ``verified``.
+                changes: As for ``update_status``.
+            """
+            ...
+
+    update_project_status: __update_project_status_spec
+
+    class __delete_project_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Delete an issue status of a project.
+
+            ``DELETE /project/{projectId}/settings/issues/statuses/{statusName}``. Hive
+            refuses (403) for system statuses and for a status issues of the project
+            have. Returns the deleted status.
+
+            Args:
+                project_id: Project UUID.
+                name: Status name.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Delete an issue status of a project.
+
+            ``DELETE /project/{projectId}/settings/issues/statuses/{statusName}``. Hive
+            refuses (403) for system statuses and for a status issues of the project
+            have. Returns the deleted status.
+
+            Args:
+                project_id: Project UUID.
+                name: Status name.
+            """
+            ...
+
+    delete_project_status: __delete_project_status_spec
 
     class __get_statuses_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:
@@ -1869,6 +1956,97 @@ class RestClient:
             ...
 
     get_statuses: __get_statuses_spec
+
+    class __create_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue status.
+
+            ``POST /settings/issues/statuses/`` with ``status`` as JSON. Projects
+            created later get it; existing projects keep their own list (see
+            ``create_project_status``). Returns the status.
+
+            Args:
+                status: ``name`` (the value of an issue's ``status``: lower-case
+                    letters, digits and ``_``), ``displayName``, ``listOrder``,
+                    ``color`` (hex, e.g. ``#5C6BC0``) and ``icon`` (e.g.
+                    ``$common-ghost``) are required.
+            """
+            ...
+
+        async def aio(self, /, status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue status.
+
+            ``POST /settings/issues/statuses/`` with ``status`` as JSON. Projects
+            created later get it; existing projects keep their own list (see
+            ``create_project_status``). Returns the status.
+
+            Args:
+                status: ``name`` (the value of an issue's ``status``: lower-case
+                    letters, digits and ``_``), ``displayName``, ``listOrder``,
+                    ``color`` (hex, e.g. ``#5C6BC0``) and ``icon`` (e.g.
+                    ``$common-ghost``) are required.
+            """
+            ...
+
+    create_status: __create_status_spec
+
+    class __update_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue status.
+
+            ``PATCH /settings/issues/statuses/{statusName}`` with ``changes`` as JSON.
+            System statuses can be changed too. Existing projects keep their copy.
+            Returns the status.
+
+            Args:
+                name: Status name, e.g. ``verified``.
+                changes: New ``displayName``, ``listOrder``, ``color`` or ``icon``. Do
+                    not send ``name``: Hive renames the status but answers 500.
+            """
+            ...
+
+        async def aio(self, /, name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue status.
+
+            ``PATCH /settings/issues/statuses/{statusName}`` with ``changes`` as JSON.
+            System statuses can be changed too. Existing projects keep their copy.
+            Returns the status.
+
+            Args:
+                name: Status name, e.g. ``verified``.
+                changes: New ``displayName``, ``listOrder``, ``color`` or ``icon``. Do
+                    not send ``name``: Hive renames the status but answers 500.
+            """
+            ...
+
+    update_status: __update_status_spec
+
+    class __delete_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, name: str) -> dict[str, typing.Any]:
+            """Delete an issue status.
+
+            ``DELETE /settings/issues/statuses/{statusName}``. System statuses cannot be
+            deleted (403). Existing projects keep their copy. Returns the deleted
+            status.
+
+            Args:
+                name: Status name.
+            """
+            ...
+
+        async def aio(self, /, name: str) -> dict[str, typing.Any]:
+            """Delete an issue status.
+
+            ``DELETE /settings/issues/statuses/{statusName}``. System statuses cannot be
+            deleted (403). Existing projects keep their copy. Returns the deleted
+            status.
+
+            Args:
+                name: Status name.
+            """
+            ...
+
+    delete_status: __delete_status_spec
 
     class __get_saved_filters_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID, None] = None, **params: typing.Any) -> dict[str, typing.Any]:

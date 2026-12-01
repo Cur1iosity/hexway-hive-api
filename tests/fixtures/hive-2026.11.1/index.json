@@ -91,7 +91,10 @@
       "default"
     ],
     "get_project_statuses": [
-      "defaults"
+      "defaults",
+      "project-created-before",
+      "with-custom",
+      "other-project"
     ],
     "get_all_issues": [
       "all",
@@ -148,7 +151,8 @@
       "after-status-change"
     ],
     "get_statuses": [
-      "defaults"
+      "defaults",
+      "with-custom"
     ],
     "get_file": [
       "issue-evidence"
@@ -167,7 +171,10 @@
     "update_issue": [
       "rename-and-rescore",
       "status-and-description",
-      "one-custom-field"
+      "one-custom-field",
+      "project-status",
+      "status-not-in-project",
+      "back-to-ready"
     ],
     "update_issues": [
       "two-issues",
@@ -342,6 +349,36 @@
       "library",
       "project",
       "not-found"
+    ],
+    "create_status": [
+      "custom",
+      "name-taken",
+      "bad-values",
+      "without-name"
+    ],
+    "update_status": [
+      "rename-and-move",
+      "system",
+      "not-found"
+    ],
+    "delete_status": [
+      "custom",
+      "system",
+      "not-found"
+    ],
+    "create_project_status": [
+      "custom",
+      "name-taken",
+      "unknown-project"
+    ],
+    "update_project_status": [
+      "recolor",
+      "not-found"
+    ],
+    "delete_project_status": [
+      "in-use",
+      "custom",
+      "system"
     ],
     "disconnect": [
       "logout"

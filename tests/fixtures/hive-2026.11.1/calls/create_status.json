@@ -1,0 +1,159 @@
+{
+  "call": "create_status",
+  "cases": [
+    {
+      "case": "custom",
+      "args": [
+        {
+          "color": "#5C6BC0",
+          "displayName": "Waiting for vendor",
+          "icon": "$common-poker-face",
+          "listOrder": 6,
+          "name": "hc_seed_waiting_vendor"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/issues/statuses/",
+            "json": {
+              "color": "#5C6BC0",
+              "displayName": "Waiting for vendor",
+              "icon": "$common-poker-face",
+              "listOrder": 6,
+              "name": "hc_seed_waiting_vendor"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "root@ro.ot",
+              "color": "#5C6BC0",
+              "displayName": "Waiting for vendor",
+              "icon": "$common-poker-face",
+              "listOrder": 6,
+              "name": "hc_seed_waiting_vendor",
+              "syncing": "NO",
+              "system": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "name-taken",
+      "args": [
+        {
+          "color": "#5C6BC0",
+          "displayName": "Draft again",
+          "icon": "$common-ghost",
+          "listOrder": 7,
+          "name": "draft"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/issues/statuses/",
+            "json": {
+              "color": "#5C6BC0",
+              "displayName": "Draft again",
+              "icon": "$common-ghost",
+              "listOrder": 7,
+              "name": "draft"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotUniqueError, Status with the name draft already exists.",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "case": "bad-values",
+      "args": [
+        {
+          "color": "blue",
+          "displayName": "Waiting vendor",
+          "icon": "clock",
+          "listOrder": 7,
+          "name": "Waiting vendor"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/issues/statuses/",
+            "json": {
+              "color": "blue",
+              "displayName": "Waiting vendor",
+              "icon": "clock",
+              "listOrder": 7,
+              "name": "Waiting vendor"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "{'name': ['String does not match expected pattern.'], 'color': ['String does not match expected pattern.'], 'icon': ['Must be one of: $common-ghost, $common-cool-face, $common-nerd-face, $common-happy-face, $common-smile, $common-scared-face, $common-poker-face, $common-sad-face, $common-dead-face, $common-confused, $common-devil, $common-skull.']}",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "without-name",
+      "args": [
+        {
+          "color": "#5C6BC0",
+          "displayName": "No name",
+          "icon": "$common-ghost",
+          "listOrder": 7
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/issues/statuses/",
+            "json": {
+              "color": "#5C6BC0",
+              "displayName": "No name",
+              "icon": "$common-ghost",
+              "listOrder": 7
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'name' is a required property",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

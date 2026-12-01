@@ -13,6 +13,9 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Saved filters (queries of a project's search bar in the web UI):
   `get_saved_filters()`, `get_saved_filter()`, `create_saved_filter()`,
   `update_saved_filter()`, `delete_saved_filter()`.
+- Issue statuses: `create_status()`, `update_status()`, `delete_status()`, and the
+  statuses of a project: `create_project_status()`, `update_project_status()`,
+  `delete_project_status()`.
 
 ## [0.7.0] - 2026-12-01
 

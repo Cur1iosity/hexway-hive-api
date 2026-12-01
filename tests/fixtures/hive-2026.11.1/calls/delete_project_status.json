@@ -1,0 +1,88 @@
+{
+  "call": "delete_project_status",
+  "cases": [
+    {
+      "case": "in-use",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "hc_seed_accepted_risk"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/settings/issues/statuses/hc_seed_accepted_risk"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, There are issues with status hc_seed_accepted_risk. Can not delete",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "case": "custom",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "hc_seed_accepted_risk"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/settings/issues/statuses/hc_seed_accepted_risk"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "root@ro.ot",
+              "color": "#6D4C41",
+              "displayName": "Accepted risk",
+              "icon": "$common-cool-face",
+              "listOrder": 6,
+              "name": "hc_seed_accepted_risk",
+              "projectId": "00000000-0000-4000-8000-000000000006",
+              "syncing": "NO",
+              "system": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "system",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "draft"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/settings/issues/statuses/draft"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, Can not delete system status draft.",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    }
+  ]
+}

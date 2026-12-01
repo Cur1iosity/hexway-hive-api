@@ -514,6 +514,41 @@ def test_saved_filters_on_real_hive():
                                                              'projectFilters': []}
 
 
+def test_issue_statuses_on_real_hive():
+    names = [s['name'] for s in _answer('get_statuses', 'defaults')]
+    created = _answer('create_status', 'custom')
+    assert created['name'] == 'hc_seed_waiting_vendor' and created['author'] == 'root@ro.ot'
+    assert created['system'] is False
+    assert [s['name'] for s in _answer('get_statuses', 'with-custom')] == names + ['hc_seed_waiting_vendor']
+    # A project keeps the copy of the global statuses it got when it was created.
+    assert [s['name'] for s in _answer('get_project_statuses', 'project-created-before')] == names
+    assert _error('create_status', 'name-taken')['status'] == 403
+    assert _error('create_status', 'bad-values')['status'] == 400
+    assert _error('create_status', 'without-name')['json']['detail'] == "'name' is a required property"
+    changed = _answer('update_status', 'rename-and-move')
+    assert (changed['displayName'], changed['listOrder']) == ('Waiting for the vendor', 7)
+    assert _answer('update_status', 'system')['system'] is True  # system statuses can be changed
+    assert _error('update_status', 'not-found')['status'] == 404
+    assert _answer('delete_status', 'custom')['name'] == 'hc_seed_waiting_vendor'
+    assert _error('delete_status', 'system')['status'] == 403
+    assert _error('delete_status', 'not-found')['status'] == 403
+
+    project_status = _answer('create_project_status', 'custom')
+    assert project_status['name'] == 'hc_seed_accepted_risk'
+    assert _error('create_project_status', 'name-taken')['status'] == 403
+    assert _error('create_project_status', 'unknown-project')['status'] == 500
+    assert [s['name'] for s in _answer('get_project_statuses', 'with-custom')] == names + ['hc_seed_accepted_risk']
+    assert [s['name'] for s in _answer('get_project_statuses', 'other-project')] == names
+    assert _answer('update_project_status', 'recolor')['color'] == '#6D4C41'
+    assert _error('update_project_status', 'not-found')['status'] == 403
+    assert _answer('update_issue', 'project-status')['status'] == 'hc_seed_accepted_risk'
+    assert _error('update_issue', 'status-not-in-project')['status'] == 403
+    in_use = _error('delete_project_status', 'in-use')
+    assert in_use['status'] == 403 and 'There are issues with status' in in_use['json']['detail']
+    assert _answer('delete_project_status', 'custom')['name'] == 'hc_seed_accepted_risk'
+    assert _error('delete_project_status', 'system')['status'] == 403
+
+
 def test_file_download_is_bytes():
     assert _answer('get_file', 'issue-evidence').startswith(b'POST /login HTTP/1.1')
 

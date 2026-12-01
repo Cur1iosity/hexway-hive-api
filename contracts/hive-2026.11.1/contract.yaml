@@ -78,6 +78,87 @@ paths:
               schema:
                 $ref: '#/components/schemas/IssueStatus'
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Post new issue status to the server
+      operationId: settings_issues_statuses_post
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatus'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /settings/issues/statuses/{statusName}:
+    delete:
+      tags:
+      - issue
+      summary: Delete single state by id
+      operationId: settings_issues_status_id_delete
+      parameters:
+      - name: statusName
+        in: path
+        description: Id of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '403':
+          description: Editing one of default statuses, or statuses used in an issue is not allow
+        '404':
+          description: Status with this id does not exist
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    patch:
+      tags:
+      - issue
+      summary: Patch a single status by id
+      operationId: settings_issues_status_id_patch
+      parameters:
+      - name: statusName
+        in: path
+        description: Id of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatusPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '403':
+          description: Editing one of default statuses, or statuses used in an issue is not allow
+        '404':
+          description: Status with this id does not exist
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
   /customization/issues/:
     get:
       tags:
@@ -302,6 +383,111 @@ paths:
                 x-content-type: application/json
         '404':
           description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: Puts project issue statuses by id. Default statuses cant be removed
+      operationId: project_project_id_settings_issues_statuses_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to put statuses to
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatus'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/settings/issues/statuses/{statusName}:
+    delete:
+      tags:
+      - project
+      summary: Deletes project issue statuses by name
+      operationId: project_project_id_settings_issues_status_name_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: statusName
+        in: path
+        description: name of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: Patch project issue statuses by id
+      operationId: project_project_id_settings_issues_status_name_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: statusName
+        in: path
+        description: name of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatusPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}:
     get:

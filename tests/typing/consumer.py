@@ -73,6 +73,13 @@ def blocking() -> None:
         assert_type(connected.add_user_to_projects('u', ['p'], 'EDIT'), list[dict[str, Any]])
         assert_type(connected.remove_user_from_projects('u', ['p']), list[dict[str, Any]])
         assert_type(connected.add_users_to_projects(['u'], ['p'], 'READONLY'), list[dict[str, Any]])
+        assert_type(connected.create_status({'name': 'n', 'displayName': 'N', 'listOrder': 6, 'color': '#000000',
+                                             'icon': '$common-ghost'}), dict[str, Any])
+        assert_type(connected.update_status('n', {'displayName': 'N'}), dict[str, Any])
+        assert_type(connected.delete_status('n'), dict[str, Any])
+        assert_type(connected.create_project_status('p', {'name': 'n'}), dict[str, Any])
+        assert_type(connected.update_project_status('p', 'n', {'color': '#ffffff'}), dict[str, Any])
+        assert_type(connected.delete_project_status('p', 'n'), dict[str, Any])
         assert_type(connected.get_saved_filters(), dict[str, Any])
         assert_type(connected.get_saved_filters('p', library=False), dict[str, Any])
         assert_type(connected.get_saved_filter('f'), dict[str, Any])

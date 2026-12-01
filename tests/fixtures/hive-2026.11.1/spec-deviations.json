@@ -33,6 +33,13 @@
       "expected": "string"
     }
   ],
+  "DELETE /project/{projectId}/settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "DELETE /project/{projectId}/users/{userId} 200": [
     {
       "at": "connectionName",
@@ -58,6 +65,13 @@
       "at": "projectScope",
       "rule": "type",
       "expected": "string"
+    }
+  ],
+  "DELETE /settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
     }
   ],
   "DELETE /user/{userId}/ 200": [
@@ -270,6 +284,13 @@
       "expected": "array"
     }
   ],
+  "PATCH /project/{projectId}/settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "PATCH /project/{projectId}/users/{userId} 200": [
     {
       "at": "connectionName",
@@ -295,6 +316,13 @@
       "at": "projectScope",
       "rule": "type",
       "expected": "string"
+    }
+  ],
+  "PATCH /settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
     }
   ],
   "PATCH /user/{userId}/ 200": [
@@ -375,6 +403,13 @@
       "expected": "integer"
     }
   ],
+  "POST /project/{projectId}/settings/issues/statuses/ 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "POST /project/{projectId}/users 200": [
     {
       "at": "connectionName",
@@ -400,6 +435,13 @@
       "at": "projectScope",
       "rule": "type",
       "expected": "string"
+    }
+  ],
+  "POST /settings/issues/statuses/ 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
     }
   ],
   "POST /user/ 200": [
