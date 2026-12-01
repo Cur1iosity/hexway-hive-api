@@ -1,4 +1,11 @@
 {
+  "DELETE /groups/{groupId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
   "DELETE /project/{projectId} 200": [
     {
       "at": "connectionName",
@@ -17,6 +24,33 @@
     },
     {
       "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /project/{projectId}/users/{userId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
       "rule": "type",
       "expected": "string"
     },
@@ -210,14 +244,43 @@
       "expected": "date-time"
     }
   ],
-  "POST /project 200": [
+  "PATCH /groups/{groupId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/users/{userId} 200": [
     {
       "at": "connectionName",
       "rule": "type",
       "expected": "string"
     },
     {
-      "at": "group/description",
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /project 200": [
+    {
+      "at": "connectionName",
       "rule": "type",
       "expected": "string"
     },
@@ -279,6 +342,33 @@
       "at": "*/totalScore",
       "rule": "type",
       "expected": "integer"
+    }
+  ],
+  "POST /project/{projectId}/users 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
     }
   ],
   "PUT /project/{projectId} 200": [

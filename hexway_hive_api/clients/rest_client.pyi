@@ -628,6 +628,199 @@ class RestClient:
 
     get_group: __get_group_spec
 
+    class __create_group_spec(typing_extensions.Protocol):
+        def __call__(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a group.
+
+            ``POST /groups/`` with ``fields`` as JSON. Returns the new group; the user
+            who creates it is its ``OWNER``.
+
+            Args:
+                fields: ``name`` and ``parentId`` (the parent group's UUID, e.g. the
+                    ``id`` of ``get_groups()``) are required; ``description`` and
+                    ``slug`` are optional.
+            """
+            ...
+
+        async def aio(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a group.
+
+            ``POST /groups/`` with ``fields`` as JSON. Returns the new group; the user
+            who creates it is its ``OWNER``.
+
+            Args:
+                fields: ``name`` and ``parentId`` (the parent group's UUID, e.g. the
+                    ``id`` of ``get_groups()``) are required; ``description`` and
+                    ``slug`` are optional.
+            """
+            ...
+
+    create_group: __create_group_spec
+
+    class __update_group_spec(typing_extensions.Protocol):
+        def __call__(self, /, group_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of a group.
+
+            ``PATCH /groups/{groupId}`` with ``changes`` as JSON. Returns the group.
+
+            Args:
+                group_id: Group UUID.
+                changes: New values of ``name``, ``description``, ``slug`` or
+                    ``parentId`` (moves the group).
+            """
+            ...
+
+        async def aio(self, /, group_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of a group.
+
+            ``PATCH /groups/{groupId}`` with ``changes`` as JSON. Returns the group.
+
+            Args:
+                group_id: Group UUID.
+                changes: New values of ``name``, ``description``, ``slug`` or
+                    ``parentId`` (moves the group).
+            """
+            ...
+
+    update_group: __update_group_spec
+
+    class __delete_group_spec(typing_extensions.Protocol):
+        def __call__(self, /, group_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an empty group.
+
+            ``DELETE /groups/{groupId}``. Hive refuses a group that has projects or
+            subgroups (403). Returns the deleted group.
+
+            Args:
+                group_id: Group UUID.
+            """
+            ...
+
+        async def aio(self, /, group_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an empty group.
+
+            ``DELETE /groups/{groupId}``. Hive refuses a group that has projects or
+            subgroups (403). Returns the deleted group.
+
+            Args:
+                group_id: Group UUID.
+            """
+            ...
+
+    delete_group: __delete_group_spec
+
+    class __get_group_users_spec(typing_extensions.Protocol):
+        def __call__(self, /, group_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the members of a group.
+
+            ``GET /groups/{groupId}/users/``. Each member has ``userId``, ``userName``,
+            ``userEmail`` and ``permissionType`` (``OWNER``, ``EDIT``, ``READONLY``).
+
+            Args:
+                group_id: Group UUID.
+            """
+            ...
+
+        async def aio(self, /, group_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the members of a group.
+
+            ``GET /groups/{groupId}/users/``. Each member has ``userId``, ``userName``,
+            ``userEmail`` and ``permissionType`` (``OWNER``, ``EDIT``, ``READONLY``).
+
+            Args:
+                group_id: Group UUID.
+            """
+            ...
+
+    get_group_users: __get_group_users_spec
+
+    class __add_group_users_spec(typing_extensions.Protocol):
+        def __call__(self, /, group_id: typing.Union[str, uuid.UUID], users: typing.Iterable[dict[str, typing.Any]]) -> dict[str, typing.Any]:
+            """Add members to a group.
+
+            ``POST /groups/{groupId}/users/``. Hive 2026.11.1 adds every new member as
+            ``READONLY`` whatever ``permissionType`` says; change it with
+            ``update_group_user``. Users who are members already are left as they are.
+            Returns the group with its members.
+
+            Args:
+                group_id: Group UUID.
+                users: ``[{"userId": ..., "permissionType": "READONLY"}]``.
+            """
+            ...
+
+        async def aio(self, /, group_id: typing.Union[str, uuid.UUID], users: typing.Iterable[dict[str, typing.Any]]) -> dict[str, typing.Any]:
+            """Add members to a group.
+
+            ``POST /groups/{groupId}/users/``. Hive 2026.11.1 adds every new member as
+            ``READONLY`` whatever ``permissionType`` says; change it with
+            ``update_group_user``. Users who are members already are left as they are.
+            Returns the group with its members.
+
+            Args:
+                group_id: Group UUID.
+                users: ``[{"userId": ..., "permissionType": "READONLY"}]``.
+            """
+            ...
+
+    add_group_users: __add_group_users_spec
+
+    class __update_group_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, group_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID], permission: str) -> dict[str, typing.Any]:
+            """Change the permission of a group member.
+
+            ``PATCH /groups/{groupId}/users/{userId}``. Returns the group with its
+            members.
+
+            Args:
+                group_id: Group UUID.
+                user_id: User UUID of a member.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+        async def aio(self, /, group_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID], permission: str) -> dict[str, typing.Any]:
+            """Change the permission of a group member.
+
+            ``PATCH /groups/{groupId}/users/{userId}``. Returns the group with its
+            members.
+
+            Args:
+                group_id: Group UUID.
+                user_id: User UUID of a member.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+    update_group_user: __update_group_user_spec
+
+    class __remove_group_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, group_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a member from a group.
+
+            ``DELETE /groups/{groupId}/users/{userId}``. Returns the group with its
+            members.
+
+            Args:
+                group_id: Group UUID.
+                user_id: User UUID of a member.
+            """
+            ...
+
+        async def aio(self, /, group_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a member from a group.
+
+            ``DELETE /groups/{groupId}/users/{userId}``. Returns the group with its
+            members.
+
+            Args:
+                group_id: Group UUID.
+                user_id: User UUID of a member.
+            """
+            ...
+
+    remove_group_user: __remove_group_user_spec
+
     class __update_project_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
             """Change some fields of a project and keep the others.
@@ -1018,6 +1211,116 @@ class RestClient:
             ...
 
     move_projects: __move_projects_spec
+
+    class __get_project_users_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the members of a project.
+
+            ``GET /project/{projectId}/users``: the users added to the project itself,
+            in the format of ``get_group_users``. Members of the project's group are
+            not listed. Project owners and admins can read it.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the members of a project.
+
+            ``GET /project/{projectId}/users``: the users added to the project itself,
+            in the format of ``get_group_users``. Members of the project's group are
+            not listed. Project owners and admins can read it.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+    get_project_users: __get_project_users_spec
+
+    class __add_project_users_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], users: typing.Iterable[dict[str, typing.Any]]) -> dict[str, typing.Any]:
+            """Add members to a project.
+
+            ``POST /project/{projectId}/users``. Users who are members already are left
+            as they are. Returns the project.
+
+            Args:
+                project_id: Project UUID.
+                users: ``[{"userId": ..., "permissionType": "EDIT"}]``, with
+                    ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], users: typing.Iterable[dict[str, typing.Any]]) -> dict[str, typing.Any]:
+            """Add members to a project.
+
+            ``POST /project/{projectId}/users``. Users who are members already are left
+            as they are. Returns the project.
+
+            Args:
+                project_id: Project UUID.
+                users: ``[{"userId": ..., "permissionType": "EDIT"}]``, with
+                    ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+    add_project_users: __add_project_users_spec
+
+    class __update_project_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID], permission: str) -> dict[str, typing.Any]:
+            """Change the permission of a project member.
+
+            ``PATCH /project/{projectId}/users/{userId}``. Returns the project.
+
+            Args:
+                project_id: Project UUID.
+                user_id: User UUID of a member.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID], permission: str) -> dict[str, typing.Any]:
+            """Change the permission of a project member.
+
+            ``PATCH /project/{projectId}/users/{userId}``. Returns the project.
+
+            Args:
+                project_id: Project UUID.
+                user_id: User UUID of a member.
+                permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+            """
+            ...
+
+    update_project_user: __update_project_user_spec
+
+    class __remove_project_user_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a member from a project.
+
+            ``DELETE /project/{projectId}/users/{userId}``. Hive keeps the last
+            ``OWNER`` (409). Returns the project.
+
+            Args:
+                project_id: Project UUID.
+                user_id: User UUID of a member.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a member from a project.
+
+            ``DELETE /project/{projectId}/users/{userId}``. Hive keeps the last
+            ``OWNER`` (409). Returns the project.
+
+            Args:
+                project_id: Project UUID.
+                user_id: User UUID of a member.
+            """
+            ...
+
+    remove_project_user: __remove_project_user_spec
 
     class __get_issue_schemas_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:

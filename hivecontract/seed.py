@@ -50,6 +50,7 @@ class Seeded:
 
     groups: Dict[str, str] = field(default_factory=dict)
     users: Dict[str, str] = field(default_factory=dict)
+    me: Optional[str] = None  # the user who seeds (root): owner of everything created
     issue_schema: Optional[str] = None
     template: Optional[str] = None
     projects: Dict[str, str] = field(default_factory=dict)
@@ -63,14 +64,17 @@ def _api(client: AsyncRestClient, path: str) -> str:
 
 
 async def unseed(client: AsyncRestClient) -> Dict[str, int]:
-    """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas."""
+    """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas.
+
+    Projects go before users: Hive does not delete the last owner of a project (403).
+    """
     removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0}
-    for user in await client.get_users():
-        if str(user.get('userName', '')).startswith(D.PREFIX):
-            await client.http_client.delete(_api(client, f'/user/{user["userId"]}/'))
-            removed['users'] += 1
     root = await client.http_client.get(_api(client, '/groups/'))
-    seed_groups = {g['id'] for g in root.get('children', []) if str(g.get('name', '')).startswith(D.PREFIX)}
+    # Seed groups and every group below them, children before their parent (Hive
+    # deletes only empty groups).
+    seed_groups_ordered = [g['id'] for top in root.get('children', []) if str(top.get('name', '')).startswith(D.PREFIX)
+                           for g in _subtree(top)]
+    seed_groups = set(seed_groups_ordered)
 
     projects = []
     offset = 0
@@ -98,10 +102,20 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
             await client.http_client.delete(_api(client, f'/customization/issues/{schema["id"]}/'))
             removed['issue_schemas'] += 1
 
-    for group_id in sorted(seed_groups):
+    for user in await client.get_users():
+        if str(user.get('userName', '')).startswith(D.PREFIX):
+            await client.http_client.delete(_api(client, f'/user/{user["userId"]}/'))
+            removed['users'] += 1
+
+    for group_id in seed_groups_ordered:
         await client.http_client.delete(_api(client, f'/groups/{group_id}'))
         removed['groups'] += 1
     return removed
+
+
+def _subtree(group: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The group and all groups below it, children first."""
+    return [g for child in group.get('children', []) for g in _subtree(child)] + [group]
 
 
 def _template_body() -> Dict[str, Any]:
@@ -126,6 +140,7 @@ async def seed(client: AsyncRestClient) -> Seeded:
     await unseed(client)
     out = Seeded()
     http = client.http_client
+    out.me = (await client.get_me())['userId']
 
     root = await http.get(_api(client, '/groups/'))
     for key, group in D.GROUPS.items():

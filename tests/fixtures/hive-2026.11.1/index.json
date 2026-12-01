@@ -5,13 +5,15 @@
   "seed": {
     "groups": {
       "red": "00000000-0000-4000-8000-000000000002",
-      "blue": "00000000-0000-4000-8000-000000000004"
+      "blue": "00000000-0000-4000-8000-000000000004",
+      "spare": "00000000-0000-4000-8000-000000000025"
     },
     "template": "00000000-0000-4000-8000-000000000023",
     "issueSchema": "00000000-0000-4000-8000-000000000007",
     "users": {
       "analyst": "00000000-0000-4000-8000-000000000021"
     },
+    "me": "00000000-0000-4000-8000-000000000001",
     "projects": {
       "web": "00000000-0000-4000-8000-000000000006",
       "internal": "00000000-0000-4000-8000-000000000005",
@@ -129,6 +131,15 @@
       "with-member",
       "not-found"
     ],
+    "get_group_users": [
+      "with-member",
+      "not-found"
+    ],
+    "get_project_users": [
+      "group-member-not-listed",
+      "unknown-project",
+      "with-added-member"
+    ],
     "get_issue_status_changes": [
       "created-verified",
       "unknown-issue",
@@ -197,6 +208,44 @@
     "delete_issue_schema": [
       "seed",
       "not-found"
+    ],
+    "create_group": [
+      "subgroup",
+      "unknown-parent"
+    ],
+    "update_group": [
+      "rename-and-describe",
+      "move",
+      "not-found"
+    ],
+    "delete_group": [
+      "empty",
+      "with-projects",
+      "not-found"
+    ],
+    "add_group_users": [
+      "edit-becomes-readonly",
+      "unknown-user"
+    ],
+    "update_group_user": [
+      "to-edit",
+      "not-a-member"
+    ],
+    "remove_group_user": [
+      "member",
+      "not-a-member"
+    ],
+    "add_project_users": [
+      "analyst-edit",
+      "bad-permission"
+    ],
+    "update_project_user": [
+      "to-owner"
+    ],
+    "remove_project_user": [
+      "member",
+      "group-member-only",
+      "last-owner"
     ],
     "move_projects": [
       "internal-to-red",

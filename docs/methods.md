@@ -26,6 +26,10 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`create_project`](#create_project) | `POST /project` | ✅ | ✅ |
 | [`delete_project`](#delete_project) | `DELETE /project/{projectId}` | ✅ | ✅ |
 | [`move_projects`](#move_projects) | `POST /project/update/group/` | ✅ | ✅ |
+| [`get_project_users`](#get_project_users) | `GET /project/{projectId}/users` | ✅ | ✅ |
+| [`add_project_users`](#add_project_users) | `POST /project/{projectId}/users` | ✅ | ✅ |
+| [`update_project_user`](#update_project_user) | `PATCH /project/{projectId}/users/{userId}` | ✅ | ✅ |
+| [`remove_project_user`](#remove_project_user) | `DELETE /project/{projectId}/users/{userId}` | ✅ | ✅ |
 | [`get_project_templates`](#get_project_templates) | `GET /project/templates/` | ✅ | ✅ |
 | [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
@@ -45,6 +49,13 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
 | [`get_groups`](#get_groups) | `GET /groups/` | ✅ | ✅ |
 | [`get_group`](#get_group) | `GET /groups/{groupId}` | ✅ | ✅ |
+| [`create_group`](#create_group) | `POST /groups/` | ✅ | ✅ |
+| [`update_group`](#update_group) | `PATCH /groups/{groupId}` | ✅ | ✅ |
+| [`delete_group`](#delete_group) | `DELETE /groups/{groupId}` | ✅ | ✅ |
+| [`get_group_users`](#get_group_users) | `GET /groups/{groupId}/users/` | ✅ | ✅ |
+| [`add_group_users`](#add_group_users) | `POST /groups/{groupId}/users/` | ✅ | ✅ |
+| [`update_group_user`](#update_group_user) | `PATCH /groups/{groupId}/users/{userId}` | ✅ | ✅ |
+| [`remove_group_user`](#remove_group_user) | `DELETE /groups/{groupId}/users/{userId}` | ✅ | ✅ |
 | [`get_issue_schemas`](#get_issue_schemas) | `GET /customization/issues/` | ✅ | ✅ |
 | [`get_issue_schema`](#get_issue_schema) | `GET /customization/issues/{customizationId}/` | ✅ | ✅ |
 | [`create_issue_schema`](#create_issue_schema) | `POST /customization/issues/` | ✅ | ✅ |
@@ -313,6 +324,57 @@ projects to the group in one request (Hive answers `OK`). If one of the projects
 unknown or the user may not edit it, none is moved and Hive answers 400 ("Not all
 projects are found or available for editing (<ids>)"); an empty list is a 400 too.
 One project can also be moved with `update_project(project_id, {"group_id": ...})`.
+
+### `get_project_users`
+
+```python
+client.get_project_users(project_id) -> list
+```
+
+`GET /project/{projectId}/users`: the members of the project itself,
+`[{"userId", "userName", "userEmail", "permissionType"}]` with `OWNER`, `EDIT` or
+`READONLY`. Members of the project's group are not listed: group membership is
+separate (see [`get_group_users`](#get_group_users)). Project `OWNER`s and admins
+can read the list; a user who is only a member of the project's group gets a 403.
+An unknown project is a 404.
+
+### `add_project_users`
+
+```python
+client.add_project_users(project_id, users) -> dict
+```
+
+`POST /project/{projectId}/users` with `[{"userId", "permissionType"}]`. Returns the
+project, as [`get_project`](#get_project). Unlike
+[`add_group_users`](#add_group_users), Hive keeps the `permissionType` given. A user
+who is a member already keeps their permission: change it with
+[`update_project_user`](#update_project_user). An unknown user or project is a 404;
+a `permissionType` other than `OWNER`, `EDIT`, `READONLY` is a 400.
+
+```python
+client.add_project_users(project_id, [{"userId": user_id, "permissionType": "EDIT"}])
+```
+
+### `update_project_user`
+
+```python
+client.update_project_user(project_id, user_id, permission) -> dict
+```
+
+`PATCH /project/{projectId}/users/{userId}` with `{"permissionType": permission}`.
+Returns the project. A user who is not a member is a 500 on Hive 2026.11.1, not a
+404.
+
+### `remove_project_user`
+
+```python
+client.remove_project_user(project_id, user_id) -> dict
+```
+
+`DELETE /project/{projectId}/users/{userId}`. Returns the project. The last `OWNER`
+cannot be removed (409 "Can not delete last owner from project <id>"). A user who
+is not a member of the project, also one who is only a member of its group, is a 404
+("No relationship between project <id> and user <id> found").
 
 ### `archive_project`
 
@@ -719,6 +781,12 @@ User ids and group ids are both UUID strings; they are different objects (a grou
 id is never a user id). Any logged-in user can list users and read users and
 groups by id; the group tree shows only the groups the user is a member of.
 
+A user gets rights in two separate places, both with `OWNER`, `EDIT` or `READONLY`:
+as a member of a group ([`get_group_users`](#get_group_users) and the methods after
+it) and as a member of a project ([`get_project_users`](#get_project_users) and the
+methods after it). The lists do not mix: a group member is not listed among the
+members of the group's projects, and project methods do not see them.
+
 ### `get_users`
 
 ```python
@@ -805,6 +873,93 @@ the fields of [`get_groups`](#get_groups) and `permissionType`, the user's right
 it (`null` when the user has none: a user can read any group by id, also one the
 tree does not show them). An unknown id raises `HiveRestError` with `status_code`
 404 ("No project group with such id found").
+
+### `create_group`
+
+```python
+client.create_group(fields: dict) -> dict
+```
+
+`POST /groups/` with `fields` as JSON: `name` and `parentId` are required (the root
+group's id is `client.get_groups()["id"]`), `description` and `slug` are optional
+(the slug is made from the name). Returns the new group, in the format of
+[`get_groups`](#get_groups); the user who creates it is its `OWNER`. An unknown
+`parentId` is a 500 on Hive 2026.11.1, not a 404.
+
+```python
+team = client.create_group({"name": "Web team", "parentId": client.get_groups()["id"]})
+```
+
+### `update_group`
+
+```python
+client.update_group(group_id, changes: dict) -> dict
+```
+
+`PATCH /groups/{groupId}` with `changes` as JSON: `name`, `description`, `slug` or
+`parentId` (moves the group). Other keys are ignored;
+renaming keeps the slug. Returns the group (a `dict`, although the spec says a
+list). An unknown id is a 404; moving a group into its own subgroup is a 500 on
+Hive 2026.11.1.
+
+### `delete_group`
+
+```python
+client.delete_group(group_id) -> dict
+```
+
+`DELETE /groups/{groupId}`: deletes an empty group and returns it. A group with
+projects or subgroups is a 403 ("Can not delete group with existing projects or
+child groups"): move or delete them first. An unknown id is a 404.
+
+### `get_group_users`
+
+```python
+client.get_group_users(group_id) -> list
+```
+
+`GET /groups/{groupId}/users/`: the members of a group,
+`[{"userId", "userName", "userEmail", "permissionType"}]`, the same as `users` of
+[`get_group`](#get_group). An unknown id is a 404.
+
+### `add_group_users`
+
+```python
+client.add_group_users(group_id, users) -> dict
+```
+
+`POST /groups/{groupId}/users/` with `[{"userId", "permissionType"}]`. Returns the
+group with its `users`. **Hive 2026.11.1 adds every new member as `READONLY`,
+whatever `permissionType` says**; set the permission with
+[`update_group_user`](#update_group_user) afterwards. A user who is a member already
+keeps their permission. An unknown user is a 404 ("No user with such id found"); a
+`permissionType` other than `OWNER`, `EDIT`, `READONLY` is a 400.
+
+```python
+client.add_group_users(group_id, [{"userId": user_id, "permissionType": "READONLY"}])
+client.update_group_user(group_id, user_id, "EDIT")
+```
+
+### `update_group_user`
+
+```python
+client.update_group_user(group_id, user_id, permission) -> dict
+```
+
+`PATCH /groups/{groupId}/users/{userId}` with `{"permissionType": permission}`.
+Returns the group with its `users`. A user who is not a member is a 404 ("No
+relationship between group and user found").
+
+### `remove_group_user`
+
+```python
+client.remove_group_user(group_id, user_id) -> dict
+```
+
+`DELETE /groups/{groupId}/users/{userId}`. Returns the group with its `users`. A
+user who is not a member is a 404 (the message of
+[`update_group_user`](#update_group_user)). Removing the only `OWNER` of a group is
+a 500 on Hive 2026.11.1 (the spec says 409).
 
 ## Settings
 

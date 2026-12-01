@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**39 of 266 operations (14.7%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
+**50 of 266 operations (18.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.7.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,10 +12,10 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
+| Users & groups | 12 | 31 | 38.7 |
+| Projects | 11 | 24 | 45.8 |
 | Issue settings & templates | 10 | 31 | 32.3 |
 | Issues | 9 | 27 | 33.3 |
-| Projects | 7 | 24 | 29.2 |
-| Users & groups | 5 | 31 | 16.1 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
@@ -33,6 +33,29 @@
 
 | Section | Operation | Library methods |
 |---|---|---|
+| Users & groups | `DELETE /groups/{groupId}` | `delete_group` |
+| Users & groups | `DELETE /groups/{groupId}/users/{userId}` | `remove_group_user` |
+| Users & groups | `GET /groups/` | `get_groups` |
+| Users & groups | `GET /groups/{groupId}` | `get_group` |
+| Users & groups | `GET /groups/{groupId}/users/` | `get_group_users` |
+| Users & groups | `GET /user/` | `get_users` |
+| Users & groups | `GET /user/me/` | `get_me` |
+| Users & groups | `GET /user/{userId}/` | `get_user` |
+| Users & groups | `PATCH /groups/{groupId}` | `update_group` |
+| Users & groups | `PATCH /groups/{groupId}/users/{userId}` | `update_group_user` |
+| Users & groups | `POST /groups/` | `create_group` |
+| Users & groups | `POST /groups/{groupId}/users/` | `add_group_users` |
+| Projects | `DELETE /project/{projectId}` | `delete_project` |
+| Projects | `DELETE /project/{projectId}/users/{userId}` | `remove_project_user` |
+| Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
+| Projects | `GET /project/{projectId}/users` | `get_project_users` |
+| Projects | `PATCH /project/{projectId}/users/{userId}` | `update_project_user` |
+| Projects | `POST /project` | `create_project` |
+| Projects | `POST /project/filter/` | `get_projects` |
+| Projects | `POST /project/update/group/` | `move_projects` |
+| Projects | `POST /project/{projectId}/users` | `add_project_users` |
+| Projects | `PUT /project/{projectId}` | `update_project` |
+| Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
 | Issue settings & templates | `DELETE /customization/issues/{customizationId}/` | `delete_issue_schema` |
 | Issue settings & templates | `GET /customization/issues/` | `get_issue_schemas` |
 | Issue settings & templates | `GET /customization/issues/fields/` | `get_issue_fields` |
@@ -52,18 +75,6 @@
 | Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Issues | `POST /project/{projectId}/graph/issues` | `create_issue`, `create_issues` |
 | Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
-| Projects | `DELETE /project/{projectId}` | `delete_project` |
-| Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
-| Projects | `POST /project` | `create_project` |
-| Projects | `POST /project/filter/` | `get_projects` |
-| Projects | `POST /project/update/group/` | `move_projects` |
-| Projects | `PUT /project/{projectId}` | `update_project` |
-| Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
-| Users & groups | `GET /groups/` | `get_groups` |
-| Users & groups | `GET /groups/{groupId}` | `get_group` |
-| Users & groups | `GET /user/` | `get_users` |
-| Users & groups | `GET /user/me/` | `get_me` |
-| Users & groups | `GET /user/{userId}/` | `get_user` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
@@ -74,6 +85,48 @@
 | Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 
 ## Not covered yet
+
+<details><summary>Users &amp; groups (19)</summary>
+
+- `GET /notifications/`
+- `POST /notifications/{notificationID}/read/`
+- `POST /user/`
+- `GET /user/settings/notifications/`
+- `PATCH /user/settings/notifications/`
+- `DELETE /user/{userId}/`
+- `PATCH /user/{userId}/`
+- `POST /user/{userId}/add-permission/projects/`
+- `PUT /user/{userId}/admin-status`
+- `PUT /user/{userId}/confirm`
+- `POST /user/{userId}/feed/`
+- `DELETE /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/confirm/`
+- `GET /user/{userId}/projects/`
+- `POST /user/{userId}/remove-permission/projects/`
+- `POST /users/add-permission/projects/`
+- `PATCH /users/block/`
+- `PATCH /users/unblock/`
+
+</details>
+
+<details><summary>Projects (13)</summary>
+
+- `DELETE /project/{projectId}/connections`
+- `POST /project/{projectId}/connections`
+- `GET /project/{projectId}/connections/status/`
+- `GET /project/{projectId}/dashboard/`
+- `GET /project/{projectId}/feed`
+- `DELETE /project/{projectId}/status-mapping/`
+- `GET /project/{projectId}/status-mapping/`
+- `PATCH /project/{projectId}/status-mapping/`
+- `POST /project/{projectId}/status-mapping/`
+- `GET /project/{projectId}/tasks`
+- `GET /project/{projectId}/tasks/{taskId}`
+- `GET /project/{projectId}/tasks/{taskId}/result/`
+- `GET /project/{projectId}/users/timeline/`
+
+</details>
 
 <details><summary>Issue settings &amp; templates (21)</summary>
 
@@ -121,59 +174,6 @@
 - `POST /project/{projectId}/graph/issues/{issueId}/send`
 - `POST /project/{projectId}/issues/export/csv/`
 - `GET /project/{projectId}/issues/{issueId}/history/`
-
-</details>
-
-<details><summary>Projects (17)</summary>
-
-- `DELETE /project/{projectId}/connections`
-- `POST /project/{projectId}/connections`
-- `GET /project/{projectId}/connections/status/`
-- `GET /project/{projectId}/dashboard/`
-- `GET /project/{projectId}/feed`
-- `DELETE /project/{projectId}/status-mapping/`
-- `GET /project/{projectId}/status-mapping/`
-- `PATCH /project/{projectId}/status-mapping/`
-- `POST /project/{projectId}/status-mapping/`
-- `GET /project/{projectId}/tasks`
-- `GET /project/{projectId}/tasks/{taskId}`
-- `GET /project/{projectId}/tasks/{taskId}/result/`
-- `GET /project/{projectId}/users`
-- `POST /project/{projectId}/users`
-- `GET /project/{projectId}/users/timeline/`
-- `DELETE /project/{projectId}/users/{userId}`
-- `PATCH /project/{projectId}/users/{userId}`
-
-</details>
-
-<details><summary>Users &amp; groups (26)</summary>
-
-- `POST /groups/`
-- `DELETE /groups/{groupId}`
-- `PATCH /groups/{groupId}`
-- `GET /groups/{groupId}/users/`
-- `POST /groups/{groupId}/users/`
-- `DELETE /groups/{groupId}/users/{userId}`
-- `PATCH /groups/{groupId}/users/{userId}`
-- `GET /notifications/`
-- `POST /notifications/{notificationID}/read/`
-- `POST /user/`
-- `GET /user/settings/notifications/`
-- `PATCH /user/settings/notifications/`
-- `DELETE /user/{userId}/`
-- `PATCH /user/{userId}/`
-- `POST /user/{userId}/add-permission/projects/`
-- `PUT /user/{userId}/admin-status`
-- `PUT /user/{userId}/confirm`
-- `POST /user/{userId}/feed/`
-- `DELETE /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/confirm/`
-- `GET /user/{userId}/projects/`
-- `POST /user/{userId}/remove-permission/projects/`
-- `POST /users/add-permission/projects/`
-- `PATCH /users/block/`
-- `PATCH /users/unblock/`
 
 </details>
 

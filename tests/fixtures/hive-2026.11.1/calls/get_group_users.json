@@ -1,0 +1,63 @@
+{
+  "call": "get_group_users",
+  "cases": [
+    {
+      "case": "with-member",
+      "args": [
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/groups/00000000-0000-4000-8000-000000000002/users/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "permissionType": "READONLY",
+                "userEmail": "hc-seed.analyst@example.invalid",
+                "userId": "00000000-0000-4000-8000-000000000021",
+                "userName": "hc-seed Analyst"
+              },
+              {
+                "permissionType": "OWNER",
+                "userEmail": "root@ro.ot",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "userName": "root@ro.ot"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/groups/00000000-0000-4000-8000-000000000009/users/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No project group with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

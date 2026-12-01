@@ -105,6 +105,11 @@ CASES: List[Case] = [
     Case('get_groups', 'tree', lambda s: ([], {})),
     Case('get_group', 'with-member', lambda s: ([s.groups['red']], {})),
     Case('get_group', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_group_users', 'with-member', lambda s: ([s.groups['red']], {})),
+    Case('get_group_users', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    # The analyst is a member of the web project's group, not of the project.
+    Case('get_project_users', 'group-member-not-listed', lambda s: ([s.projects['web']], {})),
+    Case('get_project_users', 'unknown-project', lambda s: ([MISSING_ID], {}), fails=True),
     Case('get_issue_status_changes', 'created-verified', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
     Case('get_issue_status_changes', 'unknown-issue', lambda s: ([s.projects['web'], MISSING_ID], {})),
     Case('get_statuses', 'defaults', lambda s: ([], {})),
@@ -172,6 +177,38 @@ CASES: List[Case] = [
                     {})),
     Case('delete_issue_schema', 'seed', lambda s: ([s.issue_schema], {})),
     Case('delete_issue_schema', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('create_group', 'subgroup',
+         lambda s: ([{'name': f'{D.PREFIX} Red Team web', 'parentId': s.groups['red'], 'description': 'Web testers'}],
+                    {})),
+    Case('create_group', 'unknown-parent', lambda s: ([{'name': f'{D.PREFIX} Lost', 'parentId': MISSING_ID}], {}),
+         fails=True),
+    Case('update_group', 'rename-and-describe',
+         lambda s: ([s.groups['blue'], {'name': f'{D.PREFIX} Blue Team (internal)', 'description': 'Internal tests'}],
+                    {})),
+    Case('update_group', 'move', lambda s: ([s.groups['spare'], {'parentId': s.groups['blue']}], {})),
+    Case('update_group', 'not-found', lambda s: ([MISSING_ID, {'name': 'No such group'}], {}), fails=True),
+    Case('delete_group', 'empty', lambda s: ([s.groups['spare']], {})),
+    Case('delete_group', 'with-projects', lambda s: ([s.groups['red']], {}), fails=True),
+    Case('delete_group', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('add_group_users', 'edit-becomes-readonly',
+         lambda s: ([s.groups['blue'], [{'userId': s.users['analyst'], 'permissionType': 'EDIT'}]], {})),
+    Case('add_group_users', 'unknown-user',
+         lambda s: ([s.groups['blue'], [{'userId': MISSING_ID, 'permissionType': 'READONLY'}]], {}), fails=True),
+    Case('update_group_user', 'to-edit', lambda s: ([s.groups['blue'], s.users['analyst'], 'EDIT'], {})),
+    Case('update_group_user', 'not-a-member', lambda s: ([s.groups['blue'], MISSING_ID, 'EDIT'], {}), fails=True),
+    Case('remove_group_user', 'member', lambda s: ([s.groups['blue'], s.users['analyst']], {})),
+    Case('remove_group_user', 'not-a-member', lambda s: ([s.groups['blue'], s.users['analyst']], {}), fails=True),
+    Case('add_project_users', 'analyst-edit',
+         lambda s: ([s.projects['internal'], [{'userId': s.users['analyst'], 'permissionType': 'EDIT'}]], {})),
+    Case('add_project_users', 'bad-permission',
+         lambda s: ([s.projects['internal'], [{'userId': s.users['analyst'], 'permissionType': 'ADMIN'}]], {}),
+         fails=True),
+    Case('get_project_users', 'with-added-member', lambda s: ([s.projects['internal']], {})),
+    Case('update_project_user', 'to-owner', lambda s: ([s.projects['internal'], s.users['analyst'], 'OWNER'], {})),
+    Case('remove_project_user', 'member', lambda s: ([s.projects['internal'], s.users['analyst']], {})),
+    Case('remove_project_user', 'group-member-only', lambda s: ([s.projects['web'], s.users['analyst']], {}),
+         fails=True),
+    Case('remove_project_user', 'last-owner', lambda s: ([s.projects['web'], s.me], {}), fails=True),
     Case('move_projects', 'internal-to-red', lambda s: ([[s.projects['internal']], s.groups['red']], {})),
     Case('move_projects', 'unknown-project', lambda s: ([[MISSING_ID], s.groups['red']], {}), fails=True),
     # The stand's Hive edition allows 3 projects and the seed has 3: delete one before creating.
@@ -294,7 +331,7 @@ def _keep_values() -> List[str]:
 
 # Hive returns these lists in no stable order and they take no ``order``: the
 # recorded answer is sorted by this key before the ids are numbered.
-UNORDERED_ANSWERS = {'get_issue_schemas': 'name'}
+UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName', 'get_project_users': 'userName'}
 
 
 def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:
@@ -364,6 +401,7 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
                 'template': norm.uuid(seeded.template),
                 'issueSchema': norm.uuid(seeded.issue_schema),
                 'users': {k: norm.uuid(v) for k, v in seeded.users.items()},
+                'me': norm.uuid(seeded.me),
                 'projects': {k: norm.uuid(v) for k, v in seeded.projects.items()},
                 'issues': {k: {'uuid': norm.uuid(v['uuid']), 'id': norm.int_id(v['id'])}
                            for k, v in seeded.issues.items()},

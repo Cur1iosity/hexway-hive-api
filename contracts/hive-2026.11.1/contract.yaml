@@ -406,6 +406,27 @@ paths:
               schema:
                 $ref: '#/components/schemas/GroupProject'
       x-openapi-router-controller: swagger_server.controllers.groups_controller
+    post:
+      tags:
+      - groups
+      summary: Post new group on a server
+      operationId: groups_post
+      requestBody:
+        description: Uploaded group object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupProject'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupProject'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
   /groups/{groupId}:
     get:
       tags:
@@ -431,6 +452,210 @@ paths:
                 items:
                   $ref: '#/components/schemas/GroupProject'
                 x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
+    delete:
+      tags:
+      - groups
+      summary: Delete specific group from a server. Can not be done if group has any projects or groups
+        inside of it
+      operationId: groups_group_id_delete
+      parameters:
+      - name: groupId
+        in: path
+        description: UUID of a group to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupProject'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
+    patch:
+      tags:
+      - groups
+      summary: Patch group. Changing parent requires special rights
+      operationId: groups_group_id_patch
+      parameters:
+      - name: groupId
+        in: path
+        description: UUID of a group to patch.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded group object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GroupPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GroupProject'
+                x-content-type: application/json
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
+  /groups/{groupId}/users/:
+    get:
+      tags:
+      - groups
+      summary: Show all users assigned to the group
+      operationId: group_group_id_users_get
+      parameters:
+      - name: groupId
+        in: path
+        description: UUID of a group to show user list.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserPermissions'
+                x-content-type: application/json
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Group with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
+    post:
+      tags:
+      - groups
+      summary: Create new permission on the group
+      operationId: group_group_id_users_post
+      parameters:
+      - name: groupId
+        in: path
+        description: UUID of a group to post new user to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: User id and permission type
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/UserPermissions'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupWithUsers'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A group with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
+  /groups/{groupId}/users/{userId}:
+    delete:
+      tags:
+      - groups
+      summary: Delete permission from a group
+      operationId: group_group_id_users_user_id_delete
+      parameters:
+      - name: groupId
+        in: path
+        description: UUID of a group to delete user from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: userId
+        in: path
+        description: UUID of a user to delete from group.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupWithUsers'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+        '409':
+          description: Can not delete last owner from group.
+      x-openapi-router-controller: swagger_server.controllers.groups_controller
+    patch:
+      tags:
+      - groups
+      summary: Change existing permission on a group
+      operationId: group_group_id_users_user_id_patch
+      parameters:
+      - name: groupId
+        in: path
+        description: UUID of a group to change user permission.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: userId
+        in: path
+        description: UUID of a user to change permission.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPermissionsPatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GroupWithUsers'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+        '409':
+          description: Can not delete last owner from project.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.groups_controller
   /project/filter/:
     post:
@@ -557,6 +782,72 @@ paths:
           description: A Project with the specified ID was not found.
         '409':
           description: Status of a project was not changed, because it is already in that state.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/users:
+    get:
+      tags:
+      - project
+      summary: Show all users assigned to the project
+      operationId: project_project_id_users_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show user list.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserPermissions'
+                x-content-type: application/json
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: Create new permission on the project
+      operationId: project_project_id_users_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to post new user to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: User id and permission type
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/UserPermissions'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetailedResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/description:
@@ -975,6 +1266,85 @@ paths:
           description: Impossible to show this node
         '404':
           description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/users/{userId}:
+    delete:
+      tags:
+      - project
+      summary: Delete permission from a project
+      operationId: project_project_id_users_user_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to delete user from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: userId
+        in: path
+        description: UUID of a user to delete from project.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetailedResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+        '409':
+          description: Can not delete last owner from project.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: Change existing permission on a project
+      operationId: project_project_id_users_user_id_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to change user permission.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: userId
+        in: path
+        description: UUID of a user to change permission.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserPermissionsPatch'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDetailedResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+        '409':
+          description: Can not delete last owner from project.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/templates/:
     get:
@@ -1434,6 +1804,26 @@ components:
             readOnly: true
             items:
               type: object
+    GroupPatch:
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        parentId:
+          type: string
+        slug:
+          type: string
+    GroupWithUsers:
+      allOf:
+      - $ref: '#/components/schemas/GroupProject'
+      - type: object
+        properties:
+          users:
+            type: array
+            readOnly: true
+            items:
+              $ref: '#/components/schemas/UserPermissionsOutput'
     IssueStatusPatch:
       properties:
         displayName:
@@ -5008,6 +5398,27 @@ components:
           type: string
           description: url to save base32 key
           example: otpauth://totp/Hive?secret=ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+    UserPermissions:
+      required:
+      - permissionType
+      - userId
+      properties:
+        userId:
+          type: string
+          description: Id of registered user
+          format: uuid
+          example: 30efd5d8-fb72-401a-b716-94fad9dbad58
+        permissionType:
+          type: string
+          description: Permission type
+          example: OWNER
+          enum:
+          - OWNER
+          - EDIT
+          - READONLY
+      example:
+        permissionType: OWNER
+        userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
     UserPermissionsOutput:
       properties:
         userId:
@@ -5030,6 +5441,18 @@ components:
           type: string
           description: Email of a user
           example: test_user@input.io
+    UserPermissionsPatch:
+      required:
+      - permissionType
+      properties:
+        permissionType:
+          type: string
+          description: Permission type
+          example: OWNER
+          enum:
+          - OWNER
+          - EDIT
+          - READONLY
     LoginRequest:
       required:
       - userLogin

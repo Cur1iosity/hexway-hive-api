@@ -179,6 +179,10 @@ def test_no_match_is_an_empty_answer():
     ('get_issue_schema', 'not-found', 'No customization with such id found'),
     ('delete_issue_schema', 'not-found', 'No customization with such id found'),
     ('create_issues', 'unknown-project', 'No project with such id found'),
+    ('get_group_users', 'not-found', 'No project group with such id found'),
+    ('update_group', 'not-found', 'No project group with such id found'),
+    ('delete_group', 'not-found', 'No project group with such id found'),
+    ('get_project_users', 'unknown-project', 'A Project with the specified ID was not found.'),
 ])
 def test_unknown_id_is_404(call, label, detail):
     case = _cases(call)[label]
@@ -317,7 +321,7 @@ def test_group_tree_and_detail():
     root = _answer('get_groups', 'tree')
     assert root['name'] == 'default' and root['parentId'] is None
     children = {g['name']: g for g in root['children']}
-    assert set(children) == {'hc-seed Red Team', 'hc-seed Blue Team'}
+    assert set(children) == {'hc-seed Red Team', 'hc-seed Blue Team', 'hc-seed Spare Team'}
     red = _answer('get_group', 'with-member')
     assert red['id'] == SEED['groups']['red'] == children['hc-seed Red Team']['id']
     assert red['parentId'] == root['id']
@@ -327,6 +331,10 @@ def test_group_tree_and_detail():
 
 def _error(call, label):
     return _cases(call)[label]['exchanges'][-1]['response']
+
+
+def _members(users):
+    return {u['userId']: u['permissionType'] for u in users}
 
 
 def test_create_issues_on_real_hive():
@@ -370,6 +378,46 @@ def test_issue_deletes_by_uuid_and_by_graph_id():
     assert 'Outdated TLS configuration' not in left and not any(n.startswith('Reflected XSS') for n in left)
     other = [i['name'] for i in _answer('get_issues', 'other-project-kept')['items']]
     assert 'SMB signing not required' in other  # its id was skipped by the web project's mass delete
+
+
+def test_group_lifecycle_on_real_hive():
+    sub = _answer('create_group', 'subgroup')
+    assert sub['parentId'] == SEED['groups']['red'] and sub['slug'] == 'hc-seed-red-team-web'
+    assert _members(sub['users']) == {SEED['me']: 'OWNER'}
+    assert _error('create_group', 'unknown-parent')['status'] == 500
+    renamed = _answer('update_group', 'rename-and-describe')
+    assert renamed['name'] == 'hc-seed Blue Team (internal)' and renamed['slug'] == 'hc-seed-blue-team'
+    assert _answer('update_group', 'move')['parentId'] == SEED['groups']['blue']
+    assert _answer('delete_group', 'empty')['id'] == SEED['groups']['spare']
+    refused = _error('delete_group', 'with-projects')
+    assert refused['status'] == 403 and 'existing projects or child groups' in refused['json']['detail']
+
+
+def test_group_members_on_real_hive():
+    analyst, me = SEED['users']['analyst'], SEED['me']
+    assert _members(_answer('get_group_users', 'with-member')) == {analyst: 'READONLY', me: 'OWNER'}
+    sent = _cases('add_group_users')['edit-becomes-readonly']['exchanges'][-1]['request']['json']
+    added = _answer('add_group_users', 'edit-becomes-readonly')
+    assert sent[0]['permissionType'] == 'EDIT' and _members(added['users'])[analyst] == 'READONLY'
+    assert _members(_answer('update_group_user', 'to-edit')['users'])[analyst] == 'EDIT'
+    assert analyst not in _members(_answer('remove_group_user', 'member')['users'])
+    for call in ('update_group_user', 'remove_group_user'):
+        error = _error(call, 'not-a-member')
+        assert error['status'] == 404 and error['json']['detail'] == 'No relationship between group and user found'
+
+
+def test_project_members_are_separate_from_group_members():
+    analyst, me = SEED['users']['analyst'], SEED['me']
+    # The analyst is a member of the web project's group, not of the project.
+    assert _members(_answer('get_project_users', 'group-member-not-listed')) == {me: 'OWNER'}
+    group_only = _error('remove_project_user', 'group-member-only')
+    assert group_only['status'] == 404 and group_only['json']['detail'].startswith('No relationship between project')
+    assert _answer('add_project_users', 'analyst-edit')['projectId'] == SEED['projects']['internal']
+    assert _members(_answer('get_project_users', 'with-added-member')) == {analyst: 'EDIT', me: 'OWNER'}
+    assert _answer('update_project_user', 'to-owner')['projectId'] == SEED['projects']['internal']
+    assert _answer('remove_project_user', 'member')['projectId'] == SEED['projects']['internal']
+    assert _error('add_project_users', 'bad-permission')['status'] == 400
+    assert _error('remove_project_user', 'last-owner')['status'] == 409
 
 
 def test_file_download_is_bytes():

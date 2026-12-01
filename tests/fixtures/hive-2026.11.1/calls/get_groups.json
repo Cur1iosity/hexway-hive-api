@@ -58,6 +58,25 @@
                       "userName": "hc-seed Analyst"
                     }
                   ]
+                },
+                {
+                  "children": [],
+                  "createDate": "2026-01-01T00:00:00.000000Z",
+                  "description": null,
+                  "fullSlug": "/default/hc-seed-spare-team",
+                  "id": "00000000-0000-4000-8000-000000000025",
+                  "lastUpdated": "2026-01-01T00:00:00.000000Z",
+                  "name": "hc-seed Spare Team",
+                  "parentId": "00000000-0000-4000-8000-000000000024",
+                  "slug": "hc-seed-spare-team",
+                  "users": [
+                    {
+                      "permissionType": "OWNER",
+                      "userEmail": "root@ro.ot",
+                      "userId": "00000000-0000-4000-8000-000000000001",
+                      "userName": "root@ro.ot"
+                    }
+                  ]
                 }
               ],
               "createDate": "2026-01-01T00:00:00.000000Z",

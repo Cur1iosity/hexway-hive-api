@@ -1,0 +1,94 @@
+{
+  "call": "delete_group",
+  "cases": [
+    {
+      "case": "empty",
+      "args": [
+        "00000000-0000-4000-8000-000000000025"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/groups/00000000-0000-4000-8000-000000000025"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [],
+              "createDate": "2026-01-01T00:00:00.000000Z",
+              "description": null,
+              "fullSlug": "/default/hc-seed-blue-team/hc-seed-spare-team",
+              "id": "00000000-0000-4000-8000-000000000025",
+              "lastUpdated": "2026-01-01T00:00:00.000000Z",
+              "name": "hc-seed Spare Team",
+              "parentId": "00000000-0000-4000-8000-000000000004",
+              "permissionType": "OWNER",
+              "slug": "hc-seed-spare-team",
+              "users": [
+                {
+                  "permissionType": "OWNER",
+                  "userEmail": "root@ro.ot",
+                  "userId": "00000000-0000-4000-8000-000000000001",
+                  "userName": "root@ro.ot"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-projects",
+      "args": [
+        "00000000-0000-4000-8000-000000000002"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/groups/00000000-0000-4000-8000-000000000002"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, Can not delete group with existing projects or child groups",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/groups/00000000-0000-4000-8000-000000000009"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No project group with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

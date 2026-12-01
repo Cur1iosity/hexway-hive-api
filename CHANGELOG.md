@@ -13,6 +13,11 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Issues: `create_issues()` and `create_issue()`, `update_issues()` (several issues in
   one request), `delete_issue()`, `delete_issues()` (by graph ids) and
   `get_issue_status_changes()`.
+- Groups: `create_group()`, `update_group()`, `delete_group()`, and their members:
+  `get_group_users()`, `add_group_users()`, `update_group_user()`,
+  `remove_group_user()`.
+- Project members: `get_project_users()`, `add_project_users()`,
+  `update_project_user()`, `remove_project_user()`.
 
 ## [0.6.0] - 2026-12-01
 

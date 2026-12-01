@@ -441,6 +441,94 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/groups/{group_id}')
 
+    async def create_group(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Create a group.
+
+        ``POST /groups/`` with ``fields`` as JSON. Returns the new group; the user
+        who creates it is its ``OWNER``.
+
+        Args:
+            fields: ``name`` and ``parentId`` (the parent group's UUID, e.g. the
+                ``id`` of ``get_groups()``) are required; ``description`` and
+                ``slug`` are optional.
+        """
+        return await self.http_client.post(f'{self.api_url}/groups/', json=fields)
+
+    async def update_group(self, group_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of a group.
+
+        ``PATCH /groups/{groupId}`` with ``changes`` as JSON. Returns the group.
+
+        Args:
+            group_id: Group UUID.
+            changes: New values of ``name``, ``description``, ``slug`` or
+                ``parentId`` (moves the group).
+        """
+        return await self.http_client.patch(f'{self.api_url}/groups/{group_id}', json=changes)
+
+    async def delete_group(self, group_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an empty group.
+
+        ``DELETE /groups/{groupId}``. Hive refuses a group that has projects or
+        subgroups (403). Returns the deleted group.
+
+        Args:
+            group_id: Group UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/groups/{group_id}')
+
+    async def get_group_users(self, group_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the members of a group.
+
+        ``GET /groups/{groupId}/users/``. Each member has ``userId``, ``userName``,
+        ``userEmail`` and ``permissionType`` (``OWNER``, ``EDIT``, ``READONLY``).
+
+        Args:
+            group_id: Group UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/groups/{group_id}/users/')
+
+    async def add_group_users(self, group_id: Union[str, UUID], users: Iterable[dict[str, Any]]) -> dict[str, Any]:
+        """Add members to a group.
+
+        ``POST /groups/{groupId}/users/``. Hive 2026.11.1 adds every new member as
+        ``READONLY`` whatever ``permissionType`` says; change it with
+        ``update_group_user``. Users who are members already are left as they are.
+        Returns the group with its members.
+
+        Args:
+            group_id: Group UUID.
+            users: ``[{"userId": ..., "permissionType": "READONLY"}]``.
+        """
+        return await self.http_client.post(f'{self.api_url}/groups/{group_id}/users/', json=list(users))
+
+    async def update_group_user(self, group_id: Union[str, UUID], user_id: Union[str, UUID],
+                                permission: str) -> dict[str, Any]:
+        """Change the permission of a group member.
+
+        ``PATCH /groups/{groupId}/users/{userId}``. Returns the group with its
+        members.
+
+        Args:
+            group_id: Group UUID.
+            user_id: User UUID of a member.
+            permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/groups/{group_id}/users/{user_id}',
+                                            json={'permissionType': permission})
+
+    async def remove_group_user(self, group_id: Union[str, UUID], user_id: Union[str, UUID]) -> dict[str, Any]:
+        """Remove a member from a group.
+
+        ``DELETE /groups/{groupId}/users/{userId}``. Returns the group with its
+        members.
+
+        Args:
+            group_id: Group UUID.
+            user_id: User UUID of a member.
+        """
+        return await self.http_client.delete(f'{self.api_url}/groups/{group_id}/users/{user_id}')
+
     async def update_project(self, project_id: Union[str, UUID], fields: dict[str, Any]) -> dict[str, Any]:
         """Change some fields of a project and keep the others.
 
@@ -637,6 +725,57 @@ class AsyncRestClient:
         await self.http_client.post(f'{self.api_url}/project/update/group/',
                                     json={'idList': [str(i) for i in project_ids], 'groupID': str(group_id)},
                                     expect='empty')
+
+    async def get_project_users(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the members of a project.
+
+        ``GET /project/{projectId}/users``: the users added to the project itself,
+        in the format of ``get_group_users``. Members of the project's group are
+        not listed. Project owners and admins can read it.
+
+        Args:
+            project_id: Project UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/users')
+
+    async def add_project_users(self, project_id: Union[str, UUID], users: Iterable[dict[str, Any]]) -> dict[str, Any]:
+        """Add members to a project.
+
+        ``POST /project/{projectId}/users``. Users who are members already are left
+        as they are. Returns the project.
+
+        Args:
+            project_id: Project UUID.
+            users: ``[{"userId": ..., "permissionType": "EDIT"}]``, with
+                ``OWNER``, ``EDIT`` or ``READONLY``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/users', json=list(users))
+
+    async def update_project_user(self, project_id: Union[str, UUID], user_id: Union[str, UUID],
+                                  permission: str) -> dict[str, Any]:
+        """Change the permission of a project member.
+
+        ``PATCH /project/{projectId}/users/{userId}``. Returns the project.
+
+        Args:
+            project_id: Project UUID.
+            user_id: User UUID of a member.
+            permission: ``OWNER``, ``EDIT`` or ``READONLY``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/project/{project_id}/users/{user_id}',
+                                            json={'permissionType': permission})
+
+    async def remove_project_user(self, project_id: Union[str, UUID], user_id: Union[str, UUID]) -> dict[str, Any]:
+        """Remove a member from a project.
+
+        ``DELETE /project/{projectId}/users/{userId}``. Hive keeps the last
+        ``OWNER`` (409). Returns the project.
+
+        Args:
+            project_id: Project UUID.
+            user_id: User UUID of a member.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/users/{user_id}')
 
     async def get_issue_schemas(self) -> list[dict[str, Any]]:
         """Return all issue schemas.
