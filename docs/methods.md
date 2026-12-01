@@ -277,8 +277,11 @@ Hive rules:
 - An unknown group is a 404 ("No project group with such id found"); no
   `projectGroupId` is a 400.
 - Two projects may have the same name.
-- Dates may be given as `2026-03-01`, `2026-03-01T00:00:00Z` or
-  `2026-03-01T00:00:00.000000Z`; Hive stores the last form.
+- Dates may be strings (`2026-03-01`, `2026-03-01T00:00:00Z`,
+  `2026-03-01T00:00:00.000000Z`) or `date`/`datetime` objects (a naive `datetime` is
+  taken as UTC). The library sends plain dates and objects as
+  `2026-03-01T00:00:00.000000Z`, the form Hive stores: Hive answers 500 to a
+  `POST /project` with a plain date next to a date-time.
 - The answer has no `projectTemplateID` (see [Project templates](#project-templates)).
 - The number of projects is limited by the Hive edition: one more is a 461
   `LimitExceededError`.

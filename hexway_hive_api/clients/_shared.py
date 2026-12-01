@@ -1,6 +1,8 @@
 """Request building for the client: the API URL, query parameters, the project form."""
 
+import datetime
 import json
+import re
 from typing import Any, Dict, Optional, Union
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -60,6 +62,30 @@ PROJECT_FIELD_ALIASES = {
     'end_date': 'projectEndDate',
     'group_id': 'projectGroupId',
 }
+#: Project fields that hold a date-time.
+PROJECT_DATE_FIELDS = ('projectStartDate', 'projectEndDate')
+_PLAIN_DATE = re.compile(r'^\d{4}-\d{2}-\d{2}$')
+
+
+def hive_datetime(value: Any) -> Any:
+    """Return a project date in Hive's format, ``2026-03-01T00:00:00.000000Z``.
+
+    ``POST /project`` answers 500 when one date is a plain date and the other a
+    date-time, so plain dates (``2026-03-01`` or a ``date``) and ``datetime``
+    objects are converted; a naive ``datetime`` is taken as UTC. Other values are
+    returned as they are.
+    """
+    if isinstance(value, datetime.datetime):
+        if value.tzinfo is not None:
+            value = value.astimezone(datetime.timezone.utc).replace(tzinfo=None)
+        return value.strftime('%Y-%m-%dT%H:%M:%S.%fZ')
+    if isinstance(value, datetime.date):
+        return f'{value.isoformat()}T00:00:00.000000Z'
+    if isinstance(value, str) and _PLAIN_DATE.match(value):
+        return f'{value}T00:00:00.000000Z'
+    return value
+
+
 #: Form fields of ``PUT /project/{projectId}`` that ``update_project`` sends, in this order.
 PROJECT_FORM_FIELDS = ('projectName', 'projectDescription', 'projectStartDate', 'projectEndDate', 'projectGroupId')
 #: Form fields of ``PUT /project/{projectId}`` sent only when ``fields`` sets them; Hive keeps them otherwise.
@@ -88,6 +114,7 @@ def project_update_form(project: Dict[str, Any], project_id: Union[str, UUID], f
         current['projectGroupId'] = current['group']['id']
     form = {name: changes[name] if name in changes else current.get(name) for name in PROJECT_FORM_FIELDS}
     form.update({name: changes[name] for name in PROJECT_OPTIONAL_FORM_FIELDS if name in changes})
+    form.update({name: hive_datetime(form[name]) for name in PROJECT_DATE_FIELDS})
     form['data'] = json.dumps(data)
     return form
 
@@ -115,9 +142,11 @@ def project_create_form(fields: Dict[str, Any]) -> Dict[str, Any]:
     ``fields`` may use the model names (``name``, ``description``, ``start_date``,
     ``end_date``, ``group_id``) or Hive's names (``projectName``,
     ``projectTemplateID``, ...). A ``data`` dict is sent as JSON. Other keys are
-    sent as they are. The argument is not changed.
+    sent as they are. Dates are converted with ``hive_datetime``. The argument is
+    not changed.
     """
     form = {PROJECT_FIELD_ALIASES.get(key, key): value for key, value in fields.items()}
+    form.update({name: hive_datetime(form[name]) for name in PROJECT_DATE_FIELDS if name in form})
     if isinstance(form.get('data'), dict):
         form['data'] = json.dumps(form['data'])
     return form

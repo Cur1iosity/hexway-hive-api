@@ -22,6 +22,14 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   a project, and linking one to a project that has no issues yet.
 - `get_project_statuses(project_id)`: the issue statuses of a project.
 
+### Fixed
+
+- `create_project()` with a plain date next to a date-time (`"start_date":
+  "2026-05-01"`, `"end_date": "2026-05-31T00:00:00Z"`) made Hive answer 500.
+  `create_project()` and `update_project()` now send project dates in Hive's
+  format, `2026-05-01T00:00:00.000000Z`, and also accept `date` and `datetime`
+  objects (a naive `datetime` is taken as UTC).
+
 ## [0.5.0] - Unreleased
 
 ### Added
