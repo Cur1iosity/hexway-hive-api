@@ -74,15 +74,17 @@ class RestClient:
     def cert(self, value: typing.Union[str, tuple[str, str], None]) -> None:
         ...
 
-    class __connect_spec(typing_extensions.Protocol):
-        def __call__(self, /, *, server: typing.Optional[str] = None, api_url: typing.Optional[str] = None, username: typing.Optional[str] = None, password: typing.Optional[str] = None, **other) -> None:
-            """Log in to Hive.
+    class __connect_spec(typing_extensions.Protocol[SUPERSELF]):
+        def __call__(self, /, *, server: typing.Optional[str] = None, api_url: typing.Optional[str] = None, username: typing.Optional[str] = None, password: typing.Optional[str] = None, **other) -> SUPERSELF:
+            """Log in to Hive and return the client.
 
             ``POST /session``. Opens an aiohttp session on the running event loop and
             keeps the session cookie for the next requests. Arguments not given here
             are taken from the constructor. On a connected client it logs in again on
             a new session. After a failed login the session is closed. Do not run
             ``connect``, ``disconnect`` and requests of one client at the same time.
+            Returns the client itself, so ``client = RestClient().connect(...)``
+            works.
 
             Args:
                 server: Hive address, as in the constructor.
@@ -102,14 +104,16 @@ class RestClient:
             """
             ...
 
-        async def aio(self, /, *, server: typing.Optional[str] = None, api_url: typing.Optional[str] = None, username: typing.Optional[str] = None, password: typing.Optional[str] = None, **other) -> None:
-            """Log in to Hive.
+        async def aio(self, /, *, server: typing.Optional[str] = None, api_url: typing.Optional[str] = None, username: typing.Optional[str] = None, password: typing.Optional[str] = None, **other) -> SUPERSELF:
+            """Log in to Hive and return the client.
 
             ``POST /session``. Opens an aiohttp session on the running event loop and
             keeps the session cookie for the next requests. Arguments not given here
             are taken from the constructor. On a connected client it logs in again on
             a new session. After a failed login the session is closed. Do not run
             ``connect``, ``disconnect`` and requests of one client at the same time.
+            Returns the client itself, so ``client = RestClient().connect(...)``
+            works.
 
             Args:
                 server: Hive address, as in the constructor.
@@ -129,7 +133,7 @@ class RestClient:
             """
             ...
 
-    connect: __connect_spec
+    connect: __connect_spec[typing_extensions.Self]
 
     class __disconnect_spec(typing_extensions.Protocol):
         def __call__(self, /) -> bool:

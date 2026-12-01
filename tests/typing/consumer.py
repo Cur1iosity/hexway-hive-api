@@ -63,7 +63,7 @@ def blocking() -> None:
         assert_type(connected.add_project_users('p', [{'userId': 'u', 'permissionType': 'EDIT'}]), dict[str, Any])
         assert_type(connected.update_project_user('p', 'u', 'OWNER'), dict[str, Any])
         assert_type(connected.remove_project_user('p', 'u'), dict[str, Any])
-    client.connect(server='https://hive.example.com', username='u', password='p')
+    assert_type(client.connect(server='https://hive.example.com', username='u', password='p'), RestClient)
     assert_type(client.disconnect(), bool)
     assert_type(RestClient.make_api_url_from('https://hive.example.com'), str)
     try:
@@ -73,6 +73,7 @@ def blocking() -> None:
 
 
 async def native_async() -> None:
+    assert_type(await AsyncRestClient().connect(**AUTH), AsyncRestClient)
     async with AsyncRestClient().connection(**AUTH) as client:
         assert_type(await client.get_project('p'), dict[str, Any])
         assert_type(await client.get_file('p', 'f'), bytes)

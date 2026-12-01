@@ -100,12 +100,18 @@ body is `None`); other answers as `bytes`.
 ### `connect`
 
 ```python
-client.connect(*, server=None, api_url=None, username=None, password=None, **other) -> None
+client.connect(*, server=None, api_url=None, username=None, password=None, **other) -> client
 ```
 
 Logs in with `POST /session` (`{"userLogin", "userPassword"}`) and keeps the
 `BSESSIONID` cookie for the following requests. Arguments not given here are taken
 from the constructor (`RestClient(server=..., username=..., password=...)`).
+Returns the client itself, so the login can be chained:
+
+```python
+hive = RestClient().connect(server=..., username=..., password=...)
+client = await AsyncRestClient().connect(server=..., username=..., password=...)
+```
 
 - `server`: `http(s)://host[:port][/path]`; the API URL becomes
   `scheme://host:port[/path]/api` (port 443/80 by default). `api_url` sets the API URL

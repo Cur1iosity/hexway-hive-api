@@ -19,6 +19,11 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Project members: `get_project_users()`, `add_project_users()`,
   `update_project_user()`, `remove_project_user()`.
 
+### Changed
+
+- `connect()` returns the client instead of `None`, so the login can be chained:
+  `hive = RestClient().connect(**AUTH)`.
+
 ## [0.6.0] - 2026-12-01
 
 ### Added

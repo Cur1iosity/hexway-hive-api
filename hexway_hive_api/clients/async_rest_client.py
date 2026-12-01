@@ -117,14 +117,16 @@ class AsyncRestClient:
                       username: Optional[str] = None,
                       password: Optional[str] = None,
                       **other,
-                      ) -> None:
-        """Log in to Hive.
+                      ) -> Self:
+        """Log in to Hive and return the client.
 
         ``POST /session``. Opens an aiohttp session on the running event loop and
         keeps the session cookie for the next requests. Arguments not given here
         are taken from the constructor. On a connected client it logs in again on
         a new session. After a failed login the session is closed. Do not run
         ``connect``, ``disconnect`` and requests of one client at the same time.
+        Returns the client itself, so ``client = RestClient().connect(...)``
+        works.
 
         Args:
             server: Hive address, as in the constructor.
@@ -185,6 +187,7 @@ class AsyncRestClient:
             await self.http_client.close()
             raise
         self._state = ClientState.CONNECTED
+        return self
 
     async def disconnect(self) -> bool:
         """Log out and close the aiohttp session.
