@@ -321,6 +321,12 @@ def test_user_by_id_and_me():
     assert me['userLogin'] == 'root@ro.ot' and me['userIsAdmin'] is True and me['permissions'] == ['ALL']
 
 
+def test_permissions_are_recorded_sorted():
+    # Hive keeps them as a set: their order changes when it restarts.
+    permissions = _answer('get_user', 'seed-user')['permissions']
+    assert len(permissions) > 1 and permissions == sorted(permissions)
+
+
 def test_group_tree_and_detail():
     root = _answer('get_groups', 'tree')
     assert root['name'] == 'default' and root['parentId'] is None
