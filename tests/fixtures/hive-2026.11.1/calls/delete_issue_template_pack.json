@@ -1,0 +1,148 @@
+{
+  "call": "delete_issue_template_pack",
+  "cases": [
+    {
+      "case": "with-template",
+      "args": [
+        "00000000-0000-4000-8000-000000000042"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000042/info"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "",
+              "description": "",
+              "format": 2,
+              "id": "00000000-0000-4000-8000-000000000042",
+              "last_update": "2026-01-01T00:00:00Z",
+              "locale": "unk",
+              "name": "hc-seed Web application findings",
+              "packType": "SYSTEM_WIDE",
+              "userId": "00000000-0000-4000-8000-000000000001",
+              "version": "1.1.0"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "name-taken",
+      "args": [
+        "00000000-0000-4000-8000-000000000043"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000043/info"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "",
+              "description": "",
+              "format": 2,
+              "id": "00000000-0000-4000-8000-000000000043",
+              "last_update": "2026-01-01T00:00:00Z",
+              "locale": "unk",
+              "name": "hc-seed Web findings1",
+              "packType": "SYSTEM_WIDE",
+              "userId": "00000000-0000-4000-8000-000000000001",
+              "version": "1.0.0"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-details",
+      "args": [
+        "00000000-0000-4000-8000-000000000044"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000044/info"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "Blue Team",
+              "description": "Internal network tests",
+              "format": 2,
+              "id": "00000000-0000-4000-8000-000000000044",
+              "last_update": "2026-01-01T00:00:00Z",
+              "locale": "en",
+              "name": "hc-seed Network findings",
+              "packType": "SYSTEM_WIDE",
+              "userId": "00000000-0000-4000-8000-000000000001",
+              "version": "2.1.0"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "default",
+      "args": [
+        "00000000-0000-4000-8000-000000000040"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000040/info"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, Attempt to delete the default pack",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000009/info"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A pack with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

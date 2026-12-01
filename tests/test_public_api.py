@@ -16,6 +16,7 @@ P = inspect.Parameter
 
 # Parameters (without self) of every public method, as (name, kind, default).
 _ID = [('project_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
+_PACK = [('pack_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
 _AUTH = [('server', P.KEYWORD_ONLY, None), ('api_url', P.KEYWORD_ONLY, None),
          ('username', P.KEYWORD_ONLY, None), ('password', P.KEYWORD_ONLY, None)]
 METHODS = {
@@ -101,6 +102,20 @@ METHODS = {
     'update_project_status': _ID + [('name', P.POSITIONAL_OR_KEYWORD, P.empty),
                                     ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'delete_project_status': _ID + [('name', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_templates': [],
+    'create_issue_template': [('template', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_template_fields': [],
+    'get_issue_template_packs': [],
+    'create_issue_template_pack': [('fields', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_template_pack': _PACK,
+    'update_issue_template_pack': _PACK + [('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_issue_template_pack': _PACK,
+    'get_pack_issue_templates': _PACK,
+    'create_pack_issue_template': _PACK + [('template', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_template': _PACK + [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_issue_template': _PACK + [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                                      ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_issue_template': _PACK + [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_saved_filters': [('project_id', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
     'get_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'create_saved_filter': [('fields', P.POSITIONAL_OR_KEYWORD, P.empty)],

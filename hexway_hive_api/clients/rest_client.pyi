@@ -2048,6 +2048,337 @@ class RestClient:
 
     delete_status: __delete_status_spec
 
+    class __get_issue_templates_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """Return the issue templates of all packs.
+
+            ``GET /templates/issues``. Each template has ``id``, ``name``,
+            ``templateFields`` (issue field -> value), ``templateSchema`` (definitions
+            of the fields that are not Hive's own), ``keyWords``, ``edited``,
+            ``packId`` and ``pack``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """Return the issue templates of all packs.
+
+            ``GET /templates/issues``. Each template has ``id``, ``name``,
+            ``templateFields`` (issue field -> value), ``templateSchema`` (definitions
+            of the fields that are not Hive's own), ``keyWords``, ``edited``,
+            ``packId`` and ``pack``.
+            """
+            ...
+
+    get_issue_templates: __get_issue_templates_spec
+
+    class __create_issue_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue template in the default pack.
+
+            ``POST /templates/issues`` with ``template`` as JSON. Returns the template.
+
+            Args:
+                template: ``name``, ``templateFields`` and ``templateSchema`` are
+                    required, ``keyWords`` (a string) is optional. Every field of
+                    ``templateSchema`` needs a value in ``templateFields``.
+            """
+            ...
+
+        async def aio(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue template in the default pack.
+
+            ``POST /templates/issues`` with ``template`` as JSON. Returns the template.
+
+            Args:
+                template: ``name``, ``templateFields`` and ``templateSchema`` are
+                    required, ``keyWords`` (a string) is optional. Every field of
+                    ``templateSchema`` needs a value in ``templateFields``.
+            """
+            ...
+
+    create_issue_template: __create_issue_template_spec
+
+    class __get_issue_template_fields_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """Return the fields defined in the schemas of all issue templates.
+
+            ``GET /templates/issues/fields/``. Each field has ``name``, ``type``,
+            ``isList`` and ``allowedValues``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """Return the fields defined in the schemas of all issue templates.
+
+            ``GET /templates/issues/fields/``. Each field has ``name``, ``type``,
+            ``isList`` and ``allowedValues``.
+            """
+            ...
+
+    get_issue_template_fields: __get_issue_template_fields_spec
+
+    class __get_issue_template_packs_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """Return the issue template packs.
+
+            ``GET /templates/issues/packs``. The pack named ``default`` always exists.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """Return the issue template packs.
+
+            ``GET /templates/issues/packs``. The pack named ``default`` always exists.
+            """
+            ...
+
+    get_issue_template_packs: __get_issue_template_packs_spec
+
+    class __create_issue_template_pack_spec(typing_extensions.Protocol):
+        def __call__(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue template pack.
+
+            ``POST /templates/issues/packs`` with ``fields`` as JSON. Returns the pack.
+
+            Args:
+                fields: ``name`` is required; ``description``, ``version``,
+                    ``locale`` and ``author`` are optional. A name that exists gets a
+                    number appended.
+            """
+            ...
+
+        async def aio(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue template pack.
+
+            ``POST /templates/issues/packs`` with ``fields`` as JSON. Returns the pack.
+
+            Args:
+                fields: ``name`` is required; ``description``, ``version``,
+                    ``locale`` and ``author`` are optional. A name that exists gets a
+                    number appended.
+            """
+            ...
+
+    create_issue_template_pack: __create_issue_template_pack_spec
+
+    class __get_issue_template_pack_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue template pack by id.
+
+            ``GET /templates/issues/packs/{packId}/info``.
+
+            Args:
+                pack_id: Pack UUID.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue template pack by id.
+
+            ``GET /templates/issues/packs/{packId}/info``.
+
+            Args:
+                pack_id: Pack UUID.
+            """
+            ...
+
+    get_issue_template_pack: __get_issue_template_pack_spec
+
+    class __update_issue_template_pack_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue template pack.
+
+            ``PATCH /templates/issues/packs/{packId}/info`` with ``changes`` as JSON.
+            Returns the pack.
+
+            Args:
+                pack_id: Pack UUID.
+                changes: New ``name``, ``description``, ``version``, ``locale`` or
+                    ``author``.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue template pack.
+
+            ``PATCH /templates/issues/packs/{packId}/info`` with ``changes`` as JSON.
+            Returns the pack.
+
+            Args:
+                pack_id: Pack UUID.
+                changes: New ``name``, ``description``, ``version``, ``locale`` or
+                    ``author``.
+            """
+            ...
+
+    update_issue_template_pack: __update_issue_template_pack_spec
+
+    class __delete_issue_template_pack_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue template pack with its templates.
+
+            ``DELETE /templates/issues/packs/{packId}/info``. The default pack cannot
+            be deleted (403). Returns the deleted pack.
+
+            Args:
+                pack_id: Pack UUID.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue template pack with its templates.
+
+            ``DELETE /templates/issues/packs/{packId}/info``. The default pack cannot
+            be deleted (403). Returns the deleted pack.
+
+            Args:
+                pack_id: Pack UUID.
+            """
+            ...
+
+    delete_issue_template_pack: __delete_issue_template_pack_spec
+
+    class __get_pack_issue_templates_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the issue templates of a pack.
+
+            ``GET /templates/issues/packs/{packId}``, in the format of
+            ``get_issue_templates``.
+
+            Args:
+                pack_id: Pack UUID.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the issue templates of a pack.
+
+            ``GET /templates/issues/packs/{packId}``, in the format of
+            ``get_issue_templates``.
+
+            Args:
+                pack_id: Pack UUID.
+            """
+            ...
+
+    get_pack_issue_templates: __get_pack_issue_templates_spec
+
+    class __create_pack_issue_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID], template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue template in a pack.
+
+            ``POST /templates/issues/packs/{packId}`` with ``template`` as JSON.
+            Returns the template.
+
+            Args:
+                pack_id: Pack UUID.
+                template: As for ``create_issue_template``.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID], template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an issue template in a pack.
+
+            ``POST /templates/issues/packs/{packId}`` with ``template`` as JSON.
+            Returns the template.
+
+            Args:
+                pack_id: Pack UUID.
+                template: As for ``create_issue_template``.
+            """
+            ...
+
+    create_pack_issue_template: __create_pack_issue_template_spec
+
+    class __get_issue_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID], template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue template by id.
+
+            ``GET /templates/issues/packs/{packId}/{templateId}``.
+
+            Args:
+                pack_id: UUID of the template's pack (``packId``).
+                template_id: Template UUID.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID], template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return an issue template by id.
+
+            ``GET /templates/issues/packs/{packId}/{templateId}``.
+
+            Args:
+                pack_id: UUID of the template's pack (``packId``).
+                template_id: Template UUID.
+            """
+            ...
+
+    get_issue_template: __get_issue_template_spec
+
+    class __update_issue_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID], template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue template and keep the others.
+
+            Reads the template (``GET /templates/issues/packs/{packId}/{templateId}``),
+            replaces the keys given in ``changes`` and writes it back (``PUT``), since
+            Hive's PUT replaces the whole template. Returns the updated template.
+
+            Args:
+                pack_id: UUID of the template's pack.
+                template_id: Template UUID.
+                changes: New values of ``name``, ``templateFields``,
+                    ``templateSchema`` or ``keyWords`` (``None`` clears it). A dict
+                    such as ``templateFields`` is replaced as a whole. Other keys are
+                    not sent.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID], template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change some fields of an issue template and keep the others.
+
+            Reads the template (``GET /templates/issues/packs/{packId}/{templateId}``),
+            replaces the keys given in ``changes`` and writes it back (``PUT``), since
+            Hive's PUT replaces the whole template. Returns the updated template.
+
+            Args:
+                pack_id: UUID of the template's pack.
+                template_id: Template UUID.
+                changes: New values of ``name``, ``templateFields``,
+                    ``templateSchema`` or ``keyWords`` (``None`` clears it). A dict
+                    such as ``templateFields`` is replaced as a whole. Other keys are
+                    not sent.
+            """
+            ...
+
+    update_issue_template: __update_issue_template_spec
+
+    class __delete_issue_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack_id: typing.Union[str, uuid.UUID], template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue template.
+
+            ``DELETE /templates/issues/packs/{packId}/{templateId}``. Returns the
+            deleted template.
+
+            Args:
+                pack_id: UUID of the template's pack.
+                template_id: Template UUID.
+            """
+            ...
+
+        async def aio(self, /, pack_id: typing.Union[str, uuid.UUID], template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue template.
+
+            ``DELETE /templates/issues/packs/{packId}/{templateId}``. Returns the
+            deleted template.
+
+            Args:
+                pack_id: UUID of the template's pack.
+                template_id: Template UUID.
+            """
+            ...
+
+    delete_issue_template: __delete_issue_template_spec
+
     class __get_saved_filters_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID, None] = None, **params: typing.Any) -> dict[str, typing.Any]:
             """Return the saved filters the user can see, by kind.

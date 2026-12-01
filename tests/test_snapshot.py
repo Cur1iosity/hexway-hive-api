@@ -549,6 +549,59 @@ def test_issue_statuses_on_real_hive():
     assert _error('delete_project_status', 'system')['status'] == 403
 
 
+def test_issue_templates_on_real_hive():
+    default_pack, = _answer('get_issue_template_packs', 'default-only')
+    assert default_pack['name'] == 'default'
+    assert _answer('get_issue_templates', 'none-yet') == []
+    pack = _answer('create_issue_template_pack', 'minimal')
+    assert (pack['version'], pack['locale'], pack['packType']) == ('1.0.0', 'unk', 'SYSTEM_WIDE')
+    assert _answer('create_issue_template_pack', 'name-taken')['name'] == 'hc-seed Web findings1'
+    assert _answer('create_issue_template_pack', 'with-details')['author'] == 'Blue Team'
+    assert _error('create_issue_template_pack', 'without-name')['status'] == 400
+    assert _answer('get_issue_template_pack', 'created') == pack
+    assert _error('get_issue_template_pack', 'not-found')['status'] == 404
+    renamed = _answer('update_issue_template_pack', 'rename-and-version')
+    assert (renamed['name'], renamed['version'], renamed['id']) == ('hc-seed Web application findings', '1.1.0',
+                                                                    pack['id'])
+
+    template = _answer('create_pack_issue_template', 'with-custom-field')
+    assert template['packId'] == pack['id'] and template['edited'] is False
+    assert template['templateFields']['effort'] == 8
+    assert template['templateSchema']['effort']['type'] == 'INTEGER'  # Hive fills in the other keys
+    assert 'missing from a template' in _error('create_pack_issue_template', 'schema-field-without-value')['json'][
+        'detail']
+    assert _error('create_pack_issue_template', 'bad-field-type')['status'] == 400
+    assert _error('create_pack_issue_template', 'unknown-pack')['status'] == 404
+    in_default = _answer('create_issue_template', 'default-pack')
+    assert in_default['packId'] == default_pack['id'] and in_default['keyWords'] is None
+    assert _error('create_issue_template', 'without-fields')['status'] == 400
+    assert sorted(t['id'] for t in _answer('get_issue_templates', 'two-packs')) == sorted(
+        [template['id'], in_default['id']])
+    assert [t['id'] for t in _answer('get_pack_issue_templates', 'created-pack')] == [template['id']]
+    assert _answer('get_pack_issue_templates', 'empty-pack') == []
+    assert _answer('get_issue_template', 'in-pack')['templateFields'] == template['templateFields']
+    assert _error('get_issue_template', 'other-pack')['status'] == 404
+    assert {f['name'] for f in _answer('get_issue_template_fields', 'custom-field')} == {'effort'}
+
+    # update_issue_template reads the template and PUTs it whole, with the changes.
+    exchanges = _cases('update_issue_template')['rename-and-keywords']['exchanges']
+    assert [e['request']['method'] for e in exchanges] == ['GET', 'PUT']
+    assert sorted(exchanges[1]['request']['json']) == ['keyWords', 'name', 'templateFields', 'templateSchema']
+    changed = _answer('update_issue_template', 'rename-and-keywords')
+    assert (changed['keyWords'], changed['edited']) == ('sqli,web,auth', True)
+    assert changed['templateFields'] == template['templateFields']  # kept
+    cleared = _cases('update_issue_template')['clear-keywords']['exchanges']
+    assert 'keyWords' not in cleared[1]['request']['json']
+    assert _answer('update_issue_template', 'clear-keywords')['keyWords'] is None
+    assert _error('update_issue_template', 'not-found')['status'] == 404
+    assert _answer('delete_issue_template', 'default-pack')['id'] == in_default['id']
+    assert _error('delete_issue_template', 'not-found')['status'] == 404
+    assert _answer('delete_issue_template_pack', 'with-template')['id'] == pack['id']
+    assert _error('get_issue_template', 'pack-deleted')['status'] == 404  # its templates went with it
+    assert _error('delete_issue_template_pack', 'default')['status'] == 403
+    assert _error('delete_issue_template_pack', 'not-found')['status'] == 404
+
+
 def test_file_download_is_bytes():
     assert _answer('get_file', 'issue-evidence').startswith(b'POST /login HTTP/1.1')
 

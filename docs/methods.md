@@ -82,6 +82,19 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`create_project_status`](#create_project_status) | `POST /project/{projectId}/settings/issues/statuses/` | ✅ | ✅ |
 | [`update_project_status`](#update_project_status) | `PATCH /project/{projectId}/settings/issues/statuses/{statusName}` | ✅ | ✅ |
 | [`delete_project_status`](#delete_project_status) | `DELETE /project/{projectId}/settings/issues/statuses/{statusName}` | ✅ | ✅ |
+| [`get_issue_templates`](#get_issue_templates) | `GET /templates/issues` | ✅ | ✅ |
+| [`create_issue_template`](#create_issue_template) | `POST /templates/issues` | ✅ | ✅ |
+| [`get_issue_template_fields`](#get_issue_template_fields) | `GET /templates/issues/fields/` | ✅ | ✅ |
+| [`get_issue_template_packs`](#get_issue_template_packs) | `GET /templates/issues/packs` | ✅ | ✅ |
+| [`create_issue_template_pack`](#create_issue_template_pack) | `POST /templates/issues/packs` | ✅ | ✅ |
+| [`get_issue_template_pack`](#get_issue_template_pack) | `GET /templates/issues/packs/{packId}/info` | ✅ | ✅ |
+| [`update_issue_template_pack`](#update_issue_template_pack) | `PATCH /templates/issues/packs/{packId}/info` | ✅ | ✅ |
+| [`delete_issue_template_pack`](#delete_issue_template_pack) | `DELETE /templates/issues/packs/{packId}/info` | ✅ | ✅ |
+| [`get_pack_issue_templates`](#get_pack_issue_templates) | `GET /templates/issues/packs/{packId}` | ✅ | ✅ |
+| [`create_pack_issue_template`](#create_pack_issue_template) | `POST /templates/issues/packs/{packId}` | ✅ | ✅ |
+| [`get_issue_template`](#get_issue_template) | `GET /templates/issues/packs/{packId}/{templateId}` | ✅ | ✅ |
+| [`update_issue_template`](#update_issue_template) | `GET` + `PUT /templates/issues/packs/{packId}/{templateId}` | ✅ | ✅ |
+| [`delete_issue_template`](#delete_issue_template) | `DELETE /templates/issues/packs/{packId}/{templateId}` | ✅ | ✅ |
 | [`get_saved_filters`](#get_saved_filters) | `GET /filters` | ✅ | ✅ |
 | [`get_saved_filter`](#get_saved_filter) | `GET /filters/{filterId}` | ✅ | ✅ |
 | [`create_saved_filter`](#create_saved_filter) | `POST /filters` | ✅ | ✅ |
@@ -1238,6 +1251,162 @@ client.delete_project_status(project_id, name) -> dict
 deleted status. Hive refuses with 403 a system status ("Can not delete system
 status draft."), a status issues of the project have ("There are issues with
 status <name>. Can not delete") and a name the project does not have.
+
+## Issue templates
+
+An issue template holds ready values for a new issue: `name`, `templateFields`
+(issue field -> value: Hive's own fields such as `name`, `weaknessType`,
+`criticalityScore`, the descriptions, and fields of your own), `templateSchema`
+(definitions of the fields of your own, as in an [issue schema](#issue-schemas):
+`displayName`, `type`, `isList`, `hidden`, `allowedValues`, `metadata`) and
+`keyWords` (a string, `null` when not set). Hive adds `id`, `edited` (changed after
+it was created), `packId` and `pack`. Every field of `templateSchema` needs a value
+in `templateFields` (400 "Field <name> exists in a schema but missing from a
+template."). The API has no "create an issue from a template": read the template
+and pass its `templateFields` to [`create_issue`](#create_issue).
+
+Templates are kept in packs: `name`, `description`, `version` (`1.0.0` by default),
+`locale` (`unk` by default), `author`, `format`, `packType` (`SYSTEM_WIDE`),
+`userId` (who created it), `last_update`, `id`. The pack named `default` always
+exists and cannot be deleted. A template is addressed by its pack and its own id.
+
+```python
+pack = client.create_issue_template_pack({"name": "Web findings"})
+template = client.create_pack_issue_template(pack["id"], {
+    "name": "SQL injection",
+    "keyWords": "sqli,web",
+    "templateFields": {"name": "SQL injection", "weaknessType": "CWE-89", "effort": 8},
+    "templateSchema": {"effort": {"displayName": "Effort, hours", "type": "INTEGER"}},
+})
+client.create_issue(project_id, {"name": template["templateFields"]["name"],
+                                 "weaknessType": template["templateFields"]["weaknessType"]})
+```
+
+### `get_issue_templates`
+
+```python
+client.get_issue_templates() -> list
+```
+
+`GET /templates/issues`: the templates of all packs, in no particular order.
+
+### `create_issue_template`
+
+```python
+client.create_issue_template(template: dict) -> dict
+```
+
+`POST /templates/issues` with `template` as JSON, sent as is: a template in the
+default pack. `name`, `templateFields` and `templateSchema` are required (400).
+Returns the template.
+
+### `get_issue_template_fields`
+
+```python
+client.get_issue_template_fields() -> list
+```
+
+`GET /templates/issues/fields/`: the fields defined in the `templateSchema` of all
+templates, each `{"name", "type", "isList", "allowedValues"}`.
+
+### `get_issue_template_packs`
+
+```python
+client.get_issue_template_packs() -> list
+```
+
+`GET /templates/issues/packs`: all packs, in no particular order.
+
+### `create_issue_template_pack`
+
+```python
+client.create_issue_template_pack(fields: dict) -> dict
+```
+
+`POST /templates/issues/packs` with `fields` as JSON, sent as is. `name` is required
+(400); `description`, `version`, `locale` and `author` are optional. A name that
+exists gets a number appended (`Web findings` -> `Web findings1`). Returns the pack.
+
+### `get_issue_template_pack`
+
+```python
+client.get_issue_template_pack(pack_id) -> dict
+```
+
+`GET /templates/issues/packs/{packId}/info`: one pack. An unknown id is a 404 ("A
+pack with the specified ID was not found.").
+
+### `update_issue_template_pack`
+
+```python
+client.update_issue_template_pack(pack_id, changes: dict) -> dict
+```
+
+`PATCH /templates/issues/packs/{packId}/info` with `changes` as JSON: new `name`,
+`description`, `version`, `locale` or `author`. Returns the pack. An unknown id is a
+404.
+
+### `delete_issue_template_pack`
+
+```python
+client.delete_issue_template_pack(pack_id) -> dict
+```
+
+`DELETE /templates/issues/packs/{packId}/info`: the pack and its templates. Returns
+the deleted pack. The default pack is a 403 ("Attempt to delete the default pack"),
+an unknown id a 404.
+
+### `get_pack_issue_templates`
+
+```python
+client.get_pack_issue_templates(pack_id) -> list
+```
+
+`GET /templates/issues/packs/{packId}`: the templates of one pack, in the format of
+[`get_issue_templates`](#get_issue_templates). An unknown pack is a 404.
+
+### `create_pack_issue_template`
+
+```python
+client.create_pack_issue_template(pack_id, template: dict) -> dict
+```
+
+`POST /templates/issues/packs/{packId}` with `template` as JSON, as for
+[`create_issue_template`](#create_issue_template). Returns the template. An unknown
+pack is a 404.
+
+### `get_issue_template`
+
+```python
+client.get_issue_template(pack_id, template_id) -> dict
+```
+
+`GET /templates/issues/packs/{packId}/{templateId}`: one template. The pack must be
+the template's own (`packId`): another pack, or an unknown id, is a 404 ("A pack or
+template with the specified ID was not found.").
+
+### `update_issue_template`
+
+```python
+client.update_issue_template(pack_id, template_id, changes: dict) -> dict
+```
+
+Changes some fields and keeps the others. Hive's `PUT
+/templates/issues/packs/{packId}/{templateId}` replaces the whole template (a field
+left out is cleared, other keys are a 400), so the library reads the template first
+(`GET`), replaces the top-level keys given in `changes` (`name`, `templateFields`,
+`templateSchema`, `keyWords`; a dict is replaced as a whole) and sends the result.
+`{"keyWords": None}` clears the key words (Hive refuses `null`, so the key is left
+out). Returns the template, with `edited: true`.
+
+### `delete_issue_template`
+
+```python
+client.delete_issue_template(pack_id, template_id) -> dict
+```
+
+`DELETE /templates/issues/packs/{packId}/{templateId}`. Returns the deleted template.
+An unknown id is a 404.
 
 ## Saved filters
 

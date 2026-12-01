@@ -42,6 +42,8 @@ SCHEMA_ID = '6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817'
 TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
 USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 FILTER_ID = '4d6f8a0c-2e4a-4c6e-8a0c-2e4a6c8e0a2c'
+PACK_ID = '8e0a2c4e-6a8c-4e0a-9c4e-6a8c0e2a4c6e'
+ISSUE_TEMPLATE_ID = '1a3c5e7a-9c1e-4a5c-8e1a-3c5e7a9c1e3a'
 
 # How each public client method is called. A new public method must be added
 # here (tests/test_contract.py fails until it is), otherwise its requests would
@@ -123,6 +125,23 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
                                             'color': '#8D6E63', 'icon': '$common-cool-face'}), {}),
     'update_project_status': ((PROJECT_ID, 'accepted_risk', {'color': '#6D4C41'}), {}),
     'delete_project_status': ((PROJECT_ID, 'accepted_risk'), {}),
+    'get_issue_templates': ((), {}),
+    'create_issue_template': (({'name': 'Missing headers', 'templateFields': {'name': 'Missing security headers'},
+                                'templateSchema': {}},), {}),
+    'get_issue_template_fields': ((), {}),
+    'get_issue_template_packs': ((), {}),
+    'create_issue_template_pack': (({'name': 'Web findings', 'version': '1.0.0'},), {}),
+    'get_issue_template_pack': ((PACK_ID,), {}),
+    'update_issue_template_pack': ((PACK_ID, {'description': 'Findings of web tests'}), {}),
+    'delete_issue_template_pack': ((PACK_ID,), {}),
+    'get_pack_issue_templates': ((PACK_ID,), {}),
+    'create_pack_issue_template': ((PACK_ID, {'name': 'SQL injection', 'keyWords': 'sqli',
+                                              'templateFields': {'name': 'SQL injection', 'effort': 8},
+                                              'templateSchema': {'effort': {'displayName': 'Effort',
+                                                                            'type': 'INTEGER'}}}), {}),
+    'get_issue_template': ((PACK_ID, ISSUE_TEMPLATE_ID), {}),
+    'update_issue_template': ((PACK_ID, ISSUE_TEMPLATE_ID, {'keyWords': 'sqli,web'}), {}),
+    'delete_issue_template': ((PACK_ID, ISSUE_TEMPLATE_ID), {}),
     'get_saved_filters': ((PROJECT_ID,), {'library': False}),
     'get_saved_filter': ((FILTER_ID,), {}),
     'create_saved_filter': (({'filterName': 'Verified', 'filterText': 'status:verified', 'projectFilter': True,
@@ -200,12 +219,23 @@ _ISSUE_SCHEMA = {
     'structures': [], 'timestamp': '2026-01-01T00:00:00.000000Z', 'userId': USER_ID,
 }
 
+# Minimal GET /templates/issues/packs/{packId}/{templateId} answer: update_issue_template reads the template first.
+_ISSUE_TEMPLATE = {
+    'id': ISSUE_TEMPLATE_ID, 'packId': PACK_ID, 'name': 'SQL injection', 'keyWords': None, 'edited': False,
+    'templateFields': {'name': 'SQL injection', 'effort': 8},
+    'templateSchema': {'effort': {'displayName': 'Effort', 'type': 'INTEGER', 'isList': False, 'hidden': False,
+                                  'allowedValues': [], 'metadata': {}}},
+    'pack': {'id': PACK_ID, 'name': 'Web findings'},
+}
+
 
 def _response_body(method: str, path: Optional[str]) -> Any:
     if method == 'GET' and path is not None and re.fullmatch(r'/project/[^/]+', path):
         return dict(_PROJECT, data=dict(_PROJECT['data']))
     if method == 'GET' and path is not None and re.fullmatch(r'/customization/issues/[^/]+/', path):
         return dict(_ISSUE_SCHEMA)
+    if method == 'GET' and path is not None and re.fullmatch(r'/templates/issues/packs/[^/]+/(?!info$)[^/]+', path):
+        return dict(_ISSUE_TEMPLATE)
     if method == 'POST' and path is not None and re.fullmatch(r'/project/[^/]+/graph/issues', path):
         return [{}]  # create_issue returns the first created issue
     return {}

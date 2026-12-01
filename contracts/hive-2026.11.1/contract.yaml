@@ -64,6 +64,63 @@ paths:
 
             '
       x-openapi-router-controller: swagger_server.controllers.session_controller
+  /templates/issues:
+    get:
+      tags:
+      - issue
+      summary: get template list
+      operationId: issues_templates_get
+      responses:
+        '200':
+          description: 'template list shown
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateInfo'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: post to default pack
+      operationId: issues_templates_post
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/fields/:
+    get:
+      tags:
+      - issue
+      summary: Gets list of additional fields from all saved issue templates. Recieve name, type and allowedValues
+      operationId: templates_issues_fields_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UniqueField'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
   /settings/issues/statuses/:
     get:
       tags:
@@ -157,6 +214,294 @@ paths:
           description: Editing one of default statuses, or statuses used in an issue is not allow
         '404':
           description: Status with this id does not exist
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs/{packId}:
+    get:
+      tags:
+      - issue
+      summary: get template
+      operationId: issues_packs_pack_id_templates_get
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to get templates from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'template shown
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateInfo'
+                x-content-type: application/json
+        '404':
+          description: A pack with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Post new template in the pack
+      operationId: issues_packs_pack_id_templates_post
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to post template to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs/{packId}/{templateId}:
+    get:
+      tags:
+      - issue
+      summary: get template
+      operationId: issues_packs_pack_id_templates_template_id_get
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a template to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: packId
+        in: path
+        description: Id of a pack to template from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'template shown
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+        '404':
+          description: A pack or template with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    put:
+      tags:
+      - issue
+      summary: Patch an existing template
+      operationId: issues_packs_pack_id_templates_template_id_put
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a project to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: packId
+        in: path
+        description: Id of a pack to template from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Edited template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInfoPut'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+        '404':
+          description: A pack or template with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    delete:
+      tags:
+      - issue
+      summary: delete an existing template
+      operationId: issues_packs_pack_id_templates_template_id_delete
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a template to delete.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: packId
+        in: path
+        description: Id of a pack to get template from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: A pack or template with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs:
+    get:
+      tags:
+      - issue
+      summary: get template pack list
+      operationId: issues_packs_get
+      responses:
+        '200':
+          description: 'template pack list shown
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplatePackInfo'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Post new template pack
+      operationId: issues_packs_post
+      requestBody:
+        description: Uploaded template pack object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePackInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs/{packId}/info:
+    get:
+      tags:
+      - issue
+      summary: get sigle pack
+      operationId: issues_packs_pack_id_get
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'pack shown
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+        '404':
+          description: A pack with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    delete:
+      tags:
+      - issue
+      summary: delete template pack and its content
+      operationId: issues_packs_pack_id_delete
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'Ok
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+        '404':
+          description: A pack with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    patch:
+      tags:
+      - issue
+      summary: Patch an existing template
+      operationId: issues_packs_pack_id_patch
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Edited pack object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePackPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+        '404':
+          description: A pack with the specified ID was not found.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.issue_controller
   /customization/issues/:
@@ -3184,6 +3529,201 @@ components:
           id: 506
           uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 505
+    TemplateInfo:
+      required:
+      - name
+      - templateFields
+      - templateSchema
+      properties:
+        name:
+          type: string
+          description: name of a template
+        id:
+          type: string
+          description: unique id of a template
+          readOnly: true
+        packId:
+          type: string
+          description: uuid of template pack
+          readOnly: true
+        templateFields:
+          type: object
+          description: dictionary of an additional fields for template
+          example:
+            test_field: test field data
+            int_field: 195
+        templateSchema:
+          type: object
+          description: dictionary of schemes for each field
+          example:
+            test_field:
+              allowedValues: []
+              displayName: Test description
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Test description...
+              type: TEXT_MD
+            int_field:
+              allowedValues: []
+              displayName: Int field
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Int field
+              type: INTEGER
+        keyWords:
+          type: string
+          description: string of tags
+        pack:
+          $ref: '#/components/schemas/TemplatePackInfo'
+      example:
+        packId: packId
+        keyWords: keyWords
+        templateFields:
+          test_field: test field data
+          int_field: 195
+        name: name
+        id: id
+        templateSchema:
+          test_field:
+            allowedValues: []
+            displayName: Test description
+            hidden: false
+            isList: false
+            metadata:
+              placeholder: Test description...
+            type: TEXT_MD
+          int_field:
+            allowedValues: []
+            displayName: Int field
+            hidden: false
+            isList: false
+            metadata:
+              placeholder: Int field
+            type: INTEGER
+        pack: ''
+    TemplateInfoPut:
+      required:
+      - name
+      - templateFields
+      - templateSchema
+      properties:
+        name:
+          type: string
+          description: name of a template
+        templateFields:
+          type: object
+          description: dictionary of an additional fields for template
+          example:
+            test_field: test field data
+            int_field: 195
+        templateSchema:
+          type: object
+          description: dictionary of schemes for each field
+          example:
+            test_field:
+              allowedValues: []
+              displayName: Test description
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Test description...
+              type: TEXT_MD
+            int_field:
+              allowedValues: []
+              displayName: Int field
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Int field
+              type: INTEGER
+        keyWords:
+          type: string
+          description: string of tags
+    BaseManifestInfo:
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          description: name of a template pack
+          example: custom pack
+        id:
+          type: string
+          description: uuid of a template pack
+          readOnly: true
+          example: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a874
+        version:
+          type: string
+          description: current version of a template
+          example: 1.0.0
+        lastUpdate:
+          type: string
+          description: date of last template update
+          readOnly: true
+          example: 2018-02-09 13:55:11+00:00
+        format:
+          type: integer
+          description: format version
+          nullable: true
+          example: 1
+        description:
+          type: string
+          description: short description of template pack
+          example: this is custom pack
+        locale:
+          maxLength: 12
+          type: string
+          description: name of pack locale
+          example: en_GB
+        author:
+          type: string
+          description: name of template pack creator
+          readOnly: true
+          example: admin
+    TemplatePackInfo:
+      allOf:
+      - $ref: '#/components/schemas/BaseManifestInfo'
+      - required:
+        - name
+        type: object
+        properties:
+          type:
+            type: string
+            description: type of pack, for now only system-wide
+            example: system_wide
+            enum:
+            - system_wide
+          authorId:
+            type: string
+            description: uuid of template pack creator
+            readOnly: true
+            example: 7j8cd341-8af2-40c9-b97c-2ed5dab8f92d
+    TemplatePackPatch:
+      properties:
+        name:
+          type: string
+          description: name of a template pack
+          example: custom pack
+        version:
+          type: string
+          description: current version of a template
+          example: 1.0.0
+        format:
+          type: integer
+          description: format version
+          nullable: true
+          example: 2
+        description:
+          type: string
+          description: short description of template pack
+          example: this is custom pack
+        locale:
+          maxLength: 12
+          type: string
+          description: name of pack locale
+          example: en_GB
     IssueMassDelete:
       properties:
         idList:

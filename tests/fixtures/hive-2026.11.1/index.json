@@ -380,6 +380,67 @@
       "custom",
       "system"
     ],
+    "get_issue_template_packs": [
+      "default-only",
+      "with-created"
+    ],
+    "get_issue_templates": [
+      "none-yet",
+      "two-packs"
+    ],
+    "create_issue_template_pack": [
+      "minimal",
+      "name-taken",
+      "with-details",
+      "without-name"
+    ],
+    "get_issue_template_pack": [
+      "created",
+      "not-found"
+    ],
+    "update_issue_template_pack": [
+      "rename-and-version",
+      "not-found"
+    ],
+    "create_pack_issue_template": [
+      "with-custom-field",
+      "schema-field-without-value",
+      "bad-field-type",
+      "unknown-pack"
+    ],
+    "create_issue_template": [
+      "default-pack",
+      "without-fields"
+    ],
+    "get_pack_issue_templates": [
+      "created-pack",
+      "empty-pack",
+      "not-found"
+    ],
+    "get_issue_template": [
+      "in-pack",
+      "other-pack",
+      "pack-deleted"
+    ],
+    "get_issue_template_fields": [
+      "custom-field"
+    ],
+    "update_issue_template": [
+      "rename-and-keywords",
+      "clear-keywords",
+      "not-found"
+    ],
+    "delete_issue_template": [
+      "default-pack",
+      "not-found"
+    ],
+    "delete_issue_template_pack": [
+      "with-template",
+      "name-taken",
+      "with-details",
+      "default",
+      "not-found"
+    ],
     "disconnect": [
       "logout"
     ]

@@ -1,0 +1,75 @@
+{
+  "call": "delete_issue_template",
+  "cases": [
+    {
+      "case": "default-pack",
+      "args": [
+        "00000000-0000-4000-8000-000000000040",
+        "00000000-0000-4000-8000-000000000046"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000040/00000000-0000-4000-8000-000000000046"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "edited": false,
+              "id": "00000000-0000-4000-8000-000000000046",
+              "keyWords": null,
+              "name": "hc-seed Missing security headers",
+              "pack": {
+                "author": "system",
+                "description": "default pack for user",
+                "format": 1,
+                "id": "00000000-0000-4000-8000-000000000040",
+                "last_update": "2026-01-01T00:00:00Z",
+                "locale": "UTF-8",
+                "name": "default",
+                "packType": "SYSTEM_WIDE",
+                "userId": "00000000-0000-4000-8000-000000000041",
+                "version": "0.0.0"
+              },
+              "packId": "00000000-0000-4000-8000-000000000040",
+              "templateFields": {
+                "name": "Missing security headers",
+                "weaknessType": "CWE-693"
+              },
+              "templateSchema": {}
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000042",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000042/00000000-0000-4000-8000-000000000009"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A pack or template with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

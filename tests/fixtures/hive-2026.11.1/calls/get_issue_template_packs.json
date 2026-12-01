@@ -1,0 +1,103 @@
+{
+  "call": "get_issue_template_packs",
+  "cases": [
+    {
+      "case": "default-only",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/templates/issues/packs"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "author": "system",
+                "description": "default pack for user",
+                "format": 1,
+                "id": "00000000-0000-4000-8000-000000000040",
+                "last_update": "2026-01-01T00:00:00Z",
+                "locale": "UTF-8",
+                "name": "default",
+                "packType": "SYSTEM_WIDE",
+                "userId": "00000000-0000-4000-8000-000000000041",
+                "version": "0.0.0"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-created",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/templates/issues/packs"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "author": "system",
+                "description": "default pack for user",
+                "format": 1,
+                "id": "00000000-0000-4000-8000-000000000040",
+                "last_update": "2026-01-01T00:00:00Z",
+                "locale": "UTF-8",
+                "name": "default",
+                "packType": "SYSTEM_WIDE",
+                "userId": "00000000-0000-4000-8000-000000000041",
+                "version": "0.0.0"
+              },
+              {
+                "author": "Blue Team",
+                "description": "Internal network tests",
+                "format": 2,
+                "id": "00000000-0000-4000-8000-000000000044",
+                "last_update": "2026-01-01T00:00:00Z",
+                "locale": "en",
+                "name": "hc-seed Network findings",
+                "packType": "SYSTEM_WIDE",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "version": "2.1.0"
+              },
+              {
+                "author": "",
+                "description": "",
+                "format": 2,
+                "id": "00000000-0000-4000-8000-000000000042",
+                "last_update": "2026-01-01T00:00:00Z",
+                "locale": "unk",
+                "name": "hc-seed Web application findings",
+                "packType": "SYSTEM_WIDE",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "version": "1.1.0"
+              },
+              {
+                "author": "",
+                "description": "",
+                "format": 2,
+                "id": "00000000-0000-4000-8000-000000000043",
+                "last_update": "2026-01-01T00:00:00Z",
+                "locale": "unk",
+                "name": "hc-seed Web findings1",
+                "packType": "SYSTEM_WIDE",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "version": "1.0.0"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

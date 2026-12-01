@@ -2,16 +2,16 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.8.0",
   "total": 246,
-  "covered": 71,
-  "percent": 28.9,
+  "covered": 84,
+  "percent": 34.1,
   "bySection": {
+    "Issue settings & templates": {
+      "covered": 29,
+      "total": 31
+    },
     "Users & groups": {
       "covered": 22,
       "total": 30
-    },
-    "Issue settings & templates": {
-      "covered": 16,
-      "total": 31
     },
     "Projects": {
       "covered": 11,
@@ -478,6 +478,98 @@
       ]
     },
     {
+      "operation": "GET /templates/issues",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_templates"
+      ]
+    },
+    {
+      "operation": "POST /templates/issues",
+      "section": "Issue settings & templates",
+      "calls": [
+        "create_issue_template"
+      ]
+    },
+    {
+      "operation": "GET /templates/issues/fields/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_template_fields"
+      ]
+    },
+    {
+      "operation": "GET /templates/issues/packs",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_template_packs"
+      ]
+    },
+    {
+      "operation": "POST /templates/issues/packs",
+      "section": "Issue settings & templates",
+      "calls": [
+        "create_issue_template_pack"
+      ]
+    },
+    {
+      "operation": "GET /templates/issues/packs/{packId}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_pack_issue_templates"
+      ]
+    },
+    {
+      "operation": "POST /templates/issues/packs/{packId}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "create_pack_issue_template"
+      ]
+    },
+    {
+      "operation": "DELETE /templates/issues/packs/{packId}/info",
+      "section": "Issue settings & templates",
+      "calls": [
+        "delete_issue_template_pack"
+      ]
+    },
+    {
+      "operation": "GET /templates/issues/packs/{packId}/info",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_template_pack"
+      ]
+    },
+    {
+      "operation": "PATCH /templates/issues/packs/{packId}/info",
+      "section": "Issue settings & templates",
+      "calls": [
+        "update_issue_template_pack"
+      ]
+    },
+    {
+      "operation": "DELETE /templates/issues/packs/{packId}/{templateId}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "delete_issue_template"
+      ]
+    },
+    {
+      "operation": "GET /templates/issues/packs/{packId}/{templateId}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "get_issue_template",
+        "update_issue_template"
+      ]
+    },
+    {
+      "operation": "PUT /templates/issues/packs/{packId}/{templateId}",
+      "section": "Issue settings & templates",
+      "calls": [
+        "update_issue_template"
+      ]
+    },
+    {
       "operation": "GET /user/",
       "section": "Users & groups",
       "calls": [
@@ -570,6 +662,10 @@
     }
   ],
   "notCovered": {
+    "Issue settings & templates": [
+      "POST /templates/issues/packs/export/",
+      "POST /templates/issues/packs/import/"
+    ],
     "Users & groups": [
       "GET /notifications/",
       "POST /notifications/{notificationID}/read/",
@@ -579,23 +675,6 @@
       "DELETE /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/confirm/"
-    ],
-    "Issue settings & templates": [
-      "GET /templates/issues",
-      "POST /templates/issues",
-      "GET /templates/issues/fields/",
-      "GET /templates/issues/packs",
-      "POST /templates/issues/packs",
-      "POST /templates/issues/packs/export/",
-      "POST /templates/issues/packs/import/",
-      "GET /templates/issues/packs/{packId}",
-      "POST /templates/issues/packs/{packId}",
-      "DELETE /templates/issues/packs/{packId}/info",
-      "GET /templates/issues/packs/{packId}/info",
-      "PATCH /templates/issues/packs/{packId}/info",
-      "DELETE /templates/issues/packs/{packId}/{templateId}",
-      "GET /templates/issues/packs/{packId}/{templateId}",
-      "PUT /templates/issues/packs/{packId}/{templateId}"
     ],
     "Projects": [
       "GET /project/{projectId}/dashboard/",

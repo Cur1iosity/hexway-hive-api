@@ -190,6 +190,16 @@ def test_issue_schema_update_body_replaces_given_keys_and_drops_read_only_ones()
     assert schema['name'] == 'Old'  # the schema read from Hive is not changed
 
 
+def test_issue_template_update_body_keeps_the_rest_and_sends_no_null():
+    template = {'id': 't', 'packId': 'p', 'pack': {'name': 'default'}, 'edited': False, 'name': 'Old',
+                'templateFields': {'name': 'XSS'}, 'templateSchema': {}, 'keyWords': None}
+    assert _shared.issue_template_update_body(template, {'name': 'New', 'unknown': 1}) == {
+        'name': 'New', 'templateFields': {'name': 'XSS'}, 'templateSchema': {}}
+    assert _shared.issue_template_update_body(template, {'keyWords': 'xss'})['keyWords'] == 'xss'
+    assert 'keyWords' not in _shared.issue_template_update_body(dict(template, keyWords='a'), {'keyWords': None})
+    assert template['name'] == 'Old'  # the template read from Hive is not changed
+
+
 @pytest.mark.parametrize('value, sent', [
     ('2026-05-01', '2026-05-01T00:00:00.000000Z'),
     ('2026-05-01T10:30:00Z', '2026-05-01T10:30:00Z'),  # date-times go as they are

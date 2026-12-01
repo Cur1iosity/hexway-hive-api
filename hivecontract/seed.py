@@ -67,12 +67,12 @@ def _api(client: AsyncRestClient, path: str) -> str:
 async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas.
 
-    Also what a failed snapshot may have left: seed-named saved filters and global
-    issue statuses. Projects go before users: Hive does not delete the last owner of
-    a project (403).
+    Also what a failed snapshot may have left: seed-named saved filters, global issue
+    statuses, issue template packs and issue templates. Projects go before users: Hive
+    does not delete the last owner of a project (403).
     """
     removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0, 'saved_filters': 0,
-               'statuses': 0}
+               'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0}
     root = await client.http_client.get(_api(client, '/groups/'))
     # Seed groups and every group below them, children before their parent (Hive
     # deletes only empty groups).
@@ -96,6 +96,15 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
             if str(saved.get('filterName', '')).startswith(D.PREFIX):
                 await client.delete_saved_filter(saved['filterUuid'])
                 removed['saved_filters'] += 1
+
+    for pack in await client.get_issue_template_packs():
+        if str(pack.get('name', '')).startswith(D.PREFIX):
+            await client.delete_issue_template_pack(pack['id'])  # with its templates
+            removed['issue_template_packs'] += 1
+    for template in await client.get_issue_templates():
+        if str(template.get('name', '')).startswith(D.PREFIX):
+            await client.delete_issue_template(template['packId'], template['id'])
+            removed['issue_templates'] += 1
 
     for status in await client.get_statuses():
         if str(status.get('name', '')).startswith(D.STATUS_PREFIX):

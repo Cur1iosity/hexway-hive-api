@@ -221,6 +221,13 @@
       "expected": "object"
     }
   ],
+  "GET /templates/issues 200": [
+    {
+      "at": "*/keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "GET /user/ 200": [
     {
       "at": "*/additionalInfo",
@@ -444,6 +451,13 @@
       "expected": "list"
     }
   ],
+  "POST /templates/issues 200": [
+    {
+      "at": "keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "POST /user/ 200": [
     {
       "at": "additionalInfo",
@@ -521,6 +535,13 @@
     },
     {
       "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PUT /templates/issues/packs/{packId}/{templateId} 200": [
+    {
+      "at": "keyWords",
       "rule": "type",
       "expected": "string"
     }

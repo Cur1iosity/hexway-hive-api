@@ -136,6 +136,23 @@ def issue_schema_update_body(schema: Dict[str, Any], changes: Dict[str, Any]) ->
     return {name: merged[name] for name in ISSUE_SCHEMA_FIELDS if name in merged}
 
 
+#: The fields of ``PUT /templates/issues/packs/{packId}/{templateId}``.
+ISSUE_TEMPLATE_FIELDS = ('name', 'templateFields', 'templateSchema', 'keyWords')
+
+
+def issue_template_update_body(template: Dict[str, Any], changes: Dict[str, Any]) -> Dict[str, Any]:
+    """Build the body of ``PUT /templates/issues/packs/{packId}/{templateId}`` from a template and the changes.
+
+    Hive's PUT replaces the whole template (a key left out is cleared), so the keys
+    of ``changes`` replace those of ``template`` and the rest is sent as read. Only
+    ``ISSUE_TEMPLATE_FIELDS`` are sent (Hive refuses other keys), and no ``None``:
+    Hive refuses ``null``, and leaving ``keyWords`` out clears it. Neither argument
+    is changed.
+    """
+    merged = {**template, **changes}
+    return {name: merged[name] for name in ISSUE_TEMPLATE_FIELDS if merged.get(name) is not None}
+
+
 def project_create_form(fields: Dict[str, Any]) -> Dict[str, Any]:
     """Build the form of ``POST /project`` from the fields of a new project.
 

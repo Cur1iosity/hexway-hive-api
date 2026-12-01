@@ -16,6 +16,14 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Issue statuses: `create_status()`, `update_status()`, `delete_status()`, and the
   statuses of a project: `create_project_status()`, `update_project_status()`,
   `delete_project_status()`.
+- Issue templates and template packs: `get_issue_templates()`,
+  `create_issue_template()` (default pack), `get_issue_template_fields()`,
+  `get_issue_template_packs()`, `create_issue_template_pack()`,
+  `get_issue_template_pack()`, `update_issue_template_pack()`,
+  `delete_issue_template_pack()`, `get_pack_issue_templates()`,
+  `create_pack_issue_template()`, `get_issue_template()`,
+  `update_issue_template()` (changes some keys, keeps the rest),
+  `delete_issue_template()`.
 
 ## [0.7.0] - 2026-12-01
 

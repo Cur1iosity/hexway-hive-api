@@ -1118,6 +1118,155 @@ class AsyncRestClient:
         """
         return await self.http_client.delete(f'{self.api_url}/settings/issues/statuses/{name}')
 
+    async def get_issue_templates(self) -> list[dict[str, Any]]:
+        """Return the issue templates of all packs.
+
+        ``GET /templates/issues``. Each template has ``id``, ``name``,
+        ``templateFields`` (issue field -> value), ``templateSchema`` (definitions
+        of the fields that are not Hive's own), ``keyWords``, ``edited``,
+        ``packId`` and ``pack``.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues')
+
+    async def create_issue_template(self, template: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue template in the default pack.
+
+        ``POST /templates/issues`` with ``template`` as JSON. Returns the template.
+
+        Args:
+            template: ``name``, ``templateFields`` and ``templateSchema`` are
+                required, ``keyWords`` (a string) is optional. Every field of
+                ``templateSchema`` needs a value in ``templateFields``.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues', json=template)
+
+    async def get_issue_template_fields(self) -> list[dict[str, Any]]:
+        """Return the fields defined in the schemas of all issue templates.
+
+        ``GET /templates/issues/fields/``. Each field has ``name``, ``type``,
+        ``isList`` and ``allowedValues``.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/fields/')
+
+    async def get_issue_template_packs(self) -> list[dict[str, Any]]:
+        """Return the issue template packs.
+
+        ``GET /templates/issues/packs``. The pack named ``default`` always exists.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs')
+
+    async def create_issue_template_pack(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue template pack.
+
+        ``POST /templates/issues/packs`` with ``fields`` as JSON. Returns the pack.
+
+        Args:
+            fields: ``name`` is required; ``description``, ``version``,
+                ``locale`` and ``author`` are optional. A name that exists gets a
+                number appended.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues/packs', json=fields)
+
+    async def get_issue_template_pack(self, pack_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return an issue template pack by id.
+
+        ``GET /templates/issues/packs/{packId}/info``.
+
+        Args:
+            pack_id: Pack UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs/{pack_id}/info')
+
+    async def update_issue_template_pack(self, pack_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue template pack.
+
+        ``PATCH /templates/issues/packs/{packId}/info`` with ``changes`` as JSON.
+        Returns the pack.
+
+        Args:
+            pack_id: Pack UUID.
+            changes: New ``name``, ``description``, ``version``, ``locale`` or
+                ``author``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/templates/issues/packs/{pack_id}/info', json=changes)
+
+    async def delete_issue_template_pack(self, pack_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an issue template pack with its templates.
+
+        ``DELETE /templates/issues/packs/{packId}/info``. The default pack cannot
+        be deleted (403). Returns the deleted pack.
+
+        Args:
+            pack_id: Pack UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/templates/issues/packs/{pack_id}/info')
+
+    async def get_pack_issue_templates(self, pack_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the issue templates of a pack.
+
+        ``GET /templates/issues/packs/{packId}``, in the format of
+        ``get_issue_templates``.
+
+        Args:
+            pack_id: Pack UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs/{pack_id}')
+
+    async def create_pack_issue_template(self, pack_id: Union[str, UUID], template: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue template in a pack.
+
+        ``POST /templates/issues/packs/{packId}`` with ``template`` as JSON.
+        Returns the template.
+
+        Args:
+            pack_id: Pack UUID.
+            template: As for ``create_issue_template``.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues/packs/{pack_id}', json=template)
+
+    async def get_issue_template(self, pack_id: Union[str, UUID], template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return an issue template by id.
+
+        ``GET /templates/issues/packs/{packId}/{templateId}``.
+
+        Args:
+            pack_id: UUID of the template's pack (``packId``).
+            template_id: Template UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs/{pack_id}/{template_id}')
+
+    async def update_issue_template(self, pack_id: Union[str, UUID], template_id: Union[str, UUID],
+                                    changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue template and keep the others.
+
+        Reads the template (``GET /templates/issues/packs/{packId}/{templateId}``),
+        replaces the keys given in ``changes`` and writes it back (``PUT``), since
+        Hive's PUT replaces the whole template. Returns the updated template.
+
+        Args:
+            pack_id: UUID of the template's pack.
+            template_id: Template UUID.
+            changes: New values of ``name``, ``templateFields``,
+                ``templateSchema`` or ``keyWords`` (``None`` clears it). A dict
+                such as ``templateFields`` is replaced as a whole. Other keys are
+                not sent.
+        """
+        template = await self.get_issue_template(pack_id, template_id)
+        return await self.http_client.put(f'{self.api_url}/templates/issues/packs/{pack_id}/{template_id}',
+                                          json=_shared.issue_template_update_body(template, changes))
+
+    async def delete_issue_template(self, pack_id: Union[str, UUID], template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an issue template.
+
+        ``DELETE /templates/issues/packs/{packId}/{templateId}``. Returns the
+        deleted template.
+
+        Args:
+            pack_id: UUID of the template's pack.
+            template_id: Template UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/templates/issues/packs/{pack_id}/{template_id}')
+
     async def get_saved_filters(self, project_id: Optional[Union[str, UUID]] = None, **params: Any) -> dict[str, Any]:
         """Return the saved filters the user can see, by kind.
 
