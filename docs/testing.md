@@ -270,8 +270,9 @@ library version. It has no descriptions or schemas from the spec.
 The chart is not stored in the repository. Like the demo GIF of gitlab-harvester,
 `.github/workflows/coverage-chart.yml` renders it on every published release (or by
 hand: *Actions → coverage chart → Run workflow*) with `python -m hivecontract.chart`
-(standard library only) from `history.json`, and force-pushes it as the only commit
-of the `coverage-assets` branch. `COVERAGE.md` and the root `README.md` embed
+(standard library only) from `history.json` (the last 10 library versions,
+`CHART_VERSIONS` in `hivecontract/chart.py`; `history.json` keeps them all), and
+force-pushes it as the only commit of the `coverage-assets` branch. `COVERAGE.md` and the root `README.md` embed
 `https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg`.
 The branch appears after the first run of the workflow (it must be on the default
 branch to be run by hand).
