@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**85 of 246 operations (34.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.8.0.
+**85 of 243 operations (35.0%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.8.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -15,7 +15,7 @@
 | Issue settings & templates | 29 | 31 | 93.5 |
 | Users & groups | 22 | 30 | 73.3 |
 | Projects | 11 | 17 | 64.7 |
-| Issues | 10 | 26 | 38.5 |
+| Issues | 10 | 23 | 43.5 |
 | Saved filters | 5 | 5 | 100.0 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
@@ -151,7 +151,7 @@
 
 </details>
 
-<details><summary>Issues (16)</summary>
+<details><summary>Issues (13)</summary>
 
 - `GET /issues/export/csv/meta/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
@@ -165,9 +165,6 @@
 - `GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`
-- `GET /project/{projectId}/graph/issues/{issueId}/messages`
-- `POST /project/{projectId}/graph/issues/{issueId}/messages`
-- `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/`
 - `POST /project/{projectId}/issues/export/csv/`
 
 </details>
@@ -354,7 +351,7 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (51)</summary>
+<details><summary>Not counted (54)</summary>
 
 | Operation | Why |
 |---|---|
@@ -394,6 +391,9 @@
 | `GET /project/{projectId}/graph` | deprecated in the spec |
 | `POST /project/{projectId}/graph/checklist/send` | internal: Hive-to-Hive sync (Hawser) |
 | `GET /project/{projectId}/graph/issues/sources/` | duplicate: issueSourceType of the issues of get_issues, counted |
+| `GET /project/{projectId}/graph/issues/{issueId}/messages` | internal: Hive-to-Hive sync (Hawser) |
+| `POST /project/{projectId}/graph/issues/{issueId}/messages` | internal: Hive-to-Hive sync (Hawser) |
+| `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/` | internal: Hive-to-Hive sync (Hawser) |
 | `POST /project/{projectId}/graph/issues/{issueId}/send` | internal: Hive-to-Hive sync (Hawser) |
 | `GET /project/{projectId}/graph/issues_id_list` | duplicate: the ids of the issues of get_issues |
 | `GET /project/{projectId}/graph/issues_uuid_list` | duplicate: the uuids of the issues of get_issues |
