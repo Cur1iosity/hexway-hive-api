@@ -31,14 +31,19 @@ Requires Python 3.11 or newer. Tested with Hexway Hive 2026.11.1.
 import asyncio
 from hexway_hive_api import AsyncRestClient, RestClient
 
-AUTH = {"server": "https://hive.example.com", "username": "someuser", "password": "somepassword"}
+AUTH = {
+    "server": "https://hive.example.com",
+    "username": "someuser",
+    "password": "somepassword",
+}
 
 # Blocking client: log in once, then call its methods
 hive = RestClient().connect(**AUTH)
 # Active projects with "web" in the name, description or custom fields
-projects = hive.get_projects({"isArchived": False, "search": "web"})["items"]
+projects = hive.get_projects(filters={"isArchived": False, "search": "web"})["items"]
 # Rename the first one. Its other fields do not change
-hive.update_project(projects[0]["projectId"], {"name": "Web pentest (retest)"})
+project = projects[0]
+hive.update_project(project_id=project["projectId"], fields={"name": "Web pentest (retest)"})
 
 # Or stay logged in for a with block only. The logout at the end
 # ends every session of this user, also in the browser
@@ -52,8 +57,8 @@ async def main() -> None:
         project_id = "3f2b6a3e-1d7c-4b8e-9a51-2c4d6e8f0a11"
         # Two requests in parallel
         project, issues = await asyncio.gather(
-            client.get_project(project_id),
-            client.get_issues(project_id, limit=50),
+            client.get_project(project_id=project_id),
+            client.get_issues(project_id=project_id, limit=50),
         )
         print(project["projectName"], issues["totalCount"])
 
