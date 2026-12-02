@@ -67,9 +67,12 @@ def _api(client: AsyncRestClient, path: str) -> str:
 async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas.
 
-    Projects go before users: Hive does not delete the last owner of a project (403).
+    Also what a failed snapshot may have left: seed-named saved filters, global issue
+    statuses, issue template packs and issue templates. Projects go before users: Hive
+    does not delete the last owner of a project (403).
     """
-    removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0}
+    removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0, 'saved_filters': 0,
+               'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0}
     root = await client.http_client.get(_api(client, '/groups/'))
     # Seed groups and every group below them, children before their parent (Hive
     # deletes only empty groups).
@@ -86,6 +89,28 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
         if not page.get('hasNext') or not items:
             break
         offset += len(items)
+    filter_lists = [await client.get_saved_filters()]
+    filter_lists += [await client.get_saved_filters(p['projectId'], library=False, user=False) for p in projects]
+    for filters in filter_lists:
+        for saved in (f for kind in filters.values() for f in kind):
+            if str(saved.get('filterName', '')).startswith(D.PREFIX):
+                await client.delete_saved_filter(saved['filterUuid'])
+                removed['saved_filters'] += 1
+
+    for pack in await client.get_issue_template_packs():
+        if str(pack.get('name', '')).startswith(D.PREFIX):
+            await client.delete_issue_template_pack(pack['id'])  # with its templates
+            removed['issue_template_packs'] += 1
+    for template in await client.get_issue_templates():
+        if str(template.get('name', '')).startswith(D.PREFIX):
+            await client.delete_issue_template(template['packId'], template['id'])
+            removed['issue_templates'] += 1
+
+    for status in await client.get_statuses():
+        if str(status.get('name', '')).startswith(D.STATUS_PREFIX):
+            await client.delete_status(status['name'])
+            removed['statuses'] += 1
+
     for project in projects:
         in_seed_group = (project.get('group') or {}).get('id') in seed_groups
         if in_seed_group or str(project.get('projectName', '')).startswith(D.PREFIX):

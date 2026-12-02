@@ -18,6 +18,8 @@ tags:
   description: Operations about project schema
 - name: project
   description: Operations about project
+- name: history
+  description: Operations about history of objects
 - name: user
   description: Operations about user
 paths:
@@ -64,6 +66,63 @@ paths:
 
             '
       x-openapi-router-controller: swagger_server.controllers.session_controller
+  /templates/issues:
+    get:
+      tags:
+      - issue
+      summary: get template list
+      operationId: issues_templates_get
+      responses:
+        '200':
+          description: 'template list shown
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateInfo'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: post to default pack
+      operationId: issues_templates_post
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/fields/:
+    get:
+      tags:
+      - issue
+      summary: Gets list of additional fields from all saved issue templates. Recieve name, type and allowedValues
+      operationId: templates_issues_fields_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UniqueField'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
   /settings/issues/statuses/:
     get:
       tags:
@@ -77,6 +136,375 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/IssueStatus'
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Post new issue status to the server
+      operationId: settings_issues_statuses_post
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatus'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /settings/issues/statuses/{statusName}:
+    delete:
+      tags:
+      - issue
+      summary: Delete single state by id
+      operationId: settings_issues_status_id_delete
+      parameters:
+      - name: statusName
+        in: path
+        description: Id of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '403':
+          description: Editing one of default statuses, or statuses used in an issue is not allow
+        '404':
+          description: Status with this id does not exist
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    patch:
+      tags:
+      - issue
+      summary: Patch a single status by id
+      operationId: settings_issues_status_id_patch
+      parameters:
+      - name: statusName
+        in: path
+        description: Id of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatusPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '403':
+          description: Editing one of default statuses, or statuses used in an issue is not allow
+        '404':
+          description: Status with this id does not exist
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs/{packId}:
+    get:
+      tags:
+      - issue
+      summary: get template
+      operationId: issues_packs_pack_id_templates_get
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to get templates from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'template shown
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplateInfo'
+                x-content-type: application/json
+        '404':
+          description: A pack with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Post new template in the pack
+      operationId: issues_packs_pack_id_templates_post
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to post template to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs/{packId}/{templateId}:
+    get:
+      tags:
+      - issue
+      summary: get template
+      operationId: issues_packs_pack_id_templates_template_id_get
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a template to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: packId
+        in: path
+        description: Id of a pack to template from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'template shown
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+        '404':
+          description: A pack or template with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    put:
+      tags:
+      - issue
+      summary: Patch an existing template
+      operationId: issues_packs_pack_id_templates_template_id_put
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a project to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: packId
+        in: path
+        description: Id of a pack to template from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Edited template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplateInfoPut'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplateInfo'
+        '404':
+          description: A pack or template with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    delete:
+      tags:
+      - issue
+      summary: delete an existing template
+      operationId: issues_packs_pack_id_templates_template_id_delete
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a template to delete.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: packId
+        in: path
+        description: Id of a pack to get template from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: A pack or template with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs:
+    get:
+      tags:
+      - issue
+      summary: get template pack list
+      operationId: issues_packs_get
+      responses:
+        '200':
+          description: 'template pack list shown
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemplatePackInfo'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Post new template pack
+      operationId: issues_packs_post
+      requestBody:
+        description: Uploaded template pack object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePackInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/issues/packs/{packId}/info:
+    get:
+      tags:
+      - issue
+      summary: get sigle pack
+      operationId: issues_packs_pack_id_get
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'pack shown
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+        '404':
+          description: A pack with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    delete:
+      tags:
+      - issue
+      summary: delete template pack and its content
+      operationId: issues_packs_pack_id_delete
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'Ok
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+        '404':
+          description: A pack with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    patch:
+      tags:
+      - issue
+      summary: Patch an existing template
+      operationId: issues_packs_pack_id_patch
+      parameters:
+      - name: packId
+        in: path
+        description: Id of a pack to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Edited pack object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemplatePackPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemplatePackInfo'
+        '404':
+          description: A pack with the specified ID was not found.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.issue_controller
   /customization/issues/:
     get:
@@ -302,6 +730,111 @@ paths:
                 x-content-type: application/json
         '404':
           description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: Puts project issue statuses by id. Default statuses cant be removed
+      operationId: project_project_id_settings_issues_statuses_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to put statuses to
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatus'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/settings/issues/statuses/{statusName}:
+    delete:
+      tags:
+      - project
+      summary: Deletes project issue statuses by name
+      operationId: project_project_id_settings_issues_status_name_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: statusName
+        in: path
+        description: name of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: Patch project issue statuses by id
+      operationId: project_project_id_settings_issues_status_name_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: statusName
+        in: path
+        description: name of a status
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IssueStatusPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueStatus'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}:
     get:
@@ -770,6 +1303,158 @@ paths:
           description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /filters:
+    get:
+      tags:
+      - filters
+      summary: Get filters by selected paramater
+      operationId: filters_get
+      parameters:
+      - name: library
+        in: query
+        description: Type of filter to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          default: true
+      - name: user
+        in: query
+        description: Type of filter to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          default: true
+      - name: project
+        in: query
+        description: Type of filter to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          default: true
+      - name: projectUuid
+        in: query
+        description: Uuid of project when getting project filters
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilterArray'
+        '400':
+          description: projectUuid should be specified to search for project filters.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+    post:
+      tags:
+      - filters
+      summary: Post new filter on a server
+      operationId: filters_post
+      requestBody:
+        description: Uploaded project object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterPost'
+        required: true
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: projectUuid should be specified to search for project filters.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+  /filters/{filterId}:
+    get:
+      tags:
+      - filters
+      summary: Get filters by selected paramater
+      operationId: filters_filter_id_get
+      parameters:
+      - name: filterId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Filter'
+                x-content-type: application/json
+        '404':
+          description: A filter with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+    delete:
+      tags:
+      - filters
+      summary: Delete existing filter
+      operationId: filters_filter_id_delete
+      parameters:
+      - name: filterId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You dont have rights to delete this filter.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
+    patch:
+      tags:
+      - filters
+      summary: Post new filter on a server
+      operationId: filters_filter_id_patch
+      parameters:
+      - name: filterId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Update filter object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FilterPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You dont have rights to edit this filter.
+        '404':
+          description: A filter with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.filters_controller
   /project/{projectId}/archive:
     put:
       tags:
@@ -1508,6 +2193,68 @@ paths:
                 $ref: '#/components/schemas/CrossProjectIssuePaginatedListSchema'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /project/{projectId}/issues/{issueId}/history/:
+    get:
+      tags:
+      - history
+      summary: Get paginated list of issue changes
+      operationId: get_history_of_issues
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue node
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: actionType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/ActionTypeEnum'
+      - name: withTrackableChanges
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNodeHistorySchema'
+      x-openapi-router-controller: swagger_server.controllers.history_controller
   /user/:
     get:
       tags:
@@ -2682,6 +3429,32 @@ components:
             format: date-time
             readOnly: true
             example: 2018-02-09 13:55:11+00:00
+    FilterPost:
+      required:
+      - filterName
+      - filterText
+      properties:
+        filterName:
+          type: string
+          description: name of a filter
+        filterText:
+          type: string
+          description: text of a filter itself
+        userFilter:
+          type: boolean
+          description: filter saved for a separate user
+          default: false
+        libraryFilter:
+          type: boolean
+          description: filter saved for a whole library
+          default: false
+        projectFilter:
+          type: boolean
+          description: filter saved for a separate project
+          default: false
+        projectUuid:
+          type: string
+          description: project uuid of a filter saved on project
     Asset:
       properties:
         id:
@@ -2820,6 +3593,201 @@ components:
           id: 506
           uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 505
+    TemplateInfo:
+      required:
+      - name
+      - templateFields
+      - templateSchema
+      properties:
+        name:
+          type: string
+          description: name of a template
+        id:
+          type: string
+          description: unique id of a template
+          readOnly: true
+        packId:
+          type: string
+          description: uuid of template pack
+          readOnly: true
+        templateFields:
+          type: object
+          description: dictionary of an additional fields for template
+          example:
+            test_field: test field data
+            int_field: 195
+        templateSchema:
+          type: object
+          description: dictionary of schemes for each field
+          example:
+            test_field:
+              allowedValues: []
+              displayName: Test description
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Test description...
+              type: TEXT_MD
+            int_field:
+              allowedValues: []
+              displayName: Int field
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Int field
+              type: INTEGER
+        keyWords:
+          type: string
+          description: string of tags
+        pack:
+          $ref: '#/components/schemas/TemplatePackInfo'
+      example:
+        packId: packId
+        keyWords: keyWords
+        templateFields:
+          test_field: test field data
+          int_field: 195
+        name: name
+        id: id
+        templateSchema:
+          test_field:
+            allowedValues: []
+            displayName: Test description
+            hidden: false
+            isList: false
+            metadata:
+              placeholder: Test description...
+            type: TEXT_MD
+          int_field:
+            allowedValues: []
+            displayName: Int field
+            hidden: false
+            isList: false
+            metadata:
+              placeholder: Int field
+            type: INTEGER
+        pack: ''
+    TemplateInfoPut:
+      required:
+      - name
+      - templateFields
+      - templateSchema
+      properties:
+        name:
+          type: string
+          description: name of a template
+        templateFields:
+          type: object
+          description: dictionary of an additional fields for template
+          example:
+            test_field: test field data
+            int_field: 195
+        templateSchema:
+          type: object
+          description: dictionary of schemes for each field
+          example:
+            test_field:
+              allowedValues: []
+              displayName: Test description
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Test description...
+              type: TEXT_MD
+            int_field:
+              allowedValues: []
+              displayName: Int field
+              hidden: false
+              isList: false
+              metadata:
+                placeholder: Int field
+              type: INTEGER
+        keyWords:
+          type: string
+          description: string of tags
+    BaseManifestInfo:
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          description: name of a template pack
+          example: custom pack
+        id:
+          type: string
+          description: uuid of a template pack
+          readOnly: true
+          example: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a874
+        version:
+          type: string
+          description: current version of a template
+          example: 1.0.0
+        lastUpdate:
+          type: string
+          description: date of last template update
+          readOnly: true
+          example: 2018-02-09 13:55:11+00:00
+        format:
+          type: integer
+          description: format version
+          nullable: true
+          example: 1
+        description:
+          type: string
+          description: short description of template pack
+          example: this is custom pack
+        locale:
+          maxLength: 12
+          type: string
+          description: name of pack locale
+          example: en_GB
+        author:
+          type: string
+          description: name of template pack creator
+          readOnly: true
+          example: admin
+    TemplatePackInfo:
+      allOf:
+      - $ref: '#/components/schemas/BaseManifestInfo'
+      - required:
+        - name
+        type: object
+        properties:
+          type:
+            type: string
+            description: type of pack, for now only system-wide
+            example: system_wide
+            enum:
+            - system_wide
+          authorId:
+            type: string
+            description: uuid of template pack creator
+            readOnly: true
+            example: 7j8cd341-8af2-40c9-b97c-2ed5dab8f92d
+    TemplatePackPatch:
+      properties:
+        name:
+          type: string
+          description: name of a template pack
+          example: custom pack
+        version:
+          type: string
+          description: current version of a template
+          example: 1.0.0
+        format:
+          type: integer
+          description: format version
+          nullable: true
+          example: 2
+        description:
+          type: string
+          description: short description of template pack
+          example: this is custom pack
+        locale:
+          maxLength: 12
+          type: string
+          description: name of pack locale
+          example: en_GB
     IssueMassDelete:
       properties:
         idList:
@@ -3316,6 +4284,60 @@ components:
           uuid:
             type: string
             description: uuid of an issue to patch, a required field
+    FilterPatch:
+      properties:
+        filterName:
+          type: string
+          description: name of a filter
+        filterText:
+          type: string
+          description: text of a filter itself
+    Filter:
+      properties:
+        filterName:
+          type: string
+          description: name of a filter
+        filterText:
+          type: string
+          description: text of a filter itself
+        filterUuid:
+          type: string
+          description: uuid of a filter
+      example:
+        filterName: filterName
+        filterText: filterText
+        filterUuid: filterUuid
+    FilterArray:
+      properties:
+        libraryFilters:
+          type: array
+          description: List of libary filters
+          items:
+            $ref: '#/components/schemas/Filter'
+        userFilters:
+          type: array
+          description: List of libary filters
+          items:
+            $ref: '#/components/schemas/Filter'
+        projectFilters:
+          type: array
+          description: List of libary filters
+          items:
+            $ref: '#/components/schemas/Filter'
+      example:
+        userFilters:
+        - null
+        - null
+        projectFilters:
+        - null
+        - null
+        libraryFilters:
+        - filterName: filterName
+          filterText: filterText
+          filterUuid: filterUuid
+        - filterName: filterName
+          filterText: filterText
+          filterUuid: filterUuid
     FileInfo:
       properties:
         uuid:
@@ -6104,6 +7126,134 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/UUIDSchema'
+    NodeFieldHistorySchema:
+      required:
+      - fieldLabel
+      - nextValue
+      - previousValue
+      properties:
+        fieldLabel:
+          type: string
+        previousValue:
+          $ref: '#/components/schemas/AnyValue'
+        nextValue:
+          $ref: '#/components/schemas/AnyValue'
+      example:
+        fieldLabel: fieldLabel
+        previousValue: ''
+    NodeHistorySchema:
+      required:
+      - actionType
+      - authorUuid
+      - created
+      - fieldsChanges
+      - meta
+      - nodeLabel
+      - nodeUuid
+      - projectUuid
+      - uuid
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        projectUuid:
+          type: string
+          format: uuid
+        nodeLabel:
+          type: string
+          example: Description
+        nodeUuid:
+          type: string
+          format: uuid
+        actionType:
+          $ref: '#/components/schemas/ActionTypeEnum'
+        authorUuid:
+          type: string
+          format: uuid
+        created:
+          type: string
+          format: datetime
+        meta:
+          type: object
+        fieldsChanges:
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeFieldHistorySchema'
+      example:
+        actionType: CREATE
+        fieldsChanges:
+        - fieldLabel: fieldLabel
+          previousValue: ''
+        - fieldLabel: fieldLabel
+          previousValue: ''
+        authorUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        created: created
+        meta: {}
+        nodeUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        nodeLabel: Description
+        projectUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+    PaginatedNodeHistorySchema:
+      properties:
+        hasNext:
+          type: boolean
+          description: Is set in true if next paginated page of node history is exist
+          readOnly: true
+          example: true
+        offset:
+          type: integer
+          description: offset for pagination
+          readOnly: true
+          example: 0
+        totalCount:
+          type: integer
+          description: count of node history is connected to a project
+          readOnly: true
+        countForTheHighestLicense:
+          type: integer
+          description: count of node history that would be available if the license was the highest
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/NodeHistorySchema'
+      example:
+        offset: 0
+        countForTheHighestLicense: 6
+        hasNext: true
+        totalCount: 0
+        items:
+        - actionType: CREATE
+          fieldsChanges:
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          authorUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          created: created
+          meta: {}
+          nodeUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          nodeLabel: Description
+          projectUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        - actionType: CREATE
+          fieldsChanges:
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          - fieldLabel: fieldLabel
+            previousValue: ''
+          authorUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          created: created
+          meta: {}
+          nodeUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+          nodeLabel: Description
+          projectUuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+    ActionTypeEnum:
+      type: string
+      enum:
+      - CREATE
+      - EDIT
     UserProjectsPermissions:
       required:
       - projects

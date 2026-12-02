@@ -16,6 +16,7 @@ P = inspect.Parameter
 
 # Parameters (without self) of every public method, as (name, kind, default).
 _ID = [('project_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
+_PACK = [('pack_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
 _AUTH = [('server', P.KEYWORD_ONLY, None), ('api_url', P.KEYWORD_ONLY, None),
          ('username', P.KEYWORD_ONLY, None), ('password', P.KEYWORD_ONLY, None)]
 METHODS = {
@@ -64,6 +65,7 @@ METHODS = {
     'delete_issue': _ID + [('issue_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'delete_issues': _ID + [('issue_ids', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_issue_status_changes': _ID + [('issue_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_history': _ID + [('issue_id', P.POSITIONAL_OR_KEYWORD, P.empty), ('params', P.VAR_KEYWORD, P.empty)],
     'create_group': [('fields', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'update_group': [('group_id', P.POSITIONAL_OR_KEYWORD, P.empty), ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'delete_group': [('group_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
@@ -94,6 +96,33 @@ METHODS = {
                               ('project_ids', P.POSITIONAL_OR_KEYWORD, P.empty),
                               ('permission', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_statuses': [],
+    'create_status': [('status', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_status': [('name', P.POSITIONAL_OR_KEYWORD, P.empty), ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_status': [('name', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'create_project_status': _ID + [('status', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_project_status': _ID + [('name', P.POSITIONAL_OR_KEYWORD, P.empty),
+                                    ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_project_status': _ID + [('name', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_templates': [],
+    'create_issue_template': [('template', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_template_fields': [],
+    'get_issue_template_packs': [],
+    'create_issue_template_pack': [('fields', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_template_pack': _PACK,
+    'update_issue_template_pack': _PACK + [('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_issue_template_pack': _PACK,
+    'get_pack_issue_templates': _PACK,
+    'create_pack_issue_template': _PACK + [('template', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_issue_template': _PACK + [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_issue_template': _PACK + [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                                      ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_issue_template': _PACK + [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_saved_filters': [('project_id', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
+    'get_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'create_saved_filter': [('fields', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                            ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_project_pages_metadata': _ID,
     'get_project_page_metadata': _ID + [('node_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
 }

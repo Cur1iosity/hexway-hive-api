@@ -38,11 +38,6 @@ class DirtyStandError(RuntimeError):
     """The stand has data that is not ours."""
 
 
-# Ids of objects a case creates, kept for the later cases: call -> (handle in
-# ``Seeded.created``, key of the id in the answer).
-CREATES = {'create_user': ('user', 'userId')}
-
-
 @dataclass
 class Case:
     """One call of a client method in the snapshot."""
@@ -51,6 +46,9 @@ class Case:
     label: str
     args: Callable[[seed_mod.Seeded], Tuple[list, dict]]
     fails: bool = False  # Hive answers with an error status (recorded, replayed as HiveRestError)
+    # Ids of the objects the call creates, kept for later cases: answer -> {handle in
+    # ``Seeded.created``: id}.
+    keep: Optional[Callable[[Any], Dict[str, str]]] = None
 
 
 # Reads first, writes last (they change the data the reads would see).
@@ -248,7 +246,8 @@ CASES: List[Case] = [
     # Users (admin). The stand's edition allows 3 users: root, the analyst and one more.
     Case('create_user', 'without-role',
          lambda s: ([{'userName': f'{D.PREFIX} Contractor', 'userEmail': f'{D.PREFIX}.contractor@example.invalid',
-                      'userPassword': 'Seed-Contractor-Passw0rd!'}], {})),
+                      'userPassword': 'Seed-Contractor-Passw0rd!'}], {}),
+         keep=lambda user: {'user': user['userId']}),
     Case('create_user', 'edition-limit',
          lambda s: ([{'userName': f'{D.PREFIX} One too many', 'userEmail': f'{D.PREFIX}.extra@example.invalid',
                       'userPassword': 'Seed-Extra-Passw0rd!'}], {}), fails=True),
@@ -273,6 +272,177 @@ CASES: List[Case] = [
     Case('block_users', 'unknown-user', lambda s: ([[MISSING_ID]], {}), fails=True),
     Case('delete_user', 'created', lambda s: ([s.created['user']], {})),
     Case('delete_user', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    # Saved filters: queries of the project search bar in the web UI.
+    Case('get_saved_filters', 'none-yet', lambda s: ([], {})),
+    Case('create_saved_filter', 'user',
+         lambda s: ([{'filterName': f'{D.PREFIX} Web server', 'filterText': 'ip == "10.20.0.10"',
+                      'userFilter': True}], {}),
+         keep=lambda answer: {'user_filter': answer['userFilter']['filterUuid']}),
+    Case('create_saved_filter', 'library-and-project',
+         lambda s: ([{'filterName': f'{D.PREFIX} HTTPS', 'filterText': 'port == 443', 'libraryFilter': True,
+                      'projectFilter': True, 'projectUuid': s.projects['web']}], {}),
+         keep=lambda answer: {'library_filter': answer['libraryFilter']['filterUuid'],
+                              'project_filter': answer['projectFilter']['filterUuid']}),
+    Case('create_saved_filter', 'no-kind',
+         lambda s: ([{'filterName': f'{D.PREFIX} Nowhere', 'filterText': 'port == 22'}], {})),
+    Case('create_saved_filter', 'project-without-id',
+         lambda s: ([{'filterName': f'{D.PREFIX} Lost', 'filterText': 'port == 22', 'projectFilter': True}], {}),
+         fails=True),
+    Case('create_saved_filter', 'unknown-project',
+         lambda s: ([{'filterName': f'{D.PREFIX} Lost', 'filterText': 'port == 22', 'projectFilter': True,
+                      'projectUuid': MISSING_ID}], {}), fails=True),
+    Case('create_saved_filter', 'without-name', lambda s: ([{'filterText': 'port == 22', 'userFilter': True}], {}),
+         fails=True),
+    Case('get_saved_filters', 'library-and-user', lambda s: ([], {})),
+    Case('get_saved_filters', 'with-project', lambda s: ([s.projects['web']], {})),
+    Case('get_saved_filters', 'project-only', lambda s: ([s.projects['web']], {'library': False, 'user': False})),
+    Case('get_saved_filters', 'other-project', lambda s: ([s.projects['internal']], {'library': False, 'user': False})),
+    Case('get_saved_filters', 'project-kind-without-project', lambda s: ([], {'project': True}), fails=True),
+    Case('get_saved_filter', 'user', lambda s: ([s.created['user_filter']], {})),
+    Case('get_saved_filter', 'project', lambda s: ([s.created['project_filter']], {})),
+    Case('get_saved_filter', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('update_saved_filter', 'rename',
+         lambda s: ([s.created['user_filter'], {'filterName': f'{D.PREFIX} Web'}], {})),
+    Case('update_saved_filter', 'text',
+         lambda s: ([s.created['library_filter'], {'filterText': 'port == 443 or port == 8443'}], {})),
+    Case('update_saved_filter', 'unknown-key', lambda s: ([s.created['project_filter'], {'shared': True}], {})),
+    Case('update_saved_filter', 'not-found', lambda s: ([MISSING_ID, {'filterName': 'No such filter'}], {}),
+         fails=True),
+    Case('delete_saved_filter', 'user', lambda s: ([s.created['user_filter']], {})),
+    Case('delete_saved_filter', 'library', lambda s: ([s.created['library_filter']], {})),
+    Case('delete_saved_filter', 'project', lambda s: ([s.created['project_filter']], {})),
+    Case('delete_saved_filter', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_saved_filters', 'after-deletes', lambda s: ([s.projects['web']], {})),
+    # Issue statuses. A project gets a copy of the global statuses when it is created.
+    Case('create_status', 'custom',
+         lambda s: ([{'name': f'{D.STATUS_PREFIX}waiting_vendor', 'displayName': 'Waiting for vendor',
+                      'listOrder': 6, 'color': '#5C6BC0', 'icon': '$common-poker-face'}], {})),
+    Case('create_status', 'name-taken',
+         lambda s: ([{'name': 'draft', 'displayName': 'Draft again', 'listOrder': 7, 'color': '#5C6BC0',
+                      'icon': '$common-ghost'}], {}), fails=True),
+    Case('create_status', 'bad-values',
+         lambda s: ([{'name': 'Waiting vendor', 'displayName': 'Waiting vendor', 'listOrder': 7, 'color': 'blue',
+                      'icon': 'clock'}], {}), fails=True),
+    Case('create_status', 'without-name',
+         lambda s: ([{'displayName': 'No name', 'listOrder': 7, 'color': '#5C6BC0', 'icon': '$common-ghost'}], {}),
+         fails=True),
+    Case('get_statuses', 'with-custom', lambda s: ([], {})),
+    Case('get_project_statuses', 'project-created-before', lambda s: ([s.projects['web']], {})),
+    Case('update_status', 'rename-and-move',
+         lambda s: ([f'{D.STATUS_PREFIX}waiting_vendor', {'displayName': 'Waiting for the vendor', 'listOrder': 7}],
+                    {})),
+    Case('update_status', 'system', lambda s: (['draft', {'displayName': 'Draft'}], {})),
+    Case('update_status', 'not-found', lambda s: ([f'{D.STATUS_PREFIX}missing', {'displayName': 'Missing'}], {}),
+         fails=True),
+    Case('delete_status', 'custom', lambda s: ([f'{D.STATUS_PREFIX}waiting_vendor'], {})),
+    Case('delete_status', 'system', lambda s: (['draft'], {}), fails=True),
+    Case('delete_status', 'not-found', lambda s: ([f'{D.STATUS_PREFIX}missing'], {}), fails=True),
+    Case('create_project_status', 'custom',
+         lambda s: ([s.projects['web'], {'name': f'{D.STATUS_PREFIX}accepted_risk', 'displayName': 'Accepted risk',
+                                         'listOrder': 6, 'color': '#8D6E63', 'icon': '$common-cool-face'}], {})),
+    Case('create_project_status', 'name-taken',
+         lambda s: ([s.projects['web'], {'name': 'draft', 'displayName': 'Draft again', 'listOrder': 7,
+                                         'color': '#8D6E63', 'icon': '$common-ghost'}], {}), fails=True),
+    Case('create_project_status', 'unknown-project',
+         lambda s: ([MISSING_ID, {'name': f'{D.STATUS_PREFIX}lost', 'displayName': 'Lost', 'listOrder': 6,
+                                  'color': '#8D6E63', 'icon': '$common-ghost'}], {}), fails=True),
+    Case('get_project_statuses', 'with-custom', lambda s: ([s.projects['web']], {})),
+    Case('get_project_statuses', 'other-project', lambda s: ([s.projects['internal']], {})),
+    Case('update_project_status', 'recolor',
+         lambda s: ([s.projects['web'], f'{D.STATUS_PREFIX}accepted_risk', {'color': '#6D4C41'}], {})),
+    Case('update_project_status', 'not-found',
+         lambda s: ([s.projects['web'], f'{D.STATUS_PREFIX}missing', {'displayName': 'Missing'}], {}), fails=True),
+    Case('update_issue', 'project-status',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid'], {'status': f'{D.STATUS_PREFIX}accepted_risk'}], {})),
+    Case('update_issue', 'status-not-in-project',
+         lambda s: ([s.projects['internal'], s.issues['smb']['uuid'], {'status': f'{D.STATUS_PREFIX}accepted_risk'}],
+                    {}), fails=True),
+    Case('delete_project_status', 'in-use', lambda s: ([s.projects['web'], f'{D.STATUS_PREFIX}accepted_risk'], {}),
+         fails=True),
+    Case('update_issue', 'back-to-ready',
+         lambda s: ([s.projects['web'], s.issues['sqli']['uuid'], {'status': 'ready'}], {})),
+    Case('delete_project_status', 'custom', lambda s: ([s.projects['web'], f'{D.STATUS_PREFIX}accepted_risk'], {})),
+    Case('delete_project_status', 'system', lambda s: ([s.projects['web'], 'draft'], {}), fails=True),
+    # Issue templates and their packs. The pack named "default" always exists.
+    Case('get_issue_template_packs', 'default-only', lambda s: ([], {})),
+    Case('get_issue_templates', 'none-yet', lambda s: ([], {})),
+    Case('create_issue_template_pack', 'minimal', lambda s: ([{'name': f'{D.PREFIX} Web findings'}], {}),
+         keep=lambda pack: {'pack': pack['id']}),
+    Case('create_issue_template_pack', 'name-taken', lambda s: ([{'name': f'{D.PREFIX} Web findings'}], {}),
+         keep=lambda pack: {'pack_renamed': pack['id']}),
+    Case('create_issue_template_pack', 'with-details',
+         lambda s: ([{'name': f'{D.PREFIX} Network findings', 'description': 'Internal network tests',
+                      'version': '2.1.0', 'locale': 'en', 'author': 'Blue Team'}], {}),
+         keep=lambda pack: {'pack_detailed': pack['id']}),
+    Case('create_issue_template_pack', 'without-name', lambda s: ([{'description': 'No name'}], {}), fails=True),
+    Case('get_issue_template_pack', 'created', lambda s: ([s.created['pack']], {})),
+    Case('get_issue_template_pack', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('update_issue_template_pack', 'rename-and-version',
+         lambda s: ([s.created['pack'], {'name': f'{D.PREFIX} Web application findings', 'version': '1.1.0'}], {})),
+    Case('update_issue_template_pack', 'not-found', lambda s: ([MISSING_ID, {'version': '9.9.9'}], {}), fails=True),
+    Case('create_pack_issue_template', 'with-custom-field',
+         lambda s: ([s.created['pack'], {
+             'name': f'{D.PREFIX} SQL injection', 'keyWords': 'sqli,web',
+             'templateFields': {'name': 'SQL injection', 'weaknessType': 'CWE-89', 'criticalityScore': 4,
+                                'generalDescription': 'User input reaches an SQL query.', 'effort': 8},
+             'templateSchema': {'effort': {'displayName': 'Effort, hours', 'type': 'INTEGER'}}}], {}),
+         keep=lambda template: {'template': template['id']}),
+    Case('create_pack_issue_template', 'schema-field-without-value',
+         lambda s: ([s.created['pack'], {'name': f'{D.PREFIX} Broken', 'templateFields': {'name': 'Broken'},
+                                         'templateSchema': {'effort': {'displayName': 'Effort', 'type': 'INTEGER'}}}],
+                    {}), fails=True),
+    Case('create_pack_issue_template', 'bad-field-type',
+         lambda s: ([s.created['pack'], {'name': f'{D.PREFIX} Broken', 'templateFields': {'effort': 1},
+                                         'templateSchema': {'effort': {'displayName': 'Effort', 'type': 'NUMBER'}}}],
+                    {}), fails=True),
+    Case('create_pack_issue_template', 'unknown-pack',
+         lambda s: ([MISSING_ID, {'name': f'{D.PREFIX} Lost', 'templateFields': {}, 'templateSchema': {}}], {}),
+         fails=True),
+    Case('create_issue_template', 'default-pack',
+         lambda s: ([{'name': f'{D.PREFIX} Missing security headers', 'templateFields': {
+             'name': 'Missing security headers', 'weaknessType': 'CWE-693'}, 'templateSchema': {}}], {}),
+         keep=lambda template: {'default_template': template['id'], 'default_pack': template['packId']}),
+    Case('create_issue_template', 'without-fields', lambda s: ([{'name': f'{D.PREFIX} Empty'}], {}), fails=True),
+    Case('get_issue_templates', 'two-packs', lambda s: ([], {})),
+    Case('get_issue_template_packs', 'with-created', lambda s: ([], {})),
+    Case('get_pack_issue_templates', 'created-pack', lambda s: ([s.created['pack']], {})),
+    Case('get_pack_issue_templates', 'empty-pack', lambda s: ([s.created['pack_detailed']], {})),
+    Case('get_pack_issue_templates', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_issue_template', 'in-pack', lambda s: ([s.created['pack'], s.created['template']], {})),
+    Case('get_issue_template', 'other-pack', lambda s: ([s.created['default_pack'], s.created['template']], {}),
+         fails=True),
+    Case('get_issue_template_fields', 'custom-field', lambda s: ([], {})),
+    Case('update_issue_template', 'rename-and-keywords',
+         lambda s: ([s.created['pack'], s.created['template'],
+                     {'name': f'{D.PREFIX} SQL injection (login)', 'keyWords': 'sqli,web,auth'}], {})),
+    Case('update_issue_template', 'clear-keywords',
+         lambda s: ([s.created['pack'], s.created['template'], {'keyWords': None}], {})),
+    Case('update_issue_template', 'not-found', lambda s: ([s.created['pack'], MISSING_ID, {'name': 'No such'}], {}),
+         fails=True),
+    Case('delete_issue_template', 'default-pack',
+         lambda s: ([s.created['default_pack'], s.created['default_template']], {})),
+    Case('delete_issue_template', 'not-found', lambda s: ([s.created['pack'], MISSING_ID], {}), fails=True),
+    Case('delete_issue_template_pack', 'with-template', lambda s: ([s.created['pack']], {})),
+    Case('get_issue_template', 'pack-deleted', lambda s: ([s.created['pack'], s.created['template']], {}),
+         fails=True),
+    Case('delete_issue_template_pack', 'name-taken', lambda s: ([s.created['pack_renamed']], {})),
+    Case('delete_issue_template_pack', 'with-details', lambda s: ([s.created['pack_detailed']], {})),
+    Case('delete_issue_template_pack', 'default', lambda s: ([s.created['default_pack']], {}), fails=True),
+    Case('delete_issue_template_pack', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    # The change history of the issue the cases above changed most.
+    Case('get_issue_history', 'all', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
+    Case('get_issue_history', 'page-of-2', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                      {'offset': 1, 'limit': 2})),
+    Case('get_issue_history', 'created', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                    {'actionType': 'CREATE'})),
+    Case('get_issue_history', 'with-changes', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                         {'withTrackableChanges': True})),
+    Case('get_issue_history', 'without-changes', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                            {'withTrackableChanges': False})),
+    Case('get_issue_history', 'unknown-action', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']],
+                                                           {'actionType': 'DELETE'}), fails=True),
+    Case('get_issue_history', 'unknown-issue', lambda s: ([s.projects['web'], MISSING_ID], {}), fails=True),
+    Case('get_issue_history', 'unknown-project', lambda s: ([MISSING_ID, s.issues['sqli']['uuid']], {}), fails=True),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -363,9 +533,8 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
                     else:
                         if case.fails:
                             raise AssertionError(f'{case.call}/{case.label}: Hive answered without an error')
-                        if case.call in CREATES:
-                            handle, key = CREATES[case.call]
-                            seeded.created[handle] = result[key]
+                        if case.keep is not None:
+                            seeded.created.update(case.keep(result))
             recording.append({'call': case.call, 'case': case.label, 'args': args, 'kwargs': kwargs,
                               'exchanges': tap.exchanges})
     finally:
@@ -386,7 +555,9 @@ def _keep_values() -> List[str]:
 
 # Hive returns these lists in no stable order and they take no ``order``: the
 # recorded answer is sorted by this key before the ids are numbered.
-UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName', 'get_project_users': 'userName'}
+UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName', 'get_project_users': 'userName',
+                     'get_issue_templates': 'name', 'get_pack_issue_templates': 'name',
+                     'get_issue_template_packs': 'name'}
 
 
 def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:

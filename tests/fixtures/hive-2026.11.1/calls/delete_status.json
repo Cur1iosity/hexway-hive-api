@@ -1,0 +1,84 @@
+{
+  "call": "delete_status",
+  "cases": [
+    {
+      "case": "custom",
+      "args": [
+        "hc_seed_waiting_vendor"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/settings/issues/statuses/hc_seed_waiting_vendor"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "root@ro.ot",
+              "color": "#5C6BC0",
+              "displayName": "Waiting for the vendor",
+              "icon": "$common-poker-face",
+              "listOrder": 7,
+              "name": "hc_seed_waiting_vendor",
+              "syncing": "NO",
+              "system": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "system",
+      "args": [
+        "draft"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/settings/issues/statuses/draft"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, Can not delete system created status",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "hc_seed_missing"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/settings/issues/statuses/hc_seed_missing"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, There is no status with the name hc_seed_missing in this project.",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    }
+  ]
+}

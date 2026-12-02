@@ -22,11 +22,11 @@
               "passwordChangeRequired": false,
               "permissions": [
                 "PROJECT_APP_READ",
-                "PROJECT_WIKI_READ",
-                "PROJECT_ISSUES_READ",
-                "PROJECT_CREDENTIALS_READ",
                 "PROJECT_CHECKLIST_READ",
-                "PROJECT_DATA_READ"
+                "PROJECT_CREDENTIALS_READ",
+                "PROJECT_DATA_READ",
+                "PROJECT_ISSUES_READ",
+                "PROJECT_WIKI_READ"
               ],
               "role": "READONLY",
               "sessionRefreshDate": null,

@@ -7,6 +7,8 @@
 * timestamps become 2026-01-01T00:00:00 with the original precision and zone kept,
   except values the seed itself set (``keep``), such as project start/end dates.
 * values of secret-looking keys (token, secret, password, csrf) are redacted.
+* lists Hive keeps as sets (``UNORDERED_LISTS``, e.g. a user's ``permissions``) are
+  sorted: their order changes when Hive restarts.
 
 The traversal order is deterministic (dict keys sorted), so the numbering does not
 depend on the ids Hive happened to assign.
@@ -21,6 +23,7 @@ from typing import Any, Dict, Iterable, Set
 UUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
 DATETIME_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?P<frac>\.\d+)?(?P<tz>Z|[+-]\d{2}:?\d{2})?$')
 SECRET_KEY_RE = re.compile(r'token|secret|password|csrf', re.IGNORECASE)
+UNORDERED_LISTS = frozenset({'permissions'})  # string lists in no stable order
 INT_PATH_SEGMENT_RE = re.compile(r'(?<=/)\d+(?=/|$)')
 # A graph id in Hive's error text: "NotFoundError, No node found with 4001 id ".
 NODE_ID_IN_TEXT_RE = re.compile(r'(?<=No node found with )\d+(?= id)')
@@ -71,7 +74,10 @@ class Normalizer:
         if isinstance(value, dict):
             return {k: self.value(value[k], k) for k in sorted(value)}
         if isinstance(value, list):
-            return [self.value(item, key) for item in value]
+            items = [self.value(item, key) for item in value]
+            if key in UNORDERED_LISTS and all(isinstance(item, str) for item in items):
+                return sorted(items)
+            return items
         if isinstance(value, bool) or value is None:
             return value
         if key and SECRET_KEY_RE.search(key) and isinstance(value, str) and value:

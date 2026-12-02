@@ -741,6 +741,26 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/status_changes')
 
+    async def get_issue_history(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                                **params: Any) -> dict[str, Any]:
+        """Return a page of the change history of an issue, newest first.
+
+        ``GET /project/{projectId}/issues/{issueId}/history/``. The answer is
+        ``{"items", "totalCount", "offset", "hasNext",
+        "countForTheHighestLicense"}``; each entry has ``actionType`` (``CREATE``
+        or ``EDIT``), ``authorUuid``, ``created`` and ``fieldsChanges`` (a list of
+        ``fieldLabel``, ``previousValue``, ``nextValue``).
+
+        Args:
+            project_id: Project UUID.
+            issue_id: Issue UUID.
+            **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                only entries that changed fields, ``False``: only the others).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/issues/{issue_id}/history/',
+                                          params=_shared.query_params(params))
+
     async def archive_project(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Move a project to the archive.
 
@@ -1019,13 +1039,55 @@ class AsyncRestClient:
     async def get_project_statuses(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Return the issue statuses of a project.
 
-        ``GET /project/{projectId}/settings/issues/statuses/``. The same as
-        ``get_statuses`` unless the project has statuses of its own.
+        ``GET /project/{projectId}/settings/issues/statuses/``. A project gets a copy
+        of the global statuses (``get_statuses``) when it is created and keeps its
+        own list from then on.
 
         Args:
             project_id: Project UUID.
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/settings/issues/statuses/')
+
+    async def create_project_status(self, project_id: Union[str, UUID], status: dict[str, Any]) -> dict[str, Any]:
+        """Add an issue status to a project.
+
+        ``POST /project/{projectId}/settings/issues/statuses/`` with ``status`` as
+        JSON. Returns the status.
+
+        Args:
+            project_id: Project UUID.
+            status: As for ``create_status``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/settings/issues/statuses/',
+                                           json=status)
+
+    async def update_project_status(self, project_id: Union[str, UUID], name: str,
+                                    changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue status of a project.
+
+        ``PATCH /project/{projectId}/settings/issues/statuses/{statusName}`` with
+        ``changes`` as JSON. Returns the status.
+
+        Args:
+            project_id: Project UUID.
+            name: Status name, e.g. ``verified``.
+            changes: As for ``update_status``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/project/{project_id}/settings/issues/statuses/{name}',
+                                            json=changes)
+
+    async def delete_project_status(self, project_id: Union[str, UUID], name: str) -> dict[str, Any]:
+        """Delete an issue status of a project.
+
+        ``DELETE /project/{projectId}/settings/issues/statuses/{statusName}``. Hive
+        refuses (403) for system statuses and for a status issues of the project
+        have. Returns the deleted status.
+
+        Args:
+            project_id: Project UUID.
+            name: Status name.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/settings/issues/statuses/{name}')
 
     async def get_statuses(self) -> list[dict[str, Any]]:
         """Return the issue statuses.
@@ -1034,6 +1096,260 @@ class AsyncRestClient:
         ``name`` of one of them.
         """
         return await self.http_client.get(f'{self.api_url}/settings/issues/statuses/')
+
+    async def create_status(self, status: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue status.
+
+        ``POST /settings/issues/statuses/`` with ``status`` as JSON. Projects
+        created later get it; existing projects keep their own list (see
+        ``create_project_status``). Returns the status.
+
+        Args:
+            status: ``name`` (the value of an issue's ``status``: lower-case
+                letters, digits and ``_``), ``displayName``, ``listOrder``,
+                ``color`` (hex, e.g. ``#5C6BC0``) and ``icon`` (e.g.
+                ``$common-ghost``) are required.
+        """
+        return await self.http_client.post(f'{self.api_url}/settings/issues/statuses/', json=status)
+
+    async def update_status(self, name: str, changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue status.
+
+        ``PATCH /settings/issues/statuses/{statusName}`` with ``changes`` as JSON.
+        System statuses can be changed too. Existing projects keep their copy.
+        Returns the status.
+
+        Args:
+            name: Status name, e.g. ``verified``.
+            changes: New ``displayName``, ``listOrder``, ``color`` or ``icon``. Do
+                not send ``name``: Hive renames the status but answers 500.
+        """
+        return await self.http_client.patch(f'{self.api_url}/settings/issues/statuses/{name}', json=changes)
+
+    async def delete_status(self, name: str) -> dict[str, Any]:
+        """Delete an issue status.
+
+        ``DELETE /settings/issues/statuses/{statusName}``. System statuses cannot be
+        deleted (403). Existing projects keep their copy. Returns the deleted
+        status.
+
+        Args:
+            name: Status name.
+        """
+        return await self.http_client.delete(f'{self.api_url}/settings/issues/statuses/{name}')
+
+    async def get_issue_templates(self) -> list[dict[str, Any]]:
+        """Return the issue templates of all packs.
+
+        ``GET /templates/issues``. Each template has ``id``, ``name``,
+        ``templateFields`` (issue field -> value), ``templateSchema`` (definitions
+        of the fields that are not Hive's own), ``keyWords``, ``edited``,
+        ``packId`` and ``pack``.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues')
+
+    async def create_issue_template(self, template: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue template in the default pack.
+
+        ``POST /templates/issues`` with ``template`` as JSON. Returns the template.
+
+        Args:
+            template: ``name``, ``templateFields`` and ``templateSchema`` are
+                required, ``keyWords`` (a string) is optional. Every field of
+                ``templateSchema`` needs a value in ``templateFields``.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues', json=template)
+
+    async def get_issue_template_fields(self) -> list[dict[str, Any]]:
+        """Return the fields defined in the schemas of all issue templates.
+
+        ``GET /templates/issues/fields/``. Each field has ``name``, ``type``,
+        ``isList`` and ``allowedValues``.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/fields/')
+
+    async def get_issue_template_packs(self) -> list[dict[str, Any]]:
+        """Return the issue template packs.
+
+        ``GET /templates/issues/packs``. The pack named ``default`` always exists.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs')
+
+    async def create_issue_template_pack(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue template pack.
+
+        ``POST /templates/issues/packs`` with ``fields`` as JSON. Returns the pack.
+
+        Args:
+            fields: ``name`` is required; ``description``, ``version``,
+                ``locale`` and ``author`` are optional. A name that exists gets a
+                number appended.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues/packs', json=fields)
+
+    async def get_issue_template_pack(self, pack_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return an issue template pack by id.
+
+        ``GET /templates/issues/packs/{packId}/info``.
+
+        Args:
+            pack_id: Pack UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs/{pack_id}/info')
+
+    async def update_issue_template_pack(self, pack_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue template pack.
+
+        ``PATCH /templates/issues/packs/{packId}/info`` with ``changes`` as JSON.
+        Returns the pack.
+
+        Args:
+            pack_id: Pack UUID.
+            changes: New ``name``, ``description``, ``version``, ``locale`` or
+                ``author``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/templates/issues/packs/{pack_id}/info', json=changes)
+
+    async def delete_issue_template_pack(self, pack_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an issue template pack with its templates.
+
+        ``DELETE /templates/issues/packs/{packId}/info``. The default pack cannot
+        be deleted (403). Returns the deleted pack.
+
+        Args:
+            pack_id: Pack UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/templates/issues/packs/{pack_id}/info')
+
+    async def get_pack_issue_templates(self, pack_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the issue templates of a pack.
+
+        ``GET /templates/issues/packs/{packId}``, in the format of
+        ``get_issue_templates``.
+
+        Args:
+            pack_id: Pack UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs/{pack_id}')
+
+    async def create_pack_issue_template(self, pack_id: Union[str, UUID], template: dict[str, Any]) -> dict[str, Any]:
+        """Create an issue template in a pack.
+
+        ``POST /templates/issues/packs/{packId}`` with ``template`` as JSON.
+        Returns the template.
+
+        Args:
+            pack_id: Pack UUID.
+            template: As for ``create_issue_template``.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues/packs/{pack_id}', json=template)
+
+    async def get_issue_template(self, pack_id: Union[str, UUID], template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return an issue template by id.
+
+        ``GET /templates/issues/packs/{packId}/{templateId}``.
+
+        Args:
+            pack_id: UUID of the template's pack (``packId``).
+            template_id: Template UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/issues/packs/{pack_id}/{template_id}')
+
+    async def update_issue_template(self, pack_id: Union[str, UUID], template_id: Union[str, UUID],
+                                    changes: dict[str, Any]) -> dict[str, Any]:
+        """Change some fields of an issue template and keep the others.
+
+        Reads the template (``GET /templates/issues/packs/{packId}/{templateId}``),
+        replaces the keys given in ``changes`` and writes it back (``PUT``), since
+        Hive's PUT replaces the whole template. Returns the updated template.
+
+        Args:
+            pack_id: UUID of the template's pack.
+            template_id: Template UUID.
+            changes: New values of ``name``, ``templateFields``,
+                ``templateSchema`` or ``keyWords`` (``None`` clears it). A dict
+                such as ``templateFields`` is replaced as a whole. Other keys are
+                not sent.
+        """
+        template = await self.get_issue_template(pack_id, template_id)
+        return await self.http_client.put(f'{self.api_url}/templates/issues/packs/{pack_id}/{template_id}',
+                                          json=_shared.issue_template_update_body(template, changes))
+
+    async def delete_issue_template(self, pack_id: Union[str, UUID], template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an issue template.
+
+        ``DELETE /templates/issues/packs/{packId}/{templateId}``. Returns the
+        deleted template.
+
+        Args:
+            pack_id: UUID of the template's pack.
+            template_id: Template UUID.
+        """
+        return await self.http_client.delete(f'{self.api_url}/templates/issues/packs/{pack_id}/{template_id}')
+
+    async def get_saved_filters(self, project_id: Optional[Union[str, UUID]] = None, **params: Any) -> dict[str, Any]:
+        """Return the saved filters the user can see, by kind.
+
+        ``GET /filters``. The answer is ``{"libraryFilters", "userFilters",
+        "projectFilters"}``, each a list of ``{"filterUuid", "filterName",
+        "filterText"}``. Without ``project_id`` there are no project filters (the
+        library sends ``project=false``: Hive needs a project for them).
+
+        Args:
+            project_id: Project UUID: adds the filters of this project.
+            **params: Query parameters: ``library``, ``user`` and ``project``
+                (``False`` leaves that kind out).
+        """
+        query = {'projectUuid': str(project_id)} if project_id is not None else {'project': False}
+        return await self.http_client.get(f'{self.api_url}/filters', params=_shared.query_params({**query, **params}))
+
+    async def get_saved_filter(self, filter_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return a saved filter by id.
+
+        ``GET /filters/{filterId}``: ``{"filterUuid", "filterName", "filterText"}``.
+
+        Args:
+            filter_id: Filter UUID (``filterUuid``).
+        """
+        return await self.http_client.get(f'{self.api_url}/filters/{filter_id}')
+
+    async def create_saved_filter(self, fields: dict[str, Any]) -> dict[str, Any]:
+        """Save a filter.
+
+        ``POST /filters`` with ``fields`` as JSON. Hive saves one filter for each
+        kind set to ``True`` and returns them by kind: ``{"userFilter": {...},
+        "libraryFilter": {...}, "projectFilter": {...}}`` (``{}`` when no kind is
+        set).
+
+        Args:
+            fields: ``filterName`` and ``filterText`` are required; the kinds:
+                ``userFilter`` (only for the user), ``libraryFilter`` (for
+                everyone), ``projectFilter`` (for the members of the project
+                ``projectUuid``).
+        """
+        return await self.http_client.post(f'{self.api_url}/filters', json=fields)
+
+    async def update_saved_filter(self, filter_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Change the name or the text of a saved filter.
+
+        ``PATCH /filters/{filterId}`` with ``changes`` as JSON. Returns the filter.
+
+        Args:
+            filter_id: Filter UUID.
+            changes: New ``filterName`` and/or ``filterText``. Hive ignores other
+                keys.
+        """
+        return await self.http_client.patch(f'{self.api_url}/filters/{filter_id}', json=changes)
+
+    async def delete_saved_filter(self, filter_id: Union[str, UUID]) -> None:
+        """Delete a saved filter.
+
+        ``DELETE /filters/{filterId}``.
+
+        Args:
+            filter_id: Filter UUID.
+        """
+        await self.http_client.delete(f'{self.api_url}/filters/{filter_id}')
 
     @property
     def proxies(self) -> MutableMapping[str, str]:

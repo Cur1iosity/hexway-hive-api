@@ -33,9 +33,13 @@ Hive rules this data follows (found on Hive 2026.11.1):
   one more is a 500 LimitExceededError.
 * blocking a user (``PATCH /users/block/``) clears ``userIsConfirmed``, the flag
   ``PUT /user/{id}/confirm`` sets; such a user cannot log in (403).
+* a project gets a copy of the global issue statuses when it is created; later
+  changes of the global statuses do not reach it. An issue's status must be one of
+  its project's statuses (403 "Such status is not supported").
 """
 
 PREFIX = 'hc-seed'
+STATUS_PREFIX = 'hc_seed_'  # issue status names allow only lower-case letters, digits and _
 
 START = '2026-01-12T00:00:00.000000Z'
 END = '2026-02-27T00:00:00.000000Z'

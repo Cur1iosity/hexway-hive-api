@@ -79,6 +79,95 @@
           }
         }
       ]
+    },
+    {
+      "case": "with-custom",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/issues/statuses/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "author": "system",
+                "color": "#78909C",
+                "displayName": "Draft",
+                "icon": "$common-ghost",
+                "listOrder": 0,
+                "name": "draft",
+                "syncing": "NO",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#F7BA5E",
+                "displayName": "Verified",
+                "icon": "$common-smile",
+                "listOrder": 1,
+                "name": "verified",
+                "syncing": "NO",
+                "system": false
+              },
+              {
+                "author": "system",
+                "color": "#3DC28F",
+                "displayName": "Ready",
+                "icon": "$common-happy-face",
+                "listOrder": 2,
+                "name": "ready",
+                "syncing": "OUT",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#CC72EC",
+                "displayName": "Retest required",
+                "icon": "$common-confused",
+                "listOrder": 3,
+                "name": "retest_required",
+                "syncing": "IN",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#40C4FF",
+                "displayName": "Fix confirmed",
+                "icon": "$common-nerd-face",
+                "listOrder": 4,
+                "name": "fix_confirmed",
+                "syncing": "OUT",
+                "system": true
+              },
+              {
+                "author": "system",
+                "color": "#FF8A80",
+                "displayName": "Fix not confirmed",
+                "icon": "$common-sad-face",
+                "listOrder": 5,
+                "name": "fix_unconfirmed",
+                "syncing": "OUT",
+                "system": true
+              },
+              {
+                "author": "root@ro.ot",
+                "color": "#5C6BC0",
+                "displayName": "Waiting for vendor",
+                "icon": "$common-poker-face",
+                "listOrder": 6,
+                "name": "hc_seed_waiting_vendor",
+                "syncing": "NO",
+                "system": false
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

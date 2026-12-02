@@ -321,6 +321,12 @@ def test_user_by_id_and_me():
     assert me['userLogin'] == 'root@ro.ot' and me['userIsAdmin'] is True and me['permissions'] == ['ALL']
 
 
+def test_permissions_are_recorded_sorted():
+    # Hive keeps them as a set: their order changes when it restarts.
+    permissions = _answer('get_user', 'seed-user')['permissions']
+    assert len(permissions) > 1 and permissions == sorted(permissions)
+
+
 def test_group_tree_and_detail():
     root = _answer('get_groups', 'tree')
     assert root['name'] == 'default' and root['parentId'] is None
@@ -472,6 +478,148 @@ def test_user_management_on_real_hive():
     assert _error('unblock_users', 'already-active')['status'] == 400
     assert _error('block_users', 'unknown-user')['status'] == 404
     assert _answer('delete_user', 'created')['userId'] == created['userId']
+
+
+def test_saved_filters_on_real_hive():
+    assert _answer('get_saved_filters', 'none-yet') == {'libraryFilters': [], 'userFilters': []}
+    user = _answer('create_saved_filter', 'user')
+    assert list(user) == ['userFilter'] and user['userFilter']['filterText'] == 'ip == "10.20.0.10"'
+    both = _answer('create_saved_filter', 'library-and-project')
+    assert sorted(both) == ['libraryFilter', 'projectFilter']
+    assert both['libraryFilter']['filterUuid'] != both['projectFilter']['filterUuid']  # one filter per kind
+    assert _answer('create_saved_filter', 'no-kind') == {}
+    assert _error('create_saved_filter', 'project-without-id')['status'] == 400
+    assert _error('create_saved_filter', 'unknown-project')['status'] == 404
+    assert _error('create_saved_filter', 'without-name')['status'] == 400
+
+    # Without a project the library asks for no project filters (Hive needs a project for them).
+    sent = _cases('get_saved_filters')['library-and-user']['exchanges'][-1]['request']
+    assert sent['query'] == {'project': ['false']}
+    listed = _answer('get_saved_filters', 'library-and-user')
+    assert listed == {'libraryFilters': [both['libraryFilter']], 'userFilters': [user['userFilter']]}
+    assert _answer('get_saved_filters', 'with-project')['projectFilters'] == [both['projectFilter']]
+    assert _answer('get_saved_filters', 'project-only') == {'projectFilters': [both['projectFilter']]}
+    assert _answer('get_saved_filters', 'other-project') == {'projectFilters': []}
+    assert _error('get_saved_filters', 'project-kind-without-project')['status'] == 400
+
+    assert _answer('get_saved_filter', 'user') == user['userFilter']
+    assert _answer('get_saved_filter', 'project') == both['projectFilter']
+    assert _error('get_saved_filter', 'not-found')['json']['detail'] == 'A filter with the specified ID was not found.'
+    assert _answer('update_saved_filter', 'rename') == dict(user['userFilter'], filterName='hc-seed Web')
+    assert _answer('update_saved_filter', 'text')['filterText'] == 'port == 443 or port == 8443'
+    assert _answer('update_saved_filter', 'unknown-key') == both['projectFilter']  # ignored
+    assert _error('update_saved_filter', 'not-found')['status'] == 404
+    assert _error('delete_saved_filter', 'not-found')['status'] == 404
+    assert _answer('get_saved_filters', 'after-deletes') == {'libraryFilters': [], 'userFilters': [],
+                                                             'projectFilters': []}
+
+
+def test_issue_statuses_on_real_hive():
+    names = [s['name'] for s in _answer('get_statuses', 'defaults')]
+    created = _answer('create_status', 'custom')
+    assert created['name'] == 'hc_seed_waiting_vendor' and created['author'] == 'root@ro.ot'
+    assert created['system'] is False
+    assert [s['name'] for s in _answer('get_statuses', 'with-custom')] == names + ['hc_seed_waiting_vendor']
+    # A project keeps the copy of the global statuses it got when it was created.
+    assert [s['name'] for s in _answer('get_project_statuses', 'project-created-before')] == names
+    assert _error('create_status', 'name-taken')['status'] == 403
+    assert _error('create_status', 'bad-values')['status'] == 400
+    assert _error('create_status', 'without-name')['json']['detail'] == "'name' is a required property"
+    changed = _answer('update_status', 'rename-and-move')
+    assert (changed['displayName'], changed['listOrder']) == ('Waiting for the vendor', 7)
+    assert _answer('update_status', 'system')['system'] is True  # system statuses can be changed
+    assert _error('update_status', 'not-found')['status'] == 404
+    assert _answer('delete_status', 'custom')['name'] == 'hc_seed_waiting_vendor'
+    assert _error('delete_status', 'system')['status'] == 403
+    assert _error('delete_status', 'not-found')['status'] == 403
+
+    project_status = _answer('create_project_status', 'custom')
+    assert project_status['name'] == 'hc_seed_accepted_risk'
+    assert _error('create_project_status', 'name-taken')['status'] == 403
+    assert _error('create_project_status', 'unknown-project')['status'] == 500
+    assert [s['name'] for s in _answer('get_project_statuses', 'with-custom')] == names + ['hc_seed_accepted_risk']
+    assert [s['name'] for s in _answer('get_project_statuses', 'other-project')] == names
+    assert _answer('update_project_status', 'recolor')['color'] == '#6D4C41'
+    assert _error('update_project_status', 'not-found')['status'] == 403
+    assert _answer('update_issue', 'project-status')['status'] == 'hc_seed_accepted_risk'
+    assert _error('update_issue', 'status-not-in-project')['status'] == 403
+    in_use = _error('delete_project_status', 'in-use')
+    assert in_use['status'] == 403 and 'There are issues with status' in in_use['json']['detail']
+    assert _answer('delete_project_status', 'custom')['name'] == 'hc_seed_accepted_risk'
+    assert _error('delete_project_status', 'system')['status'] == 403
+
+
+def test_issue_templates_on_real_hive():
+    default_pack, = _answer('get_issue_template_packs', 'default-only')
+    assert default_pack['name'] == 'default'
+    assert _answer('get_issue_templates', 'none-yet') == []
+    pack = _answer('create_issue_template_pack', 'minimal')
+    assert (pack['version'], pack['locale'], pack['packType']) == ('1.0.0', 'unk', 'SYSTEM_WIDE')
+    assert _answer('create_issue_template_pack', 'name-taken')['name'] == 'hc-seed Web findings1'
+    assert _answer('create_issue_template_pack', 'with-details')['author'] == 'Blue Team'
+    assert _error('create_issue_template_pack', 'without-name')['status'] == 400
+    assert _answer('get_issue_template_pack', 'created') == pack
+    assert _error('get_issue_template_pack', 'not-found')['status'] == 404
+    renamed = _answer('update_issue_template_pack', 'rename-and-version')
+    assert (renamed['name'], renamed['version'], renamed['id']) == ('hc-seed Web application findings', '1.1.0',
+                                                                    pack['id'])
+
+    template = _answer('create_pack_issue_template', 'with-custom-field')
+    assert template['packId'] == pack['id'] and template['edited'] is False
+    assert template['templateFields']['effort'] == 8
+    assert template['templateSchema']['effort']['type'] == 'INTEGER'  # Hive fills in the other keys
+    assert 'missing from a template' in _error('create_pack_issue_template', 'schema-field-without-value')['json'][
+        'detail']
+    assert _error('create_pack_issue_template', 'bad-field-type')['status'] == 400
+    assert _error('create_pack_issue_template', 'unknown-pack')['status'] == 404
+    in_default = _answer('create_issue_template', 'default-pack')
+    assert in_default['packId'] == default_pack['id'] and in_default['keyWords'] is None
+    assert _error('create_issue_template', 'without-fields')['status'] == 400
+    assert sorted(t['id'] for t in _answer('get_issue_templates', 'two-packs')) == sorted(
+        [template['id'], in_default['id']])
+    assert [t['id'] for t in _answer('get_pack_issue_templates', 'created-pack')] == [template['id']]
+    assert _answer('get_pack_issue_templates', 'empty-pack') == []
+    assert _answer('get_issue_template', 'in-pack')['templateFields'] == template['templateFields']
+    assert _error('get_issue_template', 'other-pack')['status'] == 404
+    assert {f['name'] for f in _answer('get_issue_template_fields', 'custom-field')} == {'effort'}
+
+    # update_issue_template reads the template and PUTs it whole, with the changes.
+    exchanges = _cases('update_issue_template')['rename-and-keywords']['exchanges']
+    assert [e['request']['method'] for e in exchanges] == ['GET', 'PUT']
+    assert sorted(exchanges[1]['request']['json']) == ['keyWords', 'name', 'templateFields', 'templateSchema']
+    changed = _answer('update_issue_template', 'rename-and-keywords')
+    assert (changed['keyWords'], changed['edited']) == ('sqli,web,auth', True)
+    assert changed['templateFields'] == template['templateFields']  # kept
+    cleared = _cases('update_issue_template')['clear-keywords']['exchanges']
+    assert 'keyWords' not in cleared[1]['request']['json']
+    assert _answer('update_issue_template', 'clear-keywords')['keyWords'] is None
+    assert _error('update_issue_template', 'not-found')['status'] == 404
+    assert _answer('delete_issue_template', 'default-pack')['id'] == in_default['id']
+    assert _error('delete_issue_template', 'not-found')['status'] == 404
+    assert _answer('delete_issue_template_pack', 'with-template')['id'] == pack['id']
+    assert _error('get_issue_template', 'pack-deleted')['status'] == 404  # its templates went with it
+    assert _error('delete_issue_template_pack', 'default')['status'] == 403
+    assert _error('delete_issue_template_pack', 'not-found')['status'] == 404
+
+
+def test_issue_history_on_real_hive():
+    history = _answer('get_issue_history', 'all')
+    # The stand's edition shows only part of the history; the rest is counted.
+    assert history['totalCount'] == len(history['items']) < history['countForTheHighestLicense']
+    newest, before, oldest = history['items']
+    assert newest['actionType'] == 'EDIT' and newest['nodeUuid'] == SEED['issues']['sqli']['uuid']
+    assert newest['fieldsChanges'] == [{'fieldLabel': 'status', 'previousValue': 'hc_seed_accepted_risk',
+                                        'nextValue': 'ready'}]
+    assert before['fieldsChanges'][0]['nextValue'] == 'hc_seed_accepted_risk'
+    assert oldest['fieldsChanges'] == []  # update_issue of additionalFields only: listed without the change
+    page = _answer('get_issue_history', 'page-of-2')
+    assert page['offset'] == 1 and page['items'] == [before, oldest]
+    assert _answer('get_issue_history', 'with-changes')['items'] == [newest, before]
+    assert _answer('get_issue_history', 'without-changes')['items'] == [oldest]
+    assert _answer('get_issue_history', 'created')['countForTheHighestLicense'] == 1
+    assert _error('get_issue_history', 'unknown-action')['status'] == 400
+    assert _error('get_issue_history', 'unknown-issue')['status'] == 404
+    assert _error('get_issue_history', 'unknown-project')['status'] == 404
 
 
 def test_file_download_is_bytes():

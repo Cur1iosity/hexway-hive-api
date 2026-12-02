@@ -1,0 +1,379 @@
+{
+  "call": "get_issue_history",
+  "cases": [
+    {
+      "case": "all",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/issues/00000000-0000-4000-8000-000000000013/history/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 6,
+              "hasNext": false,
+              "items": [
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "status",
+                      "nextValue": "ready",
+                      "previousValue": "hc_seed_accepted_risk"
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000047"
+                },
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "status",
+                      "nextValue": "hc_seed_accepted_risk",
+                      "previousValue": "ready"
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000048"
+                },
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000049"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 3
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "page-of-2",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {
+        "limit": 2,
+        "offset": 1
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/issues/00000000-0000-4000-8000-000000000013/history/",
+            "query": {
+              "limit": [
+                "2"
+              ],
+              "offset": [
+                "1"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 6,
+              "hasNext": false,
+              "items": [
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "status",
+                      "nextValue": "hc_seed_accepted_risk",
+                      "previousValue": "ready"
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000048"
+                },
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000049"
+                }
+              ],
+              "offset": 1,
+              "totalCount": 3
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "created",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {
+        "actionType": "CREATE"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/issues/00000000-0000-4000-8000-000000000013/history/",
+            "query": {
+              "actionType": [
+                "CREATE"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 1,
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-changes",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {
+        "withTrackableChanges": true
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/issues/00000000-0000-4000-8000-000000000013/history/",
+            "query": {
+              "withTrackableChanges": [
+                "true"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 5,
+              "hasNext": false,
+              "items": [
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "status",
+                      "nextValue": "ready",
+                      "previousValue": "hc_seed_accepted_risk"
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000047"
+                },
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "status",
+                      "nextValue": "hc_seed_accepted_risk",
+                      "previousValue": "ready"
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000048"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "without-changes",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {
+        "withTrackableChanges": false
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/issues/00000000-0000-4000-8000-000000000013/history/",
+            "query": {
+              "withTrackableChanges": [
+                "false"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 1,
+              "hasNext": false,
+              "items": [
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [],
+                  "meta": {},
+                  "nodeLabel": "Issue",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000013",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000049"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-action",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {
+        "actionType": "DELETE"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/issues/00000000-0000-4000-8000-000000000013/history/",
+            "query": {
+              "actionType": [
+                "DELETE"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'DELETE' is not one of ['CREATE', 'EDIT']\n\nFailed validating 'enum' in schema:\n    {'type': 'string', 'enum': ['CREATE', 'EDIT']}\n\nOn instance:\n    'DELETE'",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-issue",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/issues/00000000-0000-4000-8000-000000000009/history/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No node found with 00000000-0000-4000-8000-000000000009 id ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009",
+        "00000000-0000-4000-8000-000000000013"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000009/issues/00000000-0000-4000-8000-000000000013/history/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No project with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

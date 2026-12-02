@@ -47,6 +47,7 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_issue`](#delete_issue) | `DELETE /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`delete_issues`](#delete_issues) | `POST /project/{projectId}/graph/issues/mass_delete/` | ✅ | ✅ |
 | [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
+| [`get_issue_history`](#get_issue_history) | `GET /project/{projectId}/issues/{issueId}/history/` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
@@ -75,7 +76,31 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_issue_schema`](#get_project_issue_schema) | `GET /project/{projectId}/settings/issues/` | ✅ | ✅ |
 | [`set_project_issue_schema`](#set_project_issue_schema) | `PUT /project/{projectId}/settings/issues/` | ✅ | ✅ |
 | [`get_statuses`](#get_statuses) | `GET /settings/issues/statuses/` | ✅ | ✅ |
+| [`create_status`](#create_status) | `POST /settings/issues/statuses/` | ✅ | ✅ |
+| [`update_status`](#update_status) | `PATCH /settings/issues/statuses/{statusName}` | ✅ | ✅ |
+| [`delete_status`](#delete_status) | `DELETE /settings/issues/statuses/{statusName}` | ✅ | ✅ |
 | [`get_project_statuses`](#get_project_statuses) | `GET /project/{projectId}/settings/issues/statuses/` | ✅ | ✅ |
+| [`create_project_status`](#create_project_status) | `POST /project/{projectId}/settings/issues/statuses/` | ✅ | ✅ |
+| [`update_project_status`](#update_project_status) | `PATCH /project/{projectId}/settings/issues/statuses/{statusName}` | ✅ | ✅ |
+| [`delete_project_status`](#delete_project_status) | `DELETE /project/{projectId}/settings/issues/statuses/{statusName}` | ✅ | ✅ |
+| [`get_issue_templates`](#get_issue_templates) | `GET /templates/issues` | ✅ | ✅ |
+| [`create_issue_template`](#create_issue_template) | `POST /templates/issues` | ✅ | ✅ |
+| [`get_issue_template_fields`](#get_issue_template_fields) | `GET /templates/issues/fields/` | ✅ | ✅ |
+| [`get_issue_template_packs`](#get_issue_template_packs) | `GET /templates/issues/packs` | ✅ | ✅ |
+| [`create_issue_template_pack`](#create_issue_template_pack) | `POST /templates/issues/packs` | ✅ | ✅ |
+| [`get_issue_template_pack`](#get_issue_template_pack) | `GET /templates/issues/packs/{packId}/info` | ✅ | ✅ |
+| [`update_issue_template_pack`](#update_issue_template_pack) | `PATCH /templates/issues/packs/{packId}/info` | ✅ | ✅ |
+| [`delete_issue_template_pack`](#delete_issue_template_pack) | `DELETE /templates/issues/packs/{packId}/info` | ✅ | ✅ |
+| [`get_pack_issue_templates`](#get_pack_issue_templates) | `GET /templates/issues/packs/{packId}` | ✅ | ✅ |
+| [`create_pack_issue_template`](#create_pack_issue_template) | `POST /templates/issues/packs/{packId}` | ✅ | ✅ |
+| [`get_issue_template`](#get_issue_template) | `GET /templates/issues/packs/{packId}/{templateId}` | ✅ | ✅ |
+| [`update_issue_template`](#update_issue_template) | `GET` + `PUT /templates/issues/packs/{packId}/{templateId}` | ✅ | ✅ |
+| [`delete_issue_template`](#delete_issue_template) | `DELETE /templates/issues/packs/{packId}/{templateId}` | ✅ | ✅ |
+| [`get_saved_filters`](#get_saved_filters) | `GET /filters` | ✅ | ✅ |
+| [`get_saved_filter`](#get_saved_filter) | `GET /filters/{filterId}` | ✅ | ✅ |
+| [`create_saved_filter`](#create_saved_filter) | `POST /filters` | ✅ | ✅ |
+| [`update_saved_filter`](#update_saved_filter) | `PATCH /filters/{filterId}` | ✅ | ✅ |
+| [`delete_saved_filter`](#delete_saved_filter) | `DELETE /filters/{filterId}` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
@@ -555,7 +580,7 @@ The spec lists only `findFilter`; the other keys were checked on Hive 2026.11.1.
 | `sourceType` | only issues from this source, e.g. `Manual` (case-sensitive) |
 
 Issue fields: `uuid` (use it with `update_issue`), `id` (graph node id, integer),
-`name`, `status` (a status `name` from [`get_statuses`](#get_statuses)),
+`name`, `status` (the `name` of one of the project's [statuses](#issue-statuses)),
 `criticalityScore` and `probabilityScore` (0..4), `totalScore`, `cvssScore`,
 `cvssVector`, `weaknessType`, `assets` (`ip`, `hostname`, `port`, `protocol`, `path`),
 `files` (attached files: `uuid`, `filename`, `caption`, `mimetype`, `filesize`),
@@ -606,8 +631,9 @@ accepts:
 
 - `name`, `criticalityScore`, `probabilityScore` (0..4), `weaknessType`, `ips`,
   `hostnames`;
-- `status`, a status `name` from [`get_statuses`](#get_statuses) (not in the spec,
-  but it works; an unknown status is a 403 "Such status is not supported");
+- `status`, the `name` of one of the project's statuses
+  ([`get_project_statuses`](#get_project_statuses); not in the spec, but it works;
+  another status is a 403 "Such status is not supported");
 - `generalDescription`, `technicalDescription`, `reproduceDescription`,
   `risksDescription`, `recommendations`: stored in `additionalFields`;
 - `additionalFields`: the descriptions and the fields of the project's
@@ -708,6 +734,39 @@ of an issue (by `uuid`), newest first. Each entry: `newValue` (the status set),
 `oldValue` (`null` on Hive 2026.11.1), `author` (the login), `datetime`, `source`
 (`local`), `issueId`, `projectId`. The status an issue was created with is the first
 entry. An unknown issue gives `[]`, not a 404.
+
+### `get_issue_history`
+
+```python
+client.get_issue_history(project_id, issue_id, **params) -> dict
+```
+
+`GET /project/{projectId}/issues/{issueId}/history/`: a page of the changes of an
+issue (by `uuid`), newest first:
+
+```json
+{
+  "items": [
+    {"uuid": "…", "actionType": "EDIT", "authorUuid": "…", "created": "2026-01-01T00:00:00.000000Z",
+     "fieldsChanges": [{"fieldLabel": "status", "previousValue": "ready", "nextValue": "accepted_risk"}],
+     "meta": {}, "nodeLabel": "Issue", "nodeUuid": "…", "projectUuid": "…"}
+  ],
+  "totalCount": 3, "offset": 0, "hasNext": false, "countForTheHighestLicense": 6
+}
+```
+
+`actionType` is `CREATE` (the fields the issue was created with) or `EDIT`.
+`params`: `offset`, `limit`, `actionType` (`CREATE` or `EDIT`; another value is a
+400) and `withTrackableChanges` (`True`: only entries with `fieldsChanges`, `False`:
+only those without).
+
+- The Hive edition limits the history: `totalCount` counts the entries this edition
+  shows, `countForTheHighestLicense` all of them. On the test stand (Hive 2026.11.1)
+  only the 3 newest of 6 were returned.
+- Changes of `additionalFields` are not listed: an [`update_issue`](#update_issue)
+  that changes only them leaves an `EDIT` entry with empty `fieldsChanges`.
+- An unknown issue or project is a 404 ("NotFoundError, No node found with <id> id",
+  "No project with such id found").
 
 ### `get_file`
 
@@ -1115,7 +1174,36 @@ user who is not a member is a 404 (the message of
 [`update_group_user`](#update_group_user)). Removing the only `OWNER` of a group is
 a 500 on Hive 2026.11.1 (the spec says 409).
 
-## Settings
+## Issue statuses
+
+The `status` of an issue is the `name` of a status. Each status: `name` (e.g.
+`draft`, `verified`, `ready`, `retest_required`, `fix_confirmed`, `fix_unconfirmed`),
+`displayName`, `color`, `icon`, `listOrder`, `system`, `author` (`system` or the
+login of who created it), `syncing` (Hive-to-Hive sync: `NO`, `IN`, `OUT`).
+
+- **Global:** the statuses of [`get_statuses`](#get_statuses).
+- **Project:** a project gets a copy of the global statuses when it is created and
+  keeps its own list from then on: global statuses created, changed or deleted later
+  do not reach existing projects. Change a project's list with
+  [`create_project_status`](#create_project_status) and the methods after it. An
+  issue's status must be in its project's list (403 "Such status is not
+  supported").
+
+A new status needs `name` (lower-case letters, digits and `_`; 400 "String does not
+match expected pattern." otherwise), `displayName`, `listOrder`, `color` (hex:
+`#5C6BC0`, `#abc`) and `icon`, one of `$common-ghost`, `$common-cool-face`,
+`$common-nerd-face`, `$common-happy-face`, `$common-smile`, `$common-scared-face`,
+`$common-poker-face`, `$common-sad-face`, `$common-dead-face`, `$common-confused`,
+`$common-devil`, `$common-skull`. Other keys (`system`, `syncing`, ...) are a 400.
+System statuses (`system: true`) can be changed but not deleted.
+
+```python
+client.create_project_status(project_id, {
+    "name": "accepted_risk", "displayName": "Accepted risk", "listOrder": 6,
+    "color": "#8D6E63", "icon": "$common-cool-face",
+})
+client.update_issue(project_id, issue_id, {"status": "accepted_risk"})
+```
 
 ### `get_statuses`
 
@@ -1123,9 +1211,39 @@ a 500 on Hive 2026.11.1 (the spec says 409).
 client.get_statuses() -> list
 ```
 
-`GET /settings/issues/statuses/`. Each status: `name` (the code issues use, e.g.
-`draft`, `verified`, `ready`, `retest_required`, `fix_confirmed`, `fix_unconfirmed`),
-`displayName`, `color`, `icon`, `listOrder`, `system`, `author`, `syncing`.
+`GET /settings/issues/statuses/`: the global statuses.
+
+### `create_status`
+
+```python
+client.create_status(status: dict) -> dict
+```
+
+`POST /settings/issues/statuses/` with `status` as JSON, sent as is. Returns the
+status. A name that exists is a 403 ("NotUniqueError, Status with the name draft
+already exists."). Only projects created afterwards get the status.
+
+### `update_status`
+
+```python
+client.update_status(name, changes: dict) -> dict
+```
+
+`PATCH /settings/issues/statuses/{statusName}` with `changes` as JSON: new
+`displayName`, `listOrder`, `color` or `icon`. Returns the status. An unknown name
+is a 404 ("NotFoundError, <name> status template was not found."). The name cannot
+be changed: do not send `name`, Hive renames the status but answers 500.
+
+### `delete_status`
+
+```python
+client.delete_status(name) -> dict
+```
+
+`DELETE /settings/issues/statuses/{statusName}`. Returns the deleted status. A
+system status is a 403 ("Can not delete system created status"), and so is an
+unknown name ("There is no status with the name <name> in this project.").
+Projects keep their copy of the status.
 
 ### `get_project_statuses`
 
@@ -1134,9 +1252,289 @@ client.get_project_statuses(project_id) -> list
 ```
 
 `GET /project/{projectId}/settings/issues/statuses/`: the issue statuses of a
-project, in the format of [`get_statuses`](#get_statuses). The same list as
-`get_statuses` unless the project has statuses of its own. An unknown project id
-returns the global list too, not a 404.
+project. An unknown project id returns the global list, not a 404.
+
+### `create_project_status`
+
+```python
+client.create_project_status(project_id, status: dict) -> dict
+```
+
+`POST /project/{projectId}/settings/issues/statuses/` with `status` as JSON, as for
+[`create_status`](#create_status). Returns the status. A name the project has is a
+403 (NotUniqueError); an unknown project is a 500.
+
+### `update_project_status`
+
+```python
+client.update_project_status(project_id, name, changes: dict) -> dict
+```
+
+`PATCH /project/{projectId}/settings/issues/statuses/{statusName}`, as
+[`update_status`](#update_status) but for the project's copy. Issues keep their
+status (the `name` does not change). Returns the status. A name the project does not
+have is a 403 ("NotAllowedError, <name> status template was not found.").
+
+### `delete_project_status`
+
+```python
+client.delete_project_status(project_id, name) -> dict
+```
+
+`DELETE /project/{projectId}/settings/issues/statuses/{statusName}`. Returns the
+deleted status. Hive refuses with 403 a system status ("Can not delete system
+status draft."), a status issues of the project have ("There are issues with
+status <name>. Can not delete") and a name the project does not have.
+
+## Issue templates
+
+An issue template holds ready values for a new issue: `name`, `templateFields`
+(issue field -> value: Hive's own fields such as `name`, `weaknessType`,
+`criticalityScore`, the descriptions, and fields of your own), `templateSchema`
+(definitions of the fields of your own, as in an [issue schema](#issue-schemas):
+`displayName`, `type`, `isList`, `hidden`, `allowedValues`, `metadata`) and
+`keyWords` (a string, `null` when not set). Hive adds `id`, `edited` (changed after
+it was created), `packId` and `pack`. Every field of `templateSchema` needs a value
+in `templateFields` (400 "Field <name> exists in a schema but missing from a
+template."). The API has no "create an issue from a template": read the template
+and pass its `templateFields` to [`create_issue`](#create_issue).
+
+Templates are kept in packs: `name`, `description`, `version` (`1.0.0` by default),
+`locale` (`unk` by default), `author`, `format`, `packType` (`SYSTEM_WIDE`),
+`userId` (who created it), `last_update`, `id`. The pack named `default` always
+exists and cannot be deleted. A template is addressed by its pack and its own id.
+
+```python
+pack = client.create_issue_template_pack({"name": "Web findings"})
+template = client.create_pack_issue_template(pack["id"], {
+    "name": "SQL injection",
+    "keyWords": "sqli,web",
+    "templateFields": {"name": "SQL injection", "weaknessType": "CWE-89", "effort": 8},
+    "templateSchema": {"effort": {"displayName": "Effort, hours", "type": "INTEGER"}},
+})
+client.create_issue(project_id, {"name": template["templateFields"]["name"],
+                                 "weaknessType": template["templateFields"]["weaknessType"]})
+```
+
+### `get_issue_templates`
+
+```python
+client.get_issue_templates() -> list
+```
+
+`GET /templates/issues`: the templates of all packs, in no particular order.
+
+### `create_issue_template`
+
+```python
+client.create_issue_template(template: dict) -> dict
+```
+
+`POST /templates/issues` with `template` as JSON, sent as is: a template in the
+default pack. `name`, `templateFields` and `templateSchema` are required (400).
+Returns the template.
+
+### `get_issue_template_fields`
+
+```python
+client.get_issue_template_fields() -> list
+```
+
+`GET /templates/issues/fields/`: the fields defined in the `templateSchema` of all
+templates, each `{"name", "type", "isList", "allowedValues"}`.
+
+### `get_issue_template_packs`
+
+```python
+client.get_issue_template_packs() -> list
+```
+
+`GET /templates/issues/packs`: all packs, in no particular order.
+
+### `create_issue_template_pack`
+
+```python
+client.create_issue_template_pack(fields: dict) -> dict
+```
+
+`POST /templates/issues/packs` with `fields` as JSON, sent as is. `name` is required
+(400); `description`, `version`, `locale` and `author` are optional. A name that
+exists gets a number appended (`Web findings` -> `Web findings1`). Returns the pack.
+
+### `get_issue_template_pack`
+
+```python
+client.get_issue_template_pack(pack_id) -> dict
+```
+
+`GET /templates/issues/packs/{packId}/info`: one pack. An unknown id is a 404 ("A
+pack with the specified ID was not found.").
+
+### `update_issue_template_pack`
+
+```python
+client.update_issue_template_pack(pack_id, changes: dict) -> dict
+```
+
+`PATCH /templates/issues/packs/{packId}/info` with `changes` as JSON: new `name`,
+`description`, `version`, `locale` or `author`. Returns the pack. An unknown id is a
+404.
+
+### `delete_issue_template_pack`
+
+```python
+client.delete_issue_template_pack(pack_id) -> dict
+```
+
+`DELETE /templates/issues/packs/{packId}/info`: the pack and its templates. Returns
+the deleted pack. The default pack is a 403 ("Attempt to delete the default pack"),
+an unknown id a 404.
+
+### `get_pack_issue_templates`
+
+```python
+client.get_pack_issue_templates(pack_id) -> list
+```
+
+`GET /templates/issues/packs/{packId}`: the templates of one pack, in the format of
+[`get_issue_templates`](#get_issue_templates). An unknown pack is a 404.
+
+### `create_pack_issue_template`
+
+```python
+client.create_pack_issue_template(pack_id, template: dict) -> dict
+```
+
+`POST /templates/issues/packs/{packId}` with `template` as JSON, as for
+[`create_issue_template`](#create_issue_template). Returns the template. An unknown
+pack is a 404.
+
+### `get_issue_template`
+
+```python
+client.get_issue_template(pack_id, template_id) -> dict
+```
+
+`GET /templates/issues/packs/{packId}/{templateId}`: one template. The pack must be
+the template's own (`packId`): another pack, or an unknown id, is a 404 ("A pack or
+template with the specified ID was not found.").
+
+### `update_issue_template`
+
+```python
+client.update_issue_template(pack_id, template_id, changes: dict) -> dict
+```
+
+Changes some fields and keeps the others. Hive's `PUT
+/templates/issues/packs/{packId}/{templateId}` replaces the whole template (a field
+left out is cleared, other keys are a 400), so the library reads the template first
+(`GET`), replaces the top-level keys given in `changes` (`name`, `templateFields`,
+`templateSchema`, `keyWords`; a dict is replaced as a whole) and sends the result.
+`{"keyWords": None}` clears the key words (Hive refuses `null`, so the key is left
+out). Returns the template, with `edited: true`.
+
+### `delete_issue_template`
+
+```python
+client.delete_issue_template(pack_id, template_id) -> dict
+```
+
+`DELETE /templates/issues/packs/{packId}/{templateId}`. Returns the deleted template.
+An unknown id is a 404.
+
+## Saved filters
+
+A saved filter is a named query of the search bar of a project in Hive's web UI:
+`filterName`, `filterText` (e.g. `ip == "10.20.0.10"`, `port == 443`; Hive stores it
+as given and does not check it) and `filterUuid`. There are three kinds:
+
+- **user** filters are seen only by their author;
+- **library** filters are seen by every user; other users may not change or delete
+  them (403 "You dont have rights to edit this filter");
+- **project** filters belong to one project and are seen by its members.
+
+```python
+created = client.create_saved_filter({
+    "filterName": "Web server",
+    "filterText": 'ip == "10.20.0.10"',
+    "projectFilter": True,
+    "projectUuid": project_id,
+})
+filter_id = created["projectFilter"]["filterUuid"]
+client.update_saved_filter(filter_id, {"filterText": 'ip == "10.20.0.11"'})
+client.delete_saved_filter(filter_id)
+```
+
+### `get_saved_filters`
+
+```python
+client.get_saved_filters(project_id=None, **params) -> dict
+```
+
+`GET /filters`: the filters the user can see, by kind:
+
+```json
+{
+  "libraryFilters": [{"filterUuid": "…", "filterName": "HTTPS", "filterText": "port == 443"}],
+  "userFilters": [{"filterUuid": "…", "filterName": "Web server", "filterText": "ip == \"10.20.0.10\""}],
+  "projectFilters": []
+}
+```
+
+With `project_id` the answer also has the filters of that project (`projectUuid`);
+without it the library sends `project=false` and `projectFilters` is left out (Hive
+answers 400 "projectUuid should be specified to search for project filters" to a
+request for project filters without a project). `params`: `library`, `user`,
+`project` (`False` leaves that kind out of the answer). An unknown project gives an
+empty `projectFilters`, not a 404; a project the user is not a member of is a 403.
+
+### `get_saved_filter`
+
+```python
+client.get_saved_filter(filter_id) -> dict
+```
+
+`GET /filters/{filterId}`: one filter, `{"filterUuid", "filterName", "filterText"}`
+(the spec says a list; Hive returns the object). Its kind is not in the answer. An
+unknown id, or the user filter of another user, is a 404 ("A filter with the
+specified ID was not found.").
+
+### `create_saved_filter`
+
+```python
+client.create_saved_filter(fields: dict) -> dict
+```
+
+`POST /filters` with `fields` as JSON, sent as is. `filterName` and `filterText`
+are required (400). The kind is set by `userFilter`, `libraryFilter` and
+`projectFilter` (with `projectUuid`, else 400; an unknown project is a 404). Hive
+saves one filter for each kind that is `True`, each with its own `filterUuid`, and
+returns them by kind:
+
+```json
+{"libraryFilter": {"filterUuid": "…", "filterName": "HTTPS", "filterText": "port == 443"},
+ "projectFilter": {"filterUuid": "…", "filterName": "HTTPS", "filterText": "port == 443"}}
+```
+
+With no kind set Hive saves nothing and returns `{}`. Names need not be unique.
+
+### `update_saved_filter`
+
+```python
+client.update_saved_filter(filter_id, changes: dict) -> dict
+```
+
+`PATCH /filters/{filterId}` with `changes` as JSON: a new `filterName` and/or
+`filterText`. Hive ignores other keys (the kind of a filter cannot be changed).
+Returns the filter. An unknown id is a 404.
+
+### `delete_saved_filter`
+
+```python
+client.delete_saved_filter(filter_id) -> None
+```
+
+`DELETE /filters/{filterId}`. An unknown id is a 404.
 
 ## Wiki and graph nodes
 
@@ -1218,6 +1616,7 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `POST`, `DELETE /project/{projectId}/connections`, `GET /project/{projectId}/connections/status/`, `GET /service/hawser_statuses/{hawserID}/` | Hive-to-Hive sync (Hawser): the connection of a project to another Hive and its state | — |
 | `GET`, `POST`, `PATCH`, `DELETE /project/{projectId}/status-mapping/` | Hive-to-Hive sync: how issue statuses map between the two Hives (Frigate and Brig) | — |
 | `POST /project/{projectId}/graph/issues/{issueId}/send`, `POST /project/{projectId}/graph/checklist/send` | Hive-to-Hive sync: sends an issue or the checklist to the other Hive | — |
+| `GET`, `POST /project/{projectId}/graph/issues/{issueId}/messages`, `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/` | Hive-to-Hive sync: the chat on an issue between the two Hives; without a connection `POST` is a 500 ("ConveyError, Connection does not exist on the project") | — |
 | `GET`, `POST /application_connects/`, `PATCH`, `DELETE /application_connects/{applicationConnectID}/`, `GET`, `POST /application_connects/{applicationConnectID}/projects/` | Hive-to-Hive: application connects (a `PRIMARY` or `SECONDARY` Hive) and the projects made through them | — |
 | `GET /application_connects/{applicationConnectID}/resources/groups/`, `GET /application_connects/{applicationConnectID}/resources/statuses/`, `GET /application_connects/{applicationConnectID}/resources/users/` | Hive-to-Hive: groups, issue statuses and users of the other Hive | — |
 | `PATCH /project/{projectId}` | deprecated in the spec | [`update_project`](#update_project) |

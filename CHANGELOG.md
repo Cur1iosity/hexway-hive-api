@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [0.8.0] - 2026-12-02
+
+### Added
+
+- Saved filters (queries of a project's search bar in the web UI):
+  `get_saved_filters()`, `get_saved_filter()`, `create_saved_filter()`,
+  `update_saved_filter()`, `delete_saved_filter()`.
+- Issue statuses: `create_status()`, `update_status()`, `delete_status()`, and the
+  statuses of a project: `create_project_status()`, `update_project_status()`,
+  `delete_project_status()`.
+- Issue templates and template packs: `get_issue_templates()`,
+  `create_issue_template()` (default pack), `get_issue_template_fields()`,
+  `get_issue_template_packs()`, `create_issue_template_pack()`,
+  `get_issue_template_pack()`, `update_issue_template_pack()`,
+  `delete_issue_template_pack()`, `get_pack_issue_templates()`,
+  `create_pack_issue_template()`, `get_issue_template()`,
+  `update_issue_template()` (changes some keys, keeps the rest),
+  `delete_issue_template()`.
+- `get_issue_history(project_id, issue_id, **params)`: the change history of an
+  issue (who changed which fields, from what to what), paginated.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added
@@ -297,6 +318,7 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
+[0.8.0]: https://pypi.org/project/hexway-hive-api/0.8.0/
 [0.7.0]: https://pypi.org/project/hexway-hive-api/0.7.0/
 [0.6.0]: https://pypi.org/project/hexway-hive-api/0.6.0/
 [0.5.0]: https://pypi.org/project/hexway-hive-api/0.5.0/

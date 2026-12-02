@@ -1,0 +1,108 @@
+{
+  "call": "update_status",
+  "cases": [
+    {
+      "case": "rename-and-move",
+      "args": [
+        "hc_seed_waiting_vendor",
+        {
+          "displayName": "Waiting for the vendor",
+          "listOrder": 7
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/settings/issues/statuses/hc_seed_waiting_vendor",
+            "json": {
+              "displayName": "Waiting for the vendor",
+              "listOrder": 7
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "root@ro.ot",
+              "color": "#5C6BC0",
+              "displayName": "Waiting for the vendor",
+              "icon": "$common-poker-face",
+              "listOrder": 7,
+              "name": "hc_seed_waiting_vendor",
+              "syncing": "NO",
+              "system": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "system",
+      "args": [
+        "draft",
+        {
+          "displayName": "Draft"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/settings/issues/statuses/draft",
+            "json": {
+              "displayName": "Draft"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "system",
+              "color": "#78909C",
+              "displayName": "Draft",
+              "icon": "$common-ghost",
+              "listOrder": 0,
+              "name": "draft",
+              "syncing": "NO",
+              "system": true
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "hc_seed_missing",
+        {
+          "displayName": "Missing"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/settings/issues/statuses/hc_seed_missing",
+            "json": {
+              "displayName": "Missing"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, hc_seed_missing status template was not found. ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

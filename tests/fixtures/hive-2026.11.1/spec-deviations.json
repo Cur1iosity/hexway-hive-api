@@ -33,6 +33,13 @@
       "expected": "string"
     }
   ],
+  "DELETE /project/{projectId}/settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "DELETE /project/{projectId}/users/{userId} 200": [
     {
       "at": "connectionName",
@@ -60,6 +67,13 @@
       "expected": "string"
     }
   ],
+  "DELETE /settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "DELETE /user/{userId}/ 200": [
     {
       "at": "sessionRefreshDate",
@@ -70,6 +84,13 @@
       "at": "userLastConfirmed",
       "rule": "format",
       "expected": "date-time"
+    }
+  ],
+  "GET /filters/{filterId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
     }
   ],
   "GET /groups/ 200": [
@@ -200,6 +221,13 @@
       "expected": "object"
     }
   ],
+  "GET /templates/issues 200": [
+    {
+      "at": "*/keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "GET /user/ 200": [
     {
       "at": "*/additionalInfo",
@@ -263,6 +291,13 @@
       "expected": "array"
     }
   ],
+  "PATCH /project/{projectId}/settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "PATCH /project/{projectId}/users/{userId} 200": [
     {
       "at": "connectionName",
@@ -288,6 +323,13 @@
       "at": "projectScope",
       "rule": "type",
       "expected": "string"
+    }
+  ],
+  "PATCH /settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
     }
   ],
   "PATCH /user/{userId}/ 200": [
@@ -368,6 +410,13 @@
       "expected": "integer"
     }
   ],
+  "POST /project/{projectId}/settings/issues/statuses/ 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
   "POST /project/{projectId}/users 200": [
     {
       "at": "connectionName",
@@ -391,6 +440,20 @@
     },
     {
       "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /settings/issues/statuses/ 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "POST /templates/issues 200": [
+    {
+      "at": "keyWords",
       "rule": "type",
       "expected": "string"
     }
@@ -472,6 +535,13 @@
     },
     {
       "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PUT /templates/issues/packs/{packId}/{templateId} 200": [
+    {
+      "at": "keyWords",
       "rule": "type",
       "expected": "string"
     }
