@@ -8,6 +8,8 @@ version = "0.8.0"
 description = "API wrapper for Hexway Hive"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
   {name = "Cur1iosity", email = "cur1iosity@protonmail.com"}
 ]
@@ -18,7 +20,6 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
   "Programming Language :: Python :: 3.15",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent"
 ]
 dependencies = [
