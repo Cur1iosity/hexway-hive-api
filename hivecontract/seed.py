@@ -57,6 +57,7 @@ class Seeded:
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
     files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
     nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
+    wiki_page: Dict[str, Any] = field(default_factory=dict)  # {'uuid', 'id'}
     created: Dict[str, str] = field(default_factory=dict)  # ids of objects the snapshot cases create
 
 
@@ -216,6 +217,13 @@ async def seed(client: AsyncRestClient) -> Seeded:
         if spec.get('nodes'):
             created = await http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
             out.nodes[key] = [node['id'] for node in created]
+
+    # Give a template page both a CREATE and an EDIT history entry.
+    pid = out.projects['web']
+    pages = await client.get_project_pages_metadata(pid)
+    page = next(page for page in pages if page['name'] == D.WIKI_PAGE_NAME)
+    out.wiki_page = {'uuid': page['uuid'], 'id': page['_id']}
+    await http.patch(_api(client, f'/project/{pid}/graph/nodes/{page["_id"]}'), json={'pageText': D.WIKI_PAGE_EDIT})
 
     default = next(s for s in await http.get(_api(client, '/customization/issues/')) if s.get('isDefault'))
     schema = {key: copy.deepcopy(default[key])

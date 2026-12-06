@@ -14,6 +14,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   item edits and assignment, issue links, checklist history and statistics.
 - Component definitions, field metadata and saved values, including their listing,
   creation, updates and deletion.
+- Paginated wiki page search with `get_project_pages()` and page change history
+  with `get_wiki_page_history()`.
 
 ## [0.8.0] - 2026-12-02
 

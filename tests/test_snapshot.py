@@ -622,6 +622,42 @@ def test_issue_history_on_real_hive():
     assert _error('get_issue_history', 'unknown-project')['status'] == 404
 
 
+def test_wiki_page_search_on_real_hive():
+    first = _answer('get_project_pages', 'first-page')
+    second = _answer('get_project_pages', 'second-page')
+    assert first['offset'] == 0 and second['offset'] == 1
+    assert first['totalCount'] == second['totalCount'] == 3 and first['hasNext']
+    first_page, = first['items']
+    second_page, = second['items']
+    assert first_page['_id'] != second_page['_id']
+    text_match, = _answer('get_project_pages', 'by-page-text')['items']
+    assert text_match['_id'] == first_page['_id']
+    parent, = _answer('get_project_pages', 'by-child-name')['items']
+    assert parent['_id'] == first_page['_id'] and parent['havedesc'][0]['name'] == 'Contacts'
+    assert _answer('get_project_pages', 'no-match')['items'] == []
+    assert _error('get_project_pages', 'unknown-project')['status'] == 404
+
+
+def test_wiki_page_detail_and_history_on_real_hive():
+    metadata, = _answer('get_project_pages', 'first-page')['items']
+    detail = _answer('get_project_page_metadata', 'wiki-page')
+    assert detail['id'] == metadata['_id'] and detail['uuid'] == metadata['uuid']
+
+    first = _answer('get_wiki_page_history', 'first-page')
+    second = _answer('get_wiki_page_history', 'second-page')
+    assert first['offset'] == 0 and first['hasNext']
+    assert second['offset'] == 1 and not second['hasNext']
+    edited, = first['items']
+    created, = second['items']
+    assert edited['nodeUuid'] == created['nodeUuid'] == detail['uuid']
+    assert edited['actionType'] == 'EDIT' and created['actionType'] == 'CREATE'
+    text_change, = edited['fieldsChanges']
+    assert text_change['fieldLabel'] == 'pageText' and text_change['nextValue'] == detail['pageText']
+    assert _answer('get_wiki_page_history', 'created')['items'] == [created]
+    assert _answer('get_wiki_page_history', 'without-changes')['items'] == []
+    assert _error('get_wiki_page_history', 'unknown-page')['status'] == 404
+
+
 def test_file_download_is_bytes():
     assert _answer('get_file', 'issue-evidence').startswith(b'POST /login HTTP/1.1')
 

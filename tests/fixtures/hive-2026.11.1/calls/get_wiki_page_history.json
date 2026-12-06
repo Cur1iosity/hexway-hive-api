@@ -1,0 +1,247 @@
+{
+  "call": "get_wiki_page_history",
+  "cases": [
+    {
+      "case": "first-page",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000028"
+      ],
+      "kwargs": {
+        "limit": 1,
+        "offset": 0,
+        "withTrackableChanges": true
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/wiki_pages/00000000-0000-4000-8000-000000000028/history/",
+            "query": {
+              "limit": [
+                "1"
+              ],
+              "offset": [
+                "0"
+              ],
+              "withTrackableChanges": [
+                "true"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 2,
+              "hasNext": true,
+              "items": [
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "pageText",
+                      "nextValue": "# Rules of engagement\n\nTesting window: weekdays, 09:00 to 17:00.",
+                      "previousValue": "# Rules of engagement\n\nTesting window: business hours."
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Description",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000028",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000060"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "second-page",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000028"
+      ],
+      "kwargs": {
+        "limit": 1,
+        "offset": 1
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/wiki_pages/00000000-0000-4000-8000-000000000028/history/",
+            "query": {
+              "limit": [
+                "1"
+              ],
+              "offset": [
+                "1"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 2,
+              "hasNext": false,
+              "items": [
+                {
+                  "actionType": "CREATE",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "name",
+                      "nextValue": "Rules of engagement",
+                      "previousValue": null
+                    },
+                    {
+                      "fieldLabel": "pageText",
+                      "nextValue": "# Rules of engagement\n\nTesting window: business hours.",
+                      "previousValue": null
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Description",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000028",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000061"
+                }
+              ],
+              "offset": 1,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "created",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000028"
+      ],
+      "kwargs": {
+        "actionType": "CREATE"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/wiki_pages/00000000-0000-4000-8000-000000000028/history/",
+            "query": {
+              "actionType": [
+                "CREATE"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 1,
+              "hasNext": false,
+              "items": [
+                {
+                  "actionType": "CREATE",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "name",
+                      "nextValue": "Rules of engagement",
+                      "previousValue": null
+                    },
+                    {
+                      "fieldLabel": "pageText",
+                      "nextValue": "# Rules of engagement\n\nTesting window: business hours.",
+                      "previousValue": null
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Description",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000028",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000061"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "without-changes",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000028"
+      ],
+      "kwargs": {
+        "actionType": "EDIT",
+        "withTrackableChanges": false
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/wiki_pages/00000000-0000-4000-8000-000000000028/history/",
+            "query": {
+              "actionType": [
+                "EDIT"
+              ],
+              "withTrackableChanges": [
+                "false"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 0,
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-page",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/wiki_pages/00000000-0000-4000-8000-000000000009/history/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "WikiPageNode with such filters is not found ({'uuid': '00000000-0000-4000-8000-000000000009'})",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

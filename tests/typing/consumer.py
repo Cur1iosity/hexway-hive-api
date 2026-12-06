@@ -21,6 +21,8 @@ def blocking() -> None:
     with RestClient().connection(**AUTH) as connected:
         assert_type(connected, RestClient)
         assert_type(connected.get_project('p'), dict[str, Any])
+        assert_type(connected.get_project_pages('p', {'findFilter': 'engagement'}, limit=10), dict[str, Any])
+        assert_type(connected.get_wiki_page_history('p', 'w', withTrackableChanges=True), dict[str, Any])
         assert_type(connected.get_projects(offset=0, limit=10), dict[str, Any])
         assert_type(connected.get_projects({'isArchived': False}, limit=-1), dict[str, Any])
         assert_type(connected.get_issues('p', limit=5), dict[str, Any])
@@ -118,6 +120,8 @@ async def native_async() -> None:
     assert_type(await AsyncRestClient().connect(**AUTH), AsyncRestClient)
     async with AsyncRestClient().connection(**AUTH) as client:
         assert_type(await client.get_project('p'), dict[str, Any])
+        assert_type(await client.get_project_pages('p', offset=1), dict[str, Any])
+        assert_type(await client.get_wiki_page_history('p', 'w', actionType='EDIT'), dict[str, Any])
         assert_type(await client.get_file('p', 'f'), bytes)
         assert_type(await client.get_me(), dict[str, Any])
         assert_type(await client.get_checklist_templates(), list[dict[str, Any]])

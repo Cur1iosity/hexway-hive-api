@@ -37,6 +37,7 @@ PROJECT_ID = '3f2b6a3e-1d7c-4b8e-9a51-2c4d6e8f0a11'
 ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
 FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
+WIKI_PAGE_ID = '1c6f338b-21a4-4c28-9a05-64e984b15957'
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
 SCHEMA_ID = '6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817'
 TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
@@ -199,7 +200,10 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'update_saved_filter': ((FILTER_ID, {'filterName': 'Verified issues'}), {}),
     'delete_saved_filter': ((FILTER_ID,), {}),
     'get_project_pages_metadata': ((PROJECT_ID,), {}),
+    'get_project_pages': ((PROJECT_ID, {'findFilter': 'engagement'}), {'offset': 0, 'limit': 10, 'order': 'desc'}),
     'get_project_page_metadata': ((PROJECT_ID, NODE_ID), {}),
+    'get_wiki_page_history': ((PROJECT_ID, WIKI_PAGE_ID),
+                              {'offset': 0, 'limit': 10, 'actionType': 'EDIT', 'withTrackableChanges': True}),
 }
 
 # Public members that are not API calls of their own. connect/disconnect are

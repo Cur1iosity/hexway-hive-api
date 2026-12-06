@@ -161,7 +161,10 @@ METHODS = {
                             ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'delete_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_project_pages_metadata': _ID,
+    'get_project_pages': _ID + [('filters', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
     'get_project_page_metadata': _ID + [('node_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_wiki_page_history': _ID + [('wiki_page_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                                   ('params', P.VAR_KEYWORD, P.empty)],
 }
 PROPERTIES = {'proxies', 'state', 'server', 'api_url', 'username', 'cert'}
 

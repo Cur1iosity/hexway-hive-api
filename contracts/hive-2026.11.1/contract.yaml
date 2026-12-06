@@ -1843,6 +1843,62 @@ paths:
               schema:
                 $ref: '#/components/schemas/DescriptionTree'
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/description/list/:
+    post:
+      tags:
+      - project
+      summary: Get wikies by project
+      operationId: get_project_description_paginated
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show desription tree.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: order
+        in: query
+        description: order for sorting
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DescriptionFilterParamsSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DescriptionTree'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/checklist:
     get:
       tags:
@@ -3095,6 +3151,68 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedNodeHistorySchema'
       x-openapi-router-controller: swagger_server.controllers.history_controller
+  /project/{projectId}/wiki_pages/{wikiPageId}/history/:
+    get:
+      tags:
+      - history
+      summary: Get paginated list of wiki page changes
+      operationId: get_history_of_wiki_pages
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: wikiPageId
+        in: path
+        description: UUID of wiki page node
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: actionType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/ActionTypeEnum'
+      - name: withTrackableChanges
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNodeHistorySchema'
+      x-openapi-router-controller: swagger_server.controllers.history_controller
   /project/{projectId}/checklists/{checklistId}/history/:
     get:
       tags:
@@ -3846,6 +3964,12 @@ components:
         - haveDesc
         - haveDesc
         order: 2
+    DescriptionFilterParamsSchema:
+      type: object
+      properties:
+        findFilter:
+          type: string
+          description: contains filter for name, pageText
     DatasourceInfo:
       properties:
         type:

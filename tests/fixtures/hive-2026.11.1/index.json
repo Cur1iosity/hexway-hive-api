@@ -161,7 +161,8 @@
       "template-wiki"
     ],
     "get_project_page_metadata": [
-      "issue-node"
+      "issue-node",
+      "wiki-page"
     ],
     "get_checklist_templates": [
       "empty",
@@ -568,6 +569,22 @@
     ],
     "delete_project_component_value": [
       "missing-project-value"
+    ],
+    "get_project_pages": [
+      "all",
+      "first-page",
+      "second-page",
+      "by-child-name",
+      "by-page-text",
+      "no-match",
+      "unknown-project"
+    ],
+    "get_wiki_page_history": [
+      "first-page",
+      "second-page",
+      "created",
+      "without-changes",
+      "unknown-page"
     ],
     "disconnect": [
       "logout"

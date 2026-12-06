@@ -247,6 +247,13 @@
       "expected": "list"
     }
   ],
+  "GET /project/{projectId}/wiki_pages/{wikiPageId}/history/ 200": [
+    {
+      "at": "items/*/fieldsChanges/*/previousValue",
+      "rule": "anyOf",
+      "expected": "list"
+    }
+  ],
   "GET /settings/components/ 200": [
     {
       "at": "*/updated",

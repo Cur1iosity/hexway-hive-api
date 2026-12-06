@@ -273,6 +273,21 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/description')
 
+    async def get_project_pages(self, project_id: Union[str, UUID],
+                                filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
+        """Return a page of wiki page metadata for a project.
+
+        ``POST /project/{projectId}/description/list/``. The answer includes
+        ``items``, ``totalCount``, ``offset`` and ``hasNext``.
+
+        Args:
+            project_id: Project UUID.
+            filters: Hive's filter body. Use ``findFilter`` to search names and page text.
+            **params: Query parameters: ``offset``, ``limit`` and ``order`` (``asc`` or ``desc``).
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/description/list/',
+                                           params=_shared.query_params(params), json=dict(filters or {}))
+
     async def get_project_page_metadata(self, project_id: Union[str, UUID], node_id: Union[int, str]) -> dict[str, Any]:
         """Return a graph node of a project, such as a wiki page or an issue.
 
@@ -285,6 +300,24 @@ class AsyncRestClient:
                 an issue).
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}')
+
+    async def get_wiki_page_history(self, project_id: Union[str, UUID], wiki_page_id: Union[str, UUID],
+                                    **params: Any) -> dict[str, Any]:
+        """Return a page of the change history of a wiki page, newest first.
+
+        ``GET /project/{projectId}/wiki_pages/{wikiPageId}/history/``.
+
+        Args:
+            project_id: Project UUID.
+            wiki_page_id: Page UUID (the ``uuid`` in the metadata).
+            **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                only entries that changed fields, ``False``: only the others).
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/wiki_pages/{wiki_page_id}/history/',
+            params=_shared.query_params(params),
+        )
 
     async def get_projects(self, filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
         """Return a page of projects that match a filter.

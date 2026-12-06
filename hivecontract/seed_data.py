@@ -62,6 +62,9 @@ USERS = {
 }
 
 # Project template with a project schema: gives projects a typed `data` section.
+WIKI_PAGE_NAME = 'Rules of engagement'
+WIKI_PAGE_EDIT = '# Rules of engagement\n\nTesting window: weekdays, 09:00 to 17:00.'
+
 TEMPLATE = {
     'name': f'{PREFIX} Pentest template',
     'description': 'Template with a project schema for the seed data',
@@ -86,7 +89,7 @@ TEMPLATE = {
         ]},
     ],
     'wikiPages': [
-        {'name': 'Rules of engagement', 'pageText': '# Rules of engagement\n\nTesting window: business hours.',
+        {'name': WIKI_PAGE_NAME, 'pageText': '# Rules of engagement\n\nTesting window: business hours.',
          'children': [{'name': 'Contacts', 'pageText': '## Contacts\n\nSecurity team on call.'}]},
     ],
 }

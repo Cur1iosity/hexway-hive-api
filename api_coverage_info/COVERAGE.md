@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**120 of 243 operations (49.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.9.0.
+**122 of 243 operations (50.2%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.9.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -20,10 +20,10 @@
 | Components | 9 | 18 | 50.0 |
 | Saved filters | 5 | 5 | 100.0 |
 | Project templates & schemas | 3 | 8 | 37.5 |
+| Wiki & description | 3 | 3 | 100.0 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
 | Files | 1 | 5 | 20.0 |
-| Wiki & description | 1 | 3 | 33.3 |
 | Server & administration | 0 | 25 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
 | Reports | 0 | 4 | 0.0 |
@@ -147,11 +147,13 @@
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
+| Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
+| Wiki & description | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | `get_wiki_page_history` |
+| Wiki & description | `POST /project/{projectId}/description/list/` | `get_project_pages` |
 | Session & login | `DELETE /session` | `disconnect` |
 | Session & login | `POST /session` | `connect` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
 | Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
-| Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 
 ## Not covered yet
 
@@ -282,13 +284,6 @@
 - `GET /project/{projectId}/attachment/{attachmentId}/`
 - `POST /project/{projectId}/graph/file`
 - `POST /project/{projectId}/graph/file_node`
-
-</details>
-
-<details><summary>Wiki &amp; description (2)</summary>
-
-- `POST /project/{projectId}/description/list/`
-- `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/`
 
 </details>
 

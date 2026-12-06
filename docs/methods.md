@@ -137,7 +137,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`update_saved_filter`](#update_saved_filter) | `PATCH /filters/{filterId}` | ✅ | ✅ |
 | [`delete_saved_filter`](#delete_saved_filter) | `DELETE /filters/{filterId}` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
+| [`get_project_pages`](#get_project_pages) | `POST /project/{projectId}/description/list/` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
+| [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
 
 **Errors.** Everything the library raises derives from
@@ -1582,6 +1584,22 @@ client.get_project_pages_metadata(project_id) -> list
 `GET /project/{projectId}/description`: the project's description (wiki) pages,
 each with `_id` (node id), `name`, `order`, `uuid`.
 
+### `get_project_pages`
+
+```python
+client.get_project_pages(project_id, filters=None, **params) -> dict
+```
+
+`POST /project/{projectId}/description/list/` returns a page of wiki metadata
+with `items`, `offset`, `totalCount` and `hasNext`. Each item has `_id` (the
+integer graph id), `uuid`, `name` and `order`. Nested pages may appear under
+`havedesc`. A match on a child's name can return its parent with the child nested
+under it.
+
+The optional JSON filter `{"findFilter": "text"}` searches names and page text.
+Use `offset`, `limit` and `order` (`"asc"` or `"desc"`) as query parameters.
+An unmatched search returns an empty `items` list. An unknown project is a 404.
+
 ### `get_project_page_metadata`
 
 ```python
@@ -1592,6 +1610,23 @@ client.get_project_page_metadata(project_id, node_id) -> dict
 (a description page's `_id`, an issue's `id`, a host...). The fields depend on the
 node type: a description page has `name`, `pageText` (Markdown), `children`, `files`;
 an issue node has the issue fields plus `components`, `checkmarks`, `notes`.
+
+### `get_wiki_page_history`
+
+```python
+client.get_wiki_page_history(project_id, wiki_page_id, **params) -> dict
+```
+
+`GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` takes the wiki
+page's `uuid`. Pass `offset`, `limit`, `actionType` (`"CREATE"` or `"EDIT"`)
+and `withTrackableChanges` as query parameters. `True` selects entries with
+tracked field changes and `False` selects entries without them.
+
+The response has `items`, `offset`, `totalCount`, `hasNext` and
+`countForTheHighestLicense`. Entries are newest first and include `actionType`,
+`authorUuid`, `created` and `fieldsChanges` with `fieldLabel`, `previousValue`
+and `nextValue`. On creation, `previousValue` can be `null`.
+An unknown wiki page is a 404.
 
 ## Checklists
 

@@ -256,6 +256,35 @@ class RestClient:
 
     get_project_pages_metadata: __get_project_pages_metadata_spec
 
+    class __get_project_pages_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of wiki page metadata for a project.
+
+            ``POST /project/{projectId}/description/list/``. The answer includes
+            ``items``, ``totalCount``, ``offset`` and ``hasNext``.
+
+            Args:
+                project_id: Project UUID.
+                filters: Hive's filter body. Use ``findFilter`` to search names and page text.
+                **params: Query parameters: ``offset``, ``limit`` and ``order`` (``asc`` or ``desc``).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of wiki page metadata for a project.
+
+            ``POST /project/{projectId}/description/list/``. The answer includes
+            ``items``, ``totalCount``, ``offset`` and ``hasNext``.
+
+            Args:
+                project_id: Project UUID.
+                filters: Hive's filter body. Use ``findFilter`` to search names and page text.
+                **params: Query parameters: ``offset``, ``limit`` and ``order`` (``asc`` or ``desc``).
+            """
+            ...
+
+    get_project_pages: __get_project_pages_spec
+
     class __get_project_page_metadata_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_id: typing.Union[int, str]) -> dict[str, typing.Any]:
             """Return a graph node of a project, such as a wiki page or an issue.
@@ -284,6 +313,37 @@ class RestClient:
             ...
 
     get_project_page_metadata: __get_project_page_metadata_spec
+
+    class __get_wiki_page_history_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], wiki_page_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the change history of a wiki page, newest first.
+
+            ``GET /project/{projectId}/wiki_pages/{wikiPageId}/history/``.
+
+            Args:
+                project_id: Project UUID.
+                wiki_page_id: Page UUID (the ``uuid`` in the metadata).
+                **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                    (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                    only entries that changed fields, ``False``: only the others).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], wiki_page_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the change history of a wiki page, newest first.
+
+            ``GET /project/{projectId}/wiki_pages/{wikiPageId}/history/``.
+
+            Args:
+                project_id: Project UUID.
+                wiki_page_id: Page UUID (the ``uuid`` in the metadata).
+                **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                    (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                    only entries that changed fields, ``False``: only the others).
+            """
+            ...
+
+    get_wiki_page_history: __get_wiki_page_history_spec
 
     class __get_projects_spec(typing_extensions.Protocol):
         def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:

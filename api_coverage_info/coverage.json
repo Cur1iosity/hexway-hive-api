@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.9.0",
   "total": 243,
-  "covered": 120,
-  "percent": 49.4,
+  "covered": 122,
+  "percent": 50.2,
   "bySection": {
     "Issue settings & templates": {
       "covered": 29,
@@ -37,6 +37,10 @@
       "covered": 3,
       "total": 8
     },
+    "Wiki & description": {
+      "covered": 3,
+      "total": 3
+    },
     "Session & login": {
       "covered": 2,
       "total": 2
@@ -48,10 +52,6 @@
     "Files": {
       "covered": 1,
       "total": 5
-    },
-    "Wiki & description": {
-      "covered": 1,
-      "total": 3
     },
     "Server & administration": {
       "covered": 0,
@@ -344,6 +344,13 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/description/list/",
+      "section": "Wiki & description",
+      "calls": [
+        "get_project_pages"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/checklist",
       "section": "Checklists",
       "calls": [
@@ -566,6 +573,13 @@
       "section": "Projects",
       "calls": [
         "update_project_user"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/wiki_pages/{wikiPageId}/history/",
+      "section": "Wiki & description",
+      "calls": [
+        "get_wiki_page_history"
       ]
     },
     {
@@ -1016,10 +1030,6 @@
       "GET /project/{projectId}/attachment/{attachmentId}/",
       "POST /project/{projectId}/graph/file",
       "POST /project/{projectId}/graph/file_node"
-    ],
-    "Wiki & description": [
-      "POST /project/{projectId}/description/list/",
-      "GET /project/{projectId}/wiki_pages/{wikiPageId}/history/"
     ],
     "Server & administration": [
       "POST /cvss",
