@@ -4,14 +4,14 @@
     {
       "case": "with-template",
       "args": [
-        "00000000-0000-4000-8000-000000000042"
+        "00000000-0000-4000-8000-000000000050"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000042/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/info"
           },
           "response": {
             "contentType": "application/json",
@@ -19,7 +19,7 @@
               "author": "",
               "description": "",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000042",
+              "id": "00000000-0000-4000-8000-000000000050",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "unk",
               "name": "hc-seed Web application findings",
@@ -35,14 +35,14 @@
     {
       "case": "name-taken",
       "args": [
-        "00000000-0000-4000-8000-000000000043"
+        "00000000-0000-4000-8000-000000000051"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000043/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000051/info"
           },
           "response": {
             "contentType": "application/json",
@@ -50,7 +50,7 @@
               "author": "",
               "description": "",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000043",
+              "id": "00000000-0000-4000-8000-000000000051",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "unk",
               "name": "hc-seed Web findings1",
@@ -66,14 +66,14 @@
     {
       "case": "with-details",
       "args": [
-        "00000000-0000-4000-8000-000000000044"
+        "00000000-0000-4000-8000-000000000052"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000044/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000052/info"
           },
           "response": {
             "contentType": "application/json",
@@ -81,7 +81,7 @@
               "author": "Blue Team",
               "description": "Internal network tests",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000044",
+              "id": "00000000-0000-4000-8000-000000000052",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "en",
               "name": "hc-seed Network findings",
@@ -97,14 +97,14 @@
     {
       "case": "default",
       "args": [
-        "00000000-0000-4000-8000-000000000040"
+        "00000000-0000-4000-8000-000000000048"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000040/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000048/info"
           },
           "response": {
             "contentType": "application/json",

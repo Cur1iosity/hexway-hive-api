@@ -119,6 +119,62 @@ CASES: List[Case] = [
     Case('get_file', 'issue-evidence', lambda s: ([s.projects['web'], s.files['sqli']], {})),
     Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {})),
     Case('get_project_page_metadata', 'issue-node', lambda s: ([s.projects['web'], s.issues['sqli']['id']], {})),
+    Case('get_checklist_templates', 'empty', lambda s: ([], {})),
+    Case('create_checklist_template', 'with-children', lambda s: ([D.CHECKLIST_TEMPLATE], {}),
+         keep=lambda result: {'checklist_template': result['id']}),
+    Case('get_checklist_templates', 'one-template', lambda s: ([], {})),
+    Case('get_checklist_template', 'with-children', lambda s: ([s.created['checklist_template']], {})),
+    Case('get_checklist_template', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('update_checklist_template', 'edit-description',
+         lambda s: ([s.created['checklist_template'], {'description': 'Updated description'}], {})),
+    Case('delete_checklist_template', 'created', lambda s: ([s.created['checklist_template']], {})),
+    Case('get_checklist_status_templates', 'defaults', lambda s: ([], {})),
+    Case('create_checklist_status_template', 'custom', lambda s: ([D.CHECKLIST_STATUS], {}),
+         keep=lambda result: {'checklist_status_template': result['name']}),
+    Case('update_checklist_status_template', 'rename',
+         lambda s: ([s.created['checklist_status_template'], {'displayName': f'{D.PREFIX} Verified'}], {})),
+    Case('get_checklist_status_templates', 'with-custom', lambda s: ([], {})),
+    Case('delete_checklist_status_template', 'custom', lambda s: ([s.created['checklist_status_template']], {})),
+    Case('get_project_checklist_statuses', 'defaults', lambda s: ([s.projects['web']], {})),
+    Case('create_project_checklist_status', 'custom', lambda s: ([s.projects['web'], D.CHECKLIST_STATUS], {}),
+         keep=lambda result: {'project_checklist_status': result['name']}),
+    Case('update_project_checklist_status', 'rename',
+         lambda s: ([s.projects['web'], s.created['project_checklist_status'],
+                     {'displayName': f'{D.PREFIX} Verified'}], {})),
+    Case('get_project_checklist_statuses', 'with-custom', lambda s: ([s.projects['web']], {})),
+    Case('get_project_checklist', 'empty-project', lambda s: ([s.projects['internal']], {})),
+    Case('get_project_checklist', 'object-view', lambda s: ([s.projects['web']], {'objView': True})),
+    Case('create_checklist_items', 'two-items', lambda s: ([s.projects['web'], D.CHECKLIST_ITEMS], {}),
+         keep=lambda items: {'checklist_item': str(items[0]['id']), 'checklist_uuid': items[0]['uuid'],
+                             'checklist_other_item': str(items[1]['id'])}),
+    Case('update_checklist_item', 'custom-status',
+         lambda s: ([s.projects['web'], int(s.created['checklist_item']),
+                     {'status': s.created['project_checklist_status']}], {})),
+    Case('get_project_checklist_status_statistics', 'with-assigned-status', lambda s: ([s.projects['web']], {})),
+    Case('update_checklist_item', 'complete',
+         lambda s: ([s.projects['web'], int(s.created['checklist_item']), {'status': 'done', 'done': 'done'}], {})),
+    Case('update_checklist_items', 'edit-description',
+         lambda s: ([s.projects['web'], [{'id': int(s.created['checklist_item']),
+                                         'checkmarkDescription': 'Scope confirmed'}]], {})),
+    Case('link_checklist_issues', 'one-issue',
+         lambda s: ([s.projects['web'], [s.created['checklist_uuid']], [s.issues['sqli']['uuid']]], {})),
+    Case('get_project_checklist', 'with-issue-link', lambda s: ([s.projects['web']], {})),
+    Case('unlink_checklist_issue', 'one-issue',
+         lambda s: ([s.projects['web'], s.created['checklist_uuid'], s.issues['sqli']['uuid']], {})),
+    Case('assign_checklist_items', 'to-owner',
+         lambda s: ([s.projects['web'], [int(s.created['checklist_item'])], s.me], {})),
+    Case('unassign_checklist_items', 'from-owner',
+         lambda s: ([s.projects['web'], [int(s.created['checklist_item'])]], {})),
+    Case('get_checklist_history', 'page-of-two',
+         lambda s: ([s.projects['web'], s.created['checklist_uuid']], {'limit': 2, 'offset': 0})),
+    Case('get_checklist_history', 'not-found', lambda s: ([s.projects['web'], MISSING_ID], {}), fails=True),
+    Case('get_checklist_dashboard', 'fixed-period',
+         lambda s: ([s.projects['web']], {'endDate': '2020-06-15', 'dayNumber': 2})),
+    Case('delete_checklist_item', 'created', lambda s: ([s.projects['web'], int(s.created['checklist_item'])], {})),
+    Case('delete_checklist_items', 'created',
+         lambda s: ([s.projects['web'], [int(s.created['checklist_other_item'])]], {})),
+    Case('delete_project_checklist_status', 'custom',
+         lambda s: ([s.projects['web'], s.created['project_checklist_status']], {})),
     Case('update_project', 'rename-and-merge-data',
          lambda s: ([s.projects['web'], {'name': f'{D.PREFIX} Web application pentest (retest)',
                                          'data': {'budget': 15000}}], {})),
@@ -498,10 +554,13 @@ async def _check_clean(client: AsyncRestClient) -> None:
     others = [p['projectName'] for p in (await client.get_projects(limit=1000)).get('items', [])
               if not str(p.get('projectName', '')).startswith(D.PREFIX)]
     users = [u.get('userLogin') or u.get('userEmail') for u in await client.get_users()]
-    if others or users != [seed_mod.DEFAULT_LOGIN]:
+    custom_checklists = await client.get_checklist_templates()
+    custom_statuses = [status for status in await client.get_checklist_status_templates() if not status['system']]
+    if others or users != [seed_mod.DEFAULT_LOGIN] or custom_checklists or custom_statuses:
         raise DirtyStandError(
             'the stand holds data that is not seed data '
-            f'(projects: {others[:5]}, users: {users[:5]}); start from a fresh stand: '
+            f'(projects: {others[:5]}, users: {users[:5]}, checklist templates: {len(custom_checklists)}, '
+            f'checklist statuses: {len(custom_statuses)}); start from a fresh stand: '
             '`hivestack down` + `hivestack up`')
 
 

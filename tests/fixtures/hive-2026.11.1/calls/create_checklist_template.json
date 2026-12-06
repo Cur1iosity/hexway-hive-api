@@ -1,0 +1,79 @@
+{
+  "call": "create_checklist_template",
+  "cases": [
+    {
+      "case": "with-children",
+      "args": [
+        {
+          "description": "Checklist for a fictional project",
+          "name": "hc-seed Scope review",
+          "template": [
+            {
+              "children": [
+                {
+                  "children": [],
+                  "description": "",
+                  "name": "Confirm scope"
+                }
+              ],
+              "description": "",
+              "name": "Review scope"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/templates/checklists",
+            "json": {
+              "description": "Checklist for a fictional project",
+              "name": "hc-seed Scope review",
+              "template": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "description": "",
+                      "name": "Confirm scope"
+                    }
+                  ],
+                  "description": "",
+                  "name": "Review scope"
+                }
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "dateAdded": "2026-01-01T00:00:00.000000Z",
+              "dateModified": "2026-01-01T00:00:00.000000Z",
+              "description": "Checklist for a fictional project",
+              "id": "00000000-0000-4000-8000-000000000029",
+              "modifiedUserId": "00000000-0000-4000-8000-000000000001",
+              "name": "hc-seed Scope review",
+              "template": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "description": "",
+                      "name": "Confirm scope"
+                    }
+                  ],
+                  "description": "",
+                  "name": "Review scope"
+                }
+              ],
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

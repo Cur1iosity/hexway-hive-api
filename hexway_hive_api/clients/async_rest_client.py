@@ -4,6 +4,7 @@ import ssl
 
 import aiohttp
 from typing import Any, AsyncGenerator, Iterable, MutableMapping, Optional, Self, Union
+from urllib.parse import quote
 from uuid import UUID
 
 from synchronicity.async_wrap import asynccontextmanager
@@ -1350,6 +1351,249 @@ class AsyncRestClient:
             filter_id: Filter UUID.
         """
         await self.http_client.delete(f'{self.api_url}/filters/{filter_id}')
+
+    # Checklists
+
+    async def get_checklist_templates(self) -> list[dict[str, Any]]:
+        """List the available checklist templates.
+
+        ``GET /templates/checklists``.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/checklists')
+
+    async def get_checklist_template(self, template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Read a checklist template by UUID.
+
+        ``GET /templates/checklists/{templateId}``.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/checklists/{template_id}')
+
+    async def create_checklist_template(self, template: dict[str, Any]) -> dict[str, Any]:
+        """Create a reusable template from a tree of checklist items.
+
+        ``POST /templates/checklists``.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/checklists', json=template)
+
+    async def update_checklist_template(self, template_id: Union[str, UUID],
+                                        changes: dict[str, Any]) -> dict[str, Any]:
+        """Apply partial changes to a checklist template.
+
+        ``PATCH /templates/checklists/{templateId}``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/templates/checklists/{template_id}', json=changes)
+
+    async def delete_checklist_template(self, template_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a checklist template.
+
+        ``DELETE /templates/checklists/{templateId}``.
+        """
+        return await self.http_client.delete(f'{self.api_url}/templates/checklists/{template_id}')
+
+    async def get_checklist_status_templates(self) -> list[dict[str, Any]]:
+        """List the global checklist status templates.
+
+        ``GET /settings/checklist/statuses/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/settings/checklist/statuses/')
+
+    async def create_checklist_status_template(self, status: dict[str, Any]) -> dict[str, Any]:
+        """Create a global checklist status template.
+
+        ``POST /settings/checklist/statuses/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/settings/checklist/statuses/', json=status)
+
+    async def update_checklist_status_template(self, name: str, changes: dict[str, Any]) -> dict[str, Any]:
+        """Apply partial changes to a global checklist status template.
+
+        ``PATCH /settings/checklist/status/{name}/``.
+        """
+        return await self.http_client.patch(
+            f"{self.api_url}/settings/checklist/status/{quote(name, safe='')}/",
+            json=changes,
+        )
+
+    async def delete_checklist_status_template(self, name: str) -> dict[str, Any]:
+        """Delete a global checklist status template.
+
+        ``DELETE /settings/checklist/status/{name}/``.
+        """
+        return await self.http_client.delete(f"{self.api_url}/settings/checklist/status/{quote(name, safe='')}/")
+
+    async def get_project_checklist_statuses(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """List a project's checklist statuses.
+
+        ``GET /project/{projectId}/checklist/statuses/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/checklist/statuses/')
+
+    async def create_project_checklist_status(self, project_id: Union[str, UUID],
+                                              status: dict[str, Any]) -> dict[str, Any]:
+        """Create a checklist status on a project.
+
+        ``POST /project/{projectId}/checklist/statuses/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/checklist/statuses/', json=status)
+
+    async def update_project_checklist_status(self, project_id: Union[str, UUID], name: str,
+                                              changes: dict[str, Any]) -> dict[str, Any]:
+        """Apply partial changes to a project's checklist status.
+
+        ``PATCH /project/{projectId}/checklist/status/{name}/``.
+        """
+        return await self.http_client.patch(
+            f"{self.api_url}/project/{project_id}/checklist/status/{quote(name, safe='')}/",
+            json=changes,
+        )
+
+    async def delete_project_checklist_status(self, project_id: Union[str, UUID], name: str) -> dict[str, Any]:
+        """Delete a checklist status from a project.
+
+        ``DELETE /project/{projectId}/checklist/status/{name}/``.
+        """
+        return await self.http_client.delete(
+            f"{self.api_url}/project/{project_id}/checklist/status/{quote(name, safe='')}/",
+        )
+
+    async def get_project_checklist_status_statistics(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Read checklist status counts for a project.
+
+        ``GET /project/{projectId}/checklist/statuses/statistics/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/checklist/statuses/statistics/')
+
+    async def get_checklist_history(self, project_id: Union[str, UUID], checklist_id: Union[str, UUID],
+                                    **params: Any) -> dict[str, Any]:
+        """Read a page of history for a checklist item UUID.
+
+        ``GET /project/{projectId}/checklists/{checklistId}/history/``.
+        Query parameters: offset, limit, actionType and withTrackableChanges.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/checklists/{checklist_id}/history/',
+            params=_shared.query_params(params),
+        )
+
+    async def get_project_checklist(self, project_id: Union[str, UUID], **params: Any) -> list[dict[str, Any]]:
+        """Read the project checklist tree.
+
+        ``GET /project/{projectId}/graph/checklist``.
+        Query parameters: objView.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/checklist',
+            params=_shared.query_params(params),
+        )
+
+    async def get_checklist_dashboard(self, project_id: Union[str, UUID], **params: Any) -> list[dict[str, Any]]:
+        """Read daily checklist statistics for a project.
+
+        ``GET /project/{projectId}/graph/checklist/dashboard/``.
+        Query parameters: endDate and dayNumber.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/checklist/dashboard/',
+            params=_shared.query_params(params),
+        )
+
+    async def create_checklist_items(self, project_id: Union[str, UUID],
+                                     items: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Create checklist items, including any nested children.
+
+        ``POST /project/{projectId}/graph/checklist/items``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/checklist/items',
+            json=list(items),
+        )
+
+    async def update_checklist_items(self, project_id: Union[str, UUID],
+                                     changes: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Apply partial changes to multiple checklist items by graph ID.
+
+        ``PATCH /project/{projectId}/graph/checklist/items``.
+        """
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/checklist/items',
+            json=list(changes),
+        )
+
+    async def update_checklist_item(self, project_id: Union[str, UUID], item_id: int,
+                                    changes: dict[str, Any]) -> dict[str, Any]:
+        """Apply partial changes to one checklist item by graph ID.
+
+        ``PATCH /project/{projectId}/graph/checklist/items/{itemId}``.
+        """
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/checklist/items/{item_id}',
+            json=changes,
+        )
+
+    async def delete_checklist_item(self, project_id: Union[str, UUID], item_id: int) -> dict[str, Any]:
+        """Delete one checklist item by graph ID.
+
+        ``DELETE /project/{projectId}/graph/checklist/items/{itemId}``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/checklist/items/{item_id}',
+        )
+
+    async def delete_checklist_items(self, project_id: Union[str, UUID],
+                                     item_ids: Iterable[int]) -> list[dict[str, Any]]:
+        """Delete multiple checklist items by graph ID.
+
+        ``POST /project/{projectId}/graph/checklist/delete_items/``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/checklist/delete_items/',
+            json={'checklists': list(item_ids)},
+        )
+
+    async def assign_checklist_items(self, project_id: Union[str, UUID], item_ids: Iterable[int],
+                                     user_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Assign the specified checklist items to a user.
+
+        ``PUT /project/{projectId}/graph/checklist/set_assignee/``.
+        """
+        return await self.http_client.put(
+            f'{self.api_url}/project/{project_id}/graph/checklist/set_assignee/',
+            json={'userId': str(user_id), 'checklists': list(item_ids)},
+        )
+
+    async def unassign_checklist_items(self, project_id: Union[str, UUID],
+                                       item_ids: Iterable[int]) -> list[dict[str, Any]]:
+        """Clear the assignee of the specified checklist items.
+
+        ``PUT /project/{projectId}/graph/checklist/unset_assignee/``.
+        """
+        return await self.http_client.put(
+            f'{self.api_url}/project/{project_id}/graph/checklist/unset_assignee/',
+            json={'checklists': list(item_ids)},
+        )
+
+    async def link_checklist_issues(self, project_id: Union[str, UUID], item_uuids: Iterable[Union[str, UUID]],
+                                    issue_uuids: Iterable[Union[str, UUID]]) -> None:
+        """Link checklist items to existing issues using their UUIDs.
+
+        ``POST /project/{projectId}/graph/checklist/connections/issues/``.
+        """
+        await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/checklist/connections/issues/',
+            json={'checkmarksUuid': [str(item) for item in item_uuids],
+                  'nodesUuid': [str(issue) for issue in issue_uuids]},
+            expect='empty',
+        )
+
+    async def unlink_checklist_issue(self, project_id: Union[str, UUID], item_uuid: Union[str, UUID],
+                                     issue_uuid: Union[str, UUID]) -> dict[str, Any]:
+        """Remove a checklist item’s link to an issue.
+
+        ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/checklist/items/{item_uuid}/connections/issues/{issue_uuid}',
+        )
 
     @property
     def proxies(self) -> MutableMapping[str, str]:

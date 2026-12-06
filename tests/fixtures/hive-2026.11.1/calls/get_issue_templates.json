@@ -34,22 +34,22 @@
             "json": [
               {
                 "edited": false,
-                "id": "00000000-0000-4000-8000-000000000046",
+                "id": "00000000-0000-4000-8000-000000000054",
                 "keyWords": null,
                 "name": "hc-seed Missing security headers",
                 "pack": {
                   "author": "system",
                   "description": "default pack for user",
                   "format": 1,
-                  "id": "00000000-0000-4000-8000-000000000040",
+                  "id": "00000000-0000-4000-8000-000000000048",
                   "last_update": "2026-01-01T00:00:00Z",
                   "locale": "UTF-8",
                   "name": "default",
                   "packType": "SYSTEM_WIDE",
-                  "userId": "00000000-0000-4000-8000-000000000041",
+                  "userId": "00000000-0000-4000-8000-000000000049",
                   "version": "0.0.0"
                 },
-                "packId": "00000000-0000-4000-8000-000000000040",
+                "packId": "00000000-0000-4000-8000-000000000048",
                 "templateFields": {
                   "name": "Missing security headers",
                   "weaknessType": "CWE-693"
@@ -58,14 +58,14 @@
               },
               {
                 "edited": false,
-                "id": "00000000-0000-4000-8000-000000000045",
+                "id": "00000000-0000-4000-8000-000000000053",
                 "keyWords": "sqli,web",
                 "name": "hc-seed SQL injection",
                 "pack": {
                   "author": "",
                   "description": "",
                   "format": 2,
-                  "id": "00000000-0000-4000-8000-000000000042",
+                  "id": "00000000-0000-4000-8000-000000000050",
                   "last_update": "2026-01-01T00:00:00Z",
                   "locale": "unk",
                   "name": "hc-seed Web application findings",
@@ -73,7 +73,7 @@
                   "userId": "00000000-0000-4000-8000-000000000001",
                   "version": "1.1.0"
                 },
-                "packId": "00000000-0000-4000-8000-000000000042",
+                "packId": "00000000-0000-4000-8000-000000000050",
                 "templateFields": {
                   "criticalityScore": 4,
                   "effort": 8,

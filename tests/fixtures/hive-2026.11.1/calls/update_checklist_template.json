@@ -1,0 +1,52 @@
+{
+  "call": "update_checklist_template",
+  "cases": [
+    {
+      "case": "edit-description",
+      "args": [
+        "00000000-0000-4000-8000-000000000029",
+        {
+          "description": "Updated description"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/templates/checklists/00000000-0000-4000-8000-000000000029",
+            "json": {
+              "description": "Updated description"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "dateAdded": "2026-01-01T00:00:00.000000Z",
+              "dateModified": "2026-01-01T00:00:00.000000Z",
+              "description": "Updated description",
+              "id": "00000000-0000-4000-8000-000000000029",
+              "modifiedUserId": "00000000-0000-4000-8000-000000000001",
+              "name": "hc-seed Scope review",
+              "template": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "description": "",
+                      "name": "Confirm scope"
+                    }
+                  ],
+                  "description": "",
+                  "name": "Review scope"
+                }
+              ],
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

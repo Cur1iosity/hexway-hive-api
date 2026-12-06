@@ -85,14 +85,14 @@
     {
       "case": "blocked",
       "args": [
-        "00000000-0000-4000-8000-000000000036"
+        "00000000-0000-4000-8000-000000000044"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/user/00000000-0000-4000-8000-000000000036/"
+            "path": "/user/00000000-0000-4000-8000-000000000044/"
           },
           "response": {
             "contentType": "application/json",
@@ -113,7 +113,7 @@
               "sessionRefreshDate": null,
               "userCreateDate": "2026-01-01T00:00:00.000000Z",
               "userEmail": "hc-seed.contractor@example.invalid",
-              "userId": "00000000-0000-4000-8000-000000000036",
+              "userId": "00000000-0000-4000-8000-000000000044",
               "userIsAdmin": false,
               "userIsConfirmed": false,
               "userLastConfirmed": "2026-01-01T00:00:00.000000",

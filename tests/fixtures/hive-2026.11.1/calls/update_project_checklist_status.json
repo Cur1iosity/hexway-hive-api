@@ -1,0 +1,39 @@
+{
+  "call": "update_project_checklist_status",
+  "cases": [
+    {
+      "case": "rename",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "hc-seed_review",
+        {
+          "displayName": "hc-seed Verified"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/checklist/status/hc-seed_review/",
+            "json": {
+              "displayName": "hc-seed Verified"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "color": "#aabbcc",
+              "displayName": "hc-seed Verified",
+              "icon": "circle",
+              "listOrder": 2,
+              "name": "hc-seed_review",
+              "system": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

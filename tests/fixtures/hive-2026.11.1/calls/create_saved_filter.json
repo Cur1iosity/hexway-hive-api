@@ -28,7 +28,7 @@
               "userFilter": {
                 "filterName": "hc-seed Web server",
                 "filterText": "ip == \"10.20.0.10\"",
-                "filterUuid": "00000000-0000-4000-8000-000000000037"
+                "filterUuid": "00000000-0000-4000-8000-000000000045"
               }
             },
             "status": 200
@@ -67,12 +67,12 @@
               "libraryFilter": {
                 "filterName": "hc-seed HTTPS",
                 "filterText": "port == 443",
-                "filterUuid": "00000000-0000-4000-8000-000000000038"
+                "filterUuid": "00000000-0000-4000-8000-000000000046"
               },
               "projectFilter": {
                 "filterName": "hc-seed HTTPS",
                 "filterText": "port == 443",
-                "filterUuid": "00000000-0000-4000-8000-000000000039"
+                "filterUuid": "00000000-0000-4000-8000-000000000047"
               }
             },
             "status": 200

@@ -1,0 +1,104 @@
+{
+  "call": "get_checklist_history",
+  "cases": [
+    {
+      "case": "page-of-two",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000030"
+      ],
+      "kwargs": {
+        "limit": 2,
+        "offset": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/checklists/00000000-0000-4000-8000-000000000030/history/",
+            "query": {
+              "limit": [
+                "2"
+              ],
+              "offset": [
+                "0"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "countForTheHighestLicense": 7,
+              "hasNext": true,
+              "items": [
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "assignee",
+                      "nextValue": null,
+                      "previousValue": "00000000-0000-4000-8000-000000000001"
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Checkmark",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000030",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000035"
+                },
+                {
+                  "actionType": "EDIT",
+                  "authorUuid": "00000000-0000-4000-8000-000000000001",
+                  "created": "2026-01-01T00:00:00.000000Z",
+                  "fieldsChanges": [
+                    {
+                      "fieldLabel": "assignee",
+                      "nextValue": "00000000-0000-4000-8000-000000000001",
+                      "previousValue": null
+                    }
+                  ],
+                  "meta": {},
+                  "nodeLabel": "Checkmark",
+                  "nodeUuid": "00000000-0000-4000-8000-000000000030",
+                  "projectUuid": "00000000-0000-4000-8000-000000000006",
+                  "uuid": "00000000-0000-4000-8000-000000000036"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 3
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/checklists/00000000-0000-4000-8000-000000000009/history/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ChecklistNode with such filters is not found ({'uuid': '00000000-0000-4000-8000-000000000009'})",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

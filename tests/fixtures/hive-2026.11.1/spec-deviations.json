@@ -33,6 +33,20 @@
       "expected": "string"
     }
   ],
+  "DELETE /project/{projectId}/graph/checklist/items/{itemId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
   "DELETE /project/{projectId}/settings/issues/statuses/{statusName} 200": [
     {
       "at": "syncing",
@@ -193,6 +207,25 @@
       "expected": "string"
     }
   ],
+  "GET /project/{projectId}/checklists/{checklistId}/history/ 200": [
+    {
+      "at": "items/*/fieldsChanges/*/nextValue",
+      "rule": "anyOf",
+      "expected": "list"
+    },
+    {
+      "at": "items/*/fieldsChanges/*/previousValue",
+      "rule": "anyOf",
+      "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/graph/checklist 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
   "GET /project/{projectId}/graph/issues/{issueId}/status_changes 200": [
     {
       "at": "*/oldValue",
@@ -219,6 +252,13 @@
       "at": "<value>",
       "rule": "type",
       "expected": "object"
+    }
+  ],
+  "GET /templates/checklists/{templateId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
     }
   ],
   "GET /templates/issues 200": [
@@ -285,6 +325,13 @@
     }
   ],
   "PATCH /groups/{groupId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/checklist/items/{itemId} 200": [
     {
       "at": "<value>",
       "rule": "type",

@@ -163,6 +163,92 @@
     "get_project_page_metadata": [
       "issue-node"
     ],
+    "get_checklist_templates": [
+      "empty",
+      "one-template"
+    ],
+    "create_checklist_template": [
+      "with-children"
+    ],
+    "get_checklist_template": [
+      "with-children",
+      "not-found"
+    ],
+    "update_checklist_template": [
+      "edit-description"
+    ],
+    "delete_checklist_template": [
+      "created"
+    ],
+    "get_checklist_status_templates": [
+      "defaults",
+      "with-custom"
+    ],
+    "create_checklist_status_template": [
+      "custom"
+    ],
+    "update_checklist_status_template": [
+      "rename"
+    ],
+    "delete_checklist_status_template": [
+      "custom"
+    ],
+    "get_project_checklist_statuses": [
+      "defaults",
+      "with-custom"
+    ],
+    "create_project_checklist_status": [
+      "custom"
+    ],
+    "update_project_checklist_status": [
+      "rename"
+    ],
+    "get_project_checklist": [
+      "empty-project",
+      "object-view",
+      "with-issue-link"
+    ],
+    "create_checklist_items": [
+      "two-items"
+    ],
+    "update_checklist_item": [
+      "custom-status",
+      "complete"
+    ],
+    "get_project_checklist_status_statistics": [
+      "with-assigned-status"
+    ],
+    "update_checklist_items": [
+      "edit-description"
+    ],
+    "link_checklist_issues": [
+      "one-issue"
+    ],
+    "unlink_checklist_issue": [
+      "one-issue"
+    ],
+    "assign_checklist_items": [
+      "to-owner"
+    ],
+    "unassign_checklist_items": [
+      "from-owner"
+    ],
+    "get_checklist_history": [
+      "page-of-two",
+      "not-found"
+    ],
+    "get_checklist_dashboard": [
+      "fixed-period"
+    ],
+    "delete_checklist_item": [
+      "created"
+    ],
+    "delete_checklist_items": [
+      "created"
+    ],
+    "delete_project_checklist_status": [
+      "custom"
+    ],
     "update_project": [
       "rename-and-merge-data",
       "project-without-schema",

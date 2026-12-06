@@ -178,3 +178,15 @@ ISSUES = {
         'assets': [{'ip': '192.168.56.20', 'port': 445, 'protocol': 'tcp'}],
     },
 }
+CHECKLIST_TEMPLATE = {
+    'name': 'hc-seed Scope review',
+    'description': 'Checklist for a fictional project',
+    'template': [{'name': 'Review scope', 'description': '', 'children': [
+        {'name': 'Confirm scope', 'description': '', 'children': []},
+    ]}],
+}
+CHECKLIST_STATUS = {'displayName': 'hc-seed Review', 'icon': 'circle', 'color': '#aabbcc', 'listOrder': 2}
+CHECKLIST_ITEMS = [
+    {'name': 'Check scope', 'description': 'Synthetic', 'order': 0, 'children': []},
+    {'name': 'Confirm evidence', 'description': 'Synthetic', 'order': 1, 'children': []},
+]

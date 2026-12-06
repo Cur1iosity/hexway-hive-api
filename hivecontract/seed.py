@@ -68,11 +68,12 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas.
 
     Also what a failed snapshot may have left: seed-named saved filters, global issue
-    statuses, issue template packs and issue templates. Projects go before users: Hive
+    statuses, issue and checklist templates and issue template packs. Projects go before users: Hive
     does not delete the last owner of a project (403).
     """
     removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0, 'saved_filters': 0,
-               'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0}
+               'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0,
+               'checklist_templates': 0, 'checklist_status_templates': 0}
     root = await client.http_client.get(_api(client, '/groups/'))
     # Seed groups and every group below them, children before their parent (Hive
     # deletes only empty groups).
@@ -110,6 +111,15 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
         if str(status.get('name', '')).startswith(D.STATUS_PREFIX):
             await client.delete_status(status['name'])
             removed['statuses'] += 1
+
+    for template in await client.get_checklist_templates():
+        if str(template.get('name', '')).startswith(D.PREFIX):
+            await client.delete_checklist_template(template['id'])
+            removed['checklist_templates'] += 1
+    for status in await client.get_checklist_status_templates():
+        if not status['system'] and str(status.get('displayName', '')).startswith(D.PREFIX):
+            await client.delete_checklist_status_template(status['name'])
+            removed['checklist_status_templates'] += 1
 
     for project in projects:
         in_seed_group = (project.get('group') or {}).get('id') in seed_groups
