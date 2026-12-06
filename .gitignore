@@ -160,3 +160,12 @@ client.py
 
 # Local Hive workspace: installers, full specs, dev stand (never commit; see docs/testing.md)
 /.hive/
+
+# Local coding-agent instructions and tooling (never commit)
+CLAUDE.md
+CLAUDE.local.md
+*_CLAUDE.md
+.claude/
+AGENTS.md
+.zcode/
+.agents/
