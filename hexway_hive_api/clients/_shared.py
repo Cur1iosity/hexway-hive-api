@@ -7,6 +7,8 @@ from typing import Any, Dict, Optional, Union
 from urllib.parse import urlsplit
 from uuid import UUID
 
+import aiohttp
+
 from hexway_hive_api.rest import exceptions
 
 _DEFAULT_PORTS = {'http': 80, 'https': 443}
@@ -52,6 +54,16 @@ def query_params(params: Dict[str, Any]) -> Dict[str, Any]:
     """
     return {name: ('true' if value else 'false') if isinstance(value, bool) else value
             for name, value in params.items() if value is not None}
+
+
+def make_file_form(fields: Dict[str, str], filename: str, content: bytes, content_type: str) -> aiohttp.MultipartWriter:
+    """Build the multipart body of a graph file upload."""
+    form = aiohttp.MultipartWriter('form-data')
+    part = form.append(content, {'Content-Type': content_type})
+    part.set_content_disposition('form-data', name='file', filename=filename)
+    for name, value in fields.items():
+        form.append(value).set_content_disposition('form-data', name=name)
+    return form
 
 
 #: Model names accepted by ``update_project`` and the Hive form fields they stand for.

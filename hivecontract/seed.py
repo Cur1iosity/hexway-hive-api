@@ -14,9 +14,8 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 from urllib.parse import urlsplit
 
-import aiohttp
-
 from hexway_hive_api import AsyncRestClient
+from hexway_hive_api.clients._shared import make_file_form, project_update_form
 from hexway_hive_api.rest.exceptions import ClientError
 from hivecontract import seed_data as D
 
@@ -171,16 +170,6 @@ def _template_body() -> Dict[str, Any]:
     return body
 
 
-def _file_form(fields: Dict[str, str], filename: str, content: bytes, content_type: str) -> aiohttp.MultipartWriter:
-    """``multipart/form-data`` with the file first, then the plain fields."""
-    form = aiohttp.MultipartWriter('form-data')
-    part = form.append(content, {'Content-Type': content_type})
-    part.set_content_disposition('form-data', name='file', filename=filename)
-    for name, value in fields.items():
-        form.append(value).set_content_disposition('form-data', name=name)
-    return form
-
-
 async def seed(client: AsyncRestClient) -> Seeded:
     """Create the seed data (removing leftovers of an earlier seed first)."""
     await unseed(client)
@@ -246,7 +235,7 @@ async def seed(client: AsyncRestClient) -> Seeded:
             await http.post(_api(client, f'/project/{pid}/graph/issues/{issue["uuid"]}/assets/'), json=spec['assets'])
         if spec.get('file'):
             f = spec['file']
-            node = await http.post(_api(client, f'/project/{pid}/graph/file_node'), data=_file_form(
+            node = await http.post(_api(client, f'/project/{pid}/graph/file_node'), data=make_file_form(
                 {'filename': f['filename'], 'caption': f['caption'], 'nodeId': str(issue['id'])},
                 f['filename'], f['content'].encode(), 'text/plain'))
             out.files[key] = node['uuid']
@@ -261,6 +250,34 @@ async def seed(client: AsyncRestClient) -> Seeded:
     out.project_task = task['taskId']
     out.notification_settings = await client.get_notification_settings()
     return out
+
+
+async def seed_project_attachment(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Create a project with a FILE field after the other project cases have run."""
+    # Free the slot used by the earlier create-project case on the stand's edition.
+    await client.delete_project(seeded.created['created_project'])
+    key = 'supportingFiles'
+    body = _template_body()
+    schema = body['projectSchema']
+    schema['additionalFieldsSettings'].append(
+        dict(_FIELD_DEFAULTS, name=key, displayName='Supporting files', type='FILE', isList=True),
+    )
+    schema['fieldsOrder'].append(key)
+    http = client.http_client
+    await http.patch(_api(client, f'/project/templates/{seeded.template}/'), json=body)
+    project = await client.create_project({
+        'name': f'{D.PREFIX} Attachment project', 'group_id': seeded.groups['red'],
+        'start_date': D.START, 'end_date': D.END, 'projectTemplateID': seeded.template,
+    })
+    pid = project['projectId']
+    current = await client.get_project(pid)
+    fields = project_update_form(current, pid, {'data': {key: [D.PROJECT_ATTACHMENT_NAME]}})
+    form = AsyncRestClient._make_form(fields)
+    attachment = form.append(D.PROJECT_ATTACHMENT, {'Content-Type': 'application/json'})
+    attachment.set_content_disposition('form-data', name='attachments', filename=D.PROJECT_ATTACHMENT_NAME)
+    updated = await http.put(_api(client, f'/project/{pid}'), data=form)
+    seeded.created['attachment_project'] = pid
+    seeded.created['project_attachment'] = updated['data'][key][0]
 
 
 def describe_error(exc: ClientError) -> str:

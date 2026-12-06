@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.10.0",
   "total": 243,
-  "covered": 132,
-  "percent": 54.3,
+  "covered": 135,
+  "percent": 55.6,
   "bySection": {
     "Issue settings & templates": {
       "covered": 29,
@@ -33,6 +33,10 @@
       "covered": 5,
       "total": 5
     },
+    "Files": {
+      "covered": 4,
+      "total": 5
+    },
     "Project templates & schemas": {
       "covered": 3,
       "total": 8
@@ -48,10 +52,6 @@
     "Graph (hosts, services, apps)": {
       "covered": 1,
       "total": 34
-    },
-    "Files": {
-      "covered": 1,
-      "total": 5
     },
     "Server & administration": {
       "covered": 0,
@@ -302,6 +302,13 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/attachment/{attachmentId}/",
+      "section": "Files",
+      "calls": [
+        "get_project_attachment"
+      ]
+    },
+    {
       "operation": "DELETE /project/{projectId}/checklist/status/{name}/",
       "section": "Checklists",
       "calls": [
@@ -456,10 +463,24 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/graph/file",
+      "section": "Files",
+      "calls": [
+        "upload_file"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/file/{fileId}",
       "section": "Files",
       "calls": [
         "get_file"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/file_node",
+      "section": "Files",
+      "calls": [
+        "upload_file_node"
       ]
     },
     {
@@ -1043,6 +1064,9 @@
       "GET /settings/components/{componentSettingsId}/task/{taskId}/",
       "GET /settings/components/{componentSettingsId}/task/{taskId}/result/"
     ],
+    "Files": [
+      "GET /files/{fileId}/"
+    ],
     "Project templates & schemas": [
       "POST /project/templates/",
       "POST /project/templates/import/",
@@ -1084,12 +1108,6 @@
       "DELETE /project/{projectId}/graph/relationships/{nodeId}",
       "POST /project/{projectId}/graph/search/paginated/",
       "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
-    ],
-    "Files": [
-      "GET /files/{fileId}/",
-      "GET /project/{projectId}/attachment/{attachmentId}/",
-      "POST /project/{projectId}/graph/file",
-      "POST /project/{projectId}/graph/file_node"
     ],
     "Server & administration": [
       "POST /cvss",

@@ -176,6 +176,13 @@ METHODS = {
     'mark_notification_read': [('notification_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_notification_settings': [],
     'update_notification_settings': [('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_project_attachment': _ID + [('attachment_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'upload_file': _ID + [('content', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'upload_file_node': _ID + [('node_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                               ('filename', P.POSITIONAL_OR_KEYWORD, P.empty),
+                               ('content', P.POSITIONAL_OR_KEYWORD, P.empty),
+                               ('caption', P.KEYWORD_ONLY, ''),
+                               ('content_type', P.KEYWORD_ONLY, 'application/octet-stream')],
 }
 PROPERTIES = {'proxies', 'state', 'server', 'api_url', 'username', 'cert'}
 

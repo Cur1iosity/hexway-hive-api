@@ -94,6 +94,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
 | [`get_issue_history`](#get_issue_history) | `GET /project/{projectId}/issues/{issueId}/history/` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
+| [`get_project_attachment`](#get_project_attachment) | `GET /project/{projectId}/attachment/{attachmentId}/` | ✅ | ✅ |
+| [`upload_file`](#upload_file) | `POST /project/{projectId}/graph/file` | ✅ | ✅ |
+| [`upload_file_node`](#upload_file_node) | `POST /project/{projectId}/graph/file_node` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
 | [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
@@ -847,6 +850,8 @@ only those without).
 - An unknown issue or project is a 404 ("NotFoundError, No node found with <id> id",
   "No project with such id found").
 
+## Files and attachments
+
 ### `get_file`
 
 ```python
@@ -855,12 +860,32 @@ client.get_file(project_id, file_id) -> bytes
 
 Downloads a file attached to a project node. `file_id` is the file's `uuid`, e.g.
 from an issue's `files`. The content is returned as is, never parsed, also for
-JSON files.
+JSON files. Hive returns 425 while the file contents are still unavailable.
 
 ```python
 for f in issue["files"]:
     Path(f["filename"]).write_bytes(client.get_file(project_id, f["uuid"]))
 ```
+
+### `get_project_attachment`
+
+`GET /project/{projectId}/attachment/{attachmentId}/` returns the contents of a
+project field attachment as bytes. Pass an attachment UUID from a `FILE` field
+in the project's `data`. An unknown attachment is a 404.
+
+### `upload_file`
+
+`POST /project/{projectId}/graph/file` accepts bytes as
+`application/octet-stream` and returns upload metadata including `uuid`,
+`filesize`, `controlSum` and `mimetype`.
+
+### `upload_file_node`
+
+`POST /project/{projectId}/graph/file_node` uploads a multipart file and links
+the new file node to the parent with the given integer graph `node_id`.
+Pass the `filename` and file contents as bytes. `caption` defaults to an empty
+string, and `content_type` defaults to `application/octet-stream`. Hive returns
+the file node metadata. Pass its `uuid` to `get_file()` to retrieve the bytes.
 
 ## Issue schemas
 

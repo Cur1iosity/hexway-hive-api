@@ -15,9 +15,11 @@ uses to decide which operations to keep in the trimmed contract.
 from __future__ import annotations
 
 import asyncio
+import base64
 import inspect
 import json
 import re
+from copy import deepcopy
 from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Optional, Set, Tuple
@@ -217,6 +219,10 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'mark_notification_read': ((NOTIFICATION_ID,), {}),
     'get_notification_settings': ((), {}),
     'update_notification_settings': (({'issueStatusChange': False},), {}),
+    'get_project_attachment': ((PROJECT_ID, FILE_ID), {}),
+    'upload_file': ((PROJECT_ID, b'\x00fixture\xff'), {}),
+    'upload_file_node': ((PROJECT_ID, NODE_ID, 'notes.json', b'{}\n'),
+                         {'caption': 'Review notes', 'content_type': 'application/json'}),
 }
 
 # Public members that are not API calls of their own. connect/disconnect are
@@ -248,7 +254,9 @@ class RecordedRequest:
     query: Dict[str, List[str]]
     json_body: Any = None
     has_json: bool = False
-    form: Optional[Dict[str, str]] = None
+    form: Optional[Dict[str, Any]] = None
+    raw_body: Optional[bytes] = None
+    content_type: Optional[str] = None
     kwargs: Tuple[str, ...] = ()
     errors: List[str] = field(default_factory=list)
 
@@ -256,7 +264,8 @@ class RecordedRequest:
         """What must be equal between the sync and async client."""
         return (self.call, self.method, self.path, self.query,
                 json.dumps(self.json_body, sort_keys=True) if self.has_json else None,
-                tuple(sorted(self.form.items())) if self.form is not None else None)
+                tuple(sorted(self.form.items())) if self.form is not None else None,
+                self.content_type, self.raw_body)
 
 
 def public_methods(cls: type) -> Set[str]:
@@ -308,17 +317,22 @@ def _response_body(method: str, path: Optional[str]) -> Any:
     return {}
 
 
-def _form_from_aiohttp(data: Any) -> Optional[Dict[str, str]]:
+def _form_from_aiohttp(data: Any) -> Optional[Dict[str, Any]]:
     if not isinstance(data, aiohttp.MultipartWriter):
         return None
     form = {}
     for part, _encoding, _te in data:
         disposition = part.headers.get('Content-Disposition', '')
-        match = re.search(r'name="([^"]*)"', disposition)
+        _, params = aiohttp.multipart.parse_content_disposition(disposition)
+        name = params.get('name', '?')
+        filename = aiohttp.multipart.content_disposition_filename(params)
         value = getattr(part, '_value', b'')
-        if isinstance(value, (bytes, bytearray)):
+        if filename is not None:
+            value = {'filename': filename, 'contentType': part.headers['Content-Type'],
+                     'base64': base64.b64encode(value).decode('ascii')}
+        elif isinstance(value, (bytes, bytearray)):
             value = value.decode(part.encoding or 'utf-8')
-        form[match.group(1) if match else '?'] = value
+        form[name] = value
     return form
 
 
@@ -341,9 +355,14 @@ class _Recorder:
             kwargs=tuple(sorted(kwargs)),
         )
         if 'data' in kwargs:
-            request.form = _form_from_aiohttp(kwargs['data'])
-            if request.form is None:
-                request.errors.append(f'unsupported data= payload: {type(kwargs["data"]).__name__}')
+            data = kwargs['data']
+            if isinstance(data, bytes):
+                request.raw_body = data
+                request.content_type = (kwargs.get('headers') or {}).get('Content-Type', 'application/octet-stream')
+            else:
+                request.form = _form_from_aiohttp(data)
+                if request.form is None:
+                    request.errors.append(f'unsupported data= payload: {type(data).__name__}')
         if accepted is not None:
             unknown = sorted(set(kwargs) - accepted)
             if unknown:
@@ -414,7 +433,7 @@ def record_sync() -> List[RecordedRequest]:
     for name in _scenario_names(RestClient):
         args, kwargs = SCENARIOS[name]
         recorder.call = name
-        getattr(client, name)(*_copy(args), **_copy(kwargs))
+        getattr(client, name)(*deepcopy(args), **deepcopy(kwargs))
     recorder.call = 'disconnect'
     client.disconnect()
     return recorder.requests
@@ -429,7 +448,7 @@ async def _record_async() -> List[RecordedRequest]:
     for name in _scenario_names(AsyncRestClient):
         args, kwargs = SCENARIOS[name]
         recorder.call = name
-        await getattr(client, name)(*_copy(args), **_copy(kwargs))
+        await getattr(client, name)(*deepcopy(args), **deepcopy(kwargs))
     recorder.call = 'disconnect'
     await client.disconnect()
     return recorder.requests
@@ -457,8 +476,3 @@ def used_operations(spec: Dict[str, Any], recorded: List[RecordedRequest]) -> Tu
         else:
             found.add(operation)
     return found, unmatched
-
-
-def _copy(value: Any) -> Any:
-    # Client methods mutate their arguments (update_project pops 'data').
-    return json.loads(json.dumps(value))

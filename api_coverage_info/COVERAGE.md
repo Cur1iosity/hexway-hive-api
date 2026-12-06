@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**132 of 243 operations (54.3%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.10.0.
+**135 of 243 operations (55.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.10.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -19,11 +19,11 @@
 | Issues | 10 | 23 | 43.5 |
 | Components | 9 | 18 | 50.0 |
 | Saved filters | 5 | 5 | 100.0 |
+| Files | 4 | 5 | 80.0 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Wiki & description | 3 | 3 | 100.0 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
-| Files | 1 | 5 | 20.0 |
 | Server & administration | 0 | 25 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
 | Reports | 0 | 4 | 0.0 |
@@ -154,6 +154,10 @@
 | Saved filters | `GET /filters/{filterId}` | `get_saved_filter` |
 | Saved filters | `PATCH /filters/{filterId}` | `update_saved_filter` |
 | Saved filters | `POST /filters` | `create_saved_filter` |
+| Files | `GET /project/{projectId}/attachment/{attachmentId}/` | `get_project_attachment` |
+| Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
+| Files | `POST /project/{projectId}/graph/file` | `upload_file` |
+| Files | `POST /project/{projectId}/graph/file_node` | `upload_file_node` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
@@ -163,7 +167,6 @@
 | Session & login | `DELETE /session` | `disconnect` |
 | Session & login | `POST /session` | `connect` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
-| Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
 
 ## Not covered yet
 
@@ -230,6 +233,12 @@
 
 </details>
 
+<details><summary>Files (1)</summary>
+
+- `GET /files/{fileId}/`
+
+</details>
+
 <details><summary>Project templates &amp; schemas (5)</summary>
 
 - `POST /project/templates/`
@@ -275,15 +284,6 @@
 - `DELETE /project/{projectId}/graph/relationships/{nodeId}`
 - `POST /project/{projectId}/graph/search/paginated/`
 - `DELETE /project/{projectId}/graph/tag/{tagUuid}/`
-
-</details>
-
-<details><summary>Files (4)</summary>
-
-- `GET /files/{fileId}/`
-- `GET /project/{projectId}/attachment/{attachmentId}/`
-- `POST /project/{projectId}/graph/file`
-- `POST /project/{projectId}/graph/file_node`
 
 </details>
 

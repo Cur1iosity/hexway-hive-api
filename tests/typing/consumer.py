@@ -53,6 +53,10 @@ def blocking() -> None:
         assert_type(connected.get_groups(), dict[str, Any])
         assert_type(connected.get_group('g'), dict[str, Any])
         assert_type(connected.get_file('p', 'f'), bytes)
+        assert_type(connected.get_project_attachment('p', 'a'), bytes)
+        assert_type(connected.upload_file('p', b'data'), dict[str, Any])
+        assert_type(connected.upload_file_node('p', 1, 'notes.json', b'{}', content_type='application/json'),
+                    dict[str, Any])
         assert_type(connected.get_project_page_metadata('p', 42), dict[str, Any])
         assert_type(connected.update_project('p', {'name': 'n'}), dict[str, Any])
         assert_type(connected.create_project({'name': 'n', 'group_id': 'g'}), dict[str, Any])

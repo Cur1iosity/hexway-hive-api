@@ -1,0 +1,37 @@
+{
+  "call": "upload_file",
+  "cases": [
+    {
+      "case": "raw-bytes",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "$bytes": "AAFIaXZlIGZpeHR1cmX/Cg=="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/file",
+            "body": {
+              "base64": "AAFIaXZlIGZpeHR1cmX/Cg==",
+              "contentType": "application/octet-stream"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "controlSum": "sha256:98a5acaa51122534934a8415cfaba7f832b570e73fa13ff00d33583d11f8720d",
+              "filesize": 16,
+              "mimetype": "application/octet-stream",
+              "uuid": "00000000-0000-4000-8000-000000000065"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

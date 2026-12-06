@@ -7,6 +7,7 @@ parameters, request body). Set ``HIVE_CONTRACT=contracts/hive-<version>`` to
 check against another version. See docs/testing.md.
 """
 
+import base64
 import json
 import os
 from pathlib import Path
@@ -53,7 +54,7 @@ def _validate(schema: Dict[str, Any], value: Any) -> List[str]:
 
 
 def _coerce(schema: Dict[str, Any], raw: str) -> Any:
-    """Path and query values travel as strings; convert them to the declared type."""
+    """Convert text fields to the declared type."""
     kind = spec_mod.resolve(CONTRACT_SPEC, schema).get('type')
     try:
         if kind == 'integer':
@@ -149,7 +150,17 @@ def test_request_fits_the_contract(request_: recorder.RecordedRequest) -> None:
         if media is None:
             problems.append(f'sends a form, the operation accepts: {sorted(content) or "no body"}')
         else:
-            problems += [f'form {e}' for e in _validate(content[media].get('schema', {}), request_.form)]
+            schema = content[media].get('schema', {})
+            props = spec_mod.resolve(CONTRACT_SPEC, schema).get('properties', {})
+            form = {key: base64.b64decode(value['base64']) if isinstance(value, dict)
+                    else _coerce(props.get(key, {}), value) for key, value in request_.form.items()}
+            problems += [f'form {e}' for e in _validate(schema, form)]
+    elif request_.raw_body is not None:
+        if request_.content_type not in content:
+            problems.append(f'sends {request_.content_type}, the operation accepts: {sorted(content) or "no body"}')
+        else:
+            schema = content[request_.content_type].get('schema', {})
+            problems += [f'body {e}' for e in _validate(schema, request_.raw_body)]
     elif body and body.get('required'):
         problems.append(f'the operation requires a body ({sorted(content)}), none was sent')
 

@@ -571,6 +571,65 @@ class RestClient:
 
     get_file: __get_file_spec
 
+    class __get_project_attachment_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], attachment_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Return the bytes of a project field attachment.
+
+            ``GET /project/{projectId}/attachment/{attachmentId}/``. Pass the attachment
+            UUID from the project's ``data`` field.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], attachment_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Return the bytes of a project field attachment.
+
+            ``GET /project/{projectId}/attachment/{attachmentId}/``. Pass the attachment
+            UUID from the project's ``data`` field.
+            """
+            ...
+
+    get_project_attachment: __get_project_attachment_spec
+
+    class __upload_file_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], content: bytes) -> dict[str, typing.Any]:
+            """Upload raw bytes to a project and return Hive's file metadata.
+
+            ``POST /project/{projectId}/graph/file``. The upload returns a file UUID
+            and creates no graph file node.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], content: bytes) -> dict[str, typing.Any]:
+            """Upload raw bytes to a project and return Hive's file metadata.
+
+            ``POST /project/{projectId}/graph/file``. The upload returns a file UUID
+            and creates no graph file node.
+            """
+            ...
+
+    upload_file: __upload_file_spec
+
+    class __upload_file_node_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int, filename: str, content: bytes, *, caption: str = '', content_type: str = 'application/octet-stream') -> dict[str, typing.Any]:
+            """Upload a file and attach a file node to an existing graph node.
+
+            ``POST /project/{projectId}/graph/file_node``. Pass the parent's integer
+            graph id and the file's name and bytes. Use the returned ``uuid`` with
+            ``get_file()``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int, filename: str, content: bytes, *, caption: str = '', content_type: str = 'application/octet-stream') -> dict[str, typing.Any]:
+            """Upload a file and attach a file node to an existing graph node.
+
+            ``POST /project/{projectId}/graph/file_node``. Pass the parent's integer
+            graph id and the file's name and bytes. Use the returned ``uuid`` with
+            ``get_file()``.
+            """
+            ...
+
+    upload_file_node: __upload_file_node_spec
+
     class __get_issues_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
             """Return a page of the issues of a project that match a filter.

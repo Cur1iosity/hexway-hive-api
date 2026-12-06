@@ -420,6 +420,39 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/file/{file_id}', expect='bytes')
 
+    async def get_project_attachment(self, project_id: Union[str, UUID], attachment_id: Union[str, UUID]) -> bytes:
+        """Return the bytes of a project field attachment.
+
+        ``GET /project/{projectId}/attachment/{attachmentId}/``. Pass the attachment
+        UUID from the project's ``data`` field.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/attachment/{attachment_id}/', expect='bytes',
+        )
+
+    async def upload_file(self, project_id: Union[str, UUID], content: bytes) -> dict[str, Any]:
+        """Upload raw bytes to a project and return Hive's file metadata.
+
+        ``POST /project/{projectId}/graph/file``. The upload returns a file UUID
+        and creates no graph file node.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/file', data=content,
+                                           headers={'Content-Type': 'application/octet-stream'})
+
+    async def upload_file_node(self, project_id: Union[str, UUID], node_id: int, filename: str, content: bytes,
+                               *, caption: str = '', content_type: str = 'application/octet-stream') -> dict[str, Any]:
+        """Upload a file and attach a file node to an existing graph node.
+
+        ``POST /project/{projectId}/graph/file_node``. Pass the parent's integer
+        graph id and the file's name and bytes. Use the returned ``uuid`` with
+        ``get_file()``.
+        """
+        fields = {'nodeId': str(node_id), 'filename': filename, 'caption': caption}
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/file_node',
+            data=_shared.make_file_form(fields, filename, content, content_type),
+        )
+
     async def get_issues(self, project_id: Union[str, UUID], offset: int = 0, limit: int = 100,
                          filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
         """Return a page of the issues of a project that match a filter.

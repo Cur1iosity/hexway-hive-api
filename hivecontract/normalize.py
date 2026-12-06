@@ -106,5 +106,7 @@ class Normalizer:
         if isinstance(value, int) and (key.lower().endswith(('id', 'idlist')) or key == 'checklists'):
             return self.int_id(value)
         if isinstance(value, str):
+            if key == 'nodeId' and value.isdecimal():
+                return str(self.int_id(int(value)))
             return self.string(value)
         return value

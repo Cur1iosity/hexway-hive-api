@@ -12,6 +12,7 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 
 - Read project dashboards, activity feeds, member activity and saved task metadata.
 - Read user activity and notification preferences, change preferences and mark notifications as read.
+- Upload raw project files or attach files to graph nodes, and download project field attachments.
 
 ## [0.9.0] - 2026-12-06
 

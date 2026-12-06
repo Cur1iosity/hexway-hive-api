@@ -1154,6 +1154,35 @@ paths:
         '404':
           description: A Project with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/attachment/{attachmentId}/:
+    get:
+      tags:
+      - project
+      summary: Get project attachment
+      operationId: project_get_attachment
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: attachmentId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Not found
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /groups/:
     get:
       tags:
@@ -2727,6 +2756,73 @@ paths:
           description: Getting statistics of the checklist status is not allowed
         '404':
           description: Project or checklist status not found
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/file:
+    post:
+      tags:
+      - project
+      summary: Import file to a project
+      operationId: project_project_id_graph_file_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload file to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: File to upload to server
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfo'
+        '400':
+          description: Uploaded xml-file is not valid nmap scan.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/file_node:
+    post:
+      tags:
+      - project
+      summary: Import file to a project and create node in one request
+      operationId: project_project_id_graph_file_node_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload file to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: File to upload to server and information about it
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/body_4'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfo'
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/file/{fileId}:
     get:
@@ -10222,6 +10318,29 @@ components:
           items:
             type: string
             format: binary
+    body_4:
+      required:
+      - caption
+      - file
+      - filename
+      - nodeId
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+        nodeId:
+          type: integer
+          nullable: true
+        filename:
+          type: string
+          description: name of file
+          example: image.jpeg
+        caption:
+          type: string
+          description: File description
+          nullable: true
+          example: i am a picture of vulnerability
     inline_response_200_7:
       oneOf:
       - $ref: '#/components/schemas/IpInfoDetails'

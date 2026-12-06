@@ -21,7 +21,7 @@ import base64
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Awaitable, Callable, Dict, List, Optional, Tuple
 
 from hexway_hive_api import AsyncRestClient
 from hexway_hive_api.rest.exceptions import HiveRestError
@@ -49,6 +49,7 @@ class Case:
     # Ids of the objects the call creates, kept for later cases: answer -> {handle in
     # ``Seeded.created``: id}.
     keep: Optional[Callable[[Any], Dict[str, str]]] = None
+    prepare: Optional[Callable[[AsyncRestClient, seed_mod.Seeded], Awaitable[None]]] = None
 
 
 # Reads first, writes last (they change the data the reads would see).
@@ -279,7 +280,8 @@ CASES: List[Case] = [
     Case('create_project', 'from-template-with-data',
          lambda s: ([{'name': f'{D.PREFIX} Created project', 'group_id': s.groups['blue'], 'start_date': D.START,
                       'end_date': D.END, 'description': 'Created by the snapshot', 'projectScope': '10.0.0.0/24',
-                      'projectTemplateID': s.template, 'data': {'customer': 'Example Corp', 'budget': 5000}}], {})),
+                      'projectTemplateID': s.template, 'data': {'customer': 'Example Corp', 'budget': 5000}}], {}),
+         keep=lambda project: {'created_project': project['projectId']}),
     # Permissions of a user in several projects (admin endpoints). Last: they leave the web
     # project without members.
     Case('add_user_to_projects', 'analyst-to-two',
@@ -568,6 +570,17 @@ CASES: List[Case] = [
     Case('get_notification_settings', 'current', lambda s: ([], {})),
     Case('update_notification_settings', 'keep-current-enabled',
          lambda s: ([{'enabled': s.notification_settings['enabled']}], {})),
+    Case('get_project_attachment', 'from-file-field',
+         lambda s: ([s.created['attachment_project'], s.created['project_attachment']], {}),
+         prepare=seed_mod.seed_project_attachment),
+    Case('get_project_attachment', 'missing-attachment',
+         lambda s: ([s.created['attachment_project'], MISSING_ID], {}), fails=True),
+    Case('upload_file', 'raw-bytes', lambda s: ([s.projects['web'], D.RAW_FILE], {})),
+    Case('upload_file_node', 'json-file',
+         lambda s: ([s.projects['web'], s.issues['sqli']['id'], D.GRAPH_FILE_NAME, D.GRAPH_FILE],
+                    {'caption': 'Review notes', 'content_type': 'application/json'}),
+         keep=lambda file: {'graph_file': file['uuid']}),
+    Case('get_file', 'uploaded-json', lambda s: ([s.projects['web'], s.created['graph_file']], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -575,9 +588,10 @@ CASES: List[Case] = [
 class _Tap:
     """Record every request/response that goes through an ``AsyncHTTPClient``."""
 
-    def __init__(self, http: Any, api_url: str) -> None:
+    def __init__(self, http: Any, api_url: str, *, raw_response: bool = False) -> None:
         self.http = http
         self.api_url = api_url
+        self.raw_response = raw_response
         self.exchanges: List[Dict[str, Any]] = []
 
     def __enter__(self) -> '_Tap':
@@ -590,7 +604,7 @@ class _Tap:
             except HiveRestError as e:
                 self.exchanges.append({'request': request, 'response': _error_answer(e)})
                 raise
-            self.exchanges.append({'request': request, 'response': _answer(answer)})
+            self.exchanges.append({'request': request, 'response': _answer(answer, raw=self.raw_response)})
             return answer
 
         self.http.exchange = exchange  # instance attribute shadows AsyncHTTPClient.exchange
@@ -601,9 +615,11 @@ class _Tap:
             del self.http.exchange
 
 
-def _answer(answer: Any) -> Dict[str, Any]:
+def _answer(answer: Any, *, raw: bool = False) -> Dict[str, Any]:
     recorded: Dict[str, Any] = {'status': answer.status, 'contentType': answer.content_type}
-    if answer.content_type == 'application/json':
+    if raw:
+        recorded['base64'] = base64.b64encode(answer.body).decode('ascii')
+    elif answer.content_type == 'application/json':
         recorded['json'] = json.loads(answer.body) if answer.body.strip() else None
     else:
         try:
@@ -649,8 +665,11 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
     recording: List[Dict[str, Any]] = []
     try:
         for case in CASES:
+            if case.prepare is not None:
+                await case.prepare(client, seeded)
             args, kwargs = case.args(seeded)
-            with _Tap(client.http_client, client.api_url) as tap:
+            with _Tap(client.http_client, client.api_url,
+                      raw_response=case.call in ('get_file', 'get_project_attachment')) as tap:
                 if case.call == 'connect':
                     await client.connect(server=server, username=login, password=password)
                 else:
@@ -702,7 +721,9 @@ def _int(value: Any) -> bool:
 
 
 def _normalized_arg(norm: normalize.Normalizer, arg: Any) -> Any:
-    """A call argument: an integer or a list of integers is a graph id (or ids)."""
+    """Normalize graph ids and encode byte arguments for the JSON fixture."""
+    if isinstance(arg, bytes):
+        return {'$bytes': base64.b64encode(arg).decode('ascii')}
     if _int(arg):
         return norm.int_id(arg)
     if isinstance(arg, list) and arg and all(_int(a) for a in arg):

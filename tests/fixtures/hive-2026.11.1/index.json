@@ -155,7 +155,8 @@
       "with-custom"
     ],
     "get_file": [
-      "issue-evidence"
+      "issue-evidence",
+      "uploaded-json"
     ],
     "get_project_pages_metadata": [
       "template-wiki"
@@ -622,6 +623,16 @@
     ],
     "update_notification_settings": [
       "keep-current-enabled"
+    ],
+    "get_project_attachment": [
+      "from-file-field",
+      "missing-attachment"
+    ],
+    "upload_file": [
+      "raw-bytes"
+    ],
+    "upload_file_node": [
+      "json-file"
     ],
     "disconnect": [
       "logout"

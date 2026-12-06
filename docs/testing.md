@@ -157,8 +157,8 @@ on a machine that has it.
 facade (synchronicity); both clients end in the same `AsyncHTTPClient`, whose
 `aiohttp.ClientSession` is swapped for an in-memory fake that:
 
-- records method, URL path (relative to `/api`), query parameters, JSON body or
-  multipart form fields;
+- records the method, URL path (relative to `/api`), query parameters and request body
+  for JSON, raw uploads and multipart forms;
 - answers `200` with a minimal body: a project for `GET /project/{id}`
   (because `update_project` reads the project before writing it), `{}` otherwise;
 - returns a `BSESSIONID` cookie on login, like Hive;
@@ -177,7 +177,7 @@ integer for graph nodes.
 | `test_every_public_method_has_a_scenario` | every public client method is in `SCENARIOS`, so a new method can't skip the contract check; and `SCENARIOS` has no leftovers |
 | `test_every_call_sends_a_request` | each scenario really reaches the transport |
 | `test_transport_accepts_the_arguments` | per request: `aiohttp` accepts every keyword argument |
-| `test_request_fits_the_contract` | per request: the operation exists in the contract, path and query parameters are declared and valid, the JSON body or form fields match the request body schema, required bodies and query parameters are present |
+| `test_request_fits_the_contract` | the operation, path and query parameters, body and content type match the contract |
 | `test_contract_has_no_unused_operations` | the contract holds nothing the library no longer calls |
 | `test_meta_matches_the_contract` | `meta.json` and `contract.yaml` were generated together and the directory name matches the version |
 | `test_sync_and_async_clients_send_the_same_requests` | both interfaces send identical requests for the same method (one implementation; this catches a facade that alters arguments) |
@@ -232,7 +232,7 @@ call. CI replays it, so the library is tested against real answers without a ser
 
 | File | Content |
 |---|---|
-| `calls/<method>.json` | per client method: cases with args and the exchanges (request: method, path, query, JSON body, form fields; response: status, content type, body) |
+| `calls/<method>.json` | cases with arguments, requests and responses for each client method. File bytes are base64-encoded, with filenames and media types recorded for multipart file parts. |
 | `index.json` | Hive version and the placeholder ids of the seeded objects |
 | `spec-deviations.json` | where real answers break the contract's response schemas (path, rule, expected); a value-free list, so it changes only when behavior changes |
 

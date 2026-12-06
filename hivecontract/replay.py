@@ -3,7 +3,7 @@
 A replay session stands in for the ``aiohttp.ClientSession`` of either client
 (``RestClient`` through its blocking facade, or ``AsyncRestClient``).
 For every request the library sends it takes the next recorded exchange, checks
-that the request matches (method, path, query, JSON body, form fields) and answers
+that the request matches (method, path, query and body) and answers
 with the recorded response. ``<redacted>`` in a recording matches any value.
 """
 
@@ -35,9 +35,13 @@ def describe_request(api_url: str, method: str, url: str, kwargs: Dict[str, Any]
         request['query'] = query
     if 'json' in kwargs:
         request['json'] = kwargs['json']
-    if 'data' in kwargs and kwargs['data'] is not None:
-        form = _form_from_aiohttp(kwargs['data'])
-        request['form'] = form if form is not None else {'<unsupported data>': type(kwargs['data']).__name__}
+    data = kwargs.get('data')
+    if isinstance(data, bytes):
+        request['body'] = {'base64': base64.b64encode(data).decode('ascii'),
+                           'contentType': (kwargs.get('headers') or {}).get('Content-Type', 'application/octet-stream')}
+    elif data is not None:
+        form = _form_from_aiohttp(data)
+        request['form'] = form if form is not None else {'<unsupported data>': type(data).__name__}
     return request
 
 
