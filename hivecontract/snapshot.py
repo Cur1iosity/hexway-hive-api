@@ -499,6 +499,31 @@ CASES: List[Case] = [
                                                            {'actionType': 'DELETE'}), fails=True),
     Case('get_issue_history', 'unknown-issue', lambda s: ([s.projects['web'], MISSING_ID], {}), fails=True),
     Case('get_issue_history', 'unknown-project', lambda s: ([MISSING_ID, s.issues['sqli']['uuid']], {}), fails=True),
+    Case('get_component_settings', 'empty', lambda s: ([], {})),
+    Case('create_component_settings', 'integer-and-boolean-fields', lambda s: ([D.COMPONENT_SETTINGS], {}),
+         keep=lambda result: {'component_settings': result['id']}),
+    Case('get_component_settings', 'with-custom-definition', lambda s: ([], {})),
+    Case('update_component_settings', 'edit-description-keep-fields',
+         lambda s: ([s.created['component_settings'], dict(D.COMPONENT_SETTINGS, description='Updated inventory')],
+                    {})),
+    Case('get_component_values', 'empty', lambda s: ([s.created['component_settings']], {})),
+    Case('create_component_value', 'invalid-integer',
+         lambda s: ([s.created['component_settings'], {'name': 'Invalid', 'fieldsValue': {'count': 'twelve'}}], {}),
+         fails=True),
+    Case('create_component_value', 'integer-and-boolean',
+         lambda s: ([s.created['component_settings'], D.COMPONENT_VALUE], {}),
+         keep=lambda result: {'component_value': result['id']}),
+    Case('get_component_values', 'scoped-to-definition', lambda s: ([s.created['component_settings']], {})),
+    Case('get_component_values', 'unknown-definition', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('update_component_value', 'change-saved-fields',
+         lambda s: ([s.created['component_settings'], s.created['component_value'],
+                     {'fieldsValue': {'count': 15, 'enabled': False}}], {})),
+    Case('delete_component_value', 'created',
+         lambda s: ([s.created['component_settings'], s.created['component_value']], {})),
+    Case('get_component_values', 'after-delete', lambda s: ([s.created['component_settings']], {})),
+    Case('delete_component_settings', 'created', lambda s: ([s.created['component_settings']], {})),
+    Case('delete_project_component_value', 'missing-project-value',
+         lambda s: ([s.projects['web'], MISSING_ID], {}), fails=True),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -556,11 +581,12 @@ async def _check_clean(client: AsyncRestClient) -> None:
     users = [u.get('userLogin') or u.get('userEmail') for u in await client.get_users()]
     custom_checklists = await client.get_checklist_templates()
     custom_statuses = [status for status in await client.get_checklist_status_templates() if not status['system']]
-    if others or users != [seed_mod.DEFAULT_LOGIN] or custom_checklists or custom_statuses:
+    components = await client.get_component_settings()
+    if others or users != [seed_mod.DEFAULT_LOGIN] or custom_checklists or custom_statuses or components:
         raise DirtyStandError(
             'the stand holds data that is not seed data '
             f'(projects: {others[:5]}, users: {users[:5]}, checklist templates: {len(custom_checklists)}, '
-            f'checklist statuses: {len(custom_statuses)}); start from a fresh stand: '
+            f'checklist statuses: {len(custom_statuses)}, components: {len(components)}); start from a fresh stand: '
             '`hivestack down` + `hivestack up`')
 
 

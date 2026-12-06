@@ -1595,6 +1595,81 @@ class AsyncRestClient:
             f'{self.api_url}/project/{project_id}/graph/checklist/items/{item_uuid}/connections/issues/{issue_uuid}',
         )
 
+    # Components
+
+    async def get_component_settings(self) -> list[dict[str, Any]]:
+        """List the component definitions and their field metadata.
+
+        ``GET /settings/components/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/settings/components/')
+
+    async def create_component_settings(self, settings: dict[str, Any]) -> dict[str, Any]:
+        """Create a component definition with its field settings.
+
+        ``POST /settings/components/``. Pass Hive keys such as ``technicalName``,
+        ``fieldsSettings`` and ``order``.
+        """
+        return await self.http_client.post(f'{self.api_url}/settings/components/', json=settings)
+
+    async def update_component_settings(self, settings_id: Union[str, UUID],
+                                        settings: dict[str, Any]) -> dict[str, Any]:
+        """Update a component definition.
+
+        ``PATCH /settings/components/{componentSettingsId}/``. Include the
+        complete ``fieldsSettings`` and ``order`` to keep the existing fields.
+        Hive clears them when they are omitted.
+        """
+        return await self.http_client.patch(f'{self.api_url}/settings/components/{settings_id}/', json=settings)
+
+    async def delete_component_settings(self, settings_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a component definition.
+
+        ``DELETE /settings/components/{componentSettingsId}/``.
+        """
+        return await self.http_client.delete(f'{self.api_url}/settings/components/{settings_id}/')
+
+    async def get_component_values(self, settings_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """List the saved values of a component definition.
+
+        ``GET /settings/components/{componentSettingsId}/values/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/settings/components/{settings_id}/values/')
+
+    async def create_component_value(self, settings_id: Union[str, UUID],
+                                     value: dict[str, Any]) -> dict[str, Any]:
+        """Create a saved value with a name and a ``fieldsValue`` map.
+
+        ``POST /settings/components/{componentSettingsId}/values/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/settings/components/{settings_id}/values/', json=value)
+
+    async def update_component_value(self, settings_id: Union[str, UUID], value_id: Union[str, UUID],
+                                     changes: dict[str, Any]) -> dict[str, Any]:
+        """Update a saved value's name or field values.
+
+        ``PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/settings/components/{settings_id}/values/{value_id}/',
+                                            json=changes)
+
+    async def delete_component_value(self, settings_id: Union[str, UUID],
+                                     value_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a saved value from its component definition.
+
+        ``DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+        """
+        return await self.http_client.delete(f'{self.api_url}/settings/components/{settings_id}/values/{value_id}/')
+
+    async def delete_project_component_value(self, project_id: Union[str, UUID],
+                                             project_value_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a component value attached to a project.
+
+        ``DELETE /project/{projectId}/components/{projectComponentValueId}/``.
+        Pass the UUID of the project's attached value.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/components/{project_value_id}/')
+
     @property
     def proxies(self) -> MutableMapping[str, str]:
         """HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``."""

@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.9.0",
   "total": 243,
-  "covered": 111,
-  "percent": 45.7,
+  "covered": 120,
+  "percent": 49.4,
   "bySection": {
     "Issue settings & templates": {
       "covered": 29,
@@ -24,6 +24,10 @@
     "Issues": {
       "covered": 10,
       "total": 23
+    },
+    "Components": {
+      "covered": 9,
+      "total": 18
     },
     "Saved filters": {
       "covered": 5,
@@ -52,10 +56,6 @@
     "Server & administration": {
       "covered": 0,
       "total": 25
-    },
-    "Components": {
-      "covered": 0,
-      "total": 18
     },
     "Snapshots": {
       "covered": 0,
@@ -330,6 +330,13 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/components/{projectComponentValueId}/",
+      "section": "Components",
+      "calls": [
+        "delete_project_component_value"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/description",
       "section": "Wiki & description",
       "calls": [
@@ -601,6 +608,62 @@
       "section": "Checklists",
       "calls": [
         "create_checklist_status_template"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/",
+      "section": "Components",
+      "calls": [
+        "get_component_settings"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/",
+      "section": "Components",
+      "calls": [
+        "create_component_settings"
+      ]
+    },
+    {
+      "operation": "DELETE /settings/components/{componentSettingsId}/",
+      "section": "Components",
+      "calls": [
+        "delete_component_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/components/{componentSettingsId}/",
+      "section": "Components",
+      "calls": [
+        "update_component_settings"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/{componentSettingsId}/values/",
+      "section": "Components",
+      "calls": [
+        "get_component_values"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/{componentSettingsId}/values/",
+      "section": "Components",
+      "calls": [
+        "create_component_value"
+      ]
+    },
+    {
+      "operation": "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
+      "section": "Components",
+      "calls": [
+        "delete_component_value"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
+      "section": "Components",
+      "calls": [
+        "update_component_value"
       ]
     },
     {
@@ -895,6 +958,17 @@
       "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
       "POST /project/{projectId}/issues/export/csv/"
     ],
+    "Components": [
+      "POST /settings/components/export_items/",
+      "POST /settings/components/import_items/",
+      "POST /settings/components/{componentSettingsId}/export_value/",
+      "POST /settings/components/{componentSettingsId}/file/",
+      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
+      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
+      "POST /settings/components/{componentSettingsId}/import_value/",
+      "GET /settings/components/{componentSettingsId}/task/{taskId}/",
+      "GET /settings/components/{componentSettingsId}/task/{taskId}/result/"
+    ],
     "Project templates & schemas": [
       "POST /project/templates/",
       "POST /project/templates/import/",
@@ -973,26 +1047,6 @@
       "GET /settings/system/",
       "PATCH /settings/system/",
       "GET /transport-protocols/"
-    ],
-    "Components": [
-      "DELETE /project/{projectId}/components/{projectComponentValueId}/",
-      "GET /settings/components/",
-      "POST /settings/components/",
-      "POST /settings/components/export_items/",
-      "POST /settings/components/import_items/",
-      "DELETE /settings/components/{componentSettingsId}/",
-      "PATCH /settings/components/{componentSettingsId}/",
-      "POST /settings/components/{componentSettingsId}/export_value/",
-      "POST /settings/components/{componentSettingsId}/file/",
-      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
-      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
-      "POST /settings/components/{componentSettingsId}/import_value/",
-      "GET /settings/components/{componentSettingsId}/task/{taskId}/",
-      "GET /settings/components/{componentSettingsId}/task/{taskId}/result/",
-      "GET /settings/components/{componentSettingsId}/values/",
-      "POST /settings/components/{componentSettingsId}/values/",
-      "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
-      "PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/"
     ],
     "Snapshots": [
       "GET /project/{projectId}/graph/snapshots/",

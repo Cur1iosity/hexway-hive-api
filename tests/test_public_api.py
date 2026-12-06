@@ -17,9 +17,20 @@ P = inspect.Parameter
 # Parameters (without self) of every public method, as (name, kind, default).
 _ID = [('project_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
 _PACK = [('pack_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
+_COMPONENT = [('settings_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
+_COMPONENT_VALUE = _COMPONENT + [('value_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
 _AUTH = [('server', P.KEYWORD_ONLY, None), ('api_url', P.KEYWORD_ONLY, None),
          ('username', P.KEYWORD_ONLY, None), ('password', P.KEYWORD_ONLY, None)]
 METHODS = {
+    'get_component_settings': [],
+    'create_component_settings': [('settings', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_component_settings': _COMPONENT + [('settings', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_component_settings': _COMPONENT,
+    'get_component_values': _COMPONENT,
+    'create_component_value': _COMPONENT + [('value', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_component_value': _COMPONENT_VALUE + [('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_component_value': _COMPONENT_VALUE,
+    'delete_project_component_value': _ID + [('project_value_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_checklist_templates': [],
     'get_checklist_template': [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'create_checklist_template': [('template', P.POSITIONAL_OR_KEYWORD, P.empty)],

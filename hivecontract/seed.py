@@ -68,12 +68,12 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas.
 
     Also what a failed snapshot may have left: seed-named saved filters, global issue
-    statuses, issue and checklist templates and issue template packs. Projects go before users: Hive
+    statuses, issue and checklist templates, template packs and component settings. Projects go before users: Hive
     does not delete the last owner of a project (403).
     """
     removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0, 'saved_filters': 0,
                'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0,
-               'checklist_templates': 0, 'checklist_status_templates': 0}
+               'checklist_templates': 0, 'checklist_status_templates': 0, 'component_settings': 0}
     root = await client.http_client.get(_api(client, '/groups/'))
     # Seed groups and every group below them, children before their parent (Hive
     # deletes only empty groups).
@@ -137,6 +137,13 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
         if str(schema.get('name', '')).startswith(D.PREFIX):
             await client.http_client.delete(_api(client, f'/customization/issues/{schema["id"]}/'))
             removed['issue_schemas'] += 1
+
+    for settings in await client.get_component_settings():
+        if str(settings.get('name', '')).startswith(D.PREFIX):
+            for value in await client.get_component_values(settings['id']):
+                await client.delete_component_value(settings['id'], value['id'])
+            await client.delete_component_settings(settings['id'])
+            removed['component_settings'] += 1
 
     for user in await client.get_users():
         if str(user.get('userName', '')).startswith(D.PREFIX):

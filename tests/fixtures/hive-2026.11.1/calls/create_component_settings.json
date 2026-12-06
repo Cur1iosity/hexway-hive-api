@@ -1,0 +1,99 @@
+{
+  "call": "create_component_settings",
+  "cases": [
+    {
+      "case": "integer-and-boolean-fields",
+      "args": [
+        {
+          "description": "Inventory recorded for a fictional project",
+          "fieldsSettings": [
+            {
+              "displayName": "Count",
+              "name": "count",
+              "type": "INTEGER"
+            },
+            {
+              "displayName": "Enabled",
+              "name": "enabled",
+              "type": "BOOLEAN"
+            }
+          ],
+          "name": "hc-seed Inventory",
+          "order": [
+            "count",
+            "enabled"
+          ],
+          "technicalName": "hc_seed_inventory"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/components/",
+            "json": {
+              "description": "Inventory recorded for a fictional project",
+              "fieldsSettings": [
+                {
+                  "displayName": "Count",
+                  "name": "count",
+                  "type": "INTEGER"
+                },
+                {
+                  "displayName": "Enabled",
+                  "name": "enabled",
+                  "type": "BOOLEAN"
+                }
+              ],
+              "name": "hc-seed Inventory",
+              "order": [
+                "count",
+                "enabled"
+              ],
+              "technicalName": "hc_seed_inventory"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "created": "2026-01-01T00:00:00.000000Z",
+              "description": "Inventory recorded for a fictional project",
+              "fieldsSettings": [
+                {
+                  "allowedValues": [],
+                  "displayName": "Count",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "count",
+                  "required": false,
+                  "type": "INTEGER"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Enabled",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "enabled",
+                  "required": false,
+                  "type": "BOOLEAN"
+                }
+              ],
+              "id": "00000000-0000-4000-8000-000000000058",
+              "name": "hc-seed Inventory",
+              "order": [
+                "count",
+                "enabled"
+              ],
+              "technicalName": "hc_seed_inventory",
+              "updated": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

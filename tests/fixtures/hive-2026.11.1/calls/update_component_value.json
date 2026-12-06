@@ -1,0 +1,47 @@
+{
+  "call": "update_component_value",
+  "cases": [
+    {
+      "case": "change-saved-fields",
+      "args": [
+        "00000000-0000-4000-8000-000000000058",
+        "00000000-0000-4000-8000-000000000059",
+        {
+          "fieldsValue": {
+            "count": 15,
+            "enabled": false
+          }
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000058/values/00000000-0000-4000-8000-000000000059/",
+            "json": {
+              "fieldsValue": {
+                "count": 15,
+                "enabled": false
+              }
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "created": "2026-01-01T00:00:00.000000Z",
+              "fieldsValue": {
+                "count": 15,
+                "enabled": false
+              },
+              "id": "00000000-0000-4000-8000-000000000059",
+              "name": "hc-seed Sample inventory",
+              "updated": "2026-01-01T00:00:00.000000Z"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

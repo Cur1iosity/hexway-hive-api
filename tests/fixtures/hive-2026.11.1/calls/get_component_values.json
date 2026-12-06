@@ -1,0 +1,101 @@
+{
+  "call": "get_component_values",
+  "cases": [
+    {
+      "case": "empty",
+      "args": [
+        "00000000-0000-4000-8000-000000000058"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000058/values/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "scoped-to-definition",
+      "args": [
+        "00000000-0000-4000-8000-000000000058"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000058/values/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "created": "2026-01-01T00:00:00.000000Z",
+                "fieldsValue": {
+                  "count": 12,
+                  "enabled": true
+                },
+                "id": "00000000-0000-4000-8000-000000000059",
+                "name": "hc-seed Sample inventory",
+                "updated": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-definition",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000009/values/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ComponentSettings with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-delete",
+      "args": [
+        "00000000-0000-4000-8000-000000000058"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000058/values/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

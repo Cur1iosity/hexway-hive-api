@@ -247,6 +247,20 @@
       "expected": "list"
     }
   ],
+  "GET /settings/components/ 200": [
+    {
+      "at": "*/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /settings/components/{componentSettingsId}/values/ 200": [
+    {
+      "at": "*/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "GET /settings/issues/statuses/ 200": [
     {
       "at": "<value>",
@@ -487,6 +501,20 @@
     },
     {
       "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /settings/components/ 200": [
+    {
+      "at": "updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /settings/components/{componentSettingsId}/values/ 200": [
+    {
+      "at": "updated",
       "rule": "type",
       "expected": "string"
     }

@@ -44,6 +44,15 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`unassign_checklist_items`](#unassign_checklist_items) | `PUT /project/{projectId}/graph/checklist/unset_assignee/` | ✅ | ✅ |
 | [`link_checklist_issues`](#link_checklist_issues) | `POST /project/{projectId}/graph/checklist/connections/issues/` | ✅ | ✅ |
 | [`unlink_checklist_issue`](#unlink_checklist_issue) | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}` | ✅ | ✅ |
+| [`get_component_settings`](#get_component_settings) | `GET /settings/components/` | ✅ | ✅ |
+| [`create_component_settings`](#create_component_settings) | `POST /settings/components/` | ✅ | ✅ |
+| [`update_component_settings`](#update_component_settings) | `PATCH /settings/components/{componentSettingsId}/` | ✅ | ✅ |
+| [`delete_component_settings`](#delete_component_settings) | `DELETE /settings/components/{componentSettingsId}/` | ✅ | ✅ |
+| [`get_component_values`](#get_component_values) | `GET /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
+| [`create_component_value`](#create_component_value) | `POST /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
+| [`update_component_value`](#update_component_value) | `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
+| [`delete_component_value`](#delete_component_value) | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
+| [`delete_project_component_value`](#delete_project_component_value) | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | ✅ | ✅ |
 | [`get_projects`](#get_projects) | `POST /project/filter/` | ✅ | ✅ |
 | [`get_project`](#get_project) | `GET /project/{projectId}` | ✅ | ✅ |
 | [`update_project`](#update_project) | `GET` + `PUT /project/{projectId}` | ✅ | ✅ |
@@ -1741,6 +1750,67 @@ Takes a checklist UUID and an issue UUID. Returns the affected checklist item.
 Checklist file import and export are part of artifact exchange. Generic graph
 links fall under the graph work. The checklist issue link methods use the
 dedicated issue endpoints.
+
+## Components
+
+Each component definition has its own UUID and defines the field names, types
+and display order for its catalog of saved values. Saved values have their own
+UUID and hold a `fieldsValue` object keyed by field name.
+
+### `get_component_settings`
+
+`GET /settings/components/`. Returns a list of definitions with `id`, `name`,
+`technicalName`, `description`, `fieldsSettings`, `order` and `hasNesting`.
+
+### `create_component_settings`
+
+`POST /settings/components/`. Pass the definition using Hive keys. For example,
+`fieldsSettings` can contain
+`{"name": "count", "displayName": "Count", "type": "INTEGER"}` and `order` can
+contain `"count"`. Returns the saved definition and its UUID.
+
+### `update_component_settings`
+
+`PATCH /settings/components/{componentSettingsId}/`. Include the complete
+`fieldsSettings` and `order` even for a description edit. Hive clears those
+fields when omitted. Returns the updated definition.
+
+### `delete_component_settings`
+
+`DELETE /settings/components/{componentSettingsId}/`. Deletes the definition
+and returns the deleted object. Hive requires its catalog of saved values to
+be empty before deleting the definition.
+
+### `get_component_values`
+
+`GET /settings/components/{componentSettingsId}/values/`. Returns the list
+of values for the requested definition. Use the definition UUID to select the
+catalog. Hive exposes no search or pagination parameters on this endpoint.
+
+### `create_component_value`
+
+`POST /settings/components/{componentSettingsId}/values/`. Pass `name` and a
+`fieldsValue` map, such as `{"count": 12, "enabled": true}`. Hive validates
+the field types against the definition. Returns the saved value with its UUID.
+
+### `update_component_value`
+
+`PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/`.
+Pass the changed name or a `fieldsValue` map. Returns the updated value.
+
+### `delete_component_value`
+
+`DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/`.
+Deletes the value and returns the deleted object.
+
+### `delete_project_component_value`
+
+`DELETE /project/{projectId}/components/{projectComponentValueId}/`. Pass
+the UUID of the value attached to the project. This identifier refers to
+the project value. `delete_component_value()` operates on the definition's catalog.
+
+Component files, import, export and asynchronous task results are part of the
+artifact workflows.
 
 ## Client properties
 

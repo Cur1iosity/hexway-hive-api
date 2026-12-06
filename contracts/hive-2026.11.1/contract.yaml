@@ -1189,6 +1189,39 @@ paths:
                 $ref: '#/components/schemas/GroupProject'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.groups_controller
+  /project/{projectId}/components/{projectComponentValueId}/:
+    delete:
+      tags:
+      - project
+      summary: Delete a component value in the Project
+      operationId: project_delete_comonent_value
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: projectComponentValueId
+        in: path
+        description: Issue's UUID component value of field
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponseSchema'
+        '404':
+          description: A Project or value with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /groups/{groupId}:
     get:
       tags:
@@ -3534,6 +3567,234 @@ paths:
           description: User was not found
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.user_controller
+  /settings/components/:
+    get:
+      tags:
+      - component
+      summary: Gets the component settings
+      operationId: get_component_settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListComponentSettingsSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    post:
+      tags:
+      - component
+      summary: Create new component Settings
+      operationId: post_component_settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: New component settings successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsSchema'
+        '400':
+          description: Invalid request data
+        '403':
+          description: You lack sufficient rights to access this endpoint
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/:
+    delete:
+      tags:
+      - component
+      summary: Delete component settings
+      operationId: delete_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: Component settings successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsSchema'
+        '400':
+          description: Invalid request data
+        '403':
+          description: You lack sufficient rights to access this endpoint
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    patch:
+      tags:
+      - component
+      summary: Update component settings
+      operationId: patch_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: Component settings successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsSchema'
+        '400':
+          description: Invalid request data
+        '403':
+          description: You lack sufficient rights to access this endpoint
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/values/:
+    get:
+      tags:
+      - component
+      summary: Gets component settings values by id of component settings
+      operationId: get_component_settings_values
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings was not found
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    post:
+      tags:
+      - component
+      summary: Create new component settings values by id of component settings
+      operationId: post_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/:
+    delete:
+      tags:
+      - component
+      summary: Delete component settings values by id of component settings and component value id
+      operationId: delete_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: componentSettingsValueId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings or component value was not found
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    patch:
+      tags:
+      - component
+      summary: Update component settings values by id of component settings and component value id
+      operationId: patch_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: componentSettingsValueId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings or component value was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
 components:
   schemas:
     AnyValue:
@@ -8524,6 +8785,10 @@ components:
             - OWNER
             - EDIT
             - READONLY
+    ListComponentSettingsSchema:
+      type: array
+      items:
+        $ref: '#/components/schemas/ComponentSettingsSchema'
     ComponentSettingsSchema:
       properties:
         id:
@@ -8573,6 +8838,34 @@ components:
         order:
         - order
         - order
+    ListComponentSettingsValuesSchema:
+      type: array
+      items:
+        $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+    ComponentSettingsValuesSchema:
+      properties:
+        id:
+          $ref: '#/components/schemas/UUIDSchema'
+        name:
+          type: string
+          description: Technical name of component value
+        fieldsValue:
+          type: object
+          description: values for custom fields
+        created:
+          type: string
+          format: datetime
+          readOnly: true
+        updated:
+          type: string
+          format: datetime
+          readOnly: true
+      example:
+        created: created
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        fieldsValue: {}
+        updated: updated
     inline_response_200_1:
       oneOf:
       - $ref: '#/components/schemas/UserOutput'

@@ -12,6 +12,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 
 - Checklist templates, project and global checklist statuses, project checklist trees,
   item edits and assignment, issue links, checklist history and statistics.
+- Component definitions, field metadata and saved values, including their listing,
+  creation, updates and deletion.
 
 ## [0.8.0] - 2026-12-02
 

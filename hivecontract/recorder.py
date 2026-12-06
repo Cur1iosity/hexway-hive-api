@@ -44,11 +44,28 @@ USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 FILTER_ID = '4d6f8a0c-2e4a-4c6e-8a0c-2e4a6c8e0a2c'
 PACK_ID = '8e0a2c4e-6a8c-4e0a-9c4e-6a8c0e2a4c6e'
 ISSUE_TEMPLATE_ID = '1a3c5e7a-9c1e-4a5c-8e1a-3c5e7a9c1e3a'
+COMPONENT_ID = '3ca4e762-d460-4419-9e03-11d66d9e5753'
+COMPONENT_VALUE_ID = 'afc3960e-584b-4ebe-9bf7-42481026b80a'
+COMPONENT_SETTINGS = {
+    'name': 'Inventory',
+    'technicalName': 'inventory',
+    'fieldsSettings': [{'name': 'count', 'displayName': 'Count', 'type': 'INTEGER'}],
+    'order': ['count'],
+}
 
 # How each public client method is called. A new public method must be added
 # here (tests/test_contract.py fails until it is), otherwise its requests would
 # never be checked against the contract.
 SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
+    'get_component_settings': ((), {}),
+    'create_component_settings': ((COMPONENT_SETTINGS,), {}),
+    'update_component_settings': ((COMPONENT_ID, dict(COMPONENT_SETTINGS, description='Updated inventory')), {}),
+    'delete_component_settings': ((COMPONENT_ID,), {}),
+    'get_component_values': ((COMPONENT_ID,), {}),
+    'create_component_value': ((COMPONENT_ID, {'name': 'Sample', 'fieldsValue': {'count': 12}}), {}),
+    'update_component_value': ((COMPONENT_ID, COMPONENT_VALUE_ID, {'fieldsValue': {'count': 15}}), {}),
+    'delete_component_value': ((COMPONENT_ID, COMPONENT_VALUE_ID), {}),
+    'delete_project_component_value': ((PROJECT_ID, COMPONENT_VALUE_ID), {}),
     'get_checklist_templates': ((), {}),
     'get_checklist_template': ((TEMPLATE_ID,), {}),
     'create_checklist_template': (({'name': 'Review', 'template': [{'name': 'Scope', 'description': '', 'children': []}]},),

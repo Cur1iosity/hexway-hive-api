@@ -106,6 +106,7 @@ def blocking() -> None:
     assert_type(client.disconnect(), bool)
     assert_type(client.get_project_checklist('project'), list[dict[str, Any]])
     assert_type(client.get_checklist_history('project', 'item', limit=10), dict[str, Any])
+    assert_type(client.get_component_values('settings'), list[dict[str, Any]])
     assert_type(RestClient.make_api_url_from('https://hive.example.com'), str)
     try:
         client.get_statuses()
@@ -120,6 +121,7 @@ async def native_async() -> None:
         assert_type(await client.get_file('p', 'f'), bytes)
         assert_type(await client.get_me(), dict[str, Any])
         assert_type(await client.get_checklist_templates(), list[dict[str, Any]])
+        assert_type(await client.get_component_settings(), list[dict[str, Any]])
         assert_type(await client.get_statuses(), list[dict[str, Any]])
     plain = AsyncRestClient()
     await plain.connect(**AUTH)

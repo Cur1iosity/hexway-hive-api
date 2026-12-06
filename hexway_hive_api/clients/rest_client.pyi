@@ -3007,6 +3007,167 @@ class RestClient:
 
     unlink_checklist_issue: __unlink_checklist_issue_spec
 
+    class __get_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the component definitions and their field metadata.
+
+            ``GET /settings/components/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the component definitions and their field metadata.
+
+            ``GET /settings/components/``.
+            """
+            ...
+
+    get_component_settings: __get_component_settings_spec
+
+    class __create_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a component definition with its field settings.
+
+            ``POST /settings/components/``. Pass Hive keys such as ``technicalName``,
+            ``fieldsSettings`` and ``order``.
+            """
+            ...
+
+        async def aio(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a component definition with its field settings.
+
+            ``POST /settings/components/``. Pass Hive keys such as ``technicalName``,
+            ``fieldsSettings`` and ``order``.
+            """
+            ...
+
+    create_component_settings: __create_component_settings_spec
+
+    class __update_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a component definition.
+
+            ``PATCH /settings/components/{componentSettingsId}/``. Include the
+            complete ``fieldsSettings`` and ``order`` to keep the existing fields.
+            Hive clears them when they are omitted.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a component definition.
+
+            ``PATCH /settings/components/{componentSettingsId}/``. Include the
+            complete ``fieldsSettings`` and ``order`` to keep the existing fields.
+            Hive clears them when they are omitted.
+            """
+            ...
+
+    update_component_settings: __update_component_settings_spec
+
+    class __delete_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/``.
+            """
+            ...
+
+    delete_component_settings: __delete_component_settings_spec
+
+    class __get_component_values_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the saved values of a component definition.
+
+            ``GET /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the saved values of a component definition.
+
+            ``GET /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+    get_component_values: __get_component_values_spec
+
+    class __create_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], value: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a saved value with a name and a ``fieldsValue`` map.
+
+            ``POST /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], value: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a saved value with a name and a ``fieldsValue`` map.
+
+            ``POST /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+    create_component_value: __create_component_value_spec
+
+    class __update_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a saved value's name or field values.
+
+            ``PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a saved value's name or field values.
+
+            ``PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+    update_component_value: __update_component_value_spec
+
+    class __delete_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved value from its component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved value from its component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+    delete_component_value: __delete_component_value_spec
+
+    class __delete_project_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], project_value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to a project.
+
+            ``DELETE /project/{projectId}/components/{projectComponentValueId}/``.
+            Pass the UUID of the project's attached value.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], project_value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to a project.
+
+            ``DELETE /project/{projectId}/components/{projectComponentValueId}/``.
+            Pass the UUID of the project's attached value.
+            """
+            ...
+
+    delete_project_component_value: __delete_project_component_value_spec
+
     @property
     def proxies(self) -> typing.MutableMapping[str, str]:
         """HTTP proxies by scheme, e.g. ``{"https": "http://proxy:3128"}``."""

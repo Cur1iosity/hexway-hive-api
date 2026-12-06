@@ -537,6 +537,38 @@
       "unknown-issue",
       "unknown-project"
     ],
+    "get_component_settings": [
+      "empty",
+      "with-custom-definition"
+    ],
+    "create_component_settings": [
+      "integer-and-boolean-fields"
+    ],
+    "update_component_settings": [
+      "edit-description-keep-fields"
+    ],
+    "get_component_values": [
+      "empty",
+      "scoped-to-definition",
+      "unknown-definition",
+      "after-delete"
+    ],
+    "create_component_value": [
+      "invalid-integer",
+      "integer-and-boolean"
+    ],
+    "update_component_value": [
+      "change-saved-fields"
+    ],
+    "delete_component_value": [
+      "created"
+    ],
+    "delete_component_settings": [
+      "created"
+    ],
+    "delete_project_component_value": [
+      "missing-project-value"
+    ],
     "disconnect": [
       "logout"
     ]

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**111 of 243 operations (45.7%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.9.0.
+**120 of 243 operations (49.4%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.9.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -17,6 +17,7 @@
 | Users & groups | 22 | 30 | 73.3 |
 | Projects | 11 | 17 | 64.7 |
 | Issues | 10 | 23 | 43.5 |
+| Components | 9 | 18 | 50.0 |
 | Saved filters | 5 | 5 | 100.0 |
 | Project templates & schemas | 3 | 8 | 37.5 |
 | Session & login | 2 | 2 | 100.0 |
@@ -24,7 +25,6 @@
 | Files | 1 | 5 | 20.0 |
 | Wiki & description | 1 | 3 | 33.3 |
 | Server & administration | 0 | 25 | 0.0 |
-| Components | 0 | 18 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
 | Reports | 0 | 4 | 0.0 |
 
@@ -130,6 +130,15 @@
 | Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Issues | `POST /project/{projectId}/graph/issues` | `create_issue`, `create_issues` |
 | Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
+| Components | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | `delete_project_component_value` |
+| Components | `DELETE /settings/components/{componentSettingsId}/` | `delete_component_settings` |
+| Components | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `delete_component_value` |
+| Components | `GET /settings/components/` | `get_component_settings` |
+| Components | `GET /settings/components/{componentSettingsId}/values/` | `get_component_values` |
+| Components | `PATCH /settings/components/{componentSettingsId}/` | `update_component_settings` |
+| Components | `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `update_component_value` |
+| Components | `POST /settings/components/` | `create_component_settings` |
+| Components | `POST /settings/components/{componentSettingsId}/values/` | `create_component_value` |
 | Saved filters | `DELETE /filters/{filterId}` | `delete_saved_filter` |
 | Saved filters | `GET /filters` | `get_saved_filters` |
 | Saved filters | `GET /filters/{filterId}` | `get_saved_filter` |
@@ -202,6 +211,20 @@
 - `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`
 - `POST /project/{projectId}/issues/export/csv/`
+
+</details>
+
+<details><summary>Components (9)</summary>
+
+- `POST /settings/components/export_items/`
+- `POST /settings/components/import_items/`
+- `POST /settings/components/{componentSettingsId}/export_value/`
+- `POST /settings/components/{componentSettingsId}/file/`
+- `GET /settings/components/{componentSettingsId}/file/{fileId}/`
+- `PATCH /settings/components/{componentSettingsId}/file/{fileId}/`
+- `POST /settings/components/{componentSettingsId}/import_value/`
+- `GET /settings/components/{componentSettingsId}/task/{taskId}/`
+- `GET /settings/components/{componentSettingsId}/task/{taskId}/result/`
 
 </details>
 
@@ -296,29 +319,6 @@
 - `GET /settings/system/`
 - `PATCH /settings/system/`
 - `GET /transport-protocols/`
-
-</details>
-
-<details><summary>Components (18)</summary>
-
-- `DELETE /project/{projectId}/components/{projectComponentValueId}/`
-- `GET /settings/components/`
-- `POST /settings/components/`
-- `POST /settings/components/export_items/`
-- `POST /settings/components/import_items/`
-- `DELETE /settings/components/{componentSettingsId}/`
-- `PATCH /settings/components/{componentSettingsId}/`
-- `POST /settings/components/{componentSettingsId}/export_value/`
-- `POST /settings/components/{componentSettingsId}/file/`
-- `GET /settings/components/{componentSettingsId}/file/{fileId}/`
-- `PATCH /settings/components/{componentSettingsId}/file/{fileId}/`
-- `POST /settings/components/{componentSettingsId}/import_value/`
-- `GET /settings/components/{componentSettingsId}/task/{taskId}/`
-- `GET /settings/components/{componentSettingsId}/task/{taskId}/result/`
-- `GET /settings/components/{componentSettingsId}/values/`
-- `POST /settings/components/{componentSettingsId}/values/`
-- `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/`
-- `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/`
 
 </details>
 

@@ -190,3 +190,15 @@ CHECKLIST_ITEMS = [
     {'name': 'Check scope', 'description': 'Synthetic', 'order': 0, 'children': []},
     {'name': 'Confirm evidence', 'description': 'Synthetic', 'order': 1, 'children': []},
 ]
+
+COMPONENT_SETTINGS = {
+    'name': f'{PREFIX} Inventory',
+    'technicalName': 'hc_seed_inventory',
+    'description': 'Inventory recorded for a fictional project',
+    'fieldsSettings': [
+        {'name': 'count', 'displayName': 'Count', 'type': 'INTEGER'},
+        {'name': 'enabled', 'displayName': 'Enabled', 'type': 'BOOLEAN'},
+    ],
+    'order': ['count', 'enabled'],
+}
+COMPONENT_VALUE = {'name': f'{PREFIX} Sample inventory', 'fieldsValue': {'count': 12, 'enabled': True}}
