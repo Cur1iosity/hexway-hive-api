@@ -82,7 +82,7 @@ class Normalizer:
             return value
         if key and SECRET_KEY_RE.search(key) and isinstance(value, str) and value:
             return '<redacted>'
-        if isinstance(value, int) and key.lower().endswith(('id', 'idlist')):  # idList: [graph ids]
+        if isinstance(value, int) and (key.lower().endswith(('id', 'idlist')) or key == 'checklists'):
             return self.int_id(value)
         if isinstance(value, str):
             return self.string(value)

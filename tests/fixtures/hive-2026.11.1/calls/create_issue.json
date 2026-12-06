@@ -47,7 +47,7 @@
                 "editTime": "2026-01-01T00:00:00.000000Z",
                 "files": [],
                 "hostnames": [],
-                "id": 1020,
+                "id": 1025,
                 "ips": [],
                 "issueSourceType": "Manual",
                 "labels": [
@@ -63,7 +63,7 @@
                 "status": "draft",
                 "syncStatus": "new",
                 "totalScore": null,
-                "uuid": "00000000-0000-4000-8000-000000000032",
+                "uuid": "00000000-0000-4000-8000-000000000040",
                 "weaknessType": null
               }
             ],

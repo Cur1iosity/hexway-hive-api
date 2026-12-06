@@ -17,9 +17,46 @@ P = inspect.Parameter
 # Parameters (without self) of every public method, as (name, kind, default).
 _ID = [('project_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
 _PACK = [('pack_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
+_COMPONENT = [('settings_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
+_COMPONENT_VALUE = _COMPONENT + [('value_id', P.POSITIONAL_OR_KEYWORD, P.empty)]
 _AUTH = [('server', P.KEYWORD_ONLY, None), ('api_url', P.KEYWORD_ONLY, None),
          ('username', P.KEYWORD_ONLY, None), ('password', P.KEYWORD_ONLY, None)]
 METHODS = {
+    'get_component_settings': [],
+    'create_component_settings': [('settings', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_component_settings': _COMPONENT + [('settings', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_component_settings': _COMPONENT,
+    'get_component_values': _COMPONENT,
+    'create_component_value': _COMPONENT + [('value', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_component_value': _COMPONENT_VALUE + [('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_component_value': _COMPONENT_VALUE,
+    'delete_project_component_value': _ID + [('project_value_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_checklist_templates': [],
+    'get_checklist_template': [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'create_checklist_template': [('template', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_checklist_template': [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty), ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_checklist_template': [('template_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_checklist_status_templates': [],
+    'create_checklist_status_template': [('status', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_checklist_status_template': [('name', P.POSITIONAL_OR_KEYWORD, P.empty), ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_checklist_status_template': [('name', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_project_checklist_statuses': _ID,
+    'create_project_checklist_status': _ID + [('status', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_project_checklist_status': _ID + [('name', P.POSITIONAL_OR_KEYWORD, P.empty), ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_project_checklist_status': _ID + [('name', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_project_checklist_status_statistics': _ID,
+    'get_checklist_history': _ID + [('checklist_id', P.POSITIONAL_OR_KEYWORD, P.empty), ('params', P.VAR_KEYWORD, P.empty)],
+    'get_project_checklist': _ID + [('params', P.VAR_KEYWORD, P.empty)],
+    'get_checklist_dashboard': _ID + [('params', P.VAR_KEYWORD, P.empty)],
+    'create_checklist_items': _ID + [('items', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_checklist_items': _ID + [('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'update_checklist_item': _ID + [('item_id', P.POSITIONAL_OR_KEYWORD, P.empty), ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_checklist_item': _ID + [('item_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'delete_checklist_items': _ID + [('item_ids', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'assign_checklist_items': _ID + [('item_ids', P.POSITIONAL_OR_KEYWORD, P.empty), ('user_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'unassign_checklist_items': _ID + [('item_ids', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'link_checklist_issues': _ID + [('item_uuids', P.POSITIONAL_OR_KEYWORD, P.empty), ('issue_uuids', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'unlink_checklist_issue': _ID + [('item_uuid', P.POSITIONAL_OR_KEYWORD, P.empty), ('issue_uuid', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'connect': _AUTH + [('other', P.VAR_KEYWORD, P.empty)],
     'disconnect': [],
     'connection': [('kwargs', P.VAR_KEYWORD, P.empty)],
@@ -124,7 +161,10 @@ METHODS = {
                             ('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'delete_saved_filter': [('filter_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_project_pages_metadata': _ID,
+    'get_project_pages': _ID + [('filters', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
     'get_project_page_metadata': _ID + [('node_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_wiki_page_history': _ID + [('wiki_page_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                                   ('params', P.VAR_KEYWORD, P.empty)],
 }
 PROPERTIES = {'proxies', 'state', 'server', 'api_url', 'username', 'cert'}
 

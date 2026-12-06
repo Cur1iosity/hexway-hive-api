@@ -1,12 +1,16 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.8.0",
+  "libraryVersion": "0.9.0",
   "total": 243,
-  "covered": 85,
-  "percent": 35.0,
+  "covered": 122,
+  "percent": 50.2,
   "bySection": {
     "Issue settings & templates": {
       "covered": 29,
+      "total": 31
+    },
+    "Checklists": {
+      "covered": 26,
       "total": 31
     },
     "Users & groups": {
@@ -21,6 +25,10 @@
       "covered": 10,
       "total": 23
     },
+    "Components": {
+      "covered": 9,
+      "total": 18
+    },
     "Saved filters": {
       "covered": 5,
       "total": 5
@@ -28,6 +36,10 @@
     "Project templates & schemas": {
       "covered": 3,
       "total": 8
+    },
+    "Wiki & description": {
+      "covered": 3,
+      "total": 3
     },
     "Session & login": {
       "covered": 2,
@@ -41,21 +53,9 @@
       "covered": 1,
       "total": 5
     },
-    "Wiki & description": {
-      "covered": 1,
-      "total": 3
-    },
-    "Checklists": {
-      "covered": 0,
-      "total": 31
-    },
     "Server & administration": {
       "covered": 0,
       "total": 25
-    },
-    "Components": {
-      "covered": 0,
-      "total": 18
     },
     "Snapshots": {
       "covered": 0,
@@ -288,10 +288,143 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/checklist/status/{name}/",
+      "section": "Checklists",
+      "calls": [
+        "delete_project_checklist_status"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/checklist/status/{name}/",
+      "section": "Checklists",
+      "calls": [
+        "update_project_checklist_status"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/checklist/statuses/",
+      "section": "Checklists",
+      "calls": [
+        "get_project_checklist_statuses"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/checklist/statuses/",
+      "section": "Checklists",
+      "calls": [
+        "create_project_checklist_status"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/checklist/statuses/statistics/",
+      "section": "Checklists",
+      "calls": [
+        "get_project_checklist_status_statistics"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/checklists/{checklistId}/history/",
+      "section": "Checklists",
+      "calls": [
+        "get_checklist_history"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/components/{projectComponentValueId}/",
+      "section": "Components",
+      "calls": [
+        "delete_project_component_value"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/description",
       "section": "Wiki & description",
       "calls": [
         "get_project_pages_metadata"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/description/list/",
+      "section": "Wiki & description",
+      "calls": [
+        "get_project_pages"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/checklist",
+      "section": "Checklists",
+      "calls": [
+        "get_project_checklist"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/checklist/connections/issues/",
+      "section": "Checklists",
+      "calls": [
+        "link_checklist_issues"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/checklist/dashboard/",
+      "section": "Checklists",
+      "calls": [
+        "get_checklist_dashboard"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/checklist/delete_items/",
+      "section": "Checklists",
+      "calls": [
+        "delete_checklist_items"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/checklist/items",
+      "section": "Checklists",
+      "calls": [
+        "update_checklist_items"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/checklist/items",
+      "section": "Checklists",
+      "calls": [
+        "create_checklist_items"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/checklist/items/{itemId}",
+      "section": "Checklists",
+      "calls": [
+        "delete_checklist_item"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/checklist/items/{itemId}",
+      "section": "Checklists",
+      "calls": [
+        "update_checklist_item"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}",
+      "section": "Checklists",
+      "calls": [
+        "unlink_checklist_issue"
+      ]
+    },
+    {
+      "operation": "PUT /project/{projectId}/graph/checklist/set_assignee/",
+      "section": "Checklists",
+      "calls": [
+        "assign_checklist_items"
+      ]
+    },
+    {
+      "operation": "PUT /project/{projectId}/graph/checklist/unset_assignee/",
+      "section": "Checklists",
+      "calls": [
+        "unassign_checklist_items"
       ]
     },
     {
@@ -443,6 +576,13 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/wiki_pages/{wikiPageId}/history/",
+      "section": "Wiki & description",
+      "calls": [
+        "get_wiki_page_history"
+      ]
+    },
+    {
       "operation": "DELETE /session",
       "section": "Session & login",
       "calls": [
@@ -454,6 +594,90 @@
       "section": "Session & login",
       "calls": [
         "connect"
+      ]
+    },
+    {
+      "operation": "DELETE /settings/checklist/status/{name}/",
+      "section": "Checklists",
+      "calls": [
+        "delete_checklist_status_template"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/checklist/status/{name}/",
+      "section": "Checklists",
+      "calls": [
+        "update_checklist_status_template"
+      ]
+    },
+    {
+      "operation": "GET /settings/checklist/statuses/",
+      "section": "Checklists",
+      "calls": [
+        "get_checklist_status_templates"
+      ]
+    },
+    {
+      "operation": "POST /settings/checklist/statuses/",
+      "section": "Checklists",
+      "calls": [
+        "create_checklist_status_template"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/",
+      "section": "Components",
+      "calls": [
+        "get_component_settings"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/",
+      "section": "Components",
+      "calls": [
+        "create_component_settings"
+      ]
+    },
+    {
+      "operation": "DELETE /settings/components/{componentSettingsId}/",
+      "section": "Components",
+      "calls": [
+        "delete_component_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/components/{componentSettingsId}/",
+      "section": "Components",
+      "calls": [
+        "update_component_settings"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/{componentSettingsId}/values/",
+      "section": "Components",
+      "calls": [
+        "get_component_values"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/{componentSettingsId}/values/",
+      "section": "Components",
+      "calls": [
+        "create_component_value"
+      ]
+    },
+    {
+      "operation": "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
+      "section": "Components",
+      "calls": [
+        "delete_component_value"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
+      "section": "Components",
+      "calls": [
+        "update_component_value"
       ]
     },
     {
@@ -482,6 +706,41 @@
       "section": "Issue settings & templates",
       "calls": [
         "update_status"
+      ]
+    },
+    {
+      "operation": "GET /templates/checklists",
+      "section": "Checklists",
+      "calls": [
+        "get_checklist_templates"
+      ]
+    },
+    {
+      "operation": "POST /templates/checklists",
+      "section": "Checklists",
+      "calls": [
+        "create_checklist_template"
+      ]
+    },
+    {
+      "operation": "DELETE /templates/checklists/{templateId}",
+      "section": "Checklists",
+      "calls": [
+        "delete_checklist_template"
+      ]
+    },
+    {
+      "operation": "GET /templates/checklists/{templateId}",
+      "section": "Checklists",
+      "calls": [
+        "get_checklist_template"
+      ]
+    },
+    {
+      "operation": "PATCH /templates/checklists/{templateId}",
+      "section": "Checklists",
+      "calls": [
+        "update_checklist_template"
       ]
     },
     {
@@ -673,6 +932,13 @@
       "POST /templates/issues/packs/export/",
       "POST /templates/issues/packs/import/"
     ],
+    "Checklists": [
+      "POST /project/{projectId}/graph/checklist/connections/",
+      "POST /project/{projectId}/graph/checklist/export_items/",
+      "POST /project/{projectId}/graph/checklist/import_items/",
+      "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
+      "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}"
+    ],
     "Users & groups": [
       "GET /notifications/",
       "POST /notifications/{notificationID}/read/",
@@ -705,6 +971,17 @@
       "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
       "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
       "POST /project/{projectId}/issues/export/csv/"
+    ],
+    "Components": [
+      "POST /settings/components/export_items/",
+      "POST /settings/components/import_items/",
+      "POST /settings/components/{componentSettingsId}/export_value/",
+      "POST /settings/components/{componentSettingsId}/file/",
+      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
+      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
+      "POST /settings/components/{componentSettingsId}/import_value/",
+      "GET /settings/components/{componentSettingsId}/task/{taskId}/",
+      "GET /settings/components/{componentSettingsId}/task/{taskId}/result/"
     ],
     "Project templates & schemas": [
       "POST /project/templates/",
@@ -754,43 +1031,6 @@
       "POST /project/{projectId}/graph/file",
       "POST /project/{projectId}/graph/file_node"
     ],
-    "Wiki & description": [
-      "POST /project/{projectId}/description/list/",
-      "GET /project/{projectId}/wiki_pages/{wikiPageId}/history/"
-    ],
-    "Checklists": [
-      "DELETE /project/{projectId}/checklist/status/{name}/",
-      "PATCH /project/{projectId}/checklist/status/{name}/",
-      "GET /project/{projectId}/checklist/statuses/",
-      "POST /project/{projectId}/checklist/statuses/",
-      "GET /project/{projectId}/checklist/statuses/statistics/",
-      "GET /project/{projectId}/checklists/{checklistId}/history/",
-      "GET /project/{projectId}/graph/checklist",
-      "POST /project/{projectId}/graph/checklist/connections/",
-      "POST /project/{projectId}/graph/checklist/connections/issues/",
-      "GET /project/{projectId}/graph/checklist/dashboard/",
-      "POST /project/{projectId}/graph/checklist/delete_items/",
-      "POST /project/{projectId}/graph/checklist/export_items/",
-      "POST /project/{projectId}/graph/checklist/import_items/",
-      "PATCH /project/{projectId}/graph/checklist/items",
-      "POST /project/{projectId}/graph/checklist/items",
-      "DELETE /project/{projectId}/graph/checklist/items/{itemId}",
-      "PATCH /project/{projectId}/graph/checklist/items/{itemId}",
-      "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}",
-      "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
-      "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
-      "PUT /project/{projectId}/graph/checklist/set_assignee/",
-      "PUT /project/{projectId}/graph/checklist/unset_assignee/",
-      "DELETE /settings/checklist/status/{name}/",
-      "PATCH /settings/checklist/status/{name}/",
-      "GET /settings/checklist/statuses/",
-      "POST /settings/checklist/statuses/",
-      "GET /templates/checklists",
-      "POST /templates/checklists",
-      "DELETE /templates/checklists/{templateId}",
-      "GET /templates/checklists/{templateId}",
-      "PATCH /templates/checklists/{templateId}"
-    ],
     "Server & administration": [
       "POST /cvss",
       "GET /health/",
@@ -817,26 +1057,6 @@
       "GET /settings/system/",
       "PATCH /settings/system/",
       "GET /transport-protocols/"
-    ],
-    "Components": [
-      "DELETE /project/{projectId}/components/{projectComponentValueId}/",
-      "GET /settings/components/",
-      "POST /settings/components/",
-      "POST /settings/components/export_items/",
-      "POST /settings/components/import_items/",
-      "DELETE /settings/components/{componentSettingsId}/",
-      "PATCH /settings/components/{componentSettingsId}/",
-      "POST /settings/components/{componentSettingsId}/export_value/",
-      "POST /settings/components/{componentSettingsId}/file/",
-      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
-      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
-      "POST /settings/components/{componentSettingsId}/import_value/",
-      "GET /settings/components/{componentSettingsId}/task/{taskId}/",
-      "GET /settings/components/{componentSettingsId}/task/{taskId}/result/",
-      "GET /settings/components/{componentSettingsId}/values/",
-      "POST /settings/components/{componentSettingsId}/values/",
-      "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/",
-      "PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/"
     ],
     "Snapshots": [
       "GET /project/{projectId}/graph/snapshots/",

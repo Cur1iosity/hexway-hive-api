@@ -1,0 +1,321 @@
+{
+  "call": "get_project_pages",
+  "cases": [
+    {
+      "case": "all",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/description/list/",
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "_id": 1011,
+                  "_type": "Description",
+                  "havedesc._id": 1012,
+                  "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                  "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "name": "hc-seed Web application pentest",
+                  "order": 1,
+                  "uuid": "00000000-0000-4000-8000-000000000026"
+                },
+                {
+                  "_id": 1013,
+                  "_type": "Description",
+                  "havedesc": [
+                    {
+                      "_id": 1014,
+                      "_type": "Description",
+                      "havedesc._id": 1015,
+                      "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                      "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                      "name": "Contacts",
+                      "order": 1,
+                      "uuid": "00000000-0000-4000-8000-000000000027"
+                    }
+                  ],
+                  "havedesc._id": 1016,
+                  "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                  "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "name": "Rules of engagement",
+                  "order": 2,
+                  "uuid": "00000000-0000-4000-8000-000000000028"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 3
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "first-page",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "limit": 1,
+        "offset": 0,
+        "order": "desc"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/description/list/",
+            "query": {
+              "limit": [
+                "1"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "desc"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": true,
+              "items": [
+                {
+                  "_id": 1013,
+                  "_type": "Description",
+                  "havedesc._id": 1016,
+                  "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                  "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "name": "Rules of engagement",
+                  "order": 2,
+                  "uuid": "00000000-0000-4000-8000-000000000028"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 3
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "second-page",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "limit": 1,
+        "offset": 1,
+        "order": "desc"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/description/list/",
+            "query": {
+              "limit": [
+                "1"
+              ],
+              "offset": [
+                "1"
+              ],
+              "order": [
+                "desc"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": true,
+              "items": [
+                {
+                  "_id": 1011,
+                  "_type": "Description",
+                  "havedesc._id": 1012,
+                  "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                  "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "name": "hc-seed Web application pentest",
+                  "order": 1,
+                  "uuid": "00000000-0000-4000-8000-000000000026"
+                }
+              ],
+              "offset": 1,
+              "totalCount": 3
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "by-child-name",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "findFilter": "contacts"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/description/list/",
+            "json": {
+              "findFilter": "contacts"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "_id": 1013,
+                  "_type": "Description",
+                  "havedesc": [
+                    {
+                      "_id": 1014,
+                      "_type": "Description",
+                      "havedesc._id": 1015,
+                      "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                      "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                      "name": "Contacts",
+                      "order": 1,
+                      "uuid": "00000000-0000-4000-8000-000000000027"
+                    }
+                  ],
+                  "havedesc._id": 1016,
+                  "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                  "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "name": "Rules of engagement",
+                  "order": 2,
+                  "uuid": "00000000-0000-4000-8000-000000000028"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "by-page-text",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "findFilter": "weekdays"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/description/list/",
+            "json": {
+              "findFilter": "weekdays"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "_id": 1013,
+                  "_type": "Description",
+                  "havedesc._id": 1016,
+                  "havedesc.createTime": "2026-01-01T00:00:00.000000Z",
+                  "havedesc.creatorUuid": "00000000-0000-4000-8000-000000000001",
+                  "name": "Rules of engagement",
+                  "order": 2,
+                  "uuid": "00000000-0000-4000-8000-000000000028"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "findFilter": "no such page"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/description/list/",
+            "json": {
+              "findFilter": "no such page"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000009/description/list/",
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ProjectDB with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

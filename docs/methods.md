@@ -18,6 +18,41 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`connect`](#connect) | `POST /session` | ✅ | ✅ |
 | [`disconnect`](#disconnect) | `DELETE /session` | ✅ | ✅ |
 | [`connection`](#connection) | `connect` + `disconnect` | ✅ | ✅ |
+| [`get_checklist_templates`](#get_checklist_templates) | `GET /templates/checklists` | ✅ | ✅ |
+| [`get_checklist_template`](#get_checklist_template) | `GET /templates/checklists/{templateId}` | ✅ | ✅ |
+| [`create_checklist_template`](#create_checklist_template) | `POST /templates/checklists` | ✅ | ✅ |
+| [`update_checklist_template`](#update_checklist_template) | `PATCH /templates/checklists/{templateId}` | ✅ | ✅ |
+| [`delete_checklist_template`](#delete_checklist_template) | `DELETE /templates/checklists/{templateId}` | ✅ | ✅ |
+| [`get_checklist_status_templates`](#get_checklist_status_templates) | `GET /settings/checklist/statuses/` | ✅ | ✅ |
+| [`create_checklist_status_template`](#create_checklist_status_template) | `POST /settings/checklist/statuses/` | ✅ | ✅ |
+| [`update_checklist_status_template`](#update_checklist_status_template) | `PATCH /settings/checklist/status/{name}/` | ✅ | ✅ |
+| [`delete_checklist_status_template`](#delete_checklist_status_template) | `DELETE /settings/checklist/status/{name}/` | ✅ | ✅ |
+| [`get_project_checklist_statuses`](#get_project_checklist_statuses) | `GET /project/{projectId}/checklist/statuses/` | ✅ | ✅ |
+| [`create_project_checklist_status`](#create_project_checklist_status) | `POST /project/{projectId}/checklist/statuses/` | ✅ | ✅ |
+| [`update_project_checklist_status`](#update_project_checklist_status) | `PATCH /project/{projectId}/checklist/status/{name}/` | ✅ | ✅ |
+| [`delete_project_checklist_status`](#delete_project_checklist_status) | `DELETE /project/{projectId}/checklist/status/{name}/` | ✅ | ✅ |
+| [`get_project_checklist_status_statistics`](#get_project_checklist_status_statistics) | `GET /project/{projectId}/checklist/statuses/statistics/` | ✅ | ✅ |
+| [`get_checklist_history`](#get_checklist_history) | `GET /project/{projectId}/checklists/{checklistId}/history/` | ✅ | ✅ |
+| [`get_project_checklist`](#get_project_checklist) | `GET /project/{projectId}/graph/checklist` | ✅ | ✅ |
+| [`get_checklist_dashboard`](#get_checklist_dashboard) | `GET /project/{projectId}/graph/checklist/dashboard/` | ✅ | ✅ |
+| [`create_checklist_items`](#create_checklist_items) | `POST /project/{projectId}/graph/checklist/items` | ✅ | ✅ |
+| [`update_checklist_items`](#update_checklist_items) | `PATCH /project/{projectId}/graph/checklist/items` | ✅ | ✅ |
+| [`update_checklist_item`](#update_checklist_item) | `PATCH /project/{projectId}/graph/checklist/items/{itemId}` | ✅ | ✅ |
+| [`delete_checklist_item`](#delete_checklist_item) | `DELETE /project/{projectId}/graph/checklist/items/{itemId}` | ✅ | ✅ |
+| [`delete_checklist_items`](#delete_checklist_items) | `POST /project/{projectId}/graph/checklist/delete_items/` | ✅ | ✅ |
+| [`assign_checklist_items`](#assign_checklist_items) | `PUT /project/{projectId}/graph/checklist/set_assignee/` | ✅ | ✅ |
+| [`unassign_checklist_items`](#unassign_checklist_items) | `PUT /project/{projectId}/graph/checklist/unset_assignee/` | ✅ | ✅ |
+| [`link_checklist_issues`](#link_checklist_issues) | `POST /project/{projectId}/graph/checklist/connections/issues/` | ✅ | ✅ |
+| [`unlink_checklist_issue`](#unlink_checklist_issue) | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}` | ✅ | ✅ |
+| [`get_component_settings`](#get_component_settings) | `GET /settings/components/` | ✅ | ✅ |
+| [`create_component_settings`](#create_component_settings) | `POST /settings/components/` | ✅ | ✅ |
+| [`update_component_settings`](#update_component_settings) | `PATCH /settings/components/{componentSettingsId}/` | ✅ | ✅ |
+| [`delete_component_settings`](#delete_component_settings) | `DELETE /settings/components/{componentSettingsId}/` | ✅ | ✅ |
+| [`get_component_values`](#get_component_values) | `GET /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
+| [`create_component_value`](#create_component_value) | `POST /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
+| [`update_component_value`](#update_component_value) | `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
+| [`delete_component_value`](#delete_component_value) | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
+| [`delete_project_component_value`](#delete_project_component_value) | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | ✅ | ✅ |
 | [`get_projects`](#get_projects) | `POST /project/filter/` | ✅ | ✅ |
 | [`get_project`](#get_project) | `GET /project/{projectId}` | ✅ | ✅ |
 | [`update_project`](#update_project) | `GET` + `PUT /project/{projectId}` | ✅ | ✅ |
@@ -102,7 +137,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`update_saved_filter`](#update_saved_filter) | `PATCH /filters/{filterId}` | ✅ | ✅ |
 | [`delete_saved_filter`](#delete_saved_filter) | `DELETE /filters/{filterId}` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
+| [`get_project_pages`](#get_project_pages) | `POST /project/{projectId}/description/list/` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
+| [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
 
 **Errors.** Everything the library raises derives from
@@ -1547,6 +1584,22 @@ client.get_project_pages_metadata(project_id) -> list
 `GET /project/{projectId}/description`: the project's description (wiki) pages,
 each with `_id` (node id), `name`, `order`, `uuid`.
 
+### `get_project_pages`
+
+```python
+client.get_project_pages(project_id, filters=None, **params) -> dict
+```
+
+`POST /project/{projectId}/description/list/` returns a page of wiki metadata
+with `items`, `offset`, `totalCount` and `hasNext`. Each item has `_id` (the
+integer graph id), `uuid`, `name` and `order`. Nested pages may appear under
+`havedesc`. A match on a child's name can return its parent with the child nested
+under it.
+
+The optional JSON filter `{"findFilter": "text"}` searches names and page text.
+Use `offset`, `limit` and `order` (`"asc"` or `"desc"`) as query parameters.
+An unmatched search returns an empty `items` list. An unknown project is a 404.
+
 ### `get_project_page_metadata`
 
 ```python
@@ -1557,6 +1610,242 @@ client.get_project_page_metadata(project_id, node_id) -> dict
 (a description page's `_id`, an issue's `id`, a host...). The fields depend on the
 node type: a description page has `name`, `pageText` (Markdown), `children`, `files`;
 an issue node has the issue fields plus `components`, `checkmarks`, `notes`.
+
+### `get_wiki_page_history`
+
+```python
+client.get_wiki_page_history(project_id, wiki_page_id, **params) -> dict
+```
+
+`GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` takes the wiki
+page's `uuid`. Pass `offset`, `limit`, `actionType` (`"CREATE"` or `"EDIT"`)
+and `withTrackableChanges` as query parameters. `True` selects entries with
+tracked field changes and `False` selects entries without them.
+
+The response has `items`, `offset`, `totalCount`, `hasNext` and
+`countForTheHighestLicense`. Entries are newest first and include `actionType`,
+`authorUuid`, `created` and `fieldsChanges` with `fieldLabel`, `previousValue`
+and `nextValue`. On creation, `previousValue` can be `null`.
+An unknown wiki page is a 404.
+
+## Checklists
+
+Checklist tree nodes have an integer graph `id` and a `uuid`.
+Use the integer ID for item edits, deletion and assignment. Use UUIDs for issue
+links and history.
+
+### `get_checklist_templates`
+
+`GET /templates/checklists`. List the available checklist templates.
+
+Returns a list. Each template has `id`, `name`, `description` and a `template` tree.
+
+### `get_checklist_template`
+
+`GET /templates/checklists/{templateId}`. Read a checklist template by UUID.
+
+Returns one template object by UUID.
+
+### `create_checklist_template`
+
+`POST /templates/checklists`. Create a reusable template from a tree of checklist items.
+
+Each node in `template` has `name`, `description` and `children`. Returns the saved template with its UUID.
+
+### `update_checklist_template`
+
+`PATCH /templates/checklists/{templateId}`. Apply partial changes to a checklist template.
+
+Pass the changed keys. Include `template` to replace the tree.
+
+### `delete_checklist_template`
+
+`DELETE /templates/checklists/{templateId}`. Delete a checklist template.
+
+Returns the deleted template.
+
+### `get_checklist_status_templates`
+
+`GET /settings/checklist/statuses/`. List the global checklist status templates.
+
+Returns a list with `name`, `displayName`, `icon`, `color`, `system` and `listOrder`.
+
+### `create_checklist_status_template`
+
+`POST /settings/checklist/statuses/`. Create a global checklist status template.
+
+Pass `displayName`, `icon`, `color` and `listOrder`. Hive assigns `name`, which identifies the status in later calls.
+
+### `update_checklist_status_template`
+
+`PATCH /settings/checklist/status/{name}/`. Apply partial changes to a global checklist status template.
+
+### `delete_checklist_status_template`
+
+`DELETE /settings/checklist/status/{name}/`. Delete a global checklist status template.
+
+### `get_project_checklist_statuses`
+
+`GET /project/{projectId}/checklist/statuses/`. List a project's checklist statuses.
+
+Each status has the same fields as a global status template.
+
+### `create_project_checklist_status`
+
+`POST /project/{projectId}/checklist/statuses/`. Create a checklist status on a project.
+
+Pass the same fields as for a global status template. Hive assigns `name`.
+
+### `update_project_checklist_status`
+
+`PATCH /project/{projectId}/checklist/status/{name}/`. Apply partial changes to a project's checklist status.
+
+### `delete_project_checklist_status`
+
+`DELETE /project/{projectId}/checklist/status/{name}/`. Delete a checklist status from a project.
+
+### `get_project_checklist_status_statistics`
+
+`GET /project/{projectId}/checklist/statuses/statistics/`. Read checklist status counts for a project.
+
+Adds `count` and `total` to the project status entries.
+
+### `get_checklist_history`
+
+`GET /project/{projectId}/checklists/{checklistId}/history/`. Read a page of history for a checklist item UUID.
+
+Takes the item UUID and returns a page with `items`, `totalCount` and `hasNext`.
+
+### `get_project_checklist`
+
+`GET /project/{projectId}/graph/checklist`. Read the project checklist tree.
+
+The default is a list of root items with `children`. `objView=True` requests the object-oriented view returned by Hive.
+
+### `get_checklist_dashboard`
+
+`GET /project/{projectId}/graph/checklist/dashboard/`. Read daily checklist statistics for a project.
+
+Use `endDate` and `dayNumber` to select the reporting period.
+
+### `create_checklist_items`
+
+`POST /project/{projectId}/graph/checklist/items`. Create checklist items, including any nested children.
+
+Each item must contain `name`, `description`, `order` and `children`. The returned items have both an integer `id` and a `uuid`.
+
+### `update_checklist_items`
+
+`PATCH /project/{projectId}/graph/checklist/items`. Apply partial changes to multiple checklist items by graph ID.
+
+Include the integer `id` in every change object. Returns a list of affected items.
+
+### `update_checklist_item`
+
+`PATCH /project/{projectId}/graph/checklist/items/{itemId}`. Apply partial changes to one checklist item by graph ID.
+
+Uses the integer `id`. For example, pass `{'status': 'done', 'done': 'done'}` to complete an item.
+
+### `delete_checklist_item`
+
+`DELETE /project/{projectId}/graph/checklist/items/{itemId}`. Delete one checklist item by graph ID.
+
+Uses the integer `id` and returns the deleted item.
+
+### `delete_checklist_items`
+
+`POST /project/{projectId}/graph/checklist/delete_items/`. Delete multiple checklist items by graph ID.
+
+Takes a list of integer graph IDs and returns the deleted items.
+
+### `assign_checklist_items`
+
+`PUT /project/{projectId}/graph/checklist/set_assignee/`. Assign the specified checklist items to a user.
+
+Takes integer checklist IDs and a user UUID. Returns the updated items.
+
+### `unassign_checklist_items`
+
+`PUT /project/{projectId}/graph/checklist/unset_assignee/`. Clear the assignee of the specified checklist items.
+
+Takes integer checklist IDs and returns the updated items.
+
+### `link_checklist_issues`
+
+`POST /project/{projectId}/graph/checklist/connections/issues/`. Link checklist items to existing issues using their UUIDs.
+
+Both input lists contain UUIDs. Check the `connectedIssues` fields in `get_project_checklist()` after linking.
+
+### `unlink_checklist_issue`
+
+`DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}`. Remove a checklist item’s link to an issue.
+
+Takes a checklist UUID and an issue UUID. Returns the affected checklist item.
+
+Checklist file import and export are part of artifact exchange. Generic graph
+links fall under the graph work. The checklist issue link methods use the
+dedicated issue endpoints.
+
+## Components
+
+Each component definition has its own UUID and defines the field names, types
+and display order for its catalog of saved values. Saved values have their own
+UUID and hold a `fieldsValue` object keyed by field name.
+
+### `get_component_settings`
+
+`GET /settings/components/`. Returns a list of definitions with `id`, `name`,
+`technicalName`, `description`, `fieldsSettings`, `order` and `hasNesting`.
+
+### `create_component_settings`
+
+`POST /settings/components/`. Pass the definition using Hive keys. For example,
+`fieldsSettings` can contain
+`{"name": "count", "displayName": "Count", "type": "INTEGER"}` and `order` can
+contain `"count"`. Returns the saved definition and its UUID.
+
+### `update_component_settings`
+
+`PATCH /settings/components/{componentSettingsId}/`. Include the complete
+`fieldsSettings` and `order` even for a description edit. Hive clears those
+fields when omitted. Returns the updated definition.
+
+### `delete_component_settings`
+
+`DELETE /settings/components/{componentSettingsId}/`. Deletes the definition
+and returns the deleted object. Hive requires its catalog of saved values to
+be empty before deleting the definition.
+
+### `get_component_values`
+
+`GET /settings/components/{componentSettingsId}/values/`. Returns the list
+of values for the requested definition. Use the definition UUID to select the
+catalog. Hive exposes no search or pagination parameters on this endpoint.
+
+### `create_component_value`
+
+`POST /settings/components/{componentSettingsId}/values/`. Pass `name` and a
+`fieldsValue` map, such as `{"count": 12, "enabled": true}`. Hive validates
+the field types against the definition. Returns the saved value with its UUID.
+
+### `update_component_value`
+
+`PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/`.
+Pass the changed name or a `fieldsValue` map. Returns the updated value.
+
+### `delete_component_value`
+
+`DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/`.
+Deletes the value and returns the deleted object.
+
+### `delete_project_component_value`
+
+`DELETE /project/{projectId}/components/{projectComponentValueId}/`. Pass
+the UUID of the value attached to the project. This identifier refers to
+the project value. `delete_component_value()` operates on the definition's catalog.
+
+Component files, import, export and asynchronous task results are part of the
+artifact workflows.
 
 ## Client properties
 

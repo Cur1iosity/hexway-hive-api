@@ -57,6 +57,7 @@ class Seeded:
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
     files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
     nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
+    wiki_page: Dict[str, Any] = field(default_factory=dict)  # {'uuid', 'id'}
     created: Dict[str, str] = field(default_factory=dict)  # ids of objects the snapshot cases create
 
 
@@ -68,11 +69,12 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     """Delete the seed data: users, groups with every project in them, seed-named projects, templates, issue schemas.
 
     Also what a failed snapshot may have left: seed-named saved filters, global issue
-    statuses, issue template packs and issue templates. Projects go before users: Hive
+    statuses, issue and checklist templates, template packs and component settings. Projects go before users: Hive
     does not delete the last owner of a project (403).
     """
     removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0, 'saved_filters': 0,
-               'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0}
+               'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0,
+               'checklist_templates': 0, 'checklist_status_templates': 0, 'component_settings': 0}
     root = await client.http_client.get(_api(client, '/groups/'))
     # Seed groups and every group below them, children before their parent (Hive
     # deletes only empty groups).
@@ -111,6 +113,15 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
             await client.delete_status(status['name'])
             removed['statuses'] += 1
 
+    for template in await client.get_checklist_templates():
+        if str(template.get('name', '')).startswith(D.PREFIX):
+            await client.delete_checklist_template(template['id'])
+            removed['checklist_templates'] += 1
+    for status in await client.get_checklist_status_templates():
+        if not status['system'] and str(status.get('displayName', '')).startswith(D.PREFIX):
+            await client.delete_checklist_status_template(status['name'])
+            removed['checklist_status_templates'] += 1
+
     for project in projects:
         in_seed_group = (project.get('group') or {}).get('id') in seed_groups
         if in_seed_group or str(project.get('projectName', '')).startswith(D.PREFIX):
@@ -127,6 +138,13 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
         if str(schema.get('name', '')).startswith(D.PREFIX):
             await client.http_client.delete(_api(client, f'/customization/issues/{schema["id"]}/'))
             removed['issue_schemas'] += 1
+
+    for settings in await client.get_component_settings():
+        if str(settings.get('name', '')).startswith(D.PREFIX):
+            for value in await client.get_component_values(settings['id']):
+                await client.delete_component_value(settings['id'], value['id'])
+            await client.delete_component_settings(settings['id'])
+            removed['component_settings'] += 1
 
     for user in await client.get_users():
         if str(user.get('userName', '')).startswith(D.PREFIX):
@@ -199,6 +217,13 @@ async def seed(client: AsyncRestClient) -> Seeded:
         if spec.get('nodes'):
             created = await http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
             out.nodes[key] = [node['id'] for node in created]
+
+    # Give a template page both a CREATE and an EDIT history entry.
+    pid = out.projects['web']
+    pages = await client.get_project_pages_metadata(pid)
+    page = next(page for page in pages if page['name'] == D.WIKI_PAGE_NAME)
+    out.wiki_page = {'uuid': page['uuid'], 'id': page['_id']}
+    await http.patch(_api(client, f'/project/{pid}/graph/nodes/{page["_id"]}'), json={'pageText': D.WIKI_PAGE_EDIT})
 
     default = next(s for s in await http.get(_api(client, '/customization/issues/')) if s.get('isDefault'))
     schema = {key: copy.deepcopy(default[key])

@@ -1,0 +1,51 @@
+{
+  "call": "delete_checklist_items",
+  "cases": [
+    {
+      "case": "created",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          1018
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/delete_items/",
+            "json": {
+              "checklists": [
+                1018
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Synthetic",
+                "done": "not_done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1018,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Confirm evidence",
+                "order": 1,
+                "resolution": "",
+                "status": "indeterminate",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000031"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

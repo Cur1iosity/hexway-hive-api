@@ -256,6 +256,35 @@ class RestClient:
 
     get_project_pages_metadata: __get_project_pages_metadata_spec
 
+    class __get_project_pages_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of wiki page metadata for a project.
+
+            ``POST /project/{projectId}/description/list/``. The answer includes
+            ``items``, ``totalCount``, ``offset`` and ``hasNext``.
+
+            Args:
+                project_id: Project UUID.
+                filters: Hive's filter body. Use ``findFilter`` to search names and page text.
+                **params: Query parameters: ``offset``, ``limit`` and ``order`` (``asc`` or ``desc``).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of wiki page metadata for a project.
+
+            ``POST /project/{projectId}/description/list/``. The answer includes
+            ``items``, ``totalCount``, ``offset`` and ``hasNext``.
+
+            Args:
+                project_id: Project UUID.
+                filters: Hive's filter body. Use ``findFilter`` to search names and page text.
+                **params: Query parameters: ``offset``, ``limit`` and ``order`` (``asc`` or ``desc``).
+            """
+            ...
+
+    get_project_pages: __get_project_pages_spec
+
     class __get_project_page_metadata_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_id: typing.Union[int, str]) -> dict[str, typing.Any]:
             """Return a graph node of a project, such as a wiki page or an issue.
@@ -284,6 +313,37 @@ class RestClient:
             ...
 
     get_project_page_metadata: __get_project_page_metadata_spec
+
+    class __get_wiki_page_history_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], wiki_page_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the change history of a wiki page, newest first.
+
+            ``GET /project/{projectId}/wiki_pages/{wikiPageId}/history/``.
+
+            Args:
+                project_id: Project UUID.
+                wiki_page_id: Page UUID (the ``uuid`` in the metadata).
+                **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                    (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                    only entries that changed fields, ``False``: only the others).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], wiki_page_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the change history of a wiki page, newest first.
+
+            ``GET /project/{projectId}/wiki_pages/{wikiPageId}/history/``.
+
+            Args:
+                project_id: Project UUID.
+                wiki_page_id: Page UUID (the ``uuid`` in the metadata).
+                **params: Query parameters: ``offset``, ``limit``, ``actionType``
+                    (``CREATE`` or ``EDIT``) and ``withTrackableChanges`` (``True``:
+                    only entries that changed fields, ``False``: only the others).
+            """
+            ...
+
+    get_wiki_page_history: __get_wiki_page_history_spec
 
     class __get_projects_spec(typing_extensions.Protocol):
         def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
@@ -2558,6 +2618,615 @@ class RestClient:
             ...
 
     delete_saved_filter: __delete_saved_filter_spec
+
+    class __get_checklist_templates_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the available checklist templates.
+
+            ``GET /templates/checklists``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the available checklist templates.
+
+            ``GET /templates/checklists``.
+            """
+            ...
+
+    get_checklist_templates: __get_checklist_templates_spec
+
+    class __get_checklist_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read a checklist template by UUID.
+
+            ``GET /templates/checklists/{templateId}``.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read a checklist template by UUID.
+
+            ``GET /templates/checklists/{templateId}``.
+            """
+            ...
+
+    get_checklist_template: __get_checklist_template_spec
+
+    class __create_checklist_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a reusable template from a tree of checklist items.
+
+            ``POST /templates/checklists``.
+            """
+            ...
+
+        async def aio(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a reusable template from a tree of checklist items.
+
+            ``POST /templates/checklists``.
+            """
+            ...
+
+    create_checklist_template: __create_checklist_template_spec
+
+    class __update_checklist_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a checklist template.
+
+            ``PATCH /templates/checklists/{templateId}``.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a checklist template.
+
+            ``PATCH /templates/checklists/{templateId}``.
+            """
+            ...
+
+    update_checklist_template: __update_checklist_template_spec
+
+    class __delete_checklist_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a checklist template.
+
+            ``DELETE /templates/checklists/{templateId}``.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a checklist template.
+
+            ``DELETE /templates/checklists/{templateId}``.
+            """
+            ...
+
+    delete_checklist_template: __delete_checklist_template_spec
+
+    class __get_checklist_status_templates_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the global checklist status templates.
+
+            ``GET /settings/checklist/statuses/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the global checklist status templates.
+
+            ``GET /settings/checklist/statuses/``.
+            """
+            ...
+
+    get_checklist_status_templates: __get_checklist_status_templates_spec
+
+    class __create_checklist_status_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a global checklist status template.
+
+            ``POST /settings/checklist/statuses/``.
+            """
+            ...
+
+        async def aio(self, /, status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a global checklist status template.
+
+            ``POST /settings/checklist/statuses/``.
+            """
+            ...
+
+    create_checklist_status_template: __create_checklist_status_template_spec
+
+    class __update_checklist_status_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a global checklist status template.
+
+            ``PATCH /settings/checklist/status/{name}/``.
+            """
+            ...
+
+        async def aio(self, /, name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a global checklist status template.
+
+            ``PATCH /settings/checklist/status/{name}/``.
+            """
+            ...
+
+    update_checklist_status_template: __update_checklist_status_template_spec
+
+    class __delete_checklist_status_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, name: str) -> dict[str, typing.Any]:
+            """Delete a global checklist status template.
+
+            ``DELETE /settings/checklist/status/{name}/``.
+            """
+            ...
+
+        async def aio(self, /, name: str) -> dict[str, typing.Any]:
+            """Delete a global checklist status template.
+
+            ``DELETE /settings/checklist/status/{name}/``.
+            """
+            ...
+
+    delete_checklist_status_template: __delete_checklist_status_template_spec
+
+    class __get_project_checklist_statuses_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List a project's checklist statuses.
+
+            ``GET /project/{projectId}/checklist/statuses/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List a project's checklist statuses.
+
+            ``GET /project/{projectId}/checklist/statuses/``.
+            """
+            ...
+
+    get_project_checklist_statuses: __get_project_checklist_statuses_spec
+
+    class __create_project_checklist_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a checklist status on a project.
+
+            ``POST /project/{projectId}/checklist/statuses/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], status: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a checklist status on a project.
+
+            ``POST /project/{projectId}/checklist/statuses/``.
+            """
+            ...
+
+    create_project_checklist_status: __create_project_checklist_status_spec
+
+    class __update_project_checklist_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a project's checklist status.
+
+            ``PATCH /project/{projectId}/checklist/status/{name}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], name: str, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a project's checklist status.
+
+            ``PATCH /project/{projectId}/checklist/status/{name}/``.
+            """
+            ...
+
+    update_project_checklist_status: __update_project_checklist_status_spec
+
+    class __delete_project_checklist_status_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Delete a checklist status from a project.
+
+            ``DELETE /project/{projectId}/checklist/status/{name}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Delete a checklist status from a project.
+
+            ``DELETE /project/{projectId}/checklist/status/{name}/``.
+            """
+            ...
+
+    delete_project_checklist_status: __delete_project_checklist_status_spec
+
+    class __get_project_checklist_status_statistics_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Read checklist status counts for a project.
+
+            ``GET /project/{projectId}/checklist/statuses/statistics/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Read checklist status counts for a project.
+
+            ``GET /project/{projectId}/checklist/statuses/statistics/``.
+            """
+            ...
+
+    get_project_checklist_status_statistics: __get_project_checklist_status_statistics_spec
+
+    class __get_checklist_history_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], checklist_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Read a page of history for a checklist item UUID.
+
+            ``GET /project/{projectId}/checklists/{checklistId}/history/``.
+            Query parameters: offset, limit, actionType and withTrackableChanges.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], checklist_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Read a page of history for a checklist item UUID.
+
+            ``GET /project/{projectId}/checklists/{checklistId}/history/``.
+            Query parameters: offset, limit, actionType and withTrackableChanges.
+            """
+            ...
+
+    get_checklist_history: __get_checklist_history_spec
+
+    class __get_project_checklist_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Read the project checklist tree.
+
+            ``GET /project/{projectId}/graph/checklist``.
+            Query parameters: objView.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Read the project checklist tree.
+
+            ``GET /project/{projectId}/graph/checklist``.
+            Query parameters: objView.
+            """
+            ...
+
+    get_project_checklist: __get_project_checklist_spec
+
+    class __get_checklist_dashboard_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Read daily checklist statistics for a project.
+
+            ``GET /project/{projectId}/graph/checklist/dashboard/``.
+            Query parameters: endDate and dayNumber.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Read daily checklist statistics for a project.
+
+            ``GET /project/{projectId}/graph/checklist/dashboard/``.
+            Query parameters: endDate and dayNumber.
+            """
+            ...
+
+    get_checklist_dashboard: __get_checklist_dashboard_spec
+
+    class __create_checklist_items_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], items: typing.Iterable[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Create checklist items, including any nested children.
+
+            ``POST /project/{projectId}/graph/checklist/items``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], items: typing.Iterable[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Create checklist items, including any nested children.
+
+            ``POST /project/{projectId}/graph/checklist/items``.
+            """
+            ...
+
+    create_checklist_items: __create_checklist_items_spec
+
+    class __update_checklist_items_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], changes: typing.Iterable[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Apply partial changes to multiple checklist items by graph ID.
+
+            ``PATCH /project/{projectId}/graph/checklist/items``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], changes: typing.Iterable[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Apply partial changes to multiple checklist items by graph ID.
+
+            ``PATCH /project/{projectId}/graph/checklist/items``.
+            """
+            ...
+
+    update_checklist_items: __update_checklist_items_spec
+
+    class __update_checklist_item_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_id: int, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to one checklist item by graph ID.
+
+            ``PATCH /project/{projectId}/graph/checklist/items/{itemId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_id: int, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to one checklist item by graph ID.
+
+            ``PATCH /project/{projectId}/graph/checklist/items/{itemId}``.
+            """
+            ...
+
+    update_checklist_item: __update_checklist_item_spec
+
+    class __delete_checklist_item_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_id: int) -> dict[str, typing.Any]:
+            """Delete one checklist item by graph ID.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_id: int) -> dict[str, typing.Any]:
+            """Delete one checklist item by graph ID.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}``.
+            """
+            ...
+
+    delete_checklist_item: __delete_checklist_item_spec
+
+    class __delete_checklist_items_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_ids: typing.Iterable[int]) -> list[dict[str, typing.Any]]:
+            """Delete multiple checklist items by graph ID.
+
+            ``POST /project/{projectId}/graph/checklist/delete_items/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_ids: typing.Iterable[int]) -> list[dict[str, typing.Any]]:
+            """Delete multiple checklist items by graph ID.
+
+            ``POST /project/{projectId}/graph/checklist/delete_items/``.
+            """
+            ...
+
+    delete_checklist_items: __delete_checklist_items_spec
+
+    class __assign_checklist_items_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_ids: typing.Iterable[int], user_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Assign the specified checklist items to a user.
+
+            ``PUT /project/{projectId}/graph/checklist/set_assignee/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_ids: typing.Iterable[int], user_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Assign the specified checklist items to a user.
+
+            ``PUT /project/{projectId}/graph/checklist/set_assignee/``.
+            """
+            ...
+
+    assign_checklist_items: __assign_checklist_items_spec
+
+    class __unassign_checklist_items_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_ids: typing.Iterable[int]) -> list[dict[str, typing.Any]]:
+            """Clear the assignee of the specified checklist items.
+
+            ``PUT /project/{projectId}/graph/checklist/unset_assignee/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_ids: typing.Iterable[int]) -> list[dict[str, typing.Any]]:
+            """Clear the assignee of the specified checklist items.
+
+            ``PUT /project/{projectId}/graph/checklist/unset_assignee/``.
+            """
+            ...
+
+    unassign_checklist_items: __unassign_checklist_items_spec
+
+    class __link_checklist_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Link checklist items to existing issues using their UUIDs.
+
+            ``POST /project/{projectId}/graph/checklist/connections/issues/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Link checklist items to existing issues using their UUIDs.
+
+            ``POST /project/{projectId}/graph/checklist/connections/issues/``.
+            """
+            ...
+
+    link_checklist_issues: __link_checklist_issues_spec
+
+    class __unlink_checklist_issue_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], issue_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a checklist item’s link to an issue.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], issue_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a checklist item’s link to an issue.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}``.
+            """
+            ...
+
+    unlink_checklist_issue: __unlink_checklist_issue_spec
+
+    class __get_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the component definitions and their field metadata.
+
+            ``GET /settings/components/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the component definitions and their field metadata.
+
+            ``GET /settings/components/``.
+            """
+            ...
+
+    get_component_settings: __get_component_settings_spec
+
+    class __create_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a component definition with its field settings.
+
+            ``POST /settings/components/``. Pass Hive keys such as ``technicalName``,
+            ``fieldsSettings`` and ``order``.
+            """
+            ...
+
+        async def aio(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a component definition with its field settings.
+
+            ``POST /settings/components/``. Pass Hive keys such as ``technicalName``,
+            ``fieldsSettings`` and ``order``.
+            """
+            ...
+
+    create_component_settings: __create_component_settings_spec
+
+    class __update_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a component definition.
+
+            ``PATCH /settings/components/{componentSettingsId}/``. Include the
+            complete ``fieldsSettings`` and ``order`` to keep the existing fields.
+            Hive clears them when they are omitted.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a component definition.
+
+            ``PATCH /settings/components/{componentSettingsId}/``. Include the
+            complete ``fieldsSettings`` and ``order`` to keep the existing fields.
+            Hive clears them when they are omitted.
+            """
+            ...
+
+    update_component_settings: __update_component_settings_spec
+
+    class __delete_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/``.
+            """
+            ...
+
+    delete_component_settings: __delete_component_settings_spec
+
+    class __get_component_values_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the saved values of a component definition.
+
+            ``GET /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the saved values of a component definition.
+
+            ``GET /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+    get_component_values: __get_component_values_spec
+
+    class __create_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], value: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a saved value with a name and a ``fieldsValue`` map.
+
+            ``POST /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], value: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a saved value with a name and a ``fieldsValue`` map.
+
+            ``POST /settings/components/{componentSettingsId}/values/``.
+            """
+            ...
+
+    create_component_value: __create_component_value_spec
+
+    class __update_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a saved value's name or field values.
+
+            ``PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update a saved value's name or field values.
+
+            ``PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+    update_component_value: __update_component_value_spec
+
+    class __delete_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved value from its component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved value from its component definition.
+
+            ``DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
+            """
+            ...
+
+    delete_component_value: __delete_component_value_spec
+
+    class __delete_project_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], project_value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to a project.
+
+            ``DELETE /project/{projectId}/components/{projectComponentValueId}/``.
+            Pass the UUID of the project's attached value.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], project_value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to a project.
+
+            ``DELETE /project/{projectId}/components/{projectComponentValueId}/``.
+            Pass the UUID of the project's attached value.
+            """
+            ...
+
+    delete_project_component_value: __delete_project_component_value_spec
 
     @property
     def proxies(self) -> typing.MutableMapping[str, str]:

@@ -1,0 +1,53 @@
+{
+  "call": "assign_checklist_items",
+  "cases": [
+    {
+      "case": "to-owner",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          1017
+        ],
+        "00000000-0000-4000-8000-000000000001"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/set_assignee/",
+            "json": {
+              "checklists": [
+                1017
+              ],
+              "userId": "00000000-0000-4000-8000-000000000001"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": "00000000-0000-4000-8000-000000000001",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Scope confirmed",
+                "done": "done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1017,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Check scope",
+                "order": 0,
+                "resolution": "",
+                "status": "done",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000030"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

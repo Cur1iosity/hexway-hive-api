@@ -1,0 +1,77 @@
+{
+  "call": "get_component_settings",
+  "cases": [
+    {
+      "case": "empty",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-custom-definition",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "created": "2026-01-01T00:00:00.000000Z",
+                "description": "Inventory recorded for a fictional project",
+                "fieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Count",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "count",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Enabled",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "enabled",
+                    "required": false,
+                    "type": "BOOLEAN"
+                  }
+                ],
+                "hasNesting": false,
+                "id": "00000000-0000-4000-8000-000000000058",
+                "name": "hc-seed Inventory",
+                "order": [
+                  "count",
+                  "enabled"
+                ],
+                "technicalName": "hc_seed_inventory",
+                "updated": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

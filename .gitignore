@@ -8,7 +8,6 @@ __pycache__/
 *.DSStore
 
 # Distribution / packaging
-.idea
 .Python
 pyvenv.cfg
 build/
@@ -160,3 +159,21 @@ client.py
 
 # Local Hive workspace: installers, full specs, dev stand (never commit; see docs/testing.md)
 /.hive/
+
+# IDE and editor settings
+.idea
+/.cursor/
+/.vscode/
+/.zed/
+
+# Local workspace configuration
+.agents/
+.claude/
+/.codex/
+.zcode/
+/.tasks/
+.mcp.json
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+*_CLAUDE.md

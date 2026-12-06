@@ -37,6 +37,7 @@ PROJECT_ID = '3f2b6a3e-1d7c-4b8e-9a51-2c4d6e8f0a11'
 ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
 FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
+WIKI_PAGE_ID = '1c6f338b-21a4-4c28-9a05-64e984b15957'
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
 SCHEMA_ID = '6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817'
 TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
@@ -44,11 +45,59 @@ USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 FILTER_ID = '4d6f8a0c-2e4a-4c6e-8a0c-2e4a6c8e0a2c'
 PACK_ID = '8e0a2c4e-6a8c-4e0a-9c4e-6a8c0e2a4c6e'
 ISSUE_TEMPLATE_ID = '1a3c5e7a-9c1e-4a5c-8e1a-3c5e7a9c1e3a'
+COMPONENT_ID = '3ca4e762-d460-4419-9e03-11d66d9e5753'
+COMPONENT_VALUE_ID = 'afc3960e-584b-4ebe-9bf7-42481026b80a'
+COMPONENT_SETTINGS = {
+    'name': 'Inventory',
+    'technicalName': 'inventory',
+    'fieldsSettings': [{'name': 'count', 'displayName': 'Count', 'type': 'INTEGER'}],
+    'order': ['count'],
+}
 
 # How each public client method is called. A new public method must be added
 # here (tests/test_contract.py fails until it is), otherwise its requests would
 # never be checked against the contract.
 SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
+    'get_component_settings': ((), {}),
+    'create_component_settings': ((COMPONENT_SETTINGS,), {}),
+    'update_component_settings': ((COMPONENT_ID, dict(COMPONENT_SETTINGS, description='Updated inventory')), {}),
+    'delete_component_settings': ((COMPONENT_ID,), {}),
+    'get_component_values': ((COMPONENT_ID,), {}),
+    'create_component_value': ((COMPONENT_ID, {'name': 'Sample', 'fieldsValue': {'count': 12}}), {}),
+    'update_component_value': ((COMPONENT_ID, COMPONENT_VALUE_ID, {'fieldsValue': {'count': 15}}), {}),
+    'delete_component_value': ((COMPONENT_ID, COMPONENT_VALUE_ID), {}),
+    'delete_project_component_value': ((PROJECT_ID, COMPONENT_VALUE_ID), {}),
+    'get_checklist_templates': ((), {}),
+    'get_checklist_template': ((TEMPLATE_ID,), {}),
+    'create_checklist_template': (({'name': 'Review', 'template': [{'name': 'Scope', 'description': '', 'children': []}]},),
+                                   {}),
+    'update_checklist_template': ((TEMPLATE_ID, {'description': 'Updated'}), {}),
+    'delete_checklist_template': ((TEMPLATE_ID,), {}),
+    'get_checklist_status_templates': ((), {}),
+    'create_checklist_status_template': (({'displayName': 'Review', 'icon': 'circle', 'color': '#aabbcc', 'listOrder': 2},),
+                                          {}),
+    'update_checklist_status_template': (('review', {'displayName': 'Verified'}), {}),
+    'delete_checklist_status_template': (('review',), {}),
+    'get_project_checklist_statuses': ((PROJECT_ID,), {}),
+    'create_project_checklist_status': ((PROJECT_ID, {'displayName': 'Review', 'icon': 'circle', 'color': '#aabbcc', 'listOrder': 2}),
+                                         {}),
+    'update_project_checklist_status': ((PROJECT_ID, 'review', {'displayName': 'Verified'}), {}),
+    'delete_project_checklist_status': ((PROJECT_ID, 'review'), {}),
+    'get_project_checklist_status_statistics': ((PROJECT_ID,), {}),
+    'get_checklist_history': ((PROJECT_ID, TEMPLATE_ID),
+                               {'limit': 10, 'offset': 0, 'withTrackableChanges': True}),
+    'get_project_checklist': ((PROJECT_ID,), {'objView': False}),
+    'get_checklist_dashboard': ((PROJECT_ID,), {'endDate': '2020-06-15', 'dayNumber': 2}),
+    'create_checklist_items': ((PROJECT_ID, [{'name': 'Review', 'description': '', 'order': 0, 'children': []}]),
+                                {}),
+    'update_checklist_items': ((PROJECT_ID, [{'id': NODE_ID, 'status': 'done'}]), {}),
+    'update_checklist_item': ((PROJECT_ID, NODE_ID, {'done': 'done'}), {}),
+    'delete_checklist_item': ((PROJECT_ID, NODE_ID), {}),
+    'delete_checklist_items': ((PROJECT_ID, [NODE_ID]), {}),
+    'assign_checklist_items': ((PROJECT_ID, [NODE_ID], USER_ID), {}),
+    'unassign_checklist_items': ((PROJECT_ID, [NODE_ID]), {}),
+    'link_checklist_issues': ((PROJECT_ID, [TEMPLATE_ID], [ISSUE_ID]), {}),
+    'unlink_checklist_issue': ((PROJECT_ID, TEMPLATE_ID, ISSUE_ID), {}),
     'get_project': ((PROJECT_ID,), {}),
     'get_projects': (({'search': 'web', 'isArchived': False, 'projectGroupIDs': [GROUP_ID],
                        'projectName': {'ilike': 'pentest'}},), {'offset': 0, 'limit': 10, 'order': 'projectName'}),
@@ -151,7 +200,10 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'update_saved_filter': ((FILTER_ID, {'filterName': 'Verified issues'}), {}),
     'delete_saved_filter': ((FILTER_ID,), {}),
     'get_project_pages_metadata': ((PROJECT_ID,), {}),
+    'get_project_pages': ((PROJECT_ID, {'findFilter': 'engagement'}), {'offset': 0, 'limit': 10, 'order': 'desc'}),
     'get_project_page_metadata': ((PROJECT_ID, NODE_ID), {}),
+    'get_wiki_page_history': ((PROJECT_ID, WIKI_PAGE_ID),
+                              {'offset': 0, 'limit': 10, 'actionType': 'EDIT', 'withTrackableChanges': True}),
 }
 
 # Public members that are not API calls of their own. connect/disconnect are

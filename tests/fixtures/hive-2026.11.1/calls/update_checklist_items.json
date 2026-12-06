@@ -1,0 +1,60 @@
+{
+  "call": "update_checklist_items",
+  "cases": [
+    {
+      "case": "edit-description",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          {
+            "checkmarkDescription": "Scope confirmed",
+            "id": 1017
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/items",
+            "json": [
+              {
+                "checkmarkDescription": "Scope confirmed",
+                "id": 1017
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": null,
+                "children": [],
+                "connectedIps": [],
+                "connectedIssues": [],
+                "connectedNodes": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Scope confirmed",
+                "done": "done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1017,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Check scope",
+                "order": 0,
+                "parentId": null,
+                "resolution": "",
+                "status": "done",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000030"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

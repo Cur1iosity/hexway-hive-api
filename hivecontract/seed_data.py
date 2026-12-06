@@ -62,6 +62,9 @@ USERS = {
 }
 
 # Project template with a project schema: gives projects a typed `data` section.
+WIKI_PAGE_NAME = 'Rules of engagement'
+WIKI_PAGE_EDIT = '# Rules of engagement\n\nTesting window: weekdays, 09:00 to 17:00.'
+
 TEMPLATE = {
     'name': f'{PREFIX} Pentest template',
     'description': 'Template with a project schema for the seed data',
@@ -86,7 +89,7 @@ TEMPLATE = {
         ]},
     ],
     'wikiPages': [
-        {'name': 'Rules of engagement', 'pageText': '# Rules of engagement\n\nTesting window: business hours.',
+        {'name': WIKI_PAGE_NAME, 'pageText': '# Rules of engagement\n\nTesting window: business hours.',
          'children': [{'name': 'Contacts', 'pageText': '## Contacts\n\nSecurity team on call.'}]},
     ],
 }
@@ -178,3 +181,27 @@ ISSUES = {
         'assets': [{'ip': '192.168.56.20', 'port': 445, 'protocol': 'tcp'}],
     },
 }
+CHECKLIST_TEMPLATE = {
+    'name': 'hc-seed Scope review',
+    'description': 'Checklist for a fictional project',
+    'template': [{'name': 'Review scope', 'description': '', 'children': [
+        {'name': 'Confirm scope', 'description': '', 'children': []},
+    ]}],
+}
+CHECKLIST_STATUS = {'displayName': 'hc-seed Review', 'icon': 'circle', 'color': '#aabbcc', 'listOrder': 2}
+CHECKLIST_ITEMS = [
+    {'name': 'Check scope', 'description': 'Synthetic', 'order': 0, 'children': []},
+    {'name': 'Confirm evidence', 'description': 'Synthetic', 'order': 1, 'children': []},
+]
+
+COMPONENT_SETTINGS = {
+    'name': f'{PREFIX} Inventory',
+    'technicalName': 'hc_seed_inventory',
+    'description': 'Inventory recorded for a fictional project',
+    'fieldsSettings': [
+        {'name': 'count', 'displayName': 'Count', 'type': 'INTEGER'},
+        {'name': 'enabled', 'displayName': 'Enabled', 'type': 'BOOLEAN'},
+    ],
+    'order': ['count', 'enabled'],
+}
+COMPONENT_VALUE = {'name': f'{PREFIX} Sample inventory', 'fieldsValue': {'count': 12, 'enabled': True}}

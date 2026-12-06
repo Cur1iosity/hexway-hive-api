@@ -1,0 +1,86 @@
+{
+  "call": "get_project_checklist_status_statistics",
+  "cases": [
+    {
+      "case": "with-assigned-status",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/checklist/statuses/statistics/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "color": "#78909C",
+                "count": 4,
+                "displayName": "Indeterminate",
+                "icon": "$common-ghost",
+                "listOrder": 1,
+                "name": "indeterminate",
+                "system": true,
+                "total": 5
+              },
+              {
+                "color": "#aabbcc",
+                "count": 1,
+                "displayName": "hc-seed Verified",
+                "icon": "circle",
+                "listOrder": 2,
+                "name": "hc-seed_review",
+                "system": false,
+                "total": 5
+              },
+              {
+                "color": "#FF8A80",
+                "count": 0,
+                "displayName": "Undone",
+                "icon": "$common-sad-face",
+                "listOrder": 3,
+                "name": "undone",
+                "system": true,
+                "total": 5
+              },
+              {
+                "color": "#CC72EC",
+                "count": 0,
+                "displayName": "In progress",
+                "icon": "$common-confused",
+                "listOrder": 4,
+                "name": "in_progress",
+                "system": true,
+                "total": 5
+              },
+              {
+                "color": "#3DC28F",
+                "count": 0,
+                "displayName": "Done",
+                "icon": "$common-happy-face",
+                "listOrder": 5,
+                "name": "done",
+                "system": true,
+                "total": 5
+              },
+              {
+                "color": "#78909C",
+                "count": 0,
+                "displayName": "On hold",
+                "icon": "$common-ghost",
+                "listOrder": 6,
+                "name": "on_hold",
+                "system": true,
+                "total": 5
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

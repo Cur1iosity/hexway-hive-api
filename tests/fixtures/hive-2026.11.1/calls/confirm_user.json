@@ -4,7 +4,7 @@
     {
       "case": "revoke",
       "args": [
-        "00000000-0000-4000-8000-000000000036"
+        "00000000-0000-4000-8000-000000000044"
       ],
       "kwargs": {
         "confirmed": false
@@ -13,7 +13,7 @@
         {
           "request": {
             "method": "PUT",
-            "path": "/user/00000000-0000-4000-8000-000000000036/confirm",
+            "path": "/user/00000000-0000-4000-8000-000000000044/confirm",
             "json": {
               "confirmed": false
             }
@@ -37,7 +37,7 @@
               "sessionRefreshDate": null,
               "userCreateDate": "2026-01-01T00:00:00.000000Z",
               "userEmail": "hc-seed.contractor@example.invalid",
-              "userId": "00000000-0000-4000-8000-000000000036",
+              "userId": "00000000-0000-4000-8000-000000000044",
               "userIsAdmin": false,
               "userIsConfirmed": false,
               "userLastConfirmed": "2026-01-01T00:00:00.000000",
@@ -53,14 +53,14 @@
     {
       "case": "confirm",
       "args": [
-        "00000000-0000-4000-8000-000000000036"
+        "00000000-0000-4000-8000-000000000044"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "PUT",
-            "path": "/user/00000000-0000-4000-8000-000000000036/confirm",
+            "path": "/user/00000000-0000-4000-8000-000000000044/confirm",
             "json": {
               "confirmed": true
             }
@@ -84,7 +84,7 @@
               "sessionRefreshDate": null,
               "userCreateDate": "2026-01-01T00:00:00.000000Z",
               "userEmail": "hc-seed.contractor@example.invalid",
-              "userId": "00000000-0000-4000-8000-000000000036",
+              "userId": "00000000-0000-4000-8000-000000000044",
               "userIsAdmin": false,
               "userIsConfirmed": true,
               "userLastConfirmed": "2026-01-01T00:00:00.000000",

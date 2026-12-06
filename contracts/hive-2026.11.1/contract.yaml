@@ -123,6 +123,129 @@ paths:
                   $ref: '#/components/schemas/UniqueField'
                 x-content-type: application/json
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /templates/checklists:
+    get:
+      tags:
+      - checklist
+      summary: Get full checklist template list
+      operationId: templates_checklists_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistTemplateList'
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+    post:
+      tags:
+      - checklist
+      summary: Post new checklist template
+      operationId: templates_checklists_post
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChecklistTemplate'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistTemplate'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+  /templates/checklists/{templateId}:
+    get:
+      tags:
+      - checklist
+      summary: get template
+      operationId: templates_checklists_template_id_get
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a template to get
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: 'template shown
+
+            '
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChecklistTemplateInfo'
+                x-content-type: application/json
+        '404':
+          description: A template with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+    delete:
+      tags:
+      - checklist
+      summary: Delete checklist template
+      operationId: templates_checklists_template_id_delete
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a template to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistTemplate'
+        '403':
+          description: Impossible to delete default template
+        '404':
+          description: A template with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+    patch:
+      tags:
+      - checklist
+      summary: Post new checklist template
+      operationId: templates_checklists_template_id_patch
+      parameters:
+      - name: templateId
+        in: path
+        description: Id of a template to get
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Uploaded template object
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChecklistTemplatePatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistTemplate'
+        '404':
+          description: A template with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
   /settings/issues/statuses/:
     get:
       tags:
@@ -218,6 +341,112 @@ paths:
           description: Status with this id does not exist
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /settings/checklist/statuses/:
+    get:
+      tags:
+      - checklist
+      summary: Get list of checklist statuses templates. These is checklist statuses that will be added
+        into the new project
+      operationId: settings_get_checklist_statuses_templates
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChecklistStatusGetSchema'
+                x-content-type: application/json
+        '403':
+          description: Getting list of default statuses, used in a checklist is not allow
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+    post:
+      tags:
+      - checklist
+      summary: Create new checklist status template
+      operationId: settings_post_checklist_status_template
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChecklistStatusGetSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistStatusGetSchema'
+        '400':
+          description: Invalid creating data of a checklist status template
+        '403':
+          description: Creating new default status is not allow
+        '500':
+          description: Unexpected an error by creating checklist status template
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+  /settings/checklist/status/{name}/:
+    delete:
+      tags:
+      - checklist
+      summary: Deleting checklist status template
+      operationId: settings_delete_checklist_status_template
+      parameters:
+      - name: name
+        in: path
+        description: Technical name status for deleting
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistStatusGetSchema'
+        '403':
+          description: Deleting checklist status template is not allowed
+        '404':
+          description: Checklist status template is not found
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+    patch:
+      tags:
+      - checklist
+      summary: Editing a checklist status template
+      operationId: settings_patch_checklist_status_template
+      parameters:
+      - name: name
+        in: path
+        description: Technical name status for updating
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChecklistStatusEditSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistStatusGetSchema'
+        '400':
+          description: Invalid updating data of a checklist status template
+        '403':
+          description: Updating checklist status template is not allow
+        '404':
+          description: Checklist status template not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
   /templates/issues/packs/{packId}:
     get:
       tags:
@@ -960,6 +1189,39 @@ paths:
                 $ref: '#/components/schemas/GroupProject'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.groups_controller
+  /project/{projectId}/components/{projectComponentValueId}/:
+    delete:
+      tags:
+      - project
+      summary: Delete a component value in the Project
+      operationId: project_delete_comonent_value
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: projectComponentValueId
+        in: path
+        description: Issue's UUID component value of field
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponseSchema'
+        '404':
+          description: A Project or value with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /groups/{groupId}:
     get:
       tags:
@@ -1580,6 +1842,640 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DescriptionTree'
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/description/list/:
+    post:
+      tags:
+      - project
+      summary: Get wikies by project
+      operationId: get_project_description_paginated
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show desription tree.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: order
+        in: query
+        description: order for sorting
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DescriptionFilterParamsSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DescriptionTree'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist:
+    get:
+      tags:
+      - project
+      summary: get full checklist tree from a project
+      operationId: project_checklist_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get checklist from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: objView
+        in: query
+        description: if true, returns alternative view of checklist tree
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: array of root checklist nodes
+                items:
+                  $ref: '#/components/schemas/ChecklistGet'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/set_assignee/:
+    put:
+      tags:
+      - project
+      summary: Assigning user to checklists
+      operationId: project_checklist_assigning_user
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get checklist from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssigneeUserToChecklistSchema'
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Invalid user data
+        '404':
+          description: Project, checklist or user was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/unset_assignee/:
+    put:
+      tags:
+      - project
+      summary: Remove assignee user to checklists
+      operationId: project_checklist_remove_assignee_user
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get checklist from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveAssigneeUserToChecklistSchema'
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Invalid user data
+        '404':
+          description: Project, checklist or user was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/delete_items/:
+    post:
+      tags:
+      - project
+      operationId: project_checklist_multiple_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get checklist from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RemoveChecklistsSchema'
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: Invalid user data
+        '404':
+          description: Project, checklists was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/dashboard/:
+    get:
+      tags:
+      - project
+      summary: get a checklist dashboard
+      operationId: project_checklist_dashboard_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get checklist from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: endDate
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          format: date
+        example: 2022-08-01
+      - name: dayNumber
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+        example: 30
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: array checkmark dashboard daily data, some early elements may be none
+                items:
+                  $ref: '#/components/schemas/CheckDataPerDay'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/connections/issues/:
+    post:
+      tags:
+      - project
+      summary: post connection between array of issues and array of checkmarks. Only connects to a specified
+        checkmarks, not their children
+      operationId: project_checklist_item_connections_issues_post
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckmarkConnection'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}:
+    delete:
+      tags:
+      - project
+      summary: delete connection between checkmark and an issue
+      operationId: project_checklist_item_connections_issues_node_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        description: checkmark id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: non-checkmark node id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/items/{itemId}:
+    delete:
+      tags:
+      - project
+      summary: delete checkmark node
+      operationId: project_checklist_item_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        description: checkmark id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: patch checmark node
+      operationId: project_checklist_item_id_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        description: checkmark id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckmarkInfoPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/items:
+    post:
+      tags:
+      - project
+      summary: post new items to checklist
+      operationId: project_checklist_items_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to post new checklist item to
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/ChecklistItem'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: patch several checkmarks
+      operationId: project_checklist_items_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to post new checklist item to
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/CheckmarkBatchPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/checklist/statuses/:
+    get:
+      tags:
+      - checklist
+      summary: Get checklist status of the project
+      operationId: get_checklist_statuses
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChecklistStatusGetSchema'
+                x-content-type: application/json
+        '403':
+          description: Getting checklist statuses is not allowed
+        '404':
+          description: Project not found
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+    post:
+      tags:
+      - checklist
+      operationId: post_checklist_status
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChecklistStatusEditSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistStatusEditSchema'
+        '400':
+          description: Invalid creating data of checklist status
+        '403':
+          description: Creating new checklist status is not allowed
+        '404':
+          description: Project not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+  /project/{projectId}/checklist/status/{name}/:
+    delete:
+      tags:
+      - checklist
+      summary: Deleting the checklist status
+      operationId: delete_checklist_status
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: name
+        in: path
+        description: Technical checklist status name
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistStatusGetSchema'
+        '403':
+          description: Deleting the checklist status is not allowed
+        '404':
+          description: Project or checklist status not found
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+    patch:
+      tags:
+      - checklist
+      summary: Editing the checklist status
+      operationId: patch_checklist_status
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: name
+        in: path
+        description: Technical checklist status name
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChecklistStatusEditSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistStatusGetSchema'
+        '400':
+          description: Invalid updating checklist status data
+        '403':
+          description: Editing the checklist status is not allowed
+        '404':
+          description: Project or Checklist status not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.checklist_controller
+  /project/{projectId}/checklist/statuses/statistics/:
+    get:
+      tags:
+      - project
+      summary: Get checklist statuses statistics by the project
+      operationId: get_checklist_statuses_statistics_by_project
+      parameters:
+      - name: projectId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChecklistStatusesStatistics'
+                x-content-type: application/json
+        '403':
+          description: Getting statistics of the checklist status is not allowed
+        '404':
+          description: Project or checklist status not found
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/file/{fileId}:
     get:
@@ -2255,6 +3151,130 @@ paths:
               schema:
                 $ref: '#/components/schemas/PaginatedNodeHistorySchema'
       x-openapi-router-controller: swagger_server.controllers.history_controller
+  /project/{projectId}/wiki_pages/{wikiPageId}/history/:
+    get:
+      tags:
+      - history
+      summary: Get paginated list of wiki page changes
+      operationId: get_history_of_wiki_pages
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: wikiPageId
+        in: path
+        description: UUID of wiki page node
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: actionType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/ActionTypeEnum'
+      - name: withTrackableChanges
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNodeHistorySchema'
+      x-openapi-router-controller: swagger_server.controllers.history_controller
+  /project/{projectId}/checklists/{checklistId}/history/:
+    get:
+      tags:
+      - history
+      summary: Get paginated list of checklist changes
+      operationId: get_history_of_checklists
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: checklistId
+        in: path
+        description: UUID of checklist node
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: actionType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          $ref: '#/components/schemas/ActionTypeEnum'
+      - name: withTrackableChanges
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: boolean
+          nullable: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNodeHistorySchema'
+      x-openapi-router-controller: swagger_server.controllers.history_controller
   /user/:
     get:
       tags:
@@ -2665,6 +3685,234 @@ paths:
           description: User was not found
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.user_controller
+  /settings/components/:
+    get:
+      tags:
+      - component
+      summary: Gets the component settings
+      operationId: get_component_settings
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListComponentSettingsSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    post:
+      tags:
+      - component
+      summary: Create new component Settings
+      operationId: post_component_settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: New component settings successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsSchema'
+        '400':
+          description: Invalid request data
+        '403':
+          description: You lack sufficient rights to access this endpoint
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/:
+    delete:
+      tags:
+      - component
+      summary: Delete component settings
+      operationId: delete_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: Component settings successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsSchema'
+        '400':
+          description: Invalid request data
+        '403':
+          description: You lack sufficient rights to access this endpoint
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    patch:
+      tags:
+      - component
+      summary: Update component settings
+      operationId: patch_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: Component settings successfully updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsSchema'
+        '400':
+          description: Invalid request data
+        '403':
+          description: You lack sufficient rights to access this endpoint
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/values/:
+    get:
+      tags:
+      - component
+      summary: Gets component settings values by id of component settings
+      operationId: get_component_settings_values
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings was not found
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    post:
+      tags:
+      - component
+      summary: Create new component settings values by id of component settings
+      operationId: post_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/:
+    delete:
+      tags:
+      - component
+      summary: Delete component settings values by id of component settings and component value id
+      operationId: delete_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: componentSettingsValueId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings or component value was not found
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    patch:
+      tags:
+      - component
+      summary: Update component settings values by id of component settings and component value id
+      operationId: patch_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: componentSettingsValueId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Component settings or component value was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
 components:
   schemas:
     AnyValue:
@@ -2716,6 +3964,12 @@ components:
         - haveDesc
         - haveDesc
         order: 2
+    DescriptionFilterParamsSchema:
+      type: object
+      properties:
+        findFilter:
+          type: string
+          description: contains filter for name, pageText
     DatasourceInfo:
       properties:
         type:
@@ -4405,6 +5659,60 @@ components:
         parentId:
           type: integer
           example: 200
+    ChecklistGet:
+      oneOf:
+      - $ref: '#/components/schemas/CheckListWithConnectedIssues'
+      - $ref: '#/components/schemas/ChecklistObjView'
+    CheckDataPerDay:
+      properties:
+        checkmarkCount:
+          type: integer
+          description: total checkmark count
+        day:
+          type: string
+          description: day in statistics
+          format: date
+        timestamp:
+          type: string
+          description: date-time of checklist edit
+          format: date-time
+        doneCount:
+          type: integer
+          description: done checkmark count
+        inapplicableCount:
+          type: integer
+          description: inapplicable checkmark count
+        indeterminateCount:
+          type: integer
+          description: indeterminate checkmark count
+        notDoneCount:
+          type: integer
+          description: not done checkmark count
+      example:
+        indeterminateCount: 5
+        doneCount: 6
+        checkmarkCount: 0
+        inapplicableCount: 1
+        notDoneCount: 5
+        day: 2000-01-23
+        timestamp: 2000-01-23 04:56:07+00:00
+    CheckmarkConnection:
+      required:
+      - checkmarksUuid
+      - nodesUuid
+      properties:
+        checkmarksUuid:
+          type: array
+          description: uuids of checkmark nodes to connect each of a node from nodesUuid
+          items:
+            type: string
+            format: uuid
+        nodesUuid:
+          type: array
+          description: array of uuids of ip/port/etc. nodes to connect checkmark node to
+          items:
+            type: string
+            format: uuid
     ChecklistItem:
       required:
       - children
@@ -4509,6 +5817,19 @@ components:
         name: name
         order: 6
         status: status
+    CheckListWithConnectedIssues:
+      allOf:
+      - $ref: '#/components/schemas/ChecklistItem'
+      - type: object
+        properties:
+          connectedIssues:
+            type: array
+            items:
+              $ref: '#/components/schemas/ConnectedIssues'
+    ConnectedIssues:
+      oneOf:
+      - $ref: '#/components/schemas/BaseConnectedNode'
+      - $ref: '#/components/schemas/IssueInfoPost'
     BaseConnectedNode:
       properties:
         connectedId:
@@ -4555,6 +5876,128 @@ components:
             type: array
             items:
               $ref: '#/components/schemas/BaseConnectedNode'
+    ChecklistObjView:
+      properties:
+        hostnames:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChecklistHostnames'
+        ports:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChecklistPorts'
+        checkmarks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChecklistItem'
+        ip:
+          type: string
+        id:
+          type: integer
+    ChecklistHostnames:
+      properties:
+        hostname:
+          type: string
+        id:
+          type: integer
+        checkmarks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChecklistItem'
+    ChecklistPorts:
+      properties:
+        port:
+          type: string
+        id:
+          type: integer
+        checkmarks:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChecklistItem'
+    CheckmarkInfoPatch:
+      properties:
+        checkmarkName:
+          type: string
+        checkmarkResolution:
+          type: string
+        checkmarkDescription:
+          type: string
+        order:
+          type: integer
+          description: service field for sorting branches of the same parent
+        parentId:
+          type: integer
+          description: id of a parent node to change
+          nullable: true
+        done:
+          type: string
+          description: done checkmark
+          enum:
+          - done
+          - not_done
+          - inapplicable
+        status:
+          type: string
+          description: Status checkmark
+        connectedIds:
+          type: array
+          description: id of a node(ip, port, hostname, note) to connect checkmark to
+          nullable: true
+          items:
+            type: integer
+        synchronizable:
+          type: boolean
+          description: synchronizable checkmark
+    CheckmarkBatchPatch:
+      allOf:
+      - $ref: '#/components/schemas/CheckmarkInfoPatch'
+      - required:
+        - id
+        type: object
+        properties:
+          id:
+            type: integer
+            description: id of a checkmark to edit
+            example: 10
+    ChecklistTemplate:
+      required:
+      - name
+      - template
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        template:
+          type: array
+          description: List of checkmarks
+          items:
+            $ref: '#/components/schemas/CheckmarkTemplate'
+      example:
+        template:
+        - children:
+          - {}
+          - {}
+          name: example name
+          description: example description
+        - children:
+          - {}
+          - {}
+          name: example name
+          description: example description
+        name: name
+        description: description
+    ChecklistTemplatePatch:
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        template:
+          type: array
+          description: List of checkmarks
+          items:
+            $ref: '#/components/schemas/CheckmarkTemplate'
     CheckmarkTemplate:
       required:
       - children
@@ -4580,6 +6023,164 @@ components:
         - {}
         name: example name
         description: example description
+    ChecklistTemplateList:
+      properties:
+        checklist:
+          type: array
+          description: List of templates
+          items:
+            $ref: '#/components/schemas/ChecklistTemplateInfo'
+      example:
+        checklist:
+        - template:
+          - children:
+            - {}
+            - {}
+            name: example name
+            description: example description
+          - children:
+            - {}
+            - {}
+            name: example name
+            description: example description
+          modifiedUserId: modifiedUserId
+          name: example name
+          description: example description
+          dateModified: 2018-10-20 13:55:11+00:00
+          id: id
+          userId: userId
+          dateAdded: 2018-09-09 13:55:11+00:00
+        - template:
+          - children:
+            - {}
+            - {}
+            name: example name
+            description: example description
+          - children:
+            - {}
+            - {}
+            name: example name
+            description: example description
+          modifiedUserId: modifiedUserId
+          name: example name
+          description: example description
+          dateModified: 2018-10-20 13:55:11+00:00
+          id: id
+          userId: userId
+          dateAdded: 2018-09-09 13:55:11+00:00
+    ChecklistTemplateInfo:
+      properties:
+        template:
+          type: array
+          description: List of checkmarks
+          items:
+            $ref: '#/components/schemas/CheckmarkTemplate'
+        description:
+          type: string
+          description: long description of a checkmark
+          example: example description
+        name:
+          type: string
+          description: short name for checkmark
+          example: example name
+        id:
+          type: string
+          description: uuid of a template
+        userId:
+          type: string
+        modifiedUserId:
+          type: string
+        dateAdded:
+          type: string
+          description: Date of last template creation
+          format: date-time
+          example: 2018-09-09 13:55:11+00:00
+        dateModified:
+          type: string
+          description: Date of last template modification
+          format: date-time
+          example: 2018-10-20 13:55:11+00:00
+      example:
+        template:
+        - children:
+          - {}
+          - {}
+          name: example name
+          description: example description
+        - children:
+          - {}
+          - {}
+          name: example name
+          description: example description
+        modifiedUserId: modifiedUserId
+        name: example name
+        description: example description
+        dateModified: 2018-10-20 13:55:11+00:00
+        id: id
+        userId: userId
+        dateAdded: 2018-09-09 13:55:11+00:00
+    ChecklistStatusGetSchema:
+      properties:
+        name:
+          type: string
+          description: Technical checklist status name. Serve to update/delete of a status
+          example: done
+        displayName:
+          type: string
+          description: Checklist status name, serve to show for an user.
+          example: Done status
+        icon:
+          type: string
+          description: Text of icon for showing status
+          example: $common-sad-face
+        color:
+          type: string
+          description: Color for the icon
+        system:
+          type: boolean
+          description: Whether a checklist status is system. Checklist status is immutable, if system
+            equals true.
+          example: true
+        listOrder:
+          type: integer
+          description: Order of checklist status in the list
+          example: 0
+      example:
+        system: true
+        color: color
+        displayName: Done status
+        listOrder: 0
+        name: done
+        icon: $common-sad-face
+    ChecklistStatusEditSchema:
+      properties:
+        displayName:
+          type: string
+          description: Checklist status name, serve to show for an user.
+          example: Done status
+        icon:
+          type: string
+          description: Text of icon for showing status
+          example: $common-sad-face
+        color:
+          type: string
+          description: Color for the icon
+        listOrder:
+          type: integer
+          description: Order of checklist status in the list
+          example: 0
+      example:
+        color: color
+        displayName: Done status
+        listOrder: 0
+        icon: $common-sad-face
+    ChecklistStatusesStatistics:
+      allOf:
+      - $ref: '#/components/schemas/ChecklistStatusGetSchema'
+      - properties:
+          count:
+            type: integer
+            description: Count of checklist statuses is used in the project
     RecordInfo:
       properties:
         id:
@@ -7071,6 +8672,34 @@ components:
         type: PRIMARY
         updated: updated
         status: CREATED
+    AssigneeUserToChecklistSchema:
+      required:
+      - checklists
+      - userId
+      properties:
+        userId:
+          $ref: '#/components/schemas/UUIDSchema'
+        checklists:
+          type: array
+          example:
+          - 9
+          - 5
+          items:
+            type: integer
+    RemoveAssigneeUserToChecklistSchema:
+      required:
+      - checklists
+      properties:
+        checklists:
+          type: array
+          example:
+          - 9
+          - 5
+          items:
+            type: integer
+    RemoveChecklistsSchema:
+      oneOf:
+      - $ref: '#/components/schemas/RemoveAssigneeUserToChecklistSchema'
     UserRolePermissionEnum:
       type: string
       enum:
@@ -7280,6 +8909,10 @@ components:
             - OWNER
             - EDIT
             - READONLY
+    ListComponentSettingsSchema:
+      type: array
+      items:
+        $ref: '#/components/schemas/ComponentSettingsSchema'
     ComponentSettingsSchema:
       properties:
         id:
@@ -7329,6 +8962,34 @@ components:
         order:
         - order
         - order
+    ListComponentSettingsValuesSchema:
+      type: array
+      items:
+        $ref: '#/components/schemas/ComponentSettingsValuesSchema'
+    ComponentSettingsValuesSchema:
+      properties:
+        id:
+          $ref: '#/components/schemas/UUIDSchema'
+        name:
+          type: string
+          description: Technical name of component value
+        fieldsValue:
+          type: object
+          description: values for custom fields
+        created:
+          type: string
+          format: datetime
+          readOnly: true
+        updated:
+          type: string
+          format: datetime
+          readOnly: true
+      example:
+        created: created
+        name: name
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        fieldsValue: {}
+        updated: updated
     inline_response_200_1:
       oneOf:
       - $ref: '#/components/schemas/UserOutput'
