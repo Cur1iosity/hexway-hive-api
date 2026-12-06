@@ -42,6 +42,7 @@ NODE_ID = 42  # graph node ids are integers in Hive
 WIKI_PAGE_ID = '1c6f338b-21a4-4c28-9a05-64e984b15957'
 TASK_ID = '62023cc8-49b2-4971-a3d2-8a3d134628b1'
 NOTIFICATION_ID = 'd2e6d3ce-b6ff-4590-9c44-319dfc2ed85e'
+ARTIFACT = b'fixture'
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
 SCHEMA_ID = '6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817'
 TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
@@ -223,6 +224,29 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'upload_file': ((PROJECT_ID, b'\x00fixture\xff'), {}),
     'upload_file_node': ((PROJECT_ID, NODE_ID, 'notes.json', b'{}\n'),
                          {'caption': 'Review notes', 'content_type': 'application/json'}),
+    'get_project_task_result': ((PROJECT_ID, TASK_ID), {}),
+    'export_project_template': ((TEMPLATE_ID,), {}),
+    'import_project_template': (('template.zip', ARTIFACT), {}),
+    'get_report_templates': ((), {}),
+    'get_report_template': (('Example report.docx',), {}),
+    'upload_report_template': (('Example report.docx', ARTIFACT), {}),
+    'delete_report_template': (('Example report.docx',), {}),
+    'get_issues_csv_metadata': ((), {}),
+    'export_issues_csv': ((PROJECT_ID, {'issues': [ISSUE_ID], 'dialect': 'EXCEL'}), {}),
+    'export_issues': ((PROJECT_ID, [ISSUE_ID]), {}),
+    'import_issues': ((PROJECT_ID, 'issues.zip', ARTIFACT),
+                      {'preserve_statuses': False, 'skip_duplicate_issues': True}),
+    'export_issue_template_pack': (({'name': 'Examples', 'templates': [{'id': ISSUE_TEMPLATE_ID,
+                                                                       'packId': PACK_ID}]},), {}),
+    'import_issue_template_pack': ((ARTIFACT,), {}),
+    'export_checklist_items': ((PROJECT_ID, [TEMPLATE_ID]), {}),
+    'import_checklist_items': ((PROJECT_ID, ARTIFACT), {}),
+    'export_component_settings': (([COMPONENT_ID],), {}),
+    'import_component_settings': (('definitions.json', ARTIFACT), {}),
+    'export_component_values': ((COMPONENT_ID,), {}),
+    'import_component_values': ((COMPONENT_ID, 'values.zip', ARTIFACT), {}),
+    'get_component_task': ((COMPONENT_ID, TASK_ID), {}),
+    'get_component_task_result': ((COMPONENT_ID, TASK_ID), {}),
 }
 
 # Public members that are not API calls of their own. connect/disconnect are

@@ -59,6 +59,40 @@
           }
         }
       ]
+    },
+    {
+      "case": "different-existing-schema",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000073"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/tasks/00000000-0000-4000-8000-000000000073"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "current": null,
+              "datasourceId": null,
+              "exc_message": "Issues already exist into project and issue schemas are not equals",
+              "exc_type": "IssuesImportError",
+              "filenodeId": null,
+              "projectId": "00000000-0000-4000-8000-000000000005",
+              "state": "FAILED",
+              "taskId": "00000000-0000-4000-8000-000000000073",
+              "taskType": "issues_import",
+              "timestamp": "2026-01-01T00:00:00.000000Z",
+              "total": null,
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "call": "import_component_values",
+  "cases": [
+    {
+      "case": "round-trip",
+      "args": [
+        "00000000-0000-4000-8000-000000000067",
+        "values.zip",
+        {
+          "$bytes": "UEsDBBQAAAAIAAAAIQD4RqANHgEAAFECAAAfAAAAY29tcG9uZW50X3NldHRpbmdzX3NjaGVtYXMuanNvbqVSUUsDMQx+91eUPjs5h0zZm8ohg3EDHT4oMmKbc5GuPdueMo777zZ1t+1JBEMoJE2+70vTTiqPEFHLqZDjYjwZFefJl0UxzX5WZHuSp0JqDMpTE8lZrp7ZT7TR+a3wqJzXqEXtvABRk+IaMKLx7h1V5Oaa0OjwgDGSfQup/7mTYIz7Qv0IpsWcemEWCo2BbQUbZJZb19oMsCatkYlrMAFTgsKcQjxKbDCChggp1fUptjsINUB4/GjJ51mHnrhtcs2sWpZ35b1MfX/TVVp4NQnqX8rwAPKLtpvFYl5eV7JnGZQ3VexslI8LPq6G8Mcml/KIaK1GAdOC9jvjS96Z5/EOLzQIYqaIam1Jgan2ICsGWdExSNvo3fexrTH9yTdQSwMEFAAAAAgAAAAhABSufE+PAAAAzAAAAB4AAABjb21wb25lbnRfc2V0dGluZ3NfdmFsdWVzLmpzb241Tl0LwjAMfPdXlD476YqMsb+h7MGxh7pGLGTZ6Icgsv9uWudxhBy55DJ85OTBRLCyE1Ir3VSqZl6V6gpPquAmj0I+HKANvcEE7ObNJVHkrtY8BDJ3LGeiT7AVO0JgPYwsXAlQO6pSzrm0f/lD0+YkMnOOkM+pCgBWXMy8IghHL6C4+Hf2pNXuf1NC3MbDF1BLAQIUABQAAAAIAAAAIQD4RqANHgEAAFECAAAfAAAAAAAAAAAAAACAAQAAAABjb21wb25lbnRfc2V0dGluZ3Nfc2NoZW1hcy5qc29uUEsBAhQAFAAAAAgAAAAhABSufE+PAAAAzAAAAB4AAAAAAAAAAAAAAIABWwEAAGNvbXBvbmVudF9zZXR0aW5nc192YWx1ZXMuanNvblBLBQYAAAAAAgACAJkAAAAmAgAAAAA="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000067/import_value/",
+            "form": {
+              "importFile": {
+                "base64": "UEsDBBQAAAAIAAAAIQD4RqANHgEAAFECAAAfAAAAY29tcG9uZW50X3NldHRpbmdzX3NjaGVtYXMuanNvbqVSUUsDMQx+91eUPjs5h0zZm8ohg3EDHT4oMmKbc5GuPdueMo777zZ1t+1JBEMoJE2+70vTTiqPEFHLqZDjYjwZFefJl0UxzX5WZHuSp0JqDMpTE8lZrp7ZT7TR+a3wqJzXqEXtvABRk+IaMKLx7h1V5Oaa0OjwgDGSfQup/7mTYIz7Qv0IpsWcemEWCo2BbQUbZJZb19oMsCatkYlrMAFTgsKcQjxKbDCChggp1fUptjsINUB4/GjJ51mHnrhtcs2sWpZ35b1MfX/TVVp4NQnqX8rwAPKLtpvFYl5eV7JnGZQ3VexslI8LPq6G8Mcml/KIaK1GAdOC9jvjS96Z5/EOLzQIYqaIam1Jgan2ICsGWdExSNvo3fexrTH9yTdQSwMEFAAAAAgAAAAhABSufE+PAAAAzAAAAB4AAABjb21wb25lbnRfc2V0dGluZ3NfdmFsdWVzLmpzb241Tl0LwjAMfPdXlD476YqMsb+h7MGxh7pGLGTZ6Icgsv9uWudxhBy55DJ85OTBRLCyE1Ir3VSqZl6V6gpPquAmj0I+HKANvcEE7ObNJVHkrtY8BDJ3LGeiT7AVO0JgPYwsXAlQO6pSzrm0f/lD0+YkMnOOkM+pCgBWXMy8IghHL6C4+Hf2pNXuf1NC3MbDF1BLAQIUABQAAAAIAAAAIQD4RqANHgEAAFECAAAfAAAAAAAAAAAAAACAAQAAAABjb21wb25lbnRfc2V0dGluZ3Nfc2NoZW1hcy5qc29uUEsBAhQAFAAAAAgAAAAhABSufE+PAAAAzAAAAB4AAAAAAAAAAAAAAIABWwEAAGNvbXBvbmVudF9zZXR0aW5nc192YWx1ZXMuanNvblBLBQYAAAAAAgACAJkAAAAmAgAAAAA=",
+                "contentType": "application/zip",
+                "filename": "values.zip"
+              }
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000078"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

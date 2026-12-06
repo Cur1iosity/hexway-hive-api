@@ -1,0 +1,169 @@
+{
+  "call": "import_project_template",
+  "cases": [
+    {
+      "case": "round-trip",
+      "args": [
+        "template.zip",
+        {
+          "$bytes": "UEsDBBQAAAAIAAAAIQBNgWtHWwIAANUHAAAVAAAAcHJvamVjdF90ZW1wbGF0ZS5qc29upZXbbhoxEIbv+xTW5jat1Nvc5bBEqCmg7Laq1FSVY8/CFK+99SEUId69Y8PCQikh4tJjzz+f//FhkUmoeFD+ERpjfQl1o7iH7IrpoNQlyxprfoHoTiwyMQExVei8o+H3OEYlLeh/Rz9IQYITFhuPJoayjEKa11EpK8KzNDVHzUCHGixPi5aX7E0qIwJnTnDKPLCyr9EjV8yCMFpzdI5rAd38xzjT5iYz+s4FKGibNd86safbOsJm6CeMs7VRBBLTWGUs8xNgDkAyyT3vVpyI9yk+Au3BeeZbd7eGb6ovMi4lxqpc9RCUdAV4j3q8Np8rZWYgv3IVwG3cQkeC88G63m1w3pC/UX+CUiZbK64cUADdA7WyE6jB80RMxZcdatFRsfA7oAXZSfPzJi0r82/lqoenoN0EOQZ/HtjzRuMIVn9Q5vf54+lkfU29NA2cx4a6aEWOwN0Mhw/59eB0uE8opqaqzmObbkWOsN1dl/l/wBYtVgqlu2iNDCLdEZJ4acPNNpyU9tMKz8d0pHdy3Dq2PLD9XL+gNbqm+3OeBbAr9Mqx/ll8ub/PizK/O71TA0NX/DxI3Uq8hvf5DVxFaOKLTw6zCtVriN6GY4RuI9ZrtY6w9voP+aqtVXrQhlbSq0KYO0/M9lZ37lDnyO61bmPSPkus8wLWrd7tjxF7hlMc8TEc/L/aPd0a7bnwSbOhxSX8iU5kFxesnXrST7oAESz6OT3ivGZGM0Huf1htb/PDBAJhpqJvbkxKLfKOKjuwKOqX9EHEJs1QSzO7Ys/BoQbn2MQE62Kh5d4G3/0FUEsBAhQAFAAAAAgAAAAhAE2Ba0dbAgAA1QcAABUAAAAAAAAAAAAAAIABAAAAAHByb2plY3RfdGVtcGxhdGUuanNvblBLBQYAAAAAAQABAEMAAACOAgAAAAA="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/templates/import/",
+            "form": {
+              "projectTemplateFile": {
+                "base64": "UEsDBBQAAAAIAAAAIQBNgWtHWwIAANUHAAAVAAAAcHJvamVjdF90ZW1wbGF0ZS5qc29upZXbbhoxEIbv+xTW5jat1Nvc5bBEqCmg7Laq1FSVY8/CFK+99SEUId69Y8PCQikh4tJjzz+f//FhkUmoeFD+ERpjfQl1o7iH7IrpoNQlyxprfoHoTiwyMQExVei8o+H3OEYlLeh/Rz9IQYITFhuPJoayjEKa11EpK8KzNDVHzUCHGixPi5aX7E0qIwJnTnDKPLCyr9EjV8yCMFpzdI5rAd38xzjT5iYz+s4FKGibNd86safbOsJm6CeMs7VRBBLTWGUs8xNgDkAyyT3vVpyI9yk+Au3BeeZbd7eGb6ovMi4lxqpc9RCUdAV4j3q8Np8rZWYgv3IVwG3cQkeC88G63m1w3pC/UX+CUiZbK64cUADdA7WyE6jB80RMxZcdatFRsfA7oAXZSfPzJi0r82/lqoenoN0EOQZ/HtjzRuMIVn9Q5vf54+lkfU29NA2cx4a6aEWOwN0Mhw/59eB0uE8opqaqzmObbkWOsN1dl/l/wBYtVgqlu2iNDCLdEZJ4acPNNpyU9tMKz8d0pHdy3Dq2PLD9XL+gNbqm+3OeBbAr9Mqx/ll8ub/PizK/O71TA0NX/DxI3Uq8hvf5DVxFaOKLTw6zCtVriN6GY4RuI9ZrtY6w9voP+aqtVXrQhlbSq0KYO0/M9lZ37lDnyO61bmPSPkus8wLWrd7tjxF7hlMc8TEc/L/aPd0a7bnwSbOhxSX8iU5kFxesnXrST7oAESz6OT3ivGZGM0Huf1htb/PDBAJhpqJvbkxKLfKOKjuwKOqX9EHEJs1QSzO7Ys/BoQbn2MQE62Kh5d4G3/0FUEsBAhQAFAAAAAgAAAAhAE2Ba0dbAgAA1QcAABUAAAAAAAAAAAAAAIABAAAAAHByb2plY3RfdGVtcGxhdGUuanNvblBLBQYAAAAAAQABAEMAAACOAgAAAAA=",
+                "contentType": "application/zip",
+                "filename": "template.zip"
+              }
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checklists": [
+                {
+                  "children": [
+                    {
+                      "children": [],
+                      "description": "",
+                      "name": "Subdomain enumeration"
+                    },
+                    {
+                      "children": [],
+                      "description": "",
+                      "name": "Port scan"
+                    }
+                  ],
+                  "description": "Initial reconnaissance",
+                  "name": "Recon"
+                }
+              ],
+              "defaultIssueSchemaID": null,
+              "defaultReportTemplateName": "",
+              "description": "Template with a project schema for the seed data",
+              "id": "00000000-0000-4000-8000-000000000084",
+              "isDefault": false,
+              "name": "hc-seed Pentest template",
+              "projectSchema": {
+                "additionalFieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Customer",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "customer",
+                    "required": false,
+                    "type": "TEXT"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Budget",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "budget",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "In scope",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "inScope",
+                    "required": false,
+                    "type": "BOOLEAN"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Kickoff",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "kickoff",
+                    "required": false,
+                    "type": "DATE"
+                  },
+                  {
+                    "allowedValues": [
+                      {
+                        "displayValue": "Production",
+                        "value": "production"
+                      },
+                      {
+                        "displayValue": "Staging",
+                        "value": "staging"
+                      }
+                    ],
+                    "displayName": "Environment",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "environment",
+                    "required": false,
+                    "type": "TEXT_SUGGESTED"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Notes",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "notes",
+                    "required": false,
+                    "type": "TEXT_MD"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Supporting files",
+                    "hidden": false,
+                    "isList": true,
+                    "metadata": {},
+                    "name": "supportingFiles",
+                    "required": false,
+                    "type": "FILE"
+                  }
+                ],
+                "created": "2026-01-01T00:00:00.000000",
+                "fieldsOrder": [
+                  "customer",
+                  "budget",
+                  "inScope",
+                  "kickoff",
+                  "environment",
+                  "notes",
+                  "supportingFiles"
+                ],
+                "id": "00000000-0000-4000-8000-000000000085",
+                "predefinedFieldsSettings": [],
+                "updated": null,
+                "version": 1
+              },
+              "wikiPages": [
+                {
+                  "children": [
+                    {
+                      "name": "Contacts",
+                      "pageText": "## Contacts\n\nSecurity team on call."
+                    }
+                  ],
+                  "name": "Rules of engagement",
+                  "pageText": "# Rules of engagement\n\nTesting window: business hours."
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -9,13 +9,17 @@ them with ``asyncio.run``.
 
 from __future__ import annotations
 
+import asyncio
 import copy
+import io
+import json
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any, Awaitable, Callable, Dict, List, Optional
 from urllib.parse import urlsplit
+from zipfile import ZipFile
 
 from hexway_hive_api import AsyncRestClient
-from hexway_hive_api.clients._shared import make_file_form, project_update_form
+from hexway_hive_api.clients._shared import ISSUE_SCHEMA_FIELDS, make_file_form, project_update_form
 from hexway_hive_api.rest.exceptions import ClientError
 from hivecontract import seed_data as D
 
@@ -57,9 +61,11 @@ class Seeded:
     files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
     nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
     wiki_page: Dict[str, Any] = field(default_factory=dict)  # {'uuid', 'id'}
+    checklist_root: Optional[str] = None
     project_task: Optional[str] = None
     notification_settings: Dict[str, Any] = field(default_factory=dict)
     created: Dict[str, str] = field(default_factory=dict)  # ids of objects the snapshot cases create
+    artifacts: Dict[str, bytes] = field(default_factory=dict)  # exports used by later import cases
 
 
 def _api(client: AsyncRestClient, path: str) -> str:
@@ -75,7 +81,8 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     """
     removed = {'users': 0, 'projects': 0, 'templates': 0, 'issue_schemas': 0, 'groups': 0, 'saved_filters': 0,
                'statuses': 0, 'issue_template_packs': 0, 'issue_templates': 0,
-               'checklist_templates': 0, 'checklist_status_templates': 0, 'component_settings': 0}
+               'checklist_templates': 0, 'checklist_status_templates': 0, 'component_settings': 0,
+               'report_templates': 0}
     root = await client.http_client.get(_api(client, '/groups/'))
     # Seed groups and every group below them, children before their parent (Hive
     # deletes only empty groups).
@@ -118,6 +125,10 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
         if str(template.get('name', '')).startswith(D.PREFIX):
             await client.delete_checklist_template(template['id'])
             removed['checklist_templates'] += 1
+    for name in await client.get_report_templates():
+        if name.startswith(D.PREFIX):
+            await client.delete_report_template(name)
+            removed['report_templates'] += 1
     for status in await client.get_checklist_status_templates():
         if not status['system'] and str(status.get('displayName', '')).startswith(D.PREFIX):
             await client.delete_checklist_status_template(status['name'])
@@ -245,9 +256,9 @@ async def seed(client: AsyncRestClient) -> Seeded:
             await client.archive_project(out.projects[key])
 
     # Save one task for the metadata reads. The export only contains fictional seed data.
-    task = await http.post(_api(client, f'/project/{out.projects["web"]}/graph/issues/export_items/'),
-                           json={'issues': [out.issues['sqli']['uuid']]})
+    task = await client.export_issues(out.projects['web'], [out.issues['sqli']['uuid']])
     out.project_task = task['taskId']
+    out.checklist_root = (await client.get_project_checklist(out.projects['web']))[0]['uuid']
     out.notification_settings = await client.get_notification_settings()
     return out
 
@@ -278,6 +289,35 @@ async def seed_project_attachment(client: AsyncRestClient, seeded: Seeded) -> No
     updated = await http.put(_api(client, f'/project/{pid}'), data=form)
     seeded.created['attachment_project'] = pid
     seeded.created['project_attachment'] = updated['data'][key][0]
+
+
+async def remove_seed_template(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Free the stand's custom template slot before reimporting the seed template."""
+    await client.http_client.delete(_api(client, f'/project/templates/{seeded.template}/'))
+
+
+async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Recreate the source definition removed by the earlier issue schema cases."""
+    with ZipFile(io.BytesIO(seeded.artifacts['issues'])) as archive:
+        schema = json.loads(archive.read('issue_schema.json'))
+    fields = {name: schema[name] for name in ISSUE_SCHEMA_FIELDS if name in schema}
+    restored = await client.create_issue_schema(fields)
+    await client.set_project_issue_schema(seeded.created['attachment_project'], restored['id'])
+
+
+async def wait_for_task(read_state: Callable[[], Awaitable[dict[str, Any]]], *, expected: str = 'SUCCESS') -> None:
+    """Wait for a seed artifact task before recording the result or imported records."""
+    async with asyncio.timeout(10):
+        while True:
+            task = await read_state()
+            state = task['state']
+            if state == expected:
+                return
+            if state in ('SUCCESS', 'FAILED', 'CANCELLED'):
+                detail = task.get('exc_message') or task['taskId']
+                kind = task.get('taskType', 'artifact')
+                raise RuntimeError(f'Seed {kind} task ended in {state}, expected {expected}. {detail}')
+            await asyncio.sleep(0.2)
 
 
 def describe_error(exc: ClientError) -> str:

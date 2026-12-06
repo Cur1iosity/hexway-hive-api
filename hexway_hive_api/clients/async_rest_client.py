@@ -295,6 +295,15 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/tasks/{task_id}')
 
+    async def get_project_task_result(self, project_id: Union[str, UUID], task_id: Union[str, UUID]) -> bytes:
+        """Download the available result of a project task as bytes.
+
+        ``GET /project/{projectId}/tasks/{taskId}/result/``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/tasks/{task_id}/result/', expect='bytes',
+        )
+
     async def get_project_users_timeline(self, project_id: Union[str, UUID]) -> dict[str, Any]:
         """Return project permission history and latest activity by user UUID.
 
@@ -399,6 +408,52 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/templates/{template_id}/')
 
+    async def export_project_template(self, template_id: Union[str, UUID]) -> bytes:
+        """Export a project template as ZIP bytes.
+
+        ``GET /project/templates/{projectTemplateID}/export/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/templates/{template_id}/export/', expect='bytes')
+
+    async def import_project_template(self, filename: str, content: bytes) -> dict[str, Any]:
+        """Import a project template from a ZIP and return the saved template.
+
+        ``POST /project/templates/import/``.
+        """
+        form = _shared.make_file_form({}, filename, content, 'application/zip', field_name='projectTemplateFile')
+        return await self.http_client.post(f'{self.api_url}/project/templates/import/', data=form)
+
+    async def get_report_templates(self) -> list[str]:
+        """Return the names of the report templates.
+
+        ``GET /templates/report``.
+        """
+        return await self.http_client.get(f'{self.api_url}/templates/report')
+
+    async def get_report_template(self, template_name: str) -> bytes:
+        """Download a report template by name.
+
+        ``GET /templates/report/{templateName}``.
+        """
+        name = quote(template_name, safe='')
+        return await self.http_client.get(f'{self.api_url}/templates/report/{name}', expect='bytes')
+
+    async def upload_report_template(self, filename: str, content: bytes) -> None:
+        """Upload a DOC or DOCX report template as an administrator.
+
+        ``POST /templates/report``.
+        """
+        await self.http_client.post(f'{self.api_url}/templates/report', params={'filename': filename}, data=content,
+                                    headers={'Content-Type': 'application/octet-stream'}, expect='empty')
+
+    async def delete_report_template(self, template_name: str) -> None:
+        """Delete a report template by name.
+
+        ``DELETE /templates/report/{templateName}``.
+        """
+        name = quote(template_name, safe='')
+        await self.http_client.delete(f'{self.api_url}/templates/report/{name}', expect='empty')
+
     async def get_project_fields(self) -> list[dict[str, Any]]:
         """Return the custom project fields of all templates.
 
@@ -501,6 +556,46 @@ class AsyncRestClient:
         """
         return await self.http_client.post(f'{self.api_url}/issues_list/', params=_shared.query_params(params),
                                            json=dict(filters or {}))
+
+    async def get_issues_csv_metadata(self) -> dict[str, Any]:
+        """Return the available issue CSV dialects and encodings.
+
+        ``GET /issues/export/csv/meta/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/issues/export/csv/meta/')
+
+    async def export_issues_csv(self, project_id: Union[str, UUID],
+                                options: Optional[dict[str, Any]] = None) -> bytes:
+        """Export project issues as CSV bytes.
+
+        ``POST /project/{projectId}/issues/export/csv/``. Pass Hive keys
+        such as ``issues`` (a list of UUID strings), ``dialect`` and ``delimiter``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/issues/export/csv/', json=dict(options or {}), expect='bytes',
+        )
+
+    async def export_issues(self, project_id: Union[str, UUID],
+                            issue_ids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Request a ZIP export of specified issues and return its task id.
+
+        ``POST /project/{projectId}/graph/issues/export_items/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/issues/export_items/',
+                                           json={'issues': [str(issue_id) for issue_id in issue_ids]})
+
+    async def import_issues(self, project_id: Union[str, UUID], filename: str, content: bytes, *,
+                            preserve_statuses: Optional[bool] = None,
+                            skip_duplicate_issues: Optional[bool] = None) -> dict[str, Any]:
+        """Import an issue ZIP into a project and return its task id.
+
+        ``POST /project/{projectId}/graph/issues/import_items/``.
+        Omitted options use Hive's defaults.
+        """
+        fields = _shared.query_params({'preserveStatuses': preserve_statuses,
+                                       'skipDuplicateIssues': skip_duplicate_issues})
+        form = _shared.make_file_form(fields, filename, content, 'application/zip')
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/issues/import_items/', data=form)
 
     async def get_users(self, **params: Any) -> list[dict[str, Any]]:
         """Return the users that match the filters.
@@ -1315,6 +1410,22 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/templates/issues/fields/')
 
+    async def export_issue_template_pack(self, pack: dict[str, Any]) -> bytes:
+        """Export selected templates with their pack metadata as ZIP bytes.
+
+        ``POST /templates/issues/packs/export/``. Pass Hive's ``name`` and
+        ``templates`` (entries with ``id`` and ``packId``), plus optional pack fields.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues/packs/export/', json=pack, expect='bytes')
+
+    async def import_issue_template_pack(self, content: bytes) -> dict[str, Any]:
+        """Import a template pack ZIP and return Hive's import summary.
+
+        ``POST /templates/issues/packs/import/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/templates/issues/packs/import/', data=content,
+                                           headers={'Content-Type': 'application/zip'})
+
     async def get_issue_template_packs(self) -> list[dict[str, Any]]:
         """Return the issue template packs.
 
@@ -1643,6 +1754,25 @@ class AsyncRestClient:
             params=_shared.query_params(params),
         )
 
+    async def export_checklist_items(self, project_id: Union[str, UUID],
+                                     checklist_ids: Iterable[Union[str, UUID]]) -> bytes:
+        """Export selected checklist items by UUID as ZIP bytes.
+
+        ``POST /project/{projectId}/graph/checklist/export_items/``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/checklist/export_items/',
+            json={'checklists': [str(checklist_id) for checklist_id in checklist_ids]}, expect='bytes',
+        )
+
+    async def import_checklist_items(self, project_id: Union[str, UUID], content: bytes) -> dict[str, Any]:
+        """Import a checklist ZIP into a project and return its task id.
+
+        ``POST /project/{projectId}/graph/checklist/import_items/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/checklist/import_items/',
+                                           data=content, headers={'Content-Type': 'application/octet-stream'})
+
     async def create_checklist_items(self, project_id: Union[str, UUID],
                                      items: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
         """Create checklist items, including any nested children.
@@ -1806,6 +1936,54 @@ class AsyncRestClient:
         ``DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/``.
         """
         return await self.http_client.delete(f'{self.api_url}/settings/components/{settings_id}/values/{value_id}/')
+
+    async def export_component_settings(self, settings_ids: Iterable[Union[str, UUID]]) -> bytes:
+        """Export selected component definitions as JSON file bytes.
+
+        ``POST /settings/components/export_items/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/settings/components/export_items/',
+                                           json=[str(settings_id) for settings_id in settings_ids], expect='bytes')
+
+    async def import_component_settings(self, filename: str, content: bytes) -> list[dict[str, Any]]:
+        """Import a JSON file of component definitions and return their metadata.
+
+        ``POST /settings/components/import_items/``.
+        """
+        form = _shared.make_file_form({}, filename, content, 'application/json', field_name='importFile')
+        return await self.http_client.post(f'{self.api_url}/settings/components/import_items/', data=form)
+
+    async def export_component_values(self, settings_id: Union[str, UUID]) -> dict[str, Any]:
+        """Request a ZIP export of a component definition and its values.
+
+        ``POST /settings/components/{componentSettingsId}/export_value/``. Returns a task id.
+        """
+        return await self.http_client.post(f'{self.api_url}/settings/components/{settings_id}/export_value/')
+
+    async def import_component_values(self, settings_id: Union[str, UUID], filename: str,
+                                      content: bytes) -> dict[str, Any]:
+        """Import values from a ZIP into a component definition and return a task id.
+
+        ``POST /settings/components/{componentSettingsId}/import_value/``.
+        """
+        form = _shared.make_file_form({}, filename, content, 'application/zip', field_name='importFile')
+        return await self.http_client.post(f'{self.api_url}/settings/components/{settings_id}/import_value/', data=form)
+
+    async def get_component_task(self, settings_id: Union[str, UUID], task_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return the current state and metadata of a component task.
+
+        ``GET /settings/components/{componentSettingsId}/task/{taskId}/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/settings/components/{settings_id}/task/{task_id}/')
+
+    async def get_component_task_result(self, settings_id: Union[str, UUID], task_id: Union[str, UUID]) -> bytes:
+        """Download the available result of a component task as bytes.
+
+        ``GET /settings/components/{componentSettingsId}/task/{taskId}/result/``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/settings/components/{settings_id}/task/{task_id}/result/', expect='bytes',
+        )
 
     async def delete_project_component_value(self, project_id: Union[str, UUID],
                                              project_value_id: Union[str, UUID]) -> dict[str, Any]:

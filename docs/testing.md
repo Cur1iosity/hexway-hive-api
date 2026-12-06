@@ -225,8 +225,9 @@ call. CI replays it, so the library is tested against real answers without a ser
 3. **Normalize** - `hivecontract/normalize.py` replaces what changes between runs:
    UUIDs -> `00000000-0000-4000-8000-<n>`, integer graph ids -> 1001, 1002..., timestamps ->
    `2026-01-01T00:00:00` (precision and zone kept), secrets -> `<redacted>`. Seed-set
-   values (project dates) are kept. `--check` records twice on freshly seeded data and
-   fails if anything differs, which proves the normalization is complete.
+   values (project dates) are kept. For generated artifacts, the snapshot also
+   normalizes ZIP entry timestamps and JSON contents, and volatile IDs and timestamps
+   in CSV. `--check` records twice on freshly seeded data and fails if anything differs.
 4. **Unseed** and write the files. The stand must hold nothing but seed data, or the
    snapshot refuses to run (it would otherwise leak other data into the repository).
 

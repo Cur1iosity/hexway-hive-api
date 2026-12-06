@@ -1,0 +1,34 @@
+{
+  "call": "import_checklist_items",
+  "cases": [
+    {
+      "case": "round-trip",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        {
+          "$bytes": "UEsDBBQAAAAIAAAAIQDKeTrCkQAAAIgBAAAPAAAAY2hlY2tsaXN0cy5qc29urY7BCgIxDETvfkXpeQ969Q+8iR4XkdhGDLSJJN2T+O+2BYWFBRG8TYaZeRkfPtwoRUX2WzfOr9PgfEQLSvdC0izvmyWMTbOUc9fVu1JCe3cYcg8cp0uUDMQOecqo0FdqQDSi1sS6akWTNH32n4P77xN70eIswAy8WQAvgHZMhSA5xSDMQGbAAX/CH1r1K3r1AlBLAQIUABQAAAAIAAAAIQDKeTrCkQAAAIgBAAAPAAAAAAAAAAAAAACAAQAAAABjaGVja2xpc3RzLmpzb25QSwUGAAAAAAEAAQA9AAAAvgAAAAAA"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/checklist/import_items/",
+            "body": {
+              "base64": "UEsDBBQAAAAIAAAAIQDKeTrCkQAAAIgBAAAPAAAAY2hlY2tsaXN0cy5qc29urY7BCgIxDETvfkXpeQ969Q+8iR4XkdhGDLSJJN2T+O+2BYWFBRG8TYaZeRkfPtwoRUX2WzfOr9PgfEQLSvdC0izvmyWMTbOUc9fVu1JCe3cYcg8cp0uUDMQOecqo0FdqQDSi1sS6akWTNH32n4P77xN70eIswAy8WQAvgHZMhSA5xSDMQGbAAX/CH1r1K3r1AlBLAQIUABQAAAAIAAAAIQDKeTrCkQAAAIgBAAAPAAAAAAAAAAAAAACAAQAAAABjaGVja2xpc3RzLmpzb25QSwUGAAAAAAEAAQA9AAAAvgAAAAAA",
+              "contentType": "application/octet-stream"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000074"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

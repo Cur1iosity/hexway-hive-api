@@ -1,0 +1,27 @@
+{
+  "call": "export_component_values",
+  "cases": [
+    {
+      "case": "one-value",
+      "args": [
+        "00000000-0000-4000-8000-000000000067"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000067/export_value/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000069"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

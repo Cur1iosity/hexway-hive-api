@@ -1,0 +1,70 @@
+{
+  "call": "import_component_settings",
+  "cases": [
+    {
+      "case": "round-trip",
+      "args": [
+        "definitions.json",
+        {
+          "$bytes": "W3siY3JlYXRlZCI6ICIyMDI2LTAxLTAxVDAwOjAwOjAwLjAwMDAwMFoiLCAiZGVzY3JpcHRpb24iOiAiSW52ZW50b3J5IHJlY29yZGVkIGZvciBhIGZpY3Rpb25hbCBwcm9qZWN0IiwgImZpZWxkc1NldHRpbmdzIjogW3siYWxsb3dlZFZhbHVlcyI6IFtdLCAiZGlzcGxheU5hbWUiOiAiQ291bnQiLCAiaGlkZGVuIjogZmFsc2UsICJpc0xpc3QiOiBmYWxzZSwgIm1ldGFkYXRhIjoge30sICJuYW1lIjogImNvdW50IiwgInJlcXVpcmVkIjogZmFsc2UsICJ0eXBlIjogIklOVEVHRVIifSwgeyJhbGxvd2VkVmFsdWVzIjogW10sICJkaXNwbGF5TmFtZSI6ICJFbmFibGVkIiwgImhpZGRlbiI6IGZhbHNlLCAiaXNMaXN0IjogZmFsc2UsICJtZXRhZGF0YSI6IHt9LCAibmFtZSI6ICJlbmFibGVkIiwgInJlcXVpcmVkIjogZmFsc2UsICJ0eXBlIjogIkJPT0xFQU4ifV0sICJpZCI6ICIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNjciLCAibmFtZSI6ICJoYy1zZWVkIEludmVudG9yeSIsICJvcmRlciI6IFsiY291bnQiLCAiZW5hYmxlZCJdLCAidGVjaG5pY2FsTmFtZSI6ICJoY19zZWVkX2ludmVudG9yeSIsICJ1cGRhdGVkIjogbnVsbH1dCg=="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/components/import_items/",
+            "form": {
+              "importFile": {
+                "base64": "W3siY3JlYXRlZCI6ICIyMDI2LTAxLTAxVDAwOjAwOjAwLjAwMDAwMFoiLCAiZGVzY3JpcHRpb24iOiAiSW52ZW50b3J5IHJlY29yZGVkIGZvciBhIGZpY3Rpb25hbCBwcm9qZWN0IiwgImZpZWxkc1NldHRpbmdzIjogW3siYWxsb3dlZFZhbHVlcyI6IFtdLCAiZGlzcGxheU5hbWUiOiAiQ291bnQiLCAiaGlkZGVuIjogZmFsc2UsICJpc0xpc3QiOiBmYWxzZSwgIm1ldGFkYXRhIjoge30sICJuYW1lIjogImNvdW50IiwgInJlcXVpcmVkIjogZmFsc2UsICJ0eXBlIjogIklOVEVHRVIifSwgeyJhbGxvd2VkVmFsdWVzIjogW10sICJkaXNwbGF5TmFtZSI6ICJFbmFibGVkIiwgImhpZGRlbiI6IGZhbHNlLCAiaXNMaXN0IjogZmFsc2UsICJtZXRhZGF0YSI6IHt9LCAibmFtZSI6ICJlbmFibGVkIiwgInJlcXVpcmVkIjogZmFsc2UsICJ0eXBlIjogIkJPT0xFQU4ifV0sICJpZCI6ICIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwNjciLCAibmFtZSI6ICJoYy1zZWVkIEludmVudG9yeSIsICJvcmRlciI6IFsiY291bnQiLCAiZW5hYmxlZCJdLCAidGVjaG5pY2FsTmFtZSI6ICJoY19zZWVkX2ludmVudG9yeSIsICJ1cGRhdGVkIjogbnVsbH1dCg==",
+                "contentType": "application/json",
+                "filename": "definitions.json"
+              }
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "created": "2026-01-01T00:00:00.000000Z",
+                "description": "Inventory recorded for a fictional project",
+                "fieldsSettings": [
+                  {
+                    "allowedValues": [],
+                    "displayName": "Count",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "count",
+                    "required": false,
+                    "type": "INTEGER"
+                  },
+                  {
+                    "allowedValues": [],
+                    "displayName": "Enabled",
+                    "hidden": false,
+                    "isList": false,
+                    "metadata": {},
+                    "name": "enabled",
+                    "required": false,
+                    "type": "BOOLEAN"
+                  }
+                ],
+                "id": "00000000-0000-4000-8000-000000000067",
+                "name": "hc-seed Inventory",
+                "order": [
+                  "count",
+                  "enabled"
+                ],
+                "technicalName": "hc_seed_inventory",
+                "updated": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

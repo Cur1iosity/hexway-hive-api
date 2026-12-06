@@ -7,11 +7,14 @@ HIVE_FIXTURES=tests/fixtures/hive-<version> to use another version.
 
 import asyncio
 import base64
+import csv
 import hashlib
+import io
 import inspect
 import json
 import os
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -724,6 +727,66 @@ def test_file_not_ready_surfaces_hive_425():
     with pytest.raises(HiveRestError) as error:
         asyncio.run(_run_async('get_file', case, script))
     assert error.value.status_code == 425 and script.done and not script.problems
+
+
+def test_report_and_project_templates_on_real_hive():
+    assert seed_data.REPORT_TEMPLATE_NAME in _answer('get_report_templates', 'with-uploaded-template')
+    assert _answer('get_report_template', 'fictional-docx') == seed_data.report_template()
+    assert _error('get_report_template', 'missing-template')['status'] == 404
+
+    content = _answer('export_project_template', 'seed-template')
+    with ZipFile(io.BytesIO(content)) as archive:
+        template = json.loads(archive.read('project_template.json'))['projectTemplate']
+    imported = _answer('import_project_template', 'round-trip')
+    assert imported['name'] == template['name'] == seed_data.TEMPLATE['name']
+    assert imported['wikiPages'] == template['wikiPages']
+
+
+def test_issue_csv_and_archives_on_real_hive():
+    metadata = _answer('get_issues_csv_metadata', 'dialects')
+    assert 'UTF-8' in metadata['supportedEncodings']
+    assert 'EXCEL' in {dialect['dialect'] for dialect in metadata['dialectsSettings']}
+    content = _answer('export_issues_csv', 'one-issue')
+    row, = csv.DictReader(io.StringIO(content.decode('utf-8-sig')))
+    assert row['Title'] == 'SQL injection in login form (confirmed)'
+
+    content = _answer('get_project_task_result', 'issue-archive')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert {'issues_data.json', 'issue_schema.json', 'manifest.json'} <= set(archive.namelist())
+    assert _error('get_project_task_result', 'missing-task')['status'] == 404
+    issues = _answer('get_issues', 'after-artifact-import')['items']
+    assert any(item['name'] == seed_data.ISSUES['sqli']['name'] for item in issues)
+    rejected = _answer('get_project_task', 'different-existing-schema')
+    assert rejected['state'] == 'FAILED' and rejected['exc_type'] == 'IssuesImportError'
+
+
+def test_checklist_and_template_pack_round_trips_on_real_hive():
+    content = _answer('export_checklist_items', 'seed-tree')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert 'checklists.json' in archive.namelist()
+    root, = _answer('get_project_checklist', 'after-artifact-import')
+    assert root['name'] == 'Recon'
+    assert {node['name'] for node in root['children']} == {'Subdomain enumeration', 'Port scan'}
+
+    content = _answer('export_issue_template_pack', 'one-template')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert {'manifest.json', 'data.json'} <= set(archive.namelist())
+    assert _answer('import_issue_template_pack', 'round-trip') == {'isUpdated': True, 'numberUploaded': 1}
+
+
+def test_component_artifact_round_trips_on_real_hive():
+    task = _answer('get_component_task', 'value-export')
+    assert task['state'] == 'SUCCESS' and task['filename'].endswith('.zip')
+    content = _answer('get_component_task_result', 'value-archive')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert {'component_settings_schemas.json', 'component_settings_values.json'} <= set(archive.namelist())
+    assert _error('get_component_task_result', 'missing-task')['status'] == 404
+    restored, = _answer('get_component_values', 'after-artifact-import')
+    assert restored['fieldsValue'] == seed_data.COMPONENT_VALUE['fieldsValue']
+
+    exported, = json.loads(_answer('export_component_settings', 'one-definition'))
+    imported, = _answer('import_component_settings', 'round-trip')
+    assert imported['technicalName'] == exported['technicalName'] == seed_data.COMPONENT_SETTINGS['technicalName']
 
 
 def test_spec_deviations_are_up_to_date():

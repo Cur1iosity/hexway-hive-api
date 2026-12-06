@@ -143,6 +143,37 @@
           }
         }
       ]
+    },
+    {
+      "case": "artifact-pack",
+      "args": [
+        "00000000-0000-4000-8000-000000000075"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000075/info"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "",
+              "description": "",
+              "format": 2,
+              "id": "00000000-0000-4000-8000-000000000075",
+              "last_update": "2026-01-01T00:00:00Z",
+              "locale": "unk",
+              "name": "hc-seed Archive examples",
+              "packType": "SYSTEM_WIDE",
+              "userId": "00000000-0000-4000-8000-000000000001",
+              "version": "1.0.0"
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,25 @@
+{
+  "call": "delete_report_template",
+  "cases": [
+    {
+      "case": "fictional-docx",
+      "args": [
+        "hc-seed report.docx"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/templates/report/hc-seed%20report.docx"
+          },
+          "response": {
+            "contentType": "text/html",
+            "status": 204,
+            "text": ""
+          }
+        }
+      ]
+    }
+  ]
+}

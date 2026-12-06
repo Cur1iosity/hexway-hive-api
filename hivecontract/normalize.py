@@ -17,17 +17,20 @@ depend on the ids Hive happened to assign.
 
 from __future__ import annotations
 
+import io
 import json
 import re
 from typing import Any, Dict, Iterable, Set
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 UUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
-DATETIME_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?P<frac>\.\d+)?(?P<tz>Z|[+-]\d{2}:?\d{2})?$')
+DATETIME_RE = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?P<frac>\.\d+)?(?P<tz>Z|[+-]\d{2}:?\d{2})?')
 SECRET_KEY_RE = re.compile(r'token|secret|password|csrf', re.IGNORECASE)
 UNORDERED_LISTS = frozenset({'permissions'})  # string lists in no stable order
 INT_PATH_SEGMENT_RE = re.compile(r'(?<=/)\d+(?=/|$)')
 # A graph id in Hive's error text: "NotFoundError, No node found with 4001 id ".
 NODE_ID_IN_TEXT_RE = re.compile(r'(?<=No node found with )\d+(?= id)')
+TASK_FILE_TIMESTAMP_RE = re.compile(r'(?<=_values-)\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}(?=\.zip$)')
 
 
 class Normalizer:
@@ -66,7 +69,7 @@ class Normalizer:
     def string(self, value: str) -> str:
         if value in self.keep:
             return value
-        match = DATETIME_RE.match(value)
+        match = DATETIME_RE.fullmatch(value)
         if match:
             frac = match.group('frac') or ''
             return '2026-01-01T00:00:00' + ('.' + '0' * (len(frac) - 1) if frac else '') + (match.group('tz') or '')
@@ -108,5 +111,30 @@ class Normalizer:
         if isinstance(value, str):
             if key == 'nodeId' and value.isdecimal():
                 return str(self.int_id(int(value)))
+            if key == 'filename':
+                value = TASK_FILE_TIMESTAMP_RE.sub('2026-01-01-00-00-00', value)
             return self.string(value)
         return value
+
+    def json_file(self, data: bytes) -> bytes:
+        """Normalize a generated JSON file without changing its data model."""
+        value = self.value(json.loads(data))
+        return (json.dumps(value, ensure_ascii=False) + '\n').encode('utf-8')
+
+    def zip_file(self, data: bytes) -> bytes:
+        """Normalize ZIP entry names, JSON contents, order and timestamps."""
+        buffer = io.BytesIO()
+        with ZipFile(io.BytesIO(data)) as original, ZipFile(buffer, 'w') as archive:
+            for entry in sorted(original.namelist()):
+                body = original.read(entry)
+                if entry.endswith('.json'):
+                    body = self.json_file(body)
+                normalized = ZipInfo(self.string(entry))
+                normalized.create_system = 0
+                archive.writestr(normalized, body, compress_type=ZIP_DEFLATED)
+        return buffer.getvalue()
+
+    def csv_file(self, data: bytes) -> bytes:
+        """Normalize timestamps and UUIDs in CSV while keeping its dialect."""
+        text = DATETIME_RE.sub(lambda match: self.string(match.group()), data.decode('utf-8'))
+        return UUID_RE.sub(lambda match: self.uuid(match.group()), text).encode('utf-8')

@@ -13,6 +13,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Read project dashboards, activity feeds, member activity and saved task metadata.
 - Read user activity and notification preferences, change preferences and mark notifications as read.
 - Upload raw project files or attach files to graph nodes, and download project field attachments.
+- Manage report templates, import and export templates, issues, checklists and component data,
+  and download project and component task results. Export issues as CSV with Hive's dialect options.
 
 ## [0.9.0] - 2026-12-06
 

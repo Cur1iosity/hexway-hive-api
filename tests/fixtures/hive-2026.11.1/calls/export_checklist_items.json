@@ -1,0 +1,33 @@
+{
+  "call": "export_checklist_items",
+  "cases": [
+    {
+      "case": "seed-tree",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          "00000000-0000-4000-8000-000000000034"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/export_items/",
+            "json": {
+              "checklists": [
+                "00000000-0000-4000-8000-000000000034"
+              ]
+            }
+          },
+          "response": {
+            "base64": "UEsDBBQAAAAIAAAAIQDKeTrCkQAAAIgBAAAPAAAAY2hlY2tsaXN0cy5qc29urY7BCgIxDETvfkXpeQ969Q+8iR4XkdhGDLSJJN2T+O+2BYWFBRG8TYaZeRkfPtwoRUX2WzfOr9PgfEQLSvdC0izvmyWMTbOUc9fVu1JCe3cYcg8cp0uUDMQOecqo0FdqQDSi1sS6akWTNH32n4P77xN70eIswAy8WQAvgHZMhSA5xSDMQGbAAX/CH1r1K3r1AlBLAQIUABQAAAAIAAAAIQDKeTrCkQAAAIgBAAAPAAAAAAAAAAAAAACAAQAAAABjaGVja2xpc3RzLmpzb25QSwUGAAAAAAEAAQA9AAAAvgAAAAAA",
+            "contentType": "application/zip",
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

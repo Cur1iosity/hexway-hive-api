@@ -38,6 +38,9 @@ Hive rules this data follows (found on Hive 2026.11.1):
   its project's statuses (403 "Such status is not supported").
 """
 
+import io
+from zipfile import ZipFile, ZipInfo
+
 PREFIX = 'hc-seed'
 STATUS_PREFIX = 'hc_seed_'  # issue status names allow only lower-case letters, digits and _
 
@@ -211,3 +214,35 @@ GRAPH_FILE_NAME = 'notes.json'
 GRAPH_FILE = b'{"note": "Fictional project evidence"}\n'
 PROJECT_ATTACHMENT_NAME = 'supporting.json'
 PROJECT_ATTACHMENT = b'{"document": "Fictional project attachment"}\n'
+REPORT_TEMPLATE_NAME = f'{PREFIX} report.docx'
+DEFAULT_REPORT_TEMPLATES = frozenset({'template.docx', 'universal-template.docx'})
+ARTIFACT_PACK = {'name': f'{PREFIX} Archive examples', 'version': '1.0.0'}
+
+
+def report_template() -> bytes:
+    """Build a small, reproducible DOCX containing fictional text."""
+    parts = {
+        '[Content_Types].xml': (
+            '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+            '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+            '<Override PartName="/word/document.xml" '
+            'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+            '</Types>'
+        ),
+        '_rels/.rels': (
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/'
+            'officeDocument" Target="word/document.xml"/></Relationships>'
+        ),
+        'word/document.xml': (
+            '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+            '<w:body><w:p><w:r><w:t>Fictional template</w:t></w:r></w:p></w:body></w:document>'
+        ),
+    }
+    buffer = io.BytesIO()
+    with ZipFile(buffer, 'w') as archive:
+        for name, body in parts.items():
+            entry = ZipInfo(name)
+            entry.create_system = 0  # platform-independent archive metadata
+            archive.writestr(entry, body)
+    return buffer.getvalue()

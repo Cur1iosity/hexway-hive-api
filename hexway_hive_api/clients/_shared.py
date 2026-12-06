@@ -56,11 +56,12 @@ def query_params(params: Dict[str, Any]) -> Dict[str, Any]:
             for name, value in params.items() if value is not None}
 
 
-def make_file_form(fields: Dict[str, str], filename: str, content: bytes, content_type: str) -> aiohttp.MultipartWriter:
-    """Build the multipart body of a graph file upload."""
+def make_file_form(fields: Dict[str, str], filename: str, content: bytes, content_type: str,
+                   *, field_name: str = 'file') -> aiohttp.MultipartWriter:
+    """Build a multipart upload with one named file and the accompanying fields."""
     form = aiohttp.MultipartWriter('form-data')
     part = form.append(content, {'Content-Type': content_type})
-    part.set_content_disposition('form-data', name='file', filename=filename)
+    part.set_content_disposition('form-data', name=field_name, filename=filename)
     for name, value in fields.items():
         form.append(value).set_content_disposition('form-data', name=name)
     return form

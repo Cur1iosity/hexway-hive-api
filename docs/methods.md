@@ -153,6 +153,27 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_pages`](#get_project_pages) | `POST /project/{projectId}/description/list/` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
+| [`get_report_templates`](#get_report_templates) | `GET /templates/report` | ✅ | ✅ |
+| [`get_report_template`](#get_report_template) | `GET /templates/report/{templateName}` | ✅ | ✅ |
+| [`upload_report_template`](#upload_report_template) | `POST /templates/report` | ✅ | ✅ |
+| [`delete_report_template`](#delete_report_template) | `DELETE /templates/report/{templateName}` | ✅ | ✅ |
+| [`export_project_template`](#export_project_template) | `GET /project/templates/{projectTemplateID}/export/` | ✅ | ✅ |
+| [`import_project_template`](#import_project_template) | `POST /project/templates/import/` | ✅ | ✅ |
+| [`export_issue_template_pack`](#export_issue_template_pack) | `POST /templates/issues/packs/export/` | ✅ | ✅ |
+| [`import_issue_template_pack`](#import_issue_template_pack) | `POST /templates/issues/packs/import/` | ✅ | ✅ |
+| [`get_issues_csv_metadata`](#get_issues_csv_metadata) | `GET /issues/export/csv/meta/` | ✅ | ✅ |
+| [`export_issues_csv`](#export_issues_csv) | `POST /project/{projectId}/issues/export/csv/` | ✅ | ✅ |
+| [`export_issues`](#export_issues) | `POST /project/{projectId}/graph/issues/export_items/` | ✅ | ✅ |
+| [`import_issues`](#import_issues) | `POST /project/{projectId}/graph/issues/import_items/` | ✅ | ✅ |
+| [`export_checklist_items`](#export_checklist_items) | `POST /project/{projectId}/graph/checklist/export_items/` | ✅ | ✅ |
+| [`import_checklist_items`](#import_checklist_items) | `POST /project/{projectId}/graph/checklist/import_items/` | ✅ | ✅ |
+| [`get_project_task_result`](#get_project_task_result) | `GET /project/{projectId}/tasks/{taskId}/result/` | ✅ | ✅ |
+| [`export_component_settings`](#export_component_settings) | `POST /settings/components/export_items/` | ✅ | ✅ |
+| [`import_component_settings`](#import_component_settings) | `POST /settings/components/import_items/` | ✅ | ✅ |
+| [`export_component_values`](#export_component_values) | `POST /settings/components/{componentSettingsId}/export_value/` | ✅ | ✅ |
+| [`import_component_values`](#import_component_values) | `POST /settings/components/{componentSettingsId}/import_value/` | ✅ | ✅ |
+| [`get_component_task`](#get_component_task) | `GET /settings/components/{componentSettingsId}/task/{taskId}/` | ✅ | ✅ |
+| [`get_component_task_result`](#get_component_task_result) | `GET /settings/components/{componentSettingsId}/task/{taskId}/result/` | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
 
 **Errors.** Everything the library raises derives from
@@ -1939,8 +1960,123 @@ Deletes the value and returns the deleted object.
 the UUID of the value attached to the project. This identifier refers to
 the project value. `delete_component_value()` operates on the definition's catalog.
 
-Component files, import, export and asynchronous task results are part of the
-artifact workflows.
+Component import, export and asynchronous task results are described below.
+
+## Reports and artifact exchange
+
+Downloads return bytes, including files served with a JSON media type. For calls
+that return a `taskId`, check the task status before requesting its result.
+
+### `get_report_templates`
+
+`GET /templates/report` returns the available template filenames as a list of strings.
+
+### `get_report_template`
+
+`GET /templates/report/{templateName}` downloads the DOC or DOCX by its filename
+from the template list. An unknown filename is a 404.
+
+### `upload_report_template`
+
+`POST /templates/report` uploads DOC or DOCX bytes. Pass the file's `filename`
+and `content`. Requires administrator access. Hive returns 204 on success.
+
+### `delete_report_template`
+
+`DELETE /templates/report/{templateName}` deletes the report template by filename.
+Hive returns 204 on success.
+
+### `export_project_template`
+
+`GET /project/templates/{projectTemplateID}/export/` returns a ZIP containing the
+project template, including its wiki pages, checklist tree and field definitions.
+
+### `import_project_template`
+
+`POST /project/templates/import/` takes a ZIP filename and bytes. Returns the
+imported template. Hive can return 461 when the edition's template limit is reached.
+
+### `export_issue_template_pack`
+
+`POST /templates/issues/packs/export/` creates a ZIP from selected templates.
+Pass `pack` as a dict with `name`, a `templates` list of `{"id", "packId"}` entries
+and optional pack fields like `id`, `version` and `description`.
+
+### `import_issue_template_pack`
+
+`POST /templates/issues/packs/import/` takes ZIP bytes and returns the upload
+summary with `isUpdated` and `numberUploaded`.
+
+### `get_issues_csv_metadata`
+
+`GET /issues/export/csv/meta/` returns `supportedEncodings` and `dialectsSettings`.
+Use them to choose CSV options.
+
+### `export_issues_csv`
+
+`POST /project/{projectId}/issues/export/csv/` returns the CSV as bytes.
+Pass `options` as a dict with Hive keys such as `issues` (UUID strings),
+`dialect`, `delimiter` and `encoding`.
+
+### `export_issues`
+
+`POST /project/{projectId}/graph/issues/export_items/` starts a ZIP export of
+issues selected by UUID and returns `{"taskId": ...}`. Download the ZIP with
+`get_project_task_result()` once available.
+
+### `import_issues`
+
+`POST /project/{projectId}/graph/issues/import_items/` uploads an issue ZIP into
+the selected project. Pass a filename and bytes. Optional `preserve_statuses`
+and `skip_duplicate_issues` control whether to retain statuses and skip names
+already present. Returns `{"taskId": ...}`.
+Hive can accept the upload and fail the task if the project already contains
+issues and its issue schema differs from the archive's.
+
+### `export_checklist_items`
+
+`POST /project/{projectId}/graph/checklist/export_items/` returns a ZIP with
+the selected checklist items. Pass their UUIDs.
+
+### `import_checklist_items`
+
+`POST /project/{projectId}/graph/checklist/import_items/` takes ZIP bytes.
+Hive 2026.11.1 returns `{"taskId": ...}`.
+
+### `get_project_task_result`
+
+`GET /project/{projectId}/tasks/{taskId}/result/` returns the available result
+as bytes. An unknown task or missing result is a 404.
+
+### `export_component_settings`
+
+`POST /settings/components/export_items/` takes component definition UUIDs and
+returns a JSON file as bytes.
+
+### `import_component_settings`
+
+`POST /settings/components/import_items/` takes a JSON filename and bytes,
+and returns a list of imported component definitions.
+
+### `export_component_values`
+
+`POST /settings/components/{componentSettingsId}/export_value/` requests a
+ZIP containing the component definition and its values. Returns `{"taskId": ...}`.
+
+### `import_component_values`
+
+`POST /settings/components/{componentSettingsId}/import_value/` takes a ZIP
+filename and bytes for the target definition. Returns `{"taskId": ...}`.
+
+### `get_component_task`
+
+`GET /settings/components/{componentSettingsId}/task/{taskId}/` returns the
+current state and task metadata. A completed export can include its result filename.
+
+### `get_component_task_result`
+
+`GET /settings/components/{componentSettingsId}/task/{taskId}/result/`
+downloads the available result as bytes. A missing task or result is a 404.
 
 ## Client properties
 

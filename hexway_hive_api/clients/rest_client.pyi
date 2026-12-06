@@ -305,6 +305,23 @@ class RestClient:
 
     get_project_task: __get_project_task_spec
 
+    class __get_project_task_result_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download the available result of a project task as bytes.
+
+            ``GET /project/{projectId}/tasks/{taskId}/result/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download the available result of a project task as bytes.
+
+            ``GET /project/{projectId}/tasks/{taskId}/result/``.
+            """
+            ...
+
+    get_project_task_result: __get_project_task_result_spec
+
     class __get_project_users_timeline_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
             """Return project permission history and latest activity by user UUID.
@@ -523,6 +540,108 @@ class RestClient:
 
     get_project_template: __get_project_template_spec
 
+    class __export_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Export a project template as ZIP bytes.
+
+            ``GET /project/templates/{projectTemplateID}/export/``.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Export a project template as ZIP bytes.
+
+            ``GET /project/templates/{projectTemplateID}/export/``.
+            """
+            ...
+
+    export_project_template: __export_project_template_spec
+
+    class __import_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, filename: str, content: bytes) -> dict[str, typing.Any]:
+            """Import a project template from a ZIP and return the saved template.
+
+            ``POST /project/templates/import/``.
+            """
+            ...
+
+        async def aio(self, /, filename: str, content: bytes) -> dict[str, typing.Any]:
+            """Import a project template from a ZIP and return the saved template.
+
+            ``POST /project/templates/import/``.
+            """
+            ...
+
+    import_project_template: __import_project_template_spec
+
+    class __get_report_templates_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[str]:
+            """Return the names of the report templates.
+
+            ``GET /templates/report``.
+            """
+            ...
+
+        async def aio(self, /) -> list[str]:
+            """Return the names of the report templates.
+
+            ``GET /templates/report``.
+            """
+            ...
+
+    get_report_templates: __get_report_templates_spec
+
+    class __get_report_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_name: str) -> bytes:
+            """Download a report template by name.
+
+            ``GET /templates/report/{templateName}``.
+            """
+            ...
+
+        async def aio(self, /, template_name: str) -> bytes:
+            """Download a report template by name.
+
+            ``GET /templates/report/{templateName}``.
+            """
+            ...
+
+    get_report_template: __get_report_template_spec
+
+    class __upload_report_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, filename: str, content: bytes) -> None:
+            """Upload a DOC or DOCX report template as an administrator.
+
+            ``POST /templates/report``.
+            """
+            ...
+
+        async def aio(self, /, filename: str, content: bytes) -> None:
+            """Upload a DOC or DOCX report template as an administrator.
+
+            ``POST /templates/report``.
+            """
+            ...
+
+    upload_report_template: __upload_report_template_spec
+
+    class __delete_report_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_name: str) -> None:
+            """Delete a report template by name.
+
+            ``DELETE /templates/report/{templateName}``.
+            """
+            ...
+
+        async def aio(self, /, template_name: str) -> None:
+            """Delete a report template by name.
+
+            ``DELETE /templates/report/{templateName}``.
+            """
+            ...
+
+    delete_report_template: __delete_report_template_spec
+
     class __get_project_fields_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:
             """Return the custom project fields of all templates.
@@ -728,6 +847,78 @@ class RestClient:
             ...
 
     get_all_issues: __get_all_issues_spec
+
+    class __get_issues_csv_metadata_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Return the available issue CSV dialects and encodings.
+
+            ``GET /issues/export/csv/meta/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Return the available issue CSV dialects and encodings.
+
+            ``GET /issues/export/csv/meta/``.
+            """
+            ...
+
+    get_issues_csv_metadata: __get_issues_csv_metadata_spec
+
+    class __export_issues_csv_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], options: typing.Optional[dict[str, typing.Any]] = None) -> bytes:
+            """Export project issues as CSV bytes.
+
+            ``POST /project/{projectId}/issues/export/csv/``. Pass Hive keys
+            such as ``issues`` (a list of UUID strings), ``dialect`` and ``delimiter``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], options: typing.Optional[dict[str, typing.Any]] = None) -> bytes:
+            """Export project issues as CSV bytes.
+
+            ``POST /project/{projectId}/issues/export/csv/``. Pass Hive keys
+            such as ``issues`` (a list of UUID strings), ``dialect`` and ``delimiter``.
+            """
+            ...
+
+    export_issues_csv: __export_issues_csv_spec
+
+    class __export_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Request a ZIP export of specified issues and return its task id.
+
+            ``POST /project/{projectId}/graph/issues/export_items/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Request a ZIP export of specified issues and return its task id.
+
+            ``POST /project/{projectId}/graph/issues/export_items/``.
+            """
+            ...
+
+    export_issues: __export_issues_spec
+
+    class __import_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, *, preserve_statuses: typing.Optional[bool] = None, skip_duplicate_issues: typing.Optional[bool] = None) -> dict[str, typing.Any]:
+            """Import an issue ZIP into a project and return its task id.
+
+            ``POST /project/{projectId}/graph/issues/import_items/``.
+            Omitted options use Hive's defaults.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, *, preserve_statuses: typing.Optional[bool] = None, skip_duplicate_issues: typing.Optional[bool] = None) -> dict[str, typing.Any]:
+            """Import an issue ZIP into a project and return its task id.
+
+            ``POST /project/{projectId}/graph/issues/import_items/``.
+            Omitted options use Hive's defaults.
+            """
+            ...
+
+    import_issues: __import_issues_spec
 
     class __get_users_spec(typing_extensions.Protocol):
         def __call__(self, /, **params: typing.Any) -> list[dict[str, typing.Any]]:
@@ -2457,6 +2648,42 @@ class RestClient:
 
     get_issue_template_fields: __get_issue_template_fields_spec
 
+    class __export_issue_template_pack_spec(typing_extensions.Protocol):
+        def __call__(self, /, pack: dict[str, typing.Any]) -> bytes:
+            """Export selected templates with their pack metadata as ZIP bytes.
+
+            ``POST /templates/issues/packs/export/``. Pass Hive's ``name`` and
+            ``templates`` (entries with ``id`` and ``packId``), plus optional pack fields.
+            """
+            ...
+
+        async def aio(self, /, pack: dict[str, typing.Any]) -> bytes:
+            """Export selected templates with their pack metadata as ZIP bytes.
+
+            ``POST /templates/issues/packs/export/``. Pass Hive's ``name`` and
+            ``templates`` (entries with ``id`` and ``packId``), plus optional pack fields.
+            """
+            ...
+
+    export_issue_template_pack: __export_issue_template_pack_spec
+
+    class __import_issue_template_pack_spec(typing_extensions.Protocol):
+        def __call__(self, /, content: bytes) -> dict[str, typing.Any]:
+            """Import a template pack ZIP and return Hive's import summary.
+
+            ``POST /templates/issues/packs/import/``.
+            """
+            ...
+
+        async def aio(self, /, content: bytes) -> dict[str, typing.Any]:
+            """Import a template pack ZIP and return Hive's import summary.
+
+            ``POST /templates/issues/packs/import/``.
+            """
+            ...
+
+    import_issue_template_pack: __import_issue_template_pack_spec
+
     class __get_issue_template_packs_spec(typing_extensions.Protocol):
         def __call__(self, /) -> list[dict[str, typing.Any]]:
             """Return the issue template packs.
@@ -3155,6 +3382,40 @@ class RestClient:
 
     get_checklist_dashboard: __get_checklist_dashboard_spec
 
+    class __export_checklist_items_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], checklist_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> bytes:
+            """Export selected checklist items by UUID as ZIP bytes.
+
+            ``POST /project/{projectId}/graph/checklist/export_items/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], checklist_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> bytes:
+            """Export selected checklist items by UUID as ZIP bytes.
+
+            ``POST /project/{projectId}/graph/checklist/export_items/``.
+            """
+            ...
+
+    export_checklist_items: __export_checklist_items_spec
+
+    class __import_checklist_items_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], content: bytes) -> dict[str, typing.Any]:
+            """Import a checklist ZIP into a project and return its task id.
+
+            ``POST /project/{projectId}/graph/checklist/import_items/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], content: bytes) -> dict[str, typing.Any]:
+            """Import a checklist ZIP into a project and return its task id.
+
+            ``POST /project/{projectId}/graph/checklist/import_items/``.
+            """
+            ...
+
+    import_checklist_items: __import_checklist_items_spec
+
     class __create_checklist_items_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], items: typing.Iterable[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
             """Create checklist items, including any nested children.
@@ -3449,6 +3710,108 @@ class RestClient:
             ...
 
     delete_component_value: __delete_component_value_spec
+
+    class __export_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> bytes:
+            """Export selected component definitions as JSON file bytes.
+
+            ``POST /settings/components/export_items/``.
+            """
+            ...
+
+        async def aio(self, /, settings_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> bytes:
+            """Export selected component definitions as JSON file bytes.
+
+            ``POST /settings/components/export_items/``.
+            """
+            ...
+
+    export_component_settings: __export_component_settings_spec
+
+    class __import_component_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, filename: str, content: bytes) -> list[dict[str, typing.Any]]:
+            """Import a JSON file of component definitions and return their metadata.
+
+            ``POST /settings/components/import_items/``.
+            """
+            ...
+
+        async def aio(self, /, filename: str, content: bytes) -> list[dict[str, typing.Any]]:
+            """Import a JSON file of component definitions and return their metadata.
+
+            ``POST /settings/components/import_items/``.
+            """
+            ...
+
+    import_component_settings: __import_component_settings_spec
+
+    class __export_component_values_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Request a ZIP export of a component definition and its values.
+
+            ``POST /settings/components/{componentSettingsId}/export_value/``. Returns a task id.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Request a ZIP export of a component definition and its values.
+
+            ``POST /settings/components/{componentSettingsId}/export_value/``. Returns a task id.
+            """
+            ...
+
+    export_component_values: __export_component_values_spec
+
+    class __import_component_values_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], filename: str, content: bytes) -> dict[str, typing.Any]:
+            """Import values from a ZIP into a component definition and return a task id.
+
+            ``POST /settings/components/{componentSettingsId}/import_value/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], filename: str, content: bytes) -> dict[str, typing.Any]:
+            """Import values from a ZIP into a component definition and return a task id.
+
+            ``POST /settings/components/{componentSettingsId}/import_value/``.
+            """
+            ...
+
+    import_component_values: __import_component_values_spec
+
+    class __get_component_task_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return the current state and metadata of a component task.
+
+            ``GET /settings/components/{componentSettingsId}/task/{taskId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return the current state and metadata of a component task.
+
+            ``GET /settings/components/{componentSettingsId}/task/{taskId}/``.
+            """
+            ...
+
+    get_component_task: __get_component_task_spec
+
+    class __get_component_task_result_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download the available result of a component task as bytes.
+
+            ``GET /settings/components/{componentSettingsId}/task/{taskId}/result/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download the available result of a component task as bytes.
+
+            ``GET /settings/components/{componentSettingsId}/task/{taskId}/result/``.
+            """
+            ...
+
+    get_component_task_result: __get_component_task_result_spec
 
     class __delete_project_component_value_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], project_value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:

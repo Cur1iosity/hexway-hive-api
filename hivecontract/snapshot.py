@@ -32,6 +32,16 @@ from hivecontract.spec import Operation
 
 FIXTURE_FORMAT = 1
 MISSING_ID = '00000000-0000-4000-8000-000000000000'  # no project, template, user or group has this id
+ZIP_ARTIFACTS = frozenset({
+    'get_project_task_result', 'export_project_template', 'import_project_template', 'import_issues',
+    'export_issue_template_pack', 'import_issue_template_pack', 'export_checklist_items', 'import_checklist_items',
+    'get_component_task_result', 'import_component_values',
+})
+JSON_ARTIFACTS = frozenset({'export_component_settings', 'import_component_settings'})
+BYTE_RESPONSES = ZIP_ARTIFACTS - {
+    'import_project_template', 'import_issues', 'import_issue_template_pack', 'import_checklist_items',
+    'import_component_values',
+} | {'get_file', 'get_project_attachment', 'get_report_template', 'export_issues_csv', 'export_component_settings'}
 
 
 class DirtyStandError(RuntimeError):
@@ -50,6 +60,7 @@ class Case:
     # ``Seeded.created``: id}.
     keep: Optional[Callable[[Any], Dict[str, str]]] = None
     prepare: Optional[Callable[[AsyncRestClient, seed_mod.Seeded], Awaitable[None]]] = None
+    store_artifact: Optional[str] = None  # save a binary export for a later import case
 
 
 # Reads first, writes last (they change the data the reads would see).
@@ -581,6 +592,89 @@ CASES: List[Case] = [
                     {'caption': 'Review notes', 'content_type': 'application/json'}),
          keep=lambda file: {'graph_file': file['uuid']}),
     Case('get_file', 'uploaded-json', lambda s: ([s.projects['web'], s.created['graph_file']], {})),
+    Case('create_component_settings', 'artifact-definition', lambda s: ([D.COMPONENT_SETTINGS], {}),
+         keep=lambda settings: {'artifact_component': settings['id']}),
+    Case('create_component_value', 'artifact-value',
+         lambda s: ([s.created['artifact_component'], D.COMPONENT_VALUE], {}),
+         keep=lambda value: {'artifact_value': value['id']}),
+    Case('export_component_values', 'one-value', lambda s: ([s.created['artifact_component']], {}),
+         keep=lambda task: {'component_export_task': task['taskId']}),
+    Case('upload_report_template', 'fictional-docx', lambda s: ([D.REPORT_TEMPLATE_NAME, D.report_template()], {})),
+    Case('get_report_templates', 'with-uploaded-template', lambda s: ([], {})),
+    Case('get_report_template', 'fictional-docx', lambda s: ([D.REPORT_TEMPLATE_NAME], {})),
+    Case('delete_report_template', 'fictional-docx', lambda s: ([D.REPORT_TEMPLATE_NAME], {})),
+    Case('get_report_template', 'missing-template', lambda s: ([D.REPORT_TEMPLATE_NAME], {}), fails=True),
+    Case('get_issues_csv_metadata', 'dialects', lambda s: ([], {})),
+    Case('export_issues_csv', 'one-issue',
+         lambda s: ([s.projects['web'], {'issues': [s.issues['sqli']['uuid']], 'dialect': 'EXCEL'}], {})),
+    Case('export_issues', 'one-issue', lambda s: ([s.projects['web'], [s.issues['sqli']['uuid']]], {})),
+    Case('get_project_task_result', 'issue-archive', lambda s: ([s.projects['web'], s.project_task], {}),
+         store_artifact='issues'),
+    Case('get_project_task_result', 'missing-task', lambda s: ([s.projects['web'], MISSING_ID], {}), fails=True),
+    Case('import_issues', 'round-trip',
+         lambda s: ([s.created['attachment_project'], 'issues.zip', s.artifacts['issues']],
+                    {'preserve_statuses': False, 'skip_duplicate_issues': True}),
+         prepare=seed_mod.seed_issue_import_schema,
+         keep=lambda task: {'issue_import_task': task['taskId']}),
+    Case('import_issues', 'different-existing-schema',
+         lambda s: ([s.projects['internal'], 'issues.zip', s.artifacts['issues']], {}),
+         keep=lambda task: {'rejected_issue_import_task': task['taskId']}),
+    Case('export_checklist_items', 'seed-tree', lambda s: ([s.projects['web'], [s.checklist_root]], {}),
+         store_artifact='checklists'),
+    Case('import_checklist_items', 'round-trip', lambda s: ([s.projects['internal'], s.artifacts['checklists']], {}),
+         keep=lambda task: {'checklist_import_task': task['taskId']}),
+    Case('create_issue_template_pack', 'artifact-pack', lambda s: ([D.ARTIFACT_PACK], {}),
+         keep=lambda pack: {'artifact_pack': pack['id']}),
+    Case('create_pack_issue_template', 'artifact-template',
+         lambda s: ([s.created['artifact_pack'], {'name': f'{D.PREFIX} Archive example',
+                                                 'templateFields': {'name': 'Fictional finding'},
+                                                 'templateSchema': {}}], {}),
+         keep=lambda item: {'artifact_template': item['id']}),
+    Case('export_issue_template_pack', 'one-template',
+         lambda s: ([dict(D.ARTIFACT_PACK, id=s.created['artifact_pack'],
+                          templates=[{'id': s.created['artifact_template'], 'packId': s.created['artifact_pack']}])],
+                    {}), store_artifact='issue_pack'),
+    Case('delete_issue_template_pack', 'artifact-pack', lambda s: ([s.created['artifact_pack']], {})),
+    Case('import_issue_template_pack', 'round-trip', lambda s: ([s.artifacts['issue_pack']], {})),
+    Case('get_component_task', 'value-export',
+         lambda s: ([s.created['artifact_component'], s.created['component_export_task']], {}),
+         prepare=lambda c, s: seed_mod.wait_for_task(
+             lambda: c.get_component_task(s.created['artifact_component'], s.created['component_export_task']))),
+    Case('get_component_task_result', 'value-archive',
+         lambda s: ([s.created['artifact_component'], s.created['component_export_task']], {}),
+         store_artifact='component_values'),
+    Case('get_component_task_result', 'missing-task',
+         lambda s: ([s.created['artifact_component'], MISSING_ID], {}), fails=True),
+    Case('delete_component_value', 'before-value-import',
+         lambda s: ([s.created['artifact_component'], s.created['artifact_value']], {})),
+    Case('import_component_values', 'round-trip',
+         lambda s: ([s.created['artifact_component'], 'values.zip', s.artifacts['component_values']], {}),
+         keep=lambda task: {'component_import_task': task['taskId']}),
+    Case('get_issues', 'after-artifact-import', lambda s: ([s.created['attachment_project']], {'order': 'name'}),
+         prepare=lambda c, s: seed_mod.wait_for_task(
+             lambda: c.get_project_task(s.created['attachment_project'], s.created['issue_import_task']))),
+    Case('get_project_task', 'different-existing-schema',
+         lambda s: ([s.projects['internal'], s.created['rejected_issue_import_task']], {}),
+         prepare=lambda c, s: seed_mod.wait_for_task(
+             lambda: c.get_project_task(s.projects['internal'], s.created['rejected_issue_import_task']),
+             expected='FAILED')),
+    Case('get_project_checklist', 'after-artifact-import', lambda s: ([s.projects['internal']], {}),
+         prepare=lambda c, s: seed_mod.wait_for_task(
+             lambda: c.get_project_task(s.projects['internal'], s.created['checklist_import_task']))),
+    Case('get_component_values', 'after-artifact-import', lambda s: ([s.created['artifact_component']], {}),
+         keep=lambda values: {'restored_artifact_value': values[0]['id']},
+         prepare=lambda c, s: seed_mod.wait_for_task(
+             lambda: c.get_component_task(s.created['artifact_component'], s.created['component_import_task']))),
+    Case('export_component_settings', 'one-definition', lambda s: ([[s.created['artifact_component']]], {}),
+         store_artifact='component_settings'),
+    Case('delete_component_value', 'after-value-import',
+         lambda s: ([s.created['artifact_component'], s.created['restored_artifact_value']], {})),
+    Case('delete_component_settings', 'before-definition-import', lambda s: ([s.created['artifact_component']], {})),
+    Case('import_component_settings', 'round-trip',
+         lambda s: (['definitions.json', s.artifacts['component_settings']], {})),
+    Case('export_project_template', 'seed-template', lambda s: ([s.template], {}), store_artifact='project_template'),
+    Case('import_project_template', 'round-trip',
+         lambda s: (['template.zip', s.artifacts['project_template']], {}), prepare=seed_mod.remove_seed_template),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -642,11 +736,13 @@ async def _check_clean(client: AsyncRestClient) -> None:
     custom_checklists = await client.get_checklist_templates()
     custom_statuses = [status for status in await client.get_checklist_status_templates() if not status['system']]
     components = await client.get_component_settings()
-    if others or users != [seed_mod.DEFAULT_LOGIN] or custom_checklists or custom_statuses or components:
+    report_templates = set(await client.get_report_templates()) - D.DEFAULT_REPORT_TEMPLATES
+    if others or users != [seed_mod.DEFAULT_LOGIN] or custom_checklists or custom_statuses or components or report_templates:
         raise DirtyStandError(
             'the stand holds data that is not seed data '
             f'(projects: {others[:5]}, users: {users[:5]}, checklist templates: {len(custom_checklists)}, '
-            f'checklist statuses: {len(custom_statuses)}, components: {len(components)}); start from a fresh stand: '
+            f'checklist statuses: {len(custom_statuses)}, components: {len(components)}, '
+            f'report templates: {len(report_templates)}); start from a fresh stand: '
             '`hivestack down` + `hivestack up`')
 
 
@@ -668,8 +764,7 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
             if case.prepare is not None:
                 await case.prepare(client, seeded)
             args, kwargs = case.args(seeded)
-            with _Tap(client.http_client, client.api_url,
-                      raw_response=case.call in ('get_file', 'get_project_attachment')) as tap:
+            with _Tap(client.http_client, client.api_url, raw_response=case.call in BYTE_RESPONSES) as tap:
                 if case.call == 'connect':
                     await client.connect(server=server, username=login, password=password)
                 else:
@@ -683,6 +778,8 @@ async def record(server: str, login: str, password: str) -> Tuple[List[Dict[str,
                             raise AssertionError(f'{case.call}/{case.label}: Hive answered without an error')
                         if case.keep is not None:
                             seeded.created.update(case.keep(result))
+                        if case.store_artifact is not None:
+                            seeded.artifacts[case.store_artifact] = result
             recording.append({'call': case.call, 'case': case.label, 'args': args, 'kwargs': kwargs,
                               'exchanges': tap.exchanges})
     finally:
@@ -720,10 +817,20 @@ def _int(value: Any) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)
 
 
-def _normalized_arg(norm: normalize.Normalizer, arg: Any) -> Any:
+def _encoded_artifact(norm: normalize.Normalizer, call: str, data: bytes) -> str:
+    if call in ZIP_ARTIFACTS:
+        data = norm.zip_file(data)
+    elif call in JSON_ARTIFACTS:
+        data = norm.json_file(data)
+    elif call == 'export_issues_csv':
+        data = norm.csv_file(data)
+    return base64.b64encode(data).decode('ascii')
+
+
+def _normalized_arg(norm: normalize.Normalizer, call: str, arg: Any) -> Any:
     """Normalize graph ids and encode byte arguments for the JSON fixture."""
     if isinstance(arg, bytes):
-        return {'$bytes': base64.b64encode(arg).decode('ascii')}
+        return {'$bytes': _encoded_artifact(norm, call, arg)}
     if _int(arg):
         return norm.int_id(arg)
     if isinstance(arg, list) and arg and all(_int(a) for a in arg):
@@ -737,6 +844,7 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
     norm = normalize.Normalizer(keep=_keep_values())
     cases: Dict[str, List[Dict[str, Any]]] = {}
     for item in recording:
+        call = item['call']
         exchanges = []
         for exchange in item['exchanges']:
             request = dict(exchange['request'])
@@ -744,10 +852,17 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             for key in ('query', 'json', 'form'):
                 if key in request:
                     request[key] = norm.value(request[key])
-            response = _sorted_answer(item['call'], exchange['response'])
+            if 'body' in request:
+                request['body'] = dict(request['body'])
+            for part in (request.get('body'), *request.get('form', {}).values()):
+                if isinstance(part, dict) and 'base64' in part:
+                    part['base64'] = _encoded_artifact(norm, call, base64.b64decode(part['base64']))
+            response = _sorted_answer(call, exchange['response'])
+            if 'base64' in response:
+                response = dict(response, base64=_encoded_artifact(norm, call, base64.b64decode(response['base64'])))
             exchanges.append({'request': request, 'response': norm.value(response)})
-        args = [_normalized_arg(norm, a) for a in item['args']]
-        cases.setdefault(item['call'], []).append({
+        args = [_normalized_arg(norm, call, a) for a in item['args']]
+        cases.setdefault(call, []).append({
             'case': item['case'], 'args': args, 'kwargs': norm.value(item['kwargs']), 'exchanges': exchanges})
 
     deviations: Dict[str, List[Dict[str, str]]] = {}

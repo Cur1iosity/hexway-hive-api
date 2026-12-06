@@ -202,6 +202,94 @@
           }
         }
       ]
+    },
+    {
+      "case": "after-artifact-import",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/checklist"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": null,
+                "children": [
+                  {
+                    "assignee": null,
+                    "children": [],
+                    "connectedIps": [],
+                    "connectedIssues": [],
+                    "connectedNodes": [],
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "description": "",
+                    "done": "not_done",
+                    "editorUuid": "00000000-0000-4000-8000-000000000001",
+                    "id": 1035,
+                    "labels": [
+                      "Checkmark"
+                    ],
+                    "name": "Subdomain enumeration",
+                    "order": 0,
+                    "parentId": 1036,
+                    "resolution": "",
+                    "status": "indeterminate",
+                    "synchronizable": false,
+                    "uuid": "00000000-0000-4000-8000-000000000080"
+                  },
+                  {
+                    "assignee": null,
+                    "children": [],
+                    "connectedIps": [],
+                    "connectedIssues": [],
+                    "connectedNodes": [],
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "description": "",
+                    "done": "not_done",
+                    "editorUuid": "00000000-0000-4000-8000-000000000001",
+                    "id": 1037,
+                    "labels": [
+                      "Checkmark"
+                    ],
+                    "name": "Port scan",
+                    "order": 1,
+                    "parentId": 1036,
+                    "resolution": "",
+                    "status": "indeterminate",
+                    "synchronizable": false,
+                    "uuid": "00000000-0000-4000-8000-000000000081"
+                  }
+                ],
+                "connectedIps": [],
+                "connectedIssues": [],
+                "connectedNodes": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Initial reconnaissance",
+                "done": "not_done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1036,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Recon",
+                "order": 1,
+                "parentId": null,
+                "resolution": "",
+                "status": "indeterminate",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000082"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

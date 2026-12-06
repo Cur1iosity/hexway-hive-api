@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**135 of 243 operations (55.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.10.0.
+**156 of 243 operations (64.2%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.10.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,21 +12,21 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
-| Issue settings & templates | 29 | 31 | 93.5 |
+| Issue settings & templates | 31 | 31 | 100.0 |
+| Checklists | 28 | 31 | 90.3 |
 | Users & groups | 27 | 30 | 90.0 |
-| Checklists | 26 | 31 | 83.9 |
-| Projects | 16 | 17 | 94.1 |
-| Issues | 10 | 23 | 43.5 |
-| Components | 9 | 18 | 50.0 |
+| Projects | 17 | 17 | 100.0 |
+| Components | 15 | 18 | 83.3 |
+| Issues | 14 | 23 | 60.9 |
+| Project templates & schemas | 5 | 8 | 62.5 |
 | Saved filters | 5 | 5 | 100.0 |
 | Files | 4 | 5 | 80.0 |
-| Project templates & schemas | 3 | 8 | 37.5 |
+| Reports | 4 | 4 | 100.0 |
 | Wiki & description | 3 | 3 | 100.0 |
 | Session & login | 2 | 2 | 100.0 |
 | Graph (hosts, services, apps) | 1 | 34 | 2.9 |
 | Server & administration | 0 | 25 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
-| Reports | 0 | 4 | 0.0 |
 
 ## Covered operations
 
@@ -57,10 +57,40 @@
 | Issue settings & templates | `POST /settings/issues/statuses/` | `create_status` |
 | Issue settings & templates | `POST /templates/issues` | `create_issue_template` |
 | Issue settings & templates | `POST /templates/issues/packs` | `create_issue_template_pack` |
+| Issue settings & templates | `POST /templates/issues/packs/export/` | `export_issue_template_pack` |
+| Issue settings & templates | `POST /templates/issues/packs/import/` | `import_issue_template_pack` |
 | Issue settings & templates | `POST /templates/issues/packs/{packId}` | `create_pack_issue_template` |
 | Issue settings & templates | `PUT /customization/issues/{customizationId}/` | `update_issue_schema` |
 | Issue settings & templates | `PUT /project/{projectId}/settings/issues/` | `set_project_issue_schema` |
 | Issue settings & templates | `PUT /templates/issues/packs/{packId}/{templateId}` | `update_issue_template` |
+| Checklists | `DELETE /project/{projectId}/checklist/status/{name}/` | `delete_project_checklist_status` |
+| Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}` | `delete_checklist_item` |
+| Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}` | `unlink_checklist_issue` |
+| Checklists | `DELETE /settings/checklist/status/{name}/` | `delete_checklist_status_template` |
+| Checklists | `DELETE /templates/checklists/{templateId}` | `delete_checklist_template` |
+| Checklists | `GET /project/{projectId}/checklist/statuses/` | `get_project_checklist_statuses` |
+| Checklists | `GET /project/{projectId}/checklist/statuses/statistics/` | `get_project_checklist_status_statistics` |
+| Checklists | `GET /project/{projectId}/checklists/{checklistId}/history/` | `get_checklist_history` |
+| Checklists | `GET /project/{projectId}/graph/checklist` | `get_project_checklist` |
+| Checklists | `GET /project/{projectId}/graph/checklist/dashboard/` | `get_checklist_dashboard` |
+| Checklists | `GET /settings/checklist/statuses/` | `get_checklist_status_templates` |
+| Checklists | `GET /templates/checklists` | `get_checklist_templates` |
+| Checklists | `GET /templates/checklists/{templateId}` | `get_checklist_template` |
+| Checklists | `PATCH /project/{projectId}/checklist/status/{name}/` | `update_project_checklist_status` |
+| Checklists | `PATCH /project/{projectId}/graph/checklist/items` | `update_checklist_items` |
+| Checklists | `PATCH /project/{projectId}/graph/checklist/items/{itemId}` | `update_checklist_item` |
+| Checklists | `PATCH /settings/checklist/status/{name}/` | `update_checklist_status_template` |
+| Checklists | `PATCH /templates/checklists/{templateId}` | `update_checklist_template` |
+| Checklists | `POST /project/{projectId}/checklist/statuses/` | `create_project_checklist_status` |
+| Checklists | `POST /project/{projectId}/graph/checklist/connections/issues/` | `link_checklist_issues` |
+| Checklists | `POST /project/{projectId}/graph/checklist/delete_items/` | `delete_checklist_items` |
+| Checklists | `POST /project/{projectId}/graph/checklist/export_items/` | `export_checklist_items` |
+| Checklists | `POST /project/{projectId}/graph/checklist/import_items/` | `import_checklist_items` |
+| Checklists | `POST /project/{projectId}/graph/checklist/items` | `create_checklist_items` |
+| Checklists | `POST /settings/checklist/statuses/` | `create_checklist_status_template` |
+| Checklists | `POST /templates/checklists` | `create_checklist_template` |
+| Checklists | `PUT /project/{projectId}/graph/checklist/set_assignee/` | `assign_checklist_items` |
+| Checklists | `PUT /project/{projectId}/graph/checklist/unset_assignee/` | `unassign_checklist_items` |
 | Users & groups | `DELETE /groups/{groupId}` | `delete_group` |
 | Users & groups | `DELETE /groups/{groupId}/users/{userId}` | `remove_group_user` |
 | Users & groups | `DELETE /user/{userId}/` | `delete_user` |
@@ -88,32 +118,6 @@
 | Users & groups | `POST /user/{userId}/remove-permission/projects/` | `remove_user_from_projects` |
 | Users & groups | `POST /users/add-permission/projects/` | `add_users_to_projects` |
 | Users & groups | `PUT /user/{userId}/confirm` | `confirm_user` |
-| Checklists | `DELETE /project/{projectId}/checklist/status/{name}/` | `delete_project_checklist_status` |
-| Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}` | `delete_checklist_item` |
-| Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}` | `unlink_checklist_issue` |
-| Checklists | `DELETE /settings/checklist/status/{name}/` | `delete_checklist_status_template` |
-| Checklists | `DELETE /templates/checklists/{templateId}` | `delete_checklist_template` |
-| Checklists | `GET /project/{projectId}/checklist/statuses/` | `get_project_checklist_statuses` |
-| Checklists | `GET /project/{projectId}/checklist/statuses/statistics/` | `get_project_checklist_status_statistics` |
-| Checklists | `GET /project/{projectId}/checklists/{checklistId}/history/` | `get_checklist_history` |
-| Checklists | `GET /project/{projectId}/graph/checklist` | `get_project_checklist` |
-| Checklists | `GET /project/{projectId}/graph/checklist/dashboard/` | `get_checklist_dashboard` |
-| Checklists | `GET /settings/checklist/statuses/` | `get_checklist_status_templates` |
-| Checklists | `GET /templates/checklists` | `get_checklist_templates` |
-| Checklists | `GET /templates/checklists/{templateId}` | `get_checklist_template` |
-| Checklists | `PATCH /project/{projectId}/checklist/status/{name}/` | `update_project_checklist_status` |
-| Checklists | `PATCH /project/{projectId}/graph/checklist/items` | `update_checklist_items` |
-| Checklists | `PATCH /project/{projectId}/graph/checklist/items/{itemId}` | `update_checklist_item` |
-| Checklists | `PATCH /settings/checklist/status/{name}/` | `update_checklist_status_template` |
-| Checklists | `PATCH /templates/checklists/{templateId}` | `update_checklist_template` |
-| Checklists | `POST /project/{projectId}/checklist/statuses/` | `create_project_checklist_status` |
-| Checklists | `POST /project/{projectId}/graph/checklist/connections/issues/` | `link_checklist_issues` |
-| Checklists | `POST /project/{projectId}/graph/checklist/delete_items/` | `delete_checklist_items` |
-| Checklists | `POST /project/{projectId}/graph/checklist/items` | `create_checklist_items` |
-| Checklists | `POST /settings/checklist/statuses/` | `create_checklist_status_template` |
-| Checklists | `POST /templates/checklists` | `create_checklist_template` |
-| Checklists | `PUT /project/{projectId}/graph/checklist/set_assignee/` | `assign_checklist_items` |
-| Checklists | `PUT /project/{projectId}/graph/checklist/unset_assignee/` | `unassign_checklist_items` |
 | Projects | `DELETE /project/{projectId}` | `delete_project` |
 | Projects | `DELETE /project/{projectId}/users/{userId}` | `remove_project_user` |
 | Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
@@ -121,6 +125,7 @@
 | Projects | `GET /project/{projectId}/feed` | `get_project_feed` |
 | Projects | `GET /project/{projectId}/tasks` | `get_project_tasks` |
 | Projects | `GET /project/{projectId}/tasks/{taskId}` | `get_project_task` |
+| Projects | `GET /project/{projectId}/tasks/{taskId}/result/` | `get_project_task_result` |
 | Projects | `GET /project/{projectId}/users` | `get_project_users` |
 | Projects | `GET /project/{projectId}/users/timeline/` | `get_project_users_timeline` |
 | Projects | `PATCH /project/{projectId}/users/{userId}` | `update_project_user` |
@@ -130,7 +135,23 @@
 | Projects | `POST /project/{projectId}/users` | `add_project_users` |
 | Projects | `PUT /project/{projectId}` | `update_project` |
 | Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
+| Components | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | `delete_project_component_value` |
+| Components | `DELETE /settings/components/{componentSettingsId}/` | `delete_component_settings` |
+| Components | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `delete_component_value` |
+| Components | `GET /settings/components/` | `get_component_settings` |
+| Components | `GET /settings/components/{componentSettingsId}/task/{taskId}/` | `get_component_task` |
+| Components | `GET /settings/components/{componentSettingsId}/task/{taskId}/result/` | `get_component_task_result` |
+| Components | `GET /settings/components/{componentSettingsId}/values/` | `get_component_values` |
+| Components | `PATCH /settings/components/{componentSettingsId}/` | `update_component_settings` |
+| Components | `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `update_component_value` |
+| Components | `POST /settings/components/` | `create_component_settings` |
+| Components | `POST /settings/components/export_items/` | `export_component_settings` |
+| Components | `POST /settings/components/import_items/` | `import_component_settings` |
+| Components | `POST /settings/components/{componentSettingsId}/export_value/` | `export_component_values` |
+| Components | `POST /settings/components/{componentSettingsId}/import_value/` | `import_component_values` |
+| Components | `POST /settings/components/{componentSettingsId}/values/` | `create_component_value` |
 | Issues | `DELETE /project/{projectId}/graph/issues/{issueId}` | `delete_issue` |
+| Issues | `GET /issues/export/csv/meta/` | `get_issues_csv_metadata` |
 | Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
 | Issues | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | `get_issue_status_changes` |
 | Issues | `GET /project/{projectId}/issues/{issueId}/history/` | `get_issue_history` |
@@ -139,16 +160,15 @@
 | Issues | `POST /issues_list/` | `get_all_issues` |
 | Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
 | Issues | `POST /project/{projectId}/graph/issues` | `create_issue`, `create_issues` |
+| Issues | `POST /project/{projectId}/graph/issues/export_items/` | `export_issues` |
+| Issues | `POST /project/{projectId}/graph/issues/import_items/` | `import_issues` |
 | Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
-| Components | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | `delete_project_component_value` |
-| Components | `DELETE /settings/components/{componentSettingsId}/` | `delete_component_settings` |
-| Components | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `delete_component_value` |
-| Components | `GET /settings/components/` | `get_component_settings` |
-| Components | `GET /settings/components/{componentSettingsId}/values/` | `get_component_values` |
-| Components | `PATCH /settings/components/{componentSettingsId}/` | `update_component_settings` |
-| Components | `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `update_component_value` |
-| Components | `POST /settings/components/` | `create_component_settings` |
-| Components | `POST /settings/components/{componentSettingsId}/values/` | `create_component_value` |
+| Issues | `POST /project/{projectId}/issues/export/csv/` | `export_issues_csv` |
+| Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
+| Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
+| Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
+| Project templates & schemas | `GET /project/templates/{projectTemplateID}/export/` | `export_project_template` |
+| Project templates & schemas | `POST /project/templates/import/` | `import_project_template` |
 | Saved filters | `DELETE /filters/{filterId}` | `delete_saved_filter` |
 | Saved filters | `GET /filters` | `get_saved_filters` |
 | Saved filters | `GET /filters/{filterId}` | `get_saved_filter` |
@@ -158,9 +178,10 @@
 | Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
 | Files | `POST /project/{projectId}/graph/file` | `upload_file` |
 | Files | `POST /project/{projectId}/graph/file_node` | `upload_file_node` |
-| Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
-| Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
-| Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
+| Reports | `DELETE /templates/report/{templateName}` | `delete_report_template` |
+| Reports | `GET /templates/report` | `get_report_templates` |
+| Reports | `GET /templates/report/{templateName}` | `get_report_template` |
+| Reports | `POST /templates/report` | `upload_report_template` |
 | Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 | Wiki & description | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | `get_wiki_page_history` |
 | Wiki & description | `POST /project/{projectId}/description/list/` | `get_project_pages` |
@@ -170,10 +191,11 @@
 
 ## Not covered yet
 
-<details><summary>Issue settings &amp; templates (2)</summary>
+<details><summary>Checklists (3)</summary>
 
-- `POST /templates/issues/packs/export/`
-- `POST /templates/issues/packs/import/`
+- `POST /project/{projectId}/graph/checklist/connections/`
+- `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
+- `PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
 
 </details>
 
@@ -185,67 +207,39 @@
 
 </details>
 
-<details><summary>Checklists (5)</summary>
+<details><summary>Components (3)</summary>
 
-- `POST /project/{projectId}/graph/checklist/connections/`
-- `POST /project/{projectId}/graph/checklist/export_items/`
-- `POST /project/{projectId}/graph/checklist/import_items/`
-- `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
-- `PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`
+- `POST /settings/components/{componentSettingsId}/file/`
+- `GET /settings/components/{componentSettingsId}/file/{fileId}/`
+- `PATCH /settings/components/{componentSettingsId}/file/{fileId}/`
 
 </details>
 
-<details><summary>Projects (1)</summary>
+<details><summary>Issues (9)</summary>
 
-- `GET /project/{projectId}/tasks/{taskId}/result/`
-
-</details>
-
-<details><summary>Issues (13)</summary>
-
-- `GET /issues/export/csv/meta/`
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 - `POST /project/{projectId}/graph/assets/filter/`
-- `POST /project/{projectId}/graph/issues/export_items/`
-- `POST /project/{projectId}/graph/issues/import_items/`
 - `GET /project/{projectId}/graph/issues/{issueId}/assets/`
 - `POST /project/{projectId}/graph/issues/{issueId}/assets/`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`
-- `POST /project/{projectId}/issues/export/csv/`
 
 </details>
 
-<details><summary>Components (9)</summary>
+<details><summary>Project templates &amp; schemas (3)</summary>
 
-- `POST /settings/components/export_items/`
-- `POST /settings/components/import_items/`
-- `POST /settings/components/{componentSettingsId}/export_value/`
-- `POST /settings/components/{componentSettingsId}/file/`
-- `GET /settings/components/{componentSettingsId}/file/{fileId}/`
-- `PATCH /settings/components/{componentSettingsId}/file/{fileId}/`
-- `POST /settings/components/{componentSettingsId}/import_value/`
-- `GET /settings/components/{componentSettingsId}/task/{taskId}/`
-- `GET /settings/components/{componentSettingsId}/task/{taskId}/result/`
+- `POST /project/templates/`
+- `DELETE /project/templates/{projectTemplateID}/`
+- `PATCH /project/templates/{projectTemplateID}/`
 
 </details>
 
 <details><summary>Files (1)</summary>
 
 - `GET /files/{fileId}/`
-
-</details>
-
-<details><summary>Project templates &amp; schemas (5)</summary>
-
-- `POST /project/templates/`
-- `POST /project/templates/import/`
-- `DELETE /project/templates/{projectTemplateID}/`
-- `PATCH /project/templates/{projectTemplateID}/`
-- `GET /project/templates/{projectTemplateID}/export/`
 
 </details>
 
@@ -326,15 +320,6 @@
 - `GET /project/{projectId}/graph/snapshots/{snapshotId}/`
 - `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/`
 - `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/`
-
-</details>
-
-<details><summary>Reports (4)</summary>
-
-- `GET /templates/report`
-- `POST /templates/report`
-- `DELETE /templates/report/{templateName}`
-- `GET /templates/report/{templateName}`
 
 </details>
 
