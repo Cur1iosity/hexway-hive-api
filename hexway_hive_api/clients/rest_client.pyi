@@ -231,6 +231,97 @@ class RestClient:
 
     get_project: __get_project_spec
 
+    class __get_project_dashboard_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return issue, port, node and user statistics for a project.
+
+            ``GET /project/{projectId}/dashboard/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return issue, port, node and user statistics for a project.
+
+            ``GET /project/{projectId}/dashboard/``.
+            """
+            ...
+
+    get_project_dashboard: __get_project_dashboard_spec
+
+    class __get_project_feed_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Return a slice of a project's activity feed.
+
+            ``GET /project/{projectId}/feed``. Use ``start`` and ``number`` for pagination.
+            Filters include ``entityUuid``, ``entityId``, ``parentUuid`` and lists of
+            ``userId``, ``action`` and ``entityType`` values.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Return a slice of a project's activity feed.
+
+            ``GET /project/{projectId}/feed``. Use ``start`` and ``number`` for pagination.
+            Filters include ``entityUuid``, ``entityId``, ``parentUuid`` and lists of
+            ``userId``, ``action`` and ``entityType`` values.
+            """
+            ...
+
+    get_project_feed: __get_project_feed_spec
+
+    class __get_project_tasks_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """List saved tasks in a project.
+
+            ``GET /project/{projectId}/tasks``. Use ``start`` and ``number`` for pagination.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """List saved tasks in a project.
+
+            ``GET /project/{projectId}/tasks``. Use ``start`` and ``number`` for pagination.
+            """
+            ...
+
+    get_project_tasks: __get_project_tasks_spec
+
+    class __get_project_task_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return the current state and metadata of a saved project task.
+
+            ``GET /project/{projectId}/tasks/{taskId}``. Use the ``taskId`` from
+            ``get_project_tasks()``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], task_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return the current state and metadata of a saved project task.
+
+            ``GET /project/{projectId}/tasks/{taskId}``. Use the ``taskId`` from
+            ``get_project_tasks()``.
+            """
+            ...
+
+    get_project_task: __get_project_task_spec
+
+    class __get_project_users_timeline_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return project permission history and latest activity by user UUID.
+
+            ``GET /project/{projectId}/users/timeline/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return project permission history and latest activity by user UUID.
+
+            ``GET /project/{projectId}/users/timeline/``.
+            """
+            ...
+
+    get_project_users_timeline: __get_project_users_timeline_spec
+
     class __get_project_pages_metadata_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
             """Return the wiki pages of a project.
@@ -631,6 +722,27 @@ class RestClient:
 
     get_user: __get_user_spec
 
+    class __get_user_feed_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID], filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of a user's activity.
+
+            ``POST /user/{userId}/feed/``. Pass filters such as ``projectId`` (a list of UUIDs),
+            ``entityUuid``, ``parentUuid``, ``action`` and ``entityType`` in the body.
+            Use ``offset``, ``limit`` and ``order`` as query parameters.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID], filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of a user's activity.
+
+            ``POST /user/{userId}/feed/``. Pass filters such as ``projectId`` (a list of UUIDs),
+            ``entityUuid``, ``parentUuid``, ``action`` and ``entityType`` in the body.
+            Use ``offset``, ``limit`` and ``order`` as query parameters.
+            """
+            ...
+
+    get_user_feed: __get_user_feed_spec
+
     class __get_me_spec(typing_extensions.Protocol):
         def __call__(self, /) -> dict[str, typing.Any]:
             """Return the logged-in user.
@@ -647,6 +759,76 @@ class RestClient:
             ...
 
     get_me: __get_me_spec
+
+    class __get_notifications_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """Return the current user's notification records.
+
+            ``GET /notifications/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """Return the current user's notification records.
+
+            ``GET /notifications/``.
+            """
+            ...
+
+    get_notifications: __get_notifications_spec
+
+    class __mark_notification_read_spec(typing_extensions.Protocol):
+        def __call__(self, /, notification_id: typing.Union[str, uuid.UUID]) -> None:
+            """Mark one notification as read using its UUID.
+
+            ``POST /notifications/{notificationID}/read/``.
+            """
+            ...
+
+        async def aio(self, /, notification_id: typing.Union[str, uuid.UUID]) -> None:
+            """Mark one notification as read using its UUID.
+
+            ``POST /notifications/{notificationID}/read/``.
+            """
+            ...
+
+    mark_notification_read: __mark_notification_read_spec
+
+    class __get_notification_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Return the current user's notification preferences.
+
+            ``GET /user/settings/notifications/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Return the current user's notification preferences.
+
+            ``GET /user/settings/notifications/``.
+            """
+            ...
+
+    get_notification_settings: __get_notification_settings_spec
+
+    class __update_notification_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change the current user's notification preferences and return the saved settings.
+
+            ``PATCH /user/settings/notifications/``. Pass the boolean keys to change:
+            ``enabled``, ``newIssueMessage`` and ``issueStatusChange``.
+            """
+            ...
+
+        async def aio(self, /, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Change the current user's notification preferences and return the saved settings.
+
+            ``PATCH /user/settings/notifications/``. Pass the boolean keys to change:
+            ``enabled``, ``newIssueMessage`` and ``issueStatusChange``.
+            """
+            ...
+
+    update_notification_settings: __update_notification_settings_spec
 
     class __create_user_spec(typing_extensions.Protocol):
         def __call__(self, /, fields: dict[str, typing.Any]) -> dict[str, typing.Any]:

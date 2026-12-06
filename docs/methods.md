@@ -55,6 +55,16 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_project_component_value`](#delete_project_component_value) | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | ✅ | ✅ |
 | [`get_projects`](#get_projects) | `POST /project/filter/` | ✅ | ✅ |
 | [`get_project`](#get_project) | `GET /project/{projectId}` | ✅ | ✅ |
+| [`get_project_dashboard`](#get_project_dashboard) | `GET /project/{projectId}/dashboard/` | ✅ | ✅ |
+| [`get_project_feed`](#get_project_feed) | `GET /project/{projectId}/feed` | ✅ | ✅ |
+| [`get_project_tasks`](#get_project_tasks) | `GET /project/{projectId}/tasks` | ✅ | ✅ |
+| [`get_project_task`](#get_project_task) | `GET /project/{projectId}/tasks/{taskId}` | ✅ | ✅ |
+| [`get_project_users_timeline`](#get_project_users_timeline) | `GET /project/{projectId}/users/timeline/` | ✅ | ✅ |
+| [`get_user_feed`](#get_user_feed) | `POST /user/{userId}/feed/` | ✅ | ✅ |
+| [`get_notifications`](#get_notifications) | `GET /notifications/` | ✅ | ✅ |
+| [`mark_notification_read`](#mark_notification_read) | `POST /notifications/{notificationID}/read/` | ✅ | ✅ |
+| [`get_notification_settings`](#get_notification_settings) | `GET /user/settings/notifications/` | ✅ | ✅ |
+| [`update_notification_settings`](#update_notification_settings) | `PATCH /user/settings/notifications/` | ✅ | ✅ |
 | [`update_project`](#update_project) | `GET` + `PUT /project/{projectId}` | ✅ | ✅ |
 | [`archive_project`](#archive_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
 | [`activate_project`](#activate_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
@@ -402,6 +412,38 @@ projects to the group in one request (Hive answers `OK`). If one of the projects
 unknown or the user may not edit it, none is moved and Hive answers 400 ("Not all
 projects are found or available for editing (<ids>)"); an empty list is a 400 too.
 One project can also be moved with `update_project(project_id, {"group_id": ...})`.
+
+### `get_project_dashboard`
+
+`GET /project/{projectId}/dashboard/` returns the project's aggregate statistics
+under `issues`, `ports`, `nodes` and `users`. The issue statistics include counts
+by workflow status and weakness type. An unknown project is a 404.
+
+### `get_project_feed`
+
+`GET /project/{projectId}/feed` returns a list of activity events. Use `start`
+as the offset and `number` as the page size. Filters include `entityUuid`,
+`entityId`, `parentUuid`, and lists for `userId`, `action` and `entityType`.
+Events include `action`, `entityType`, `userId`, `timestamp` and entity data.
+On Hive 2026.11.1 an unknown project returns an empty list.
+
+### `get_project_tasks`
+
+`GET /project/{projectId}/tasks` returns a list of saved task records, which can
+include `taskId`, `taskState`, `taskType`, `current` and `total`. Use `start`
+and `number` for pagination. Projects without saved tasks return an empty list.
+
+### `get_project_task`
+
+`GET /project/{projectId}/tasks/{taskId}` returns the current task state and
+metadata for a `taskId` from the task list. The fields depend on the task type.
+For example, the recorded issue export returns `state`, `taskType` and its result
+filename. An unknown task is a 404.
+
+### `get_project_users_timeline`
+
+`GET /project/{projectId}/users/timeline/` returns a map keyed by user UUID.
+Each value has `latestActivity` and a list of `permissions` events.
 
 ### `get_project_users`
 
@@ -959,6 +1001,34 @@ as a member of a group ([`get_group_users`](#get_group_users) and the methods af
 it) and as a member of a project ([`get_project_users`](#get_project_users) and the
 methods after it). The lists do not mix: a group member is not listed among the
 members of the group's projects, and project methods do not see them.
+
+### `get_user_feed`
+
+`POST /user/{userId}/feed/` returns `items`, `offset`, `totalCount` and
+`hasNext`. Pass `filters` as a JSON body with `projectId` (a list of project UUIDs),
+`entityUuid`, `parentUuid`, `action` or `entityType`. Pass `offset`, `limit`
+and `order` as query parameters.
+
+### `get_notifications`
+
+`GET /notifications/` returns the current user's notification records as a list.
+Use a record's `id` to mark it as read.
+
+### `mark_notification_read`
+
+`POST /notifications/{notificationID}/read/` marks the notification with the
+given UUID as read. An unknown notification is a 404.
+
+### `get_notification_settings`
+
+`GET /user/settings/notifications/` returns the current user's preferences.
+The boolean fields are `enabled`, `newIssueMessage` and `issueStatusChange`.
+
+### `update_notification_settings`
+
+`PATCH /user/settings/notifications/` takes a dict of changes and returns the
+saved preferences. Pass any of `enabled`, `newIssueMessage` and `issueStatusChange`.
+Hive keeps omitted preferences.
 
 ### `get_users`
 

@@ -1,0 +1,34 @@
+{
+  "call": "update_notification_settings",
+  "cases": [
+    {
+      "case": "keep-current-enabled",
+      "args": [
+        {
+          "enabled": true
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/user/settings/notifications/",
+            "json": {
+              "enabled": true
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "enabled": true,
+              "issueStatusChange": true,
+              "newIssueMessage": true
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**122 of 243 operations (50.2%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.9.0.
+**132 of 243 operations (54.3%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.10.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -13,9 +13,9 @@
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
 | Issue settings & templates | 29 | 31 | 93.5 |
+| Users & groups | 27 | 30 | 90.0 |
 | Checklists | 26 | 31 | 83.9 |
-| Users & groups | 22 | 30 | 73.3 |
-| Projects | 11 | 17 | 64.7 |
+| Projects | 16 | 17 | 94.1 |
 | Issues | 10 | 23 | 43.5 |
 | Components | 9 | 18 | 50.0 |
 | Saved filters | 5 | 5 | 100.0 |
@@ -61,6 +61,33 @@
 | Issue settings & templates | `PUT /customization/issues/{customizationId}/` | `update_issue_schema` |
 | Issue settings & templates | `PUT /project/{projectId}/settings/issues/` | `set_project_issue_schema` |
 | Issue settings & templates | `PUT /templates/issues/packs/{packId}/{templateId}` | `update_issue_template` |
+| Users & groups | `DELETE /groups/{groupId}` | `delete_group` |
+| Users & groups | `DELETE /groups/{groupId}/users/{userId}` | `remove_group_user` |
+| Users & groups | `DELETE /user/{userId}/` | `delete_user` |
+| Users & groups | `GET /groups/` | `get_groups` |
+| Users & groups | `GET /groups/{groupId}` | `get_group` |
+| Users & groups | `GET /groups/{groupId}/users/` | `get_group_users` |
+| Users & groups | `GET /notifications/` | `get_notifications` |
+| Users & groups | `GET /user/` | `get_users` |
+| Users & groups | `GET /user/me/` | `get_me` |
+| Users & groups | `GET /user/settings/notifications/` | `get_notification_settings` |
+| Users & groups | `GET /user/{userId}/` | `get_user` |
+| Users & groups | `GET /user/{userId}/projects/` | `get_user_projects` |
+| Users & groups | `PATCH /groups/{groupId}` | `update_group` |
+| Users & groups | `PATCH /groups/{groupId}/users/{userId}` | `update_group_user` |
+| Users & groups | `PATCH /user/settings/notifications/` | `update_notification_settings` |
+| Users & groups | `PATCH /user/{userId}/` | `update_user` |
+| Users & groups | `PATCH /users/block/` | `block_users` |
+| Users & groups | `PATCH /users/unblock/` | `unblock_users` |
+| Users & groups | `POST /groups/` | `create_group` |
+| Users & groups | `POST /groups/{groupId}/users/` | `add_group_users` |
+| Users & groups | `POST /notifications/{notificationID}/read/` | `mark_notification_read` |
+| Users & groups | `POST /user/` | `create_user` |
+| Users & groups | `POST /user/{userId}/add-permission/projects/` | `add_user_to_projects` |
+| Users & groups | `POST /user/{userId}/feed/` | `get_user_feed` |
+| Users & groups | `POST /user/{userId}/remove-permission/projects/` | `remove_user_from_projects` |
+| Users & groups | `POST /users/add-permission/projects/` | `add_users_to_projects` |
+| Users & groups | `PUT /user/{userId}/confirm` | `confirm_user` |
 | Checklists | `DELETE /project/{projectId}/checklist/status/{name}/` | `delete_project_checklist_status` |
 | Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}` | `delete_checklist_item` |
 | Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}` | `unlink_checklist_issue` |
@@ -87,32 +114,15 @@
 | Checklists | `POST /templates/checklists` | `create_checklist_template` |
 | Checklists | `PUT /project/{projectId}/graph/checklist/set_assignee/` | `assign_checklist_items` |
 | Checklists | `PUT /project/{projectId}/graph/checklist/unset_assignee/` | `unassign_checklist_items` |
-| Users & groups | `DELETE /groups/{groupId}` | `delete_group` |
-| Users & groups | `DELETE /groups/{groupId}/users/{userId}` | `remove_group_user` |
-| Users & groups | `DELETE /user/{userId}/` | `delete_user` |
-| Users & groups | `GET /groups/` | `get_groups` |
-| Users & groups | `GET /groups/{groupId}` | `get_group` |
-| Users & groups | `GET /groups/{groupId}/users/` | `get_group_users` |
-| Users & groups | `GET /user/` | `get_users` |
-| Users & groups | `GET /user/me/` | `get_me` |
-| Users & groups | `GET /user/{userId}/` | `get_user` |
-| Users & groups | `GET /user/{userId}/projects/` | `get_user_projects` |
-| Users & groups | `PATCH /groups/{groupId}` | `update_group` |
-| Users & groups | `PATCH /groups/{groupId}/users/{userId}` | `update_group_user` |
-| Users & groups | `PATCH /user/{userId}/` | `update_user` |
-| Users & groups | `PATCH /users/block/` | `block_users` |
-| Users & groups | `PATCH /users/unblock/` | `unblock_users` |
-| Users & groups | `POST /groups/` | `create_group` |
-| Users & groups | `POST /groups/{groupId}/users/` | `add_group_users` |
-| Users & groups | `POST /user/` | `create_user` |
-| Users & groups | `POST /user/{userId}/add-permission/projects/` | `add_user_to_projects` |
-| Users & groups | `POST /user/{userId}/remove-permission/projects/` | `remove_user_from_projects` |
-| Users & groups | `POST /users/add-permission/projects/` | `add_users_to_projects` |
-| Users & groups | `PUT /user/{userId}/confirm` | `confirm_user` |
 | Projects | `DELETE /project/{projectId}` | `delete_project` |
 | Projects | `DELETE /project/{projectId}/users/{userId}` | `remove_project_user` |
 | Projects | `GET /project/{projectId}` | `get_project`, `update_project` |
+| Projects | `GET /project/{projectId}/dashboard/` | `get_project_dashboard` |
+| Projects | `GET /project/{projectId}/feed` | `get_project_feed` |
+| Projects | `GET /project/{projectId}/tasks` | `get_project_tasks` |
+| Projects | `GET /project/{projectId}/tasks/{taskId}` | `get_project_task` |
 | Projects | `GET /project/{projectId}/users` | `get_project_users` |
+| Projects | `GET /project/{projectId}/users/timeline/` | `get_project_users_timeline` |
 | Projects | `PATCH /project/{projectId}/users/{userId}` | `update_project_user` |
 | Projects | `POST /project` | `create_project` |
 | Projects | `POST /project/filter/` | `get_projects` |
@@ -164,6 +174,14 @@
 
 </details>
 
+<details><summary>Users &amp; groups (3)</summary>
+
+- `DELETE /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/`
+- `POST /user/{userId}/mfa/confirm/`
+
+</details>
+
 <details><summary>Checklists (5)</summary>
 
 - `POST /project/{projectId}/graph/checklist/connections/`
@@ -174,27 +192,9 @@
 
 </details>
 
-<details><summary>Users &amp; groups (8)</summary>
+<details><summary>Projects (1)</summary>
 
-- `GET /notifications/`
-- `POST /notifications/{notificationID}/read/`
-- `GET /user/settings/notifications/`
-- `PATCH /user/settings/notifications/`
-- `POST /user/{userId}/feed/`
-- `DELETE /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/confirm/`
-
-</details>
-
-<details><summary>Projects (6)</summary>
-
-- `GET /project/{projectId}/dashboard/`
-- `GET /project/{projectId}/feed`
-- `GET /project/{projectId}/tasks`
-- `GET /project/{projectId}/tasks/{taskId}`
 - `GET /project/{projectId}/tasks/{taskId}/result/`
-- `GET /project/{projectId}/users/timeline/`
 
 </details>
 

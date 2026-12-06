@@ -219,6 +219,23 @@
       "expected": "list"
     }
   ],
+  "GET /project/{projectId}/feed 200": [
+    {
+      "at": "*/parentData",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/parentType",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/parentUuid",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "GET /project/{projectId}/graph/checklist 200": [
     {
       "at": "*",
@@ -555,6 +572,13 @@
       "at": "userLastConfirmed",
       "rule": "format",
       "expected": "date-time"
+    }
+  ],
+  "POST /user/{userId}/feed/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
     }
   ],
   "PUT /project/{projectId} 200": [

@@ -586,6 +586,43 @@
       "without-changes",
       "unknown-page"
     ],
+    "get_project_dashboard": [
+      "seed-issues",
+      "unknown-project"
+    ],
+    "get_project_feed": [
+      "issue-activity",
+      "second-page",
+      "unknown-project"
+    ],
+    "get_project_tasks": [
+      "saved-task",
+      "no-tasks"
+    ],
+    "get_project_task": [
+      "saved-task",
+      "unknown-task"
+    ],
+    "get_project_users_timeline": [
+      "membership-events",
+      "no-members"
+    ],
+    "get_user_feed": [
+      "filtered-page",
+      "no-match"
+    ],
+    "get_notifications": [
+      "empty"
+    ],
+    "mark_notification_read": [
+      "unknown-notification"
+    ],
+    "get_notification_settings": [
+      "current"
+    ],
+    "update_notification_settings": [
+      "keep-current-enabled"
+    ],
     "disconnect": [
       "logout"
     ]

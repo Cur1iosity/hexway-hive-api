@@ -58,6 +58,8 @@ class Seeded:
     files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
     nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
     wiki_page: Dict[str, Any] = field(default_factory=dict)  # {'uuid', 'id'}
+    project_task: Optional[str] = None
+    notification_settings: Dict[str, Any] = field(default_factory=dict)
     created: Dict[str, str] = field(default_factory=dict)  # ids of objects the snapshot cases create
 
 
@@ -252,6 +254,12 @@ async def seed(client: AsyncRestClient) -> Seeded:
     for key, spec in D.PROJECTS.items():
         if spec.get('archived'):
             await client.archive_project(out.projects[key])
+
+    # Save one task for the metadata reads. The export only contains fictional seed data.
+    task = await http.post(_api(client, f'/project/{out.projects["web"]}/graph/issues/export_items/'),
+                           json={'issues': [out.issues['sqli']['uuid']]})
+    out.project_task = task['taskId']
+    out.notification_settings = await client.get_notification_settings()
     return out
 
 

@@ -1,0 +1,71 @@
+{
+  "call": "get_project_users_timeline",
+  "cases": [
+    {
+      "case": "membership-events",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/users/timeline/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "00000000-0000-4000-8000-000000000001": {
+                "latestActivity": "2026-01-01T00:00:00.000000Z",
+                "permissions": [
+                  {
+                    "action": "add",
+                    "entityUuid": "00000000-0000-4000-8000-000000000001",
+                    "timestamp": "2026-01-01T00:00:00.000000Z"
+                  }
+                ]
+              },
+              "00000000-0000-4000-8000-000000000021": {
+                "latestActivity": null,
+                "permissions": [
+                  {
+                    "action": "add",
+                    "entityUuid": "00000000-0000-4000-8000-000000000021",
+                    "timestamp": "2026-01-01T00:00:00.000000Z"
+                  },
+                  {
+                    "action": "remove",
+                    "entityUuid": "00000000-0000-4000-8000-000000000021",
+                    "timestamp": "2026-01-01T00:00:00.000000Z"
+                  }
+                ]
+              }
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-members",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/users/timeline/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {},
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

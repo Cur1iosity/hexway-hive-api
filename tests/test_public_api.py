@@ -165,6 +165,17 @@ METHODS = {
     'get_project_page_metadata': _ID + [('node_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_wiki_page_history': _ID + [('wiki_page_id', P.POSITIONAL_OR_KEYWORD, P.empty),
                                    ('params', P.VAR_KEYWORD, P.empty)],
+    'get_project_dashboard': _ID,
+    'get_project_feed': _ID + [('params', P.VAR_KEYWORD, P.empty)],
+    'get_project_tasks': _ID + [('params', P.VAR_KEYWORD, P.empty)],
+    'get_project_task': _ID + [('task_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_project_users_timeline': _ID,
+    'get_user_feed': [('user_id', P.POSITIONAL_OR_KEYWORD, P.empty),
+                      ('filters', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
+    'get_notifications': [],
+    'mark_notification_read': [('notification_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
+    'get_notification_settings': [],
+    'update_notification_settings': [('changes', P.POSITIONAL_OR_KEYWORD, P.empty)],
 }
 PROPERTIES = {'proxies', 'state', 'server', 'api_url', 'username', 'cert'}
 

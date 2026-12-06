@@ -1565,6 +1565,106 @@ paths:
           description: Conflict. Project with this name already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/feed:
+    get:
+      tags:
+      - project
+      summary: Gets project feed by id
+      operationId: project_project_id_feed_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: First element of a feed to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+          default: 0
+      - name: number
+        in: query
+        description: Ammount of elements to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          maximum: 1000
+          minimum: 1
+          type: integer
+          default: 100
+      - name: entityUuid
+        in: query
+        description: uuid of an entity to search for in feed
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: entityId
+        in: query
+        description: id of an entity to search for in feed
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: parentUuid
+        in: query
+        description: uuid of a parent to search for in feed
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: userId
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: action
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      - name: entityType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: array
+          items:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectFeed'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /filters:
     get:
       tags:
@@ -1754,6 +1854,53 @@ paths:
           description: Status of a project was not changed, because it is already in that state.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/users/timeline/:
+    get:
+      tags:
+      - project
+      summary: Extract user permission events from project feed by user id
+      operationId: project_project_id_users_timeline_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show user timeline.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                example:
+                  10efd5d8-fb72-401a-b716-94fad9dbad58:
+                    latestActivity: 2020-06-28 11:47:10.712588+00:00
+                    permissions:
+                    - action: add
+                      entityUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+                      timestamp: 2020-06-22 11:47:14.712588+00:00
+                    - action: remove
+                      entityUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+                      timestamp: 2020-06-28 11:47:14.712588+00:00
+                  0db24d3f-5c9f-4e39-b852-5f2cc3e3a874:
+                    latestActivity: 2020-12-02 13:44:21.363273+00:00
+                    permissions:
+                    - action: add
+                      entityUuid: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a874
+                      timestamp: 2019-12-02 13:44:21.363273+00:00
+                    - action: remove
+                      entityUuid: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a874
+                      timestamp: 2021-12-02 13:44:21.363273+00:00
+                x-content-type: application/json
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/users:
     get:
       tags:
@@ -1898,6 +2045,110 @@ paths:
               schema:
                 $ref: '#/components/schemas/DescriptionTree'
       x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/dashboard/:
+    get:
+      tags:
+      - project
+      summary: Gets project statistics by id
+      operationId: project_project_id_dashboard_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get dashboard from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectDashboard'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/tasks/{taskId}:
+    get:
+      tags:
+      - project
+      summary: Show a single task by id
+      operationId: project_project_id_task_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show full graph.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: taskId
+        in: path
+        description: UUID of a project to show full graph.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskInfo'
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/tasks:
+    get:
+      tags:
+      - project
+      summary: Show list of project tasks
+      operationId: project_project_id_tasks_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show full graph.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: First element of a feed to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+          default: 0
+      - name: number
+        in: query
+        description: Ammount of elements to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          maximum: 100
+          minimum: 1
+          type: integer
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: list of tasks from db
+                items:
+                  $ref: '#/components/schemas/TaskDBInfo'
+                x-content-type: application/json
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/checklist:
     get:
@@ -3619,6 +3870,101 @@ paths:
           description: Occurred the unexpected error
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /user/{userId}/feed/:
+    post:
+      tags:
+      - user
+      summary: Get user feed
+      operationId: user_feed_get
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: order
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          description: comma separated list of fields for sorting feed
+          example: projectId
+      - name: offset
+        in: query
+        description: offset for pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        description: limit of pagination
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserFeedFilterParameters'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectFeed'
+                x-content-type: application/json
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: A User with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/settings/notifications/:
+    get:
+      tags:
+      - user
+      summary: Get user notifications settings.
+      operationId: notifications_settings_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserNotificationSettingsSchema'
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+    patch:
+      tags:
+      - user
+      summary: Update user notifications settings.
+      operationId: notifications_settings_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserNotificationSettingsSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserNotificationSettingsSchema'
+        '400':
+          description: Invalid request body.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
   /users/block/:
     patch:
       tags:
@@ -3685,6 +4031,45 @@ paths:
           description: User was not found
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.user_controller
+  /notifications/:
+    get:
+      tags:
+      - notification
+      summary: Get paginated list of user notification records.
+      operationId: notifications_list_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NotificationEventSchema'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.notification_controller
+  /notifications/{notificationID}/read/:
+    post:
+      tags:
+      - notification
+      summary: Mark notification event as read.
+      operationId: notification_mark_read
+      parameters:
+      - name: notificationID
+        in: path
+        description: UUID of a notification.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          example: 10efd5d8-fb72-401a-b716-94fad9dbad58
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: Object not found.
+      x-openapi-router-controller: swagger_server.controllers.notification_controller
   /settings/components/:
     get:
       tags:
@@ -4388,6 +4773,107 @@ components:
     ProjectResponseSchema:
       allOf:
       - $ref: '#/components/schemas/Project'
+    ProjectFeed:
+      properties:
+        id:
+          type: integer
+          description: Integer id of feed entry
+          example: 32
+        userId:
+          type: string
+          description: Uuid of a user who called the controller
+          example: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        projectId:
+          type: string
+          description: Uuid of a project
+          example: 9f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        timestamp:
+          type: string
+          description: Date of event
+          format: date-time
+          example: 2018-02-09 13:55:11+00:00
+        action:
+          type: string
+          description: Event that triggered new fee entry
+          example: add
+        entityType:
+          type: string
+          description: Type of an entity that was called with controller
+          example: Ip
+        entityId:
+          type: integer
+          description: Integer id of node that was created or modified
+          example: 77
+        entityUuid:
+          type: string
+          description: uuid of an entity
+          example: 0f8hg341-8af2-40c9-b97c-2ed5dab8f92d
+        parentData:
+          type: string
+          description: information from a main parent node field
+          example: 127.0.0.1
+        parentType:
+          type: string
+          description: label of a parent node
+          example: Ip
+        parentUuid:
+          type: string
+          description: uuid of a parent node
+          example: 5f8hg341-8af2-40c9-b97c-2ed5dab8f92d
+        additionalInfo:
+          $ref: '#/components/schemas/FeedAdditionalInfoSchema'
+      example:
+        entityUuid: 0f8hg341-8af2-40c9-b97c-2ed5dab8f92d
+        entityType: Ip
+        parentData: 127.0.0.1
+        additionalInfo:
+          oldAssigneeUserID: oldAssigneeUserID
+          newStatus: newStatus
+          oldStatus: oldStatus
+          targetProjectId: targetProjectId
+          originProjectId: originProjectId
+          newAssigneeUserID: newAssigneeUserID
+        action: add
+        entityId: 77
+        id: 32
+        userId: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        projectId: 9f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        parentType: Ip
+        parentUuid: 5f8hg341-8af2-40c9-b97c-2ed5dab8f92d
+        timestamp: 2018-02-09 13:55:11+00:00
+    FeedAdditionalInfoSchema:
+      properties:
+        newAssigneeUserID:
+          type: string
+          description: New user Id was assigned to checklist
+          readOnly: true
+        oldAssigneeUserID:
+          type: string
+          description: Old user Id was been assigned to checklist
+          readOnly: true
+        oldStatus:
+          type: string
+          description: Issue old status
+          readOnly: true
+        newStatus:
+          type: string
+          description: Issue new status
+          readOnly: true
+        originProjectId:
+          type: string
+          description: Origin Project ID by moving entity
+          readOnly: true
+        targetProjectId:
+          type: string
+          description: Origin Project ID by moving entity
+          readOnly: true
+      example:
+        oldAssigneeUserID: oldAssigneeUserID
+        newStatus: newStatus
+        oldStatus: oldStatus
+        targetProjectId: targetProjectId
+        originProjectId: originProjectId
+        newAssigneeUserID: newAssigneeUserID
     ProjectWithUsersResponseSchema:
       allOf:
       - $ref: '#/components/schemas/ProjectResponseSchema'
@@ -4683,6 +5169,486 @@ components:
             format: date-time
             readOnly: true
             example: 2018-02-09 13:55:11+00:00
+    IssueDateSchema:
+      properties:
+        date:
+          type: string
+          description: number of issues sent to frigate
+          format: date
+        high:
+          type: integer
+          description: number of high severity issues
+          example: 2
+        medium:
+          type: integer
+          description: number of medium severity issues
+          example: 4
+        low:
+          type: integer
+          description: number of low severity issues
+          example: 9
+        total:
+          type: integer
+          description: number of issues total
+          example: 15
+      example:
+        date: 2000-01-23
+        high: 2
+        total: 15
+        low: 9
+        medium: 4
+    IssueCountSchema:
+      properties:
+        send:
+          type: integer
+          description: number of issues sent to frigate
+          example: 32
+        total:
+          type: integer
+          description: number of issues total
+          example: 40
+      example:
+        total: 40
+        send: 32
+    IssueSendSchema:
+      properties:
+        high:
+          $ref: '#/components/schemas/IssueCountSchema'
+        medium:
+          $ref: '#/components/schemas/IssueCountSchema'
+        low:
+          $ref: '#/components/schemas/IssueCountSchema'
+        unknown:
+          $ref: '#/components/schemas/IssueCountSchema'
+      example:
+        high:
+          total: 40
+          send: 32
+    IssueAssetSchema:
+      properties:
+        asset:
+          type: string
+          description: name of issue asset
+          example: 192.0.0.1
+        parentType:
+          type: string
+          description: type of parent
+          example: Ip
+        high:
+          type: integer
+          description: number of high severity issues
+          example: 2
+        medium:
+          type: integer
+          description: number of medium severity issues
+          example: 4
+        low:
+          type: integer
+          description: number of low severity issues
+          example: 9
+        total:
+          type: integer
+          description: number of issues total
+          example: 15
+      example:
+        high: 2
+        total: 15
+        low: 9
+        medium: 4
+        asset: 192.0.0.1
+        parentType: Ip
+    IssueTypeSchema:
+      properties:
+        label:
+          type: string
+          description: type of issue
+          example: http
+        count:
+          type: integer
+          description: number of issues of this type
+          example: 2
+      example:
+        count: 2
+        label: http
+    IssueStatusDashboard:
+      properties:
+        name:
+          type: string
+          description: name of a status
+          example: draft
+        displayName:
+          type: string
+          description: display name of a status
+          example: Draft
+        color:
+          type: string
+          description: color of a status
+          example: '#78909C'
+        count:
+          type: integer
+          description: number of issues with this status
+          example: 2
+      example:
+        color: '#78909C'
+        displayName: Draft
+        name: draft
+        count: 2
+    IssueDashboard:
+      properties:
+        assetSeverity:
+          type: array
+          description: array of issues by asset
+          items:
+            $ref: '#/components/schemas/IssueAssetSchema'
+        dateSeverity:
+          type: array
+          description: array of issues by date
+          items:
+            $ref: '#/components/schemas/IssueDateSchema'
+        sendSeverity:
+          $ref: '#/components/schemas/IssueSendSchema'
+        type:
+          type: array
+          description: array of issues by weakness type
+          items:
+            $ref: '#/components/schemas/IssueTypeSchema'
+        status:
+          type: array
+          description: count issues per status
+          items:
+            $ref: '#/components/schemas/IssueStatusDashboard'
+      example:
+        dateSeverity:
+        - date: 2000-01-23
+          high: 2
+          total: 15
+          low: 9
+          medium: 4
+        - date: 2000-01-23
+          high: 2
+          total: 15
+          low: 9
+          medium: 4
+        sendSeverity:
+          high:
+            total: 40
+            send: 32
+        type:
+        - count: 2
+          label: http
+        - count: 2
+          label: http
+        assetSeverity:
+        - high: 2
+          total: 15
+          low: 9
+          medium: 4
+          asset: 192.0.0.1
+          parentType: Ip
+        - high: 2
+          total: 15
+          low: 9
+          medium: 4
+          asset: 192.0.0.1
+          parentType: Ip
+        status:
+        - color: '#78909C'
+          displayName: Draft
+          name: draft
+          count: 2
+        - color: '#78909C'
+          displayName: Draft
+          name: draft
+          count: 2
+    PortStateSchema:
+      properties:
+        label:
+          type: integer
+          description: name of issue asset
+          example: 80
+        open:
+          type: integer
+          description: number of open ports with this number
+          example: 2
+        closedFiltered:
+          type: integer
+          description: number of closed/filtered ports with this number
+          example: 2
+        total:
+          type: integer
+          description: total number of ports with this number
+          example: 4
+      example:
+        closedFiltered: 2
+        total: 4
+        label: 80
+        open: 2
+    PortProductSchema:
+      properties:
+        label:
+          type: string
+          description: name of product or service
+          example: http
+        count:
+          type: integer
+          description: number of products or services
+          example: 2
+      example:
+        count: 2
+        label: http
+    PortDashboard:
+      properties:
+        portState:
+          type: array
+          description: ports by state
+          items:
+            $ref: '#/components/schemas/PortStateSchema'
+        portProduct:
+          type: array
+          description: ports by product
+          items:
+            $ref: '#/components/schemas/PortProductSchema'
+        portService:
+          type: array
+          description: ports by service
+          items:
+            $ref: '#/components/schemas/PortProductSchema'
+      example:
+        portProduct:
+        - count: 2
+          label: http
+        - count: 2
+          label: http
+        portService:
+        - null
+        - null
+        portState:
+        - closedFiltered: 2
+          total: 4
+          label: 80
+          open: 2
+        - closedFiltered: 2
+          total: 4
+          label: 80
+          open: 2
+    NodeTagsSchema:
+      properties:
+        label:
+          type: string
+          description: name of product or service
+          example: some_tag
+        count:
+          type: integer
+          description: number of products or services
+          example: 2
+      example:
+        count: 2
+        label: some_tag
+    NodesDashboard:
+      properties:
+        tags:
+          type: array
+          description: count tags
+          items:
+            $ref: '#/components/schemas/NodeTagsSchema'
+      example:
+        tags:
+        - count: 2
+          label: some_tag
+        - count: 2
+          label: some_tag
+    UserNodesDashboard:
+      properties:
+        userId:
+          type: string
+          description: id of a user
+          example: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+        entityType:
+          type: string
+          description: label node user created most
+          example: Ip
+        count:
+          type: integer
+          description: number of nodes user created
+          example: 2
+      example:
+        entityType: Ip
+        count: 2
+        userId: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+    UserDashboard:
+      properties:
+        portState:
+          type: array
+          description: ports by state
+          items:
+            $ref: '#/components/schemas/UserNodesDashboard'
+      example:
+        portState:
+        - entityType: Ip
+          count: 2
+          userId: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+        - entityType: Ip
+          count: 2
+          userId: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+    ProjectDashboard:
+      properties:
+        issues:
+          $ref: '#/components/schemas/IssueDashboard'
+        ports:
+          $ref: '#/components/schemas/PortDashboard'
+        nodes:
+          $ref: '#/components/schemas/NodesDashboard'
+        users:
+          $ref: '#/components/schemas/UserDashboard'
+      example:
+        nodes:
+          tags:
+          - count: 2
+            label: some_tag
+          - count: 2
+            label: some_tag
+        ports:
+          portProduct:
+          - count: 2
+            label: http
+          - count: 2
+            label: http
+          portService:
+          - null
+          - null
+          portState:
+          - closedFiltered: 2
+            total: 4
+            label: 80
+            open: 2
+          - closedFiltered: 2
+            total: 4
+            label: 80
+            open: 2
+        issues:
+          dateSeverity:
+          - date: 2000-01-23
+            high: 2
+            total: 15
+            low: 9
+            medium: 4
+          - date: 2000-01-23
+            high: 2
+            total: 15
+            low: 9
+            medium: 4
+          sendSeverity:
+            high:
+              total: 40
+              send: 32
+          type:
+          - count: 2
+            label: http
+          - count: 2
+            label: http
+          assetSeverity:
+          - high: 2
+            total: 15
+            low: 9
+            medium: 4
+            asset: 192.0.0.1
+            parentType: Ip
+          - high: 2
+            total: 15
+            low: 9
+            medium: 4
+            asset: 192.0.0.1
+            parentType: Ip
+          status:
+          - color: '#78909C'
+            displayName: Draft
+            name: draft
+            count: 2
+          - color: '#78909C'
+            displayName: Draft
+            name: draft
+            count: 2
+        users:
+          portState:
+          - entityType: Ip
+            count: 2
+            userId: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+          - entityType: Ip
+            count: 2
+            userId: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+    TaskInfo:
+      allOf:
+      - $ref: '#/components/schemas/TaskMeta'
+      - type: object
+        properties:
+          state:
+            type: string
+            description: Status of operation
+            example: PROGRESS
+            enum:
+            - PENDING
+            - SUCCESS
+            - PROGRESS
+            - FAILED
+            - CANCELLED
+          taskId:
+            type: string
+            description: id of a current task
+            example: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+    TaskDBInfo:
+      properties:
+        taskId:
+          type: string
+        state:
+          type: string
+        userId:
+          type: string
+        projectId:
+          type: string
+        current:
+          type: integer
+        total:
+          type: integer
+        timestamp:
+          type: string
+        task_type:
+          type: string
+      example:
+        current: 0
+        total: 6
+        state: state
+        task_type: task_type
+        userId: userId
+        projectId: projectId
+        taskId: taskId
+        timestamp: timestamp
+    TaskMeta:
+      properties:
+        changeId:
+          type: integer
+          description: Id of a datasource node. Null if task isnt finished
+          nullable: true
+          example: 222
+        filenodeId:
+          type: integer
+          description: Id of source file node. Null if task isnt finished
+          nullable: true
+          example: 224
+        current:
+          type: integer
+          description: Number of currently processed objects
+          nullable: true
+          example: 66
+        total:
+          type: integer
+          description: Total number of objects to process
+          nullable: true
+          example: 123
+      example:
+        filenodeId: 224
+        current: 66
+        total: 123
+        changeId: 222
     FilterPost:
       required:
       - filterName
@@ -8353,6 +9319,53 @@ components:
         additionalInfo: additionalInfo
         userEmail: notadmin@input.io
         userType: LOCAL
+    UserFeedFilterParameters:
+      properties:
+        entityUuid:
+          type: string
+          format: uuid
+        parentUuid:
+          type: string
+          format: uuid
+        projectId:
+          type: array
+          items:
+            type: string
+            format: uuid
+        action:
+          type: array
+          items:
+            type: string
+            enum:
+            - add
+            - remove
+            - delete
+            - upload
+            - edit
+            - import
+            - api_import
+            - desc_changed
+            - res_changed
+            - chm_done
+            - chm_undone
+            - chm_inapplic
+            - chm_assign
+            - chm_unassign
+            - chm_status_changed
+            - restore_snapshot
+        entityType:
+          type: array
+          items:
+            type: string
+            enum:
+            - custom
+            - archive
+            - project
+            - graph
+            - file
+            - node
+            - perm
+            - checkmark
     UserMFAOutput:
       properties:
         base32:
@@ -8437,6 +9450,63 @@ components:
           description: Mfa token for login
           nullable: true
           example: '352403'
+    UserNotificationSettingsSchema:
+      properties:
+        enabled:
+          type: boolean
+          default: true
+        newIssueMessage:
+          type: boolean
+          default: true
+        issueStatusChange:
+          type: boolean
+          default: true
+      example:
+        newIssueMessage: true
+        enabled: true
+        issueStatusChange: true
+    NotificationEventSchema:
+      properties:
+        id:
+          type: string
+          description: Notification ID in UUID4 format.
+          format: uuid
+          example: 10efd5d8-fb72-401a-b716-94fad9dbad58
+        eventType:
+          type: string
+          description: Notification type based on enum values.
+          example: NEW_ISSUE
+          enum:
+          - NEW_CHAT_MESSAGE
+        message:
+          type: string
+          description: Notification localized headline.
+          example: New issue `Critical error №450` sent to project.
+        metaData:
+          type: object
+          description: Various notification metadata for front-end purposes.
+        created:
+          type: string
+          description: Notification creation datetime
+          format: date-time
+        read:
+          type: boolean
+          description: false for new notifications, true for notifications that marked as read
+          example: false
+        projectID:
+          type: string
+          description: Corresponding project ID.
+          format: uuid
+          readOnly: true
+          example: 10efd5d8-fb72-401a-b716-94fad9dbad58
+      example:
+        metaData: {}
+        read: false
+        created: 2000-01-23 04:56:07+00:00
+        id: 10efd5d8-fb72-401a-b716-94fad9dbad58
+        eventType: NEW_ISSUE
+        message: New issue `Critical error №450` sent to project.
+        projectID: 10efd5d8-fb72-401a-b716-94fad9dbad58
     IssueStatusChangeEntrySchema:
       properties:
         oldValue:

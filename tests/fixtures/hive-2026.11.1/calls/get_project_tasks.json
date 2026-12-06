@@ -1,0 +1,69 @@
+{
+  "call": "get_project_tasks",
+  "cases": [
+    {
+      "case": "saved-task",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "number": 1,
+        "start": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/tasks",
+            "query": {
+              "number": [
+                "1"
+              ],
+              "start": [
+                "0"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "current": 1,
+                "fileUuid": null,
+                "filename": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "taskId": "00000000-0000-4000-8000-000000000062",
+                "taskState": "SUCCESS",
+                "taskType": "issues_export",
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "total": 1,
+                "userId": "00000000-0000-4000-8000-000000000001"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-tasks",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/tasks"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

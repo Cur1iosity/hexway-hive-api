@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [0.10.0] - 2026-12-06
+
+### Added
+
+- Read project dashboards, activity feeds, member activity and saved task metadata.
+- Read user activity and notification preferences, change preferences and mark notifications as read.
+
 ## [0.9.0] - 2026-12-06
 
 ### Added
@@ -329,6 +336,7 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
+[0.10.0]: https://pypi.org/project/hexway-hive-api/0.10.0/
 [0.9.0]: https://pypi.org/project/hexway-hive-api/0.9.0/
 [0.8.0]: https://pypi.org/project/hexway-hive-api/0.8.0/
 [0.7.0]: https://pypi.org/project/hexway-hive-api/0.7.0/

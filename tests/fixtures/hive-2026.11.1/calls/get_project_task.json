@@ -1,0 +1,64 @@
+{
+  "call": "get_project_task",
+  "cases": [
+    {
+      "case": "saved-task",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000062"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/tasks/00000000-0000-4000-8000-000000000062"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "content_type": "applicaiton/zip",
+              "filename": "hc-seed-web-application-pentest_2026-12-06_issues.zip",
+              "issueUuids": [
+                "00000000-0000-4000-8000-000000000013"
+              ],
+              "projectId": "00000000-0000-4000-8000-000000000006",
+              "state": "SUCCESS",
+              "taskId": "00000000-0000-4000-8000-000000000062",
+              "taskType": "issues_export",
+              "timestamp": "2026-01-01T00:00:00.000000Z",
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-task",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/tasks/00000000-0000-4000-8000-000000000009"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No task with id 00000000-0000-4000-8000-000000000009 found in project with id 00000000-0000-4000-8000-000000000006",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

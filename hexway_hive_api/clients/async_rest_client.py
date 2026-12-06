@@ -262,6 +262,46 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}')
 
+    async def get_project_dashboard(self, project_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return issue, port, node and user statistics for a project.
+
+        ``GET /project/{projectId}/dashboard/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/dashboard/')
+
+    async def get_project_feed(self, project_id: Union[str, UUID], **params: Any) -> list[dict[str, Any]]:
+        """Return a slice of a project's activity feed.
+
+        ``GET /project/{projectId}/feed``. Use ``start`` and ``number`` for pagination.
+        Filters include ``entityUuid``, ``entityId``, ``parentUuid`` and lists of
+        ``userId``, ``action`` and ``entityType`` values.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/feed',
+                                          params=_shared.query_params(params))
+
+    async def get_project_tasks(self, project_id: Union[str, UUID], **params: Any) -> list[dict[str, Any]]:
+        """List saved tasks in a project.
+
+        ``GET /project/{projectId}/tasks``. Use ``start`` and ``number`` for pagination.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/tasks',
+                                          params=_shared.query_params(params))
+
+    async def get_project_task(self, project_id: Union[str, UUID], task_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return the current state and metadata of a saved project task.
+
+        ``GET /project/{projectId}/tasks/{taskId}``. Use the ``taskId`` from
+        ``get_project_tasks()``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/tasks/{task_id}')
+
+    async def get_project_users_timeline(self, project_id: Union[str, UUID]) -> dict[str, Any]:
+        """Return project permission history and latest activity by user UUID.
+
+        ``GET /project/{projectId}/users/timeline/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/users/timeline/')
+
     async def get_project_pages_metadata(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Return the wiki pages of a project.
 
@@ -452,12 +492,52 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/user/{user_id}/')
 
+    async def get_user_feed(self, user_id: Union[str, UUID],
+                            filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
+        """Return a page of a user's activity.
+
+        ``POST /user/{userId}/feed/``. Pass filters such as ``projectId`` (a list of UUIDs),
+        ``entityUuid``, ``parentUuid``, ``action`` and ``entityType`` in the body.
+        Use ``offset``, ``limit`` and ``order`` as query parameters.
+        """
+        return await self.http_client.post(f'{self.api_url}/user/{user_id}/feed/', json=dict(filters or {}),
+                                           params=_shared.query_params(params))
+
     async def get_me(self) -> dict[str, Any]:
         """Return the logged-in user.
 
         ``GET /user/me/``.
         """
         return await self.http_client.get(f'{self.api_url}/user/me/')
+
+    async def get_notifications(self) -> list[dict[str, Any]]:
+        """Return the current user's notification records.
+
+        ``GET /notifications/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/notifications/')
+
+    async def mark_notification_read(self, notification_id: Union[str, UUID]) -> None:
+        """Mark one notification as read using its UUID.
+
+        ``POST /notifications/{notificationID}/read/``.
+        """
+        await self.http_client.post(f'{self.api_url}/notifications/{notification_id}/read/', expect='empty')
+
+    async def get_notification_settings(self) -> dict[str, Any]:
+        """Return the current user's notification preferences.
+
+        ``GET /user/settings/notifications/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/user/settings/notifications/')
+
+    async def update_notification_settings(self, changes: dict[str, Any]) -> dict[str, Any]:
+        """Change the current user's notification preferences and return the saved settings.
+
+        ``PATCH /user/settings/notifications/``. Pass the boolean keys to change:
+        ``enabled``, ``newIssueMessage`` and ``issueStatusChange``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/user/settings/notifications/', json=changes)
 
     async def create_user(self, fields: dict[str, Any]) -> dict[str, Any]:
         """Create a user (admins).

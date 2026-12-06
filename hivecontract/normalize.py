@@ -3,7 +3,8 @@
 * UUIDs (anywhere in strings: bodies, URL paths, JSON inside form fields) become
   ``00000000-0000-4000-8000-<n>`` in order of first appearance.
 * integer graph ids (keys ending in ``id`` or ``idList``, integer URL path segments and
-  the id in "No node found with <id> id") become 1001, 1002, ...
+  the id in "No node found with <id> id") become 1001, 1002, ... A recycled graph
+  id paired with a new UUID gets a new number.
 * timestamps become 2026-01-01T00:00:00 with the original precision and zone kept,
   except values the seed itself set (``keep``), such as project start/end dates.
 * values of secret-looking keys (token, secret, password, csrf) are redacted.
@@ -33,6 +34,9 @@ class Normalizer:
     def __init__(self, keep: Iterable[str] = ()) -> None:
         self.uuids: Dict[str, str] = {}
         self.ints: Dict[int, int] = {}
+        self._next_int = 1001
+        self._node_ids: Dict[tuple[int, str], int] = {}
+        self._node_uuids: Dict[int, str] = {}
         self.keep: Set[str] = set(keep)
 
     # -- mappings --------------------------------------------------------------
@@ -44,8 +48,19 @@ class Normalizer:
 
     def int_id(self, value: int) -> int:
         if value not in self.ints:
-            self.ints[value] = 1000 + len(self.ints) + 1
+            self.ints[value] = self._next_int
+            self._next_int += 1
         return self.ints[value]
+
+    def node_id(self, value: int, uuid: str) -> int:
+        uuid = uuid.lower()
+        key = (value, uuid)
+        if key not in self._node_ids:
+            if self._node_uuids.get(value, uuid) != uuid:
+                self.ints.pop(value)
+            self._node_ids[key] = self.int_id(value)
+            self._node_uuids[value] = uuid
+        return self._node_ids[key]
 
     # -- strings ---------------------------------------------------------------
     def string(self, value: str) -> str:
@@ -72,7 +87,13 @@ class Normalizer:
     # -- structures ------------------------------------------------------------
     def value(self, value: Any, key: str = '') -> Any:
         if isinstance(value, dict):
-            return {k: self.value(value[k], k) for k in sorted(value)}
+            # The project membership timeline uses already observed user UUIDs as keys.
+            items = {self.uuid(k) if UUID_RE.fullmatch(k) else k: v for k, v in value.items()}
+            uuid = items.get('uuid')
+            if isinstance(uuid, str) and UUID_RE.fullmatch(uuid):
+                return {k: self.node_id(items[k], uuid) if k in ('id', '_id') and type(items[k]) is int
+                        else self.value(items[k], k) for k in sorted(items)}
+            return {k: self.value(items[k], k) for k in sorted(items)}
         if isinstance(value, list):
             items = [self.value(item, key) for item in value]
             if key in UNORDERED_LISTS and all(isinstance(item, str) for item in items):

@@ -1,24 +1,24 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.9.0",
+  "libraryVersion": "0.10.0",
   "total": 243,
-  "covered": 122,
-  "percent": 50.2,
+  "covered": 132,
+  "percent": 54.3,
   "bySection": {
     "Issue settings & templates": {
       "covered": 29,
       "total": 31
     },
+    "Users & groups": {
+      "covered": 27,
+      "total": 30
+    },
     "Checklists": {
       "covered": 26,
       "total": 31
     },
-    "Users & groups": {
-      "covered": 22,
-      "total": 30
-    },
     "Projects": {
-      "covered": 11,
+      "covered": 16,
       "total": 17
     },
     "Issues": {
@@ -216,6 +216,20 @@
       ]
     },
     {
+      "operation": "GET /notifications/",
+      "section": "Users & groups",
+      "calls": [
+        "get_notifications"
+      ]
+    },
+    {
+      "operation": "POST /notifications/{notificationID}/read/",
+      "section": "Users & groups",
+      "calls": [
+        "mark_notification_read"
+      ]
+    },
+    {
       "operation": "POST /project",
       "section": "Projects",
       "calls": [
@@ -337,6 +351,13 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/dashboard/",
+      "section": "Projects",
+      "calls": [
+        "get_project_dashboard"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/description",
       "section": "Wiki & description",
       "calls": [
@@ -348,6 +369,13 @@
       "section": "Wiki & description",
       "calls": [
         "get_project_pages"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/feed",
+      "section": "Projects",
+      "calls": [
+        "get_project_feed"
       ]
     },
     {
@@ -548,6 +576,20 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/tasks",
+      "section": "Projects",
+      "calls": [
+        "get_project_tasks"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/tasks/{taskId}",
+      "section": "Projects",
+      "calls": [
+        "get_project_task"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/users",
       "section": "Projects",
       "calls": [
@@ -559,6 +601,13 @@
       "section": "Projects",
       "calls": [
         "add_project_users"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/users/timeline/",
+      "section": "Projects",
+      "calls": [
+        "get_project_users_timeline"
       ]
     },
     {
@@ -857,6 +906,20 @@
       ]
     },
     {
+      "operation": "GET /user/settings/notifications/",
+      "section": "Users & groups",
+      "calls": [
+        "get_notification_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /user/settings/notifications/",
+      "section": "Users & groups",
+      "calls": [
+        "update_notification_settings"
+      ]
+    },
+    {
       "operation": "DELETE /user/{userId}/",
       "section": "Users & groups",
       "calls": [
@@ -889,6 +952,13 @@
       "section": "Users & groups",
       "calls": [
         "confirm_user"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/feed/",
+      "section": "Users & groups",
+      "calls": [
+        "get_user_feed"
       ]
     },
     {
@@ -932,6 +1002,11 @@
       "POST /templates/issues/packs/export/",
       "POST /templates/issues/packs/import/"
     ],
+    "Users & groups": [
+      "DELETE /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/",
+      "POST /user/{userId}/mfa/confirm/"
+    ],
     "Checklists": [
       "POST /project/{projectId}/graph/checklist/connections/",
       "POST /project/{projectId}/graph/checklist/export_items/",
@@ -939,23 +1014,8 @@
       "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
       "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}"
     ],
-    "Users & groups": [
-      "GET /notifications/",
-      "POST /notifications/{notificationID}/read/",
-      "GET /user/settings/notifications/",
-      "PATCH /user/settings/notifications/",
-      "POST /user/{userId}/feed/",
-      "DELETE /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/confirm/"
-    ],
     "Projects": [
-      "GET /project/{projectId}/dashboard/",
-      "GET /project/{projectId}/feed",
-      "GET /project/{projectId}/tasks",
-      "GET /project/{projectId}/tasks/{taskId}",
-      "GET /project/{projectId}/tasks/{taskId}/result/",
-      "GET /project/{projectId}/users/timeline/"
+      "GET /project/{projectId}/tasks/{taskId}/result/"
     ],
     "Issues": [
       "GET /issues/export/csv/meta/",

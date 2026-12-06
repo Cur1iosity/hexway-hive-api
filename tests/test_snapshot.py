@@ -658,6 +658,39 @@ def test_wiki_page_detail_and_history_on_real_hive():
     assert _error('get_wiki_page_history', 'unknown-page')['status'] == 404
 
 
+def test_project_and_user_activity_on_real_hive():
+    issue_uuid = SEED['issues']['sqli']['uuid']
+    first = _answer('get_project_feed', 'issue-activity')
+    second = _answer('get_project_feed', 'second-page')
+    assert 0 < len(first) <= 2 and len(second) <= 2
+    assert all(event['entityUuid'] == issue_uuid for event in first + second)
+    assert {event['id'] for event in first}.isdisjoint(event['id'] for event in second)
+    assert _answer('get_project_feed', 'unknown-project') == []
+
+    page = _answer('get_user_feed', 'filtered-page')
+    assert page['offset'] == 0 and len(page['items']) == 1
+    assert page['items'][0]['entityUuid'] == issue_uuid
+    assert _answer('get_user_feed', 'no-match')['items'] == []
+    timeline = _answer('get_project_users_timeline', 'membership-events')
+    assert SEED['me'] in timeline
+    assert all('latestActivity' in user and isinstance(user['permissions'], list) for user in timeline.values())
+    assert _answer('get_project_users_timeline', 'no-members') == {}
+
+
+def test_saved_project_tasks_and_notification_settings_on_real_hive():
+    record, = _answer('get_project_tasks', 'saved-task')
+    task = _answer('get_project_task', 'saved-task')
+    assert task['taskId'] == record['taskId'] and task['projectId'] == SEED['projects']['web']
+    assert _answer('get_project_tasks', 'no-tasks') == []
+    assert _error('get_project_task', 'unknown-task')['status'] == 404
+
+    assert _answer('get_notifications', 'empty') == []
+    assert _error('mark_notification_read', 'unknown-notification')['status'] == 404
+    assert _answer('update_notification_settings', 'keep-current-enabled') == (
+        _answer('get_notification_settings', 'current')
+    )
+
+
 def test_file_download_is_bytes():
     assert _answer('get_file', 'issue-evidence').startswith(b'POST /login HTTP/1.1')
 

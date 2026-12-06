@@ -38,6 +38,8 @@ ISSUE_ID = '7c9e1f2a-5b3d-4e6f-8a0b-1c2d3e4f5a6b'
 FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
 WIKI_PAGE_ID = '1c6f338b-21a4-4c28-9a05-64e984b15957'
+TASK_ID = '62023cc8-49b2-4971-a3d2-8a3d134628b1'
+NOTIFICATION_ID = 'd2e6d3ce-b6ff-4590-9c44-319dfc2ed85e'
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
 SCHEMA_ID = '6e5d4c3b-2a19-4f08-8e7d-6c5b4a392817'
 TEMPLATE_ID = '2c4e6a8b-0d1f-4a3b-9c5d-7e9f1a3b5c7d'
@@ -204,6 +206,17 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_project_page_metadata': ((PROJECT_ID, NODE_ID), {}),
     'get_wiki_page_history': ((PROJECT_ID, WIKI_PAGE_ID),
                               {'offset': 0, 'limit': 10, 'actionType': 'EDIT', 'withTrackableChanges': True}),
+    'get_project_dashboard': ((PROJECT_ID,), {}),
+    'get_project_feed': ((PROJECT_ID,), {'start': 0, 'number': 5, 'action': ['add', 'edit'],
+                                        'entityUuid': ISSUE_ID}),
+    'get_project_tasks': ((PROJECT_ID,), {'start': 0, 'number': 5}),
+    'get_project_task': ((PROJECT_ID, TASK_ID), {}),
+    'get_project_users_timeline': ((PROJECT_ID,), {}),
+    'get_user_feed': ((USER_ID, {'projectId': [PROJECT_ID], 'entityUuid': ISSUE_ID}), {'offset': 1, 'limit': 5}),
+    'get_notifications': ((), {}),
+    'mark_notification_read': ((NOTIFICATION_ID,), {}),
+    'get_notification_settings': ((), {}),
+    'update_notification_settings': (({'issueStatusChange': False},), {}),
 }
 
 # Public members that are not API calls of their own. connect/disconnect are

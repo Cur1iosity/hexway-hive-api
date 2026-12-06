@@ -1,0 +1,147 @@
+{
+  "call": "get_project_dashboard",
+  "cases": [
+    {
+      "case": "seed-issues",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/dashboard/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "issues": {
+                "assetSeverity": [
+                  {
+                    "asset": "app.example.test",
+                    "critical": 0,
+                    "high": 0,
+                    "info": 0,
+                    "low": 0,
+                    "medium": 1,
+                    "parentType": "Hostname",
+                    "total": 1
+                  }
+                ],
+                "dateSeverity": [
+                  {
+                    "critical": 0,
+                    "date": "2026-12-06",
+                    "high": 1,
+                    "info": 0,
+                    "low": 0,
+                    "medium": 1,
+                    "total": 4
+                  }
+                ],
+                "sendSeverity": {
+                  "critical": {
+                    "sent": 0,
+                    "total": 0
+                  },
+                  "high": {
+                    "sent": 0,
+                    "total": 1
+                  },
+                  "info": {
+                    "sent": 0,
+                    "total": 0
+                  },
+                  "low": {
+                    "sent": 0,
+                    "total": 0
+                  },
+                  "medium": {
+                    "sent": 0,
+                    "total": 1
+                  },
+                  "unknown": {
+                    "sent": 0,
+                    "total": 2
+                  }
+                },
+                "status": [
+                  {
+                    "color": "#78909C",
+                    "count": 3,
+                    "displayName": "Draft",
+                    "name": "draft"
+                  },
+                  {
+                    "color": "#3DC28F",
+                    "count": 1,
+                    "displayName": "Ready",
+                    "name": "ready"
+                  }
+                ],
+                "type": [
+                  {
+                    "count": 1,
+                    "label": "CWE-601"
+                  },
+                  {
+                    "count": 1,
+                    "label": "CWE-89"
+                  }
+                ]
+              },
+              "nodes": {
+                "tags": []
+              },
+              "ports": {
+                "portProduct": [],
+                "portService": [],
+                "portState": []
+              },
+              "users": {
+                "userNodes": {
+                  "00000000-0000-4000-8000-000000000001": {
+                    "Credential": 0,
+                    "Description": 1,
+                    "File": 0,
+                    "Issue": 6,
+                    "Note": 0,
+                    "import": 0,
+                    "totalNodes": 1
+                  }
+                }
+              }
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000009/dashboard/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A Project with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}
