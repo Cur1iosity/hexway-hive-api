@@ -325,6 +325,45 @@ pytest -m contract        # only the contract tests
 
 CI runs the same suite on every pull request and on pushes to `main`/`dev`.
 
+### Run a project workflow on the local stand
+
+With the Docker dev stand running and the `dev` dependencies installed, run
+the following from the repository root.
+
+```bash
+python -m hivecontract.project_workflow --output .hive/e2e-issues.zip
+```
+
+The runner reads `.hive/stack/state.json` and connects to loopback. It creates
+a project and an issue schema from the recorded fixture for the installed Hive
+version. Pass `--schema path/to/issue_schema.json` to use a schema from an issue
+archive. The two example issues supply `environment` and `effort` when the schema
+defines those fields.
+
+The workflow adds a temporary editor, applies the schema before creating issues,
+and checks that an attachment can be downloaded from the first issue. It waits
+for the export task and verifies both issues, their custom fields, the schema,
+and the attachment bytes in the ZIP. The export contains the selected issues
+and their attachments. Full project backup is outside the scope of this command.
+The project, schema, and editor are removed after the run. `--output` writes
+the verified ZIP to a new file. Omit it to check the archive in memory.
+
+#### Community Edition on Hive 2026.11.1
+
+| Resource | Confirmed on the local stand |
+|---|---|
+| Projects | Three. The fourth creation returned HTTP 461. |
+| Users | Three, including the built-in administrator. The fourth creation returned HTTP 500 with `LimitExceededError`. |
+| Project templates | The license counter reports two, including the built-in template. |
+| Issue schemas | Four custom schemas coexisted with the built-in schema. The upper limit was undetermined. |
+| Per-project counters | The license reports 3 checklists, 5 applications, 10 credentials, and 20 snapshots per project. These are reported limits. |
+
+The scenario needs one free project slot and one free user slot. An explicit
+`EDIT` membership can be added to the project and removed without deleting the
+user. Hive protects the last `OWNER` from removal. See
+[`remove_project_user`](methods.md#remove_project_user) and
+[`delete_user`](methods.md#delete_user) for the corresponding errors.
+
 ### Adding or changing a client method
 
 Write it once, as an `async def` in `AsyncRestClient`. `RestClient` gets the

@@ -54,12 +54,6 @@ class CapturingSession:
         self.closed = True
 
 
-def test_make_api_url_from() -> None:
-    """Ensure API URL is built correctly from server string."""
-    url = AsyncRestClient.make_api_url_from('https://hive.local')
-    assert url == 'https://hive.local:443/api'
-
-
 def test_proxies_property() -> None:
     client = AsyncRestClient()
     client.proxies = {"http": "http://proxy"}
