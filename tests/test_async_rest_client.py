@@ -81,19 +81,6 @@ def test_connect_respects_verify_false() -> None:
     asyncio.run(run())
 
 
-def test_connect_uses_ssl_context(monkeypatch) -> None:
-    """SSL context from ``cert`` parameter should be passed to the login request."""
-    monkeypatch.setattr(AsyncRestClient, "_make_ssl_context", staticmethod(lambda cert: ssl.create_default_context()))
-
-    async def run() -> None:
-        client = AsyncRestClient(cert="path/to/cert.pem")
-        client.http_client.session = CapturingSession()
-        await client.connect(server="https://hive.local", api_url="https://hive.local/api", username="u", password="p")
-        assert isinstance(client.http_client.session.captured, ssl.SSLContext)
-
-    asyncio.run(run())
-
-
 def test_requests_reuse_one_session() -> None:
     async def run() -> None:
         async with running() as (hive, url):

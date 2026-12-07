@@ -2101,7 +2101,8 @@ The login from the constructor or `connect` (settable). The password is not read
 ### `cert`
 
 Client certificate for TLS client authentication: a path, or `(cert, key)` paths
-(settable; `connect(cert=...)` sets it too).
+(settable; `connect(cert=...)` sets it too). It is sent with `verify=False` as well:
+`verify` only turns off the check of Hive's certificate.
 
 ## Not wrapped on purpose
 

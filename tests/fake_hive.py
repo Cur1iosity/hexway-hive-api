@@ -7,9 +7,11 @@ only what the tests need. Users: ``user@ro.ot`` / ``other@ro.ot``, password ``pw
 
 import asyncio
 import contextlib
+import inspect
 import itertools
+import ssl
 import threading
-from typing import Any, AsyncIterator, Dict, Iterator, List
+from typing import Any, AsyncIterator, Dict, Iterator, List, Optional
 
 from aiohttp import web
 from aiohttp.test_utils import TestServer
@@ -18,6 +20,9 @@ USERS = {'user@ro.ot': 'pw', 'other@ro.ot': 'pw', 'blocked@ro.ot': 'pw', 'mfa@ro
 BLOCKED = {'blocked@ro.ot'}  # login answers 403
 MFA = {'mfa@ro.ot'}  # login answers 204: MFA token required
 NO_COOKIE = {'odd@ro.ot'}  # login answers 200 without a session cookie
+
+# aiohttp called a site's SSL context ``ssl`` before 3.11.
+_SITE_SSL = 'ssl_context' if 'ssl_context' in inspect.signature(web.TCPSite.__init__).parameters else 'ssl'
 
 
 # kind -> (status, content type, body)
@@ -68,9 +73,12 @@ class FakeHive:
         ])
 
     def _log(self, request: web.Request) -> None:
+        subject = (request.transport.get_extra_info('peercert') or {}).get('subject', ())
         self.requests.append({'method': request.method, 'path': request.path,
                               'cookie': request.cookies.get('BSESSIONID'),
-                              'user_agent': request.headers.get('User-Agent')})
+                              'user_agent': request.headers.get('User-Agent'),
+                              'peer': dict(name for rdn in subject for name in rdn).get('commonName'),
+                              'connection': id(request.transport)})
 
     def _user(self, request: web.Request) -> str:
         login = self.sessions.get(request.cookies.get('BSESSIONID', ''))
@@ -144,24 +152,35 @@ class FakeHive:
 
 
 @contextlib.asynccontextmanager
-async def running() -> AsyncIterator[tuple]:
-    """``async with running() as (hive, server_url)`` on the current event loop."""
+async def running(tls: Optional[ssl.SSLContext] = None) -> AsyncIterator[tuple]:
+    """``async with running() as (hive, server_url)`` on the current event loop.
+
+    With ``tls``, the server's SSL context, it speaks HTTPS.
+    """
     hive = FakeHive()
-    server = TestServer(hive.app, host='127.0.0.1')
-    await server.start_server()
+    if tls is None:
+        server = TestServer(hive.app, host='127.0.0.1')
+        await server.start_server()
+        url, close = str(server.make_url('')).rstrip('/'), server.close
+    else:
+        # TestServer takes its SSL context differently in each aiohttp version: the site is started directly.
+        runner = web.AppRunner(hive.app)
+        await runner.setup()
+        await web.TCPSite(runner, '127.0.0.1', 0, **{_SITE_SSL: tls}).start()
+        url, close = f'https://127.0.0.1:{runner.addresses[0][1]}', runner.cleanup
     try:
-        yield hive, str(server.make_url('')).rstrip('/')
+        yield hive, url
     finally:
-        await server.close()
+        await close()
 
 
 @contextlib.contextmanager
-def running_in_thread() -> Iterator[tuple]:
+def running_in_thread(tls: Optional[ssl.SSLContext] = None) -> Iterator[tuple]:
     """The same for blocking code: the server runs on its own loop in a thread."""
     loop = asyncio.new_event_loop()
     thread = threading.Thread(target=loop.run_forever, daemon=True)
     thread.start()
-    manager = running()
+    manager = running(tls)
     try:
         yield asyncio.run_coroutine_threadsafe(manager.__aenter__(), loop).result(10)
     finally:

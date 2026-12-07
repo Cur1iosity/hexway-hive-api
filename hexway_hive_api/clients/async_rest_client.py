@@ -1,7 +1,5 @@
 """Asynchronous Hive client, the one implementation behind both clients."""
 
-import ssl
-
 import aiohttp
 from typing import Any, AsyncGenerator, Iterable, MutableMapping, Optional, Self, Union
 from urllib.parse import quote
@@ -60,12 +58,8 @@ class AsyncRestClient:
         self.__password: Optional[str] = password
         self.proxies = proxies
 
-        cert = other.pop('cert', None)
-        self._cert: Optional[Union[str, tuple[str, str]]] = cert
-        self.http_client.update_params(**other)
-        if cert:
-            context = self._make_ssl_context(cert)
-            self.http_client.update_params(ssl=context)
+        self._cert: Optional[Union[str, tuple[str, str]]] = other.pop('cert', None)
+        self.http_client.update_params(**other, cert=self._cert)
 
     # Public state is exposed as properties: the blocking RestClient (a synchronicity
     # wrapper of this class) only reaches properties and methods, not plain attributes.
@@ -153,12 +147,8 @@ class AsyncRestClient:
         if not username or not password:
             raise exceptions.RestConnectionError('You must provide username and password.')
 
-        cert = other.pop('cert', None) or self.cert
-        self.http_client.update_params(**other)
-        if cert:
-            self.cert = cert
-            context = self._make_ssl_context(cert)
-            self.http_client.update_params(ssl=context)
+        self.cert = other.pop('cert', None) or self.cert
+        self.http_client.update_params(**other, cert=self.cert)
 
         self.server = server or self.server
         self.api_url = api_url or self.api_url or self.make_api_url_from(self.server)
@@ -224,16 +214,6 @@ class AsyncRestClient:
             yield self
         finally:
             await self.disconnect()
-
-    @staticmethod
-    def _make_ssl_context(cert: Union[str, tuple[str, str]]) -> ssl.SSLContext:
-        """Make a default SSL context with the client certificate loaded."""
-        context = ssl.create_default_context()
-        if isinstance(cert, (list, tuple)):
-            context.load_cert_chain(cert[0], cert[1])
-        else:
-            context.load_cert_chain(cert)
-        return context
 
     @staticmethod
     def make_api_url_from(server: str, port: Optional[int] = None) -> str:

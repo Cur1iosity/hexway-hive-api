@@ -107,17 +107,35 @@ def close_abandoned_sessions(timeout: float = 5.0) -> None:
             logger.debug('could not close an abandoned session', exc_info=True)
 
 
+def _make_ssl_context(cert: Optional[Union[str, tuple[str, str]]] = None, verify: bool = True) -> ssl.SSLContext:
+    """Make an SSL context with the client certificate (``cert``: a path or a ``(cert, key)`` pair) loaded.
+
+    With ``verify`` false the context does not check certificates.
+    """
+    context = ssl.create_default_context() if verify else ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    if not verify:
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+    if isinstance(cert, (list, tuple)):
+        context.load_cert_chain(cert[0], cert[1])
+    elif cert is not None:
+        context.load_cert_chain(cert)
+    return context
+
+
 class AsyncHTTPClient:
     """HTTP client that sends requests to Hive and maps failures to the library's exceptions."""
 
     def __init__(self, *, ssl: Optional[ssl.SSLContext] = None, verify_ssl: bool = True,
-                 user_agent: Optional[str] = None) -> None:
+                 user_agent: Optional[str] = None,
+                 cert: Optional[Union[str, tuple[str, str]]] = None) -> None:
         """Store the settings. The aiohttp session is created later, by ``open``.
 
         Args:
             ssl: Default SSL context for all requests.
             verify_ssl: Check TLS certificates. On by default.
             user_agent: User-Agent header. Default: ``pypi/hexway-hive-api/<version>``.
+            cert: Client certificate for TLS: a path or a ``(cert, key)`` pair.
         """
         self.user_agent: str = user_agent or USER_AGENT
         self.session: Optional[aiohttp.ClientSession] = None
@@ -127,6 +145,7 @@ class AsyncHTTPClient:
         self._proxies: MutableMapping[str, str] = {}
         self.ssl = ssl
         self.verify_ssl = verify_ssl
+        self.update_params(cert=cert)
 
     @property
     def is_open(self) -> bool:
@@ -237,18 +256,14 @@ class AsyncHTTPClient:
                     verify: Optional[bool] = None) -> Optional[ssl.SSLContext]:
         """Return the SSL context for a request.
 
-        That is ``context`` or the default one. With ``verify`` false, a context
-        that does not check certificates.
+        ``context`` if given, else the one made from the client certificate
+        (``cert``), else the default one. With ``verify`` false, the context that
+        does not check certificates, with the client certificate too.
         """
-        context = context or self.ssl
+        context = context or self._verified or self.ssl
         if verify is None:
             verify = self.verify_ssl
-        if verify:
-            return context
-        unverified = ssl.SSLContext(context.protocol) if context is not None else ssl.create_default_context()
-        unverified.check_hostname = False
-        unverified.verify_mode = ssl.CERT_NONE
-        return unverified
+        return context if verify else self._unverified
 
     async def clear_session(self) -> bool:
         """Remove the custom headers of the session.
@@ -284,10 +299,11 @@ class AsyncHTTPClient:
         """Change the settings.
 
         ``user_agent`` replaces the User-Agent, ``ssl`` the default SSL context,
-        and ``verify`` (or ``verify_ssl``) turns certificate checks on or off.
-        Other arguments of ``aiohttp.ClientSession`` apply to the session the next
-        ``open`` creates. ``None`` values and unknown keys are ignored. Returns
-        the client.
+        ``cert`` the client certificate for TLS (the SSL contexts are made from
+        it), and ``verify`` (or ``verify_ssl``) turns certificate checks on or
+        off. Other arguments of ``aiohttp.ClientSession`` apply to the session
+        the next ``open`` creates. ``None`` values and unknown keys are ignored.
+        Returns the client.
         """
         user_agent = kwargs.pop("user_agent", None)
         if user_agent:
@@ -296,6 +312,10 @@ class AsyncHTTPClient:
                 self.session.headers["User-Agent"] = user_agent
         if "ssl" in kwargs:
             self.ssl = kwargs.pop("ssl")
+        if "cert" in kwargs:
+            self.cert = kwargs.pop("cert")
+            self._verified = _make_ssl_context(self.cert) if self.cert else None
+            self._unverified = _make_ssl_context(self.cert, verify=False)
         if "verify" in kwargs or "verify_ssl" in kwargs:
             self.verify_ssl = bool(kwargs.get("verify", kwargs.get("verify_ssl")))
             kwargs.pop("verify", None)
