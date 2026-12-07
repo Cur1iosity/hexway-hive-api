@@ -80,6 +80,49 @@
           }
         }
       ]
+    },
+    {
+      "case": "artifact-value",
+      "args": [
+        "00000000-0000-4000-8000-000000000067",
+        {
+          "fieldsValue": {
+            "count": 12,
+            "enabled": true
+          },
+          "name": "hc-seed Sample inventory"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000067/values/",
+            "json": {
+              "fieldsValue": {
+                "count": 12,
+                "enabled": true
+              },
+              "name": "hc-seed Sample inventory"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "created": "2026-01-01T00:00:00.000000Z",
+              "fieldsValue": {
+                "count": 12,
+                "enabled": true
+              },
+              "id": "00000000-0000-4000-8000-000000000068",
+              "name": "hc-seed Sample inventory",
+              "updated": null
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

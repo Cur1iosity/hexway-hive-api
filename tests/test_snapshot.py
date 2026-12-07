@@ -6,15 +6,20 @@ HIVE_FIXTURES=tests/fixtures/hive-<version> to use another version.
 """
 
 import asyncio
+import base64
+import csv
+import hashlib
+import io
 import inspect
 import json
 import os
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
 from hexway_hive_api import AsyncRestClient, Issue, Project, RestClient
-from hivecontract import recorder, schema_check, spec as spec_mod
+from hivecontract import recorder, schema_check, seed_data, spec as spec_mod
 from hivecontract.__main__ import CONTRACT, CONTRACTS_DIR
 from hexway_hive_api.clients.rest_client import _async_client_of
 from hexway_hive_api.rest.exceptions import HiveRestError
@@ -43,13 +48,18 @@ def _id(param):
     return f'{client}-{call}-{case["case"]}'
 
 
+def _case_args(case):
+    return [base64.b64decode(arg['$bytes']) if isinstance(arg, dict) and arg.keys() == {'$bytes'} else arg
+            for arg in case['args']]
+
+
 def _run_sync(call, case, script):
     client = RestClient()  # through the real blocking facade
     _async_client_of(client).http_client.session = AsyncReplaySession(script)
     if call == 'connect':
         return client.connect(server='https://hive.invalid', username='root@ro.ot', password='replay')
     client.api_url = API_URL
-    return getattr(client, call)(*case['args'], **case['kwargs'])
+    return getattr(client, call)(*_case_args(case), **case['kwargs'])
 
 
 async def _run_async(call, case, script):
@@ -58,7 +68,7 @@ async def _run_async(call, case, script):
     if call == 'connect':
         return await client.connect(server='https://hive.invalid', username='root@ro.ot', password='replay')
     client.api_url = API_URL
-    return await getattr(client, call)(*case['args'], **case['kwargs'])
+    return await getattr(client, call)(*_case_args(case), **case['kwargs'])
 
 
 def _returns_nothing(call):
@@ -658,8 +668,125 @@ def test_wiki_page_detail_and_history_on_real_hive():
     assert _error('get_wiki_page_history', 'unknown-page')['status'] == 404
 
 
+def test_project_and_user_activity_on_real_hive():
+    issue_uuid = SEED['issues']['sqli']['uuid']
+    first = _answer('get_project_feed', 'issue-activity')
+    second = _answer('get_project_feed', 'second-page')
+    assert 0 < len(first) <= 2 and len(second) <= 2
+    assert all(event['entityUuid'] == issue_uuid for event in first + second)
+    assert {event['id'] for event in first}.isdisjoint(event['id'] for event in second)
+    assert _answer('get_project_feed', 'unknown-project') == []
+
+    page = _answer('get_user_feed', 'filtered-page')
+    assert page['offset'] == 0 and len(page['items']) == 1
+    assert page['items'][0]['entityUuid'] == issue_uuid
+    assert _answer('get_user_feed', 'no-match')['items'] == []
+    timeline = _answer('get_project_users_timeline', 'membership-events')
+    assert SEED['me'] in timeline
+    assert all('latestActivity' in user and isinstance(user['permissions'], list) for user in timeline.values())
+    assert _answer('get_project_users_timeline', 'no-members') == {}
+
+
+def test_saved_project_tasks_and_notification_settings_on_real_hive():
+    record, = _answer('get_project_tasks', 'saved-task')
+    task = _answer('get_project_task', 'saved-task')
+    assert task['taskId'] == record['taskId'] and task['projectId'] == SEED['projects']['web']
+    assert _answer('get_project_tasks', 'no-tasks') == []
+    assert _error('get_project_task', 'unknown-task')['status'] == 404
+
+    assert _answer('get_notifications', 'empty') == []
+    assert _error('mark_notification_read', 'unknown-notification')['status'] == 404
+    assert _answer('update_notification_settings', 'keep-current-enabled') == (
+        _answer('get_notification_settings', 'current')
+    )
+
+
 def test_file_download_is_bytes():
     assert _answer('get_file', 'issue-evidence').startswith(b'POST /login HTTP/1.1')
+    assert _answer('get_file', 'uploaded-json') == seed_data.GRAPH_FILE
+    assert _answer('get_project_attachment', 'from-file-field') == seed_data.PROJECT_ATTACHMENT
+    assert _error('get_project_attachment', 'missing-attachment')['status'] == 404
+
+
+def test_file_uploads_on_real_hive():
+    raw = _answer('upload_file', 'raw-bytes')
+    assert raw['filesize'] == len(seed_data.RAW_FILE)
+    assert raw['controlSum'] == 'sha256:' + hashlib.sha256(seed_data.RAW_FILE).hexdigest()
+
+    node = _answer('upload_file_node', 'json-file')
+    assert node['filename'] == seed_data.GRAPH_FILE_NAME and node['filesize'] == len(seed_data.GRAPH_FILE)
+    assert node['parentId'] == SEED['issues']['sqli']['id']
+    assert node['uuid'] == _cases('get_file')['uploaded-json']['args'][1]
+
+
+def test_file_not_ready_surfaces_hive_425():
+    # Synthetic response for the documented state where Hive still has to write the file.
+    case = {'args': ['p', 'f'], 'kwargs': {}}
+    script = Script([{'request': {'method': 'GET', 'path': '/project/p/graph/file/f'},
+                      'response': {'status': 425, 'contentType': 'text/plain', 'text': 'Try again later'}}], API_URL)
+    with pytest.raises(HiveRestError) as error:
+        asyncio.run(_run_async('get_file', case, script))
+    assert error.value.status_code == 425 and script.done and not script.problems
+
+
+def test_report_and_project_templates_on_real_hive():
+    assert seed_data.REPORT_TEMPLATE_NAME in _answer('get_report_templates', 'with-uploaded-template')
+    assert _answer('get_report_template', 'fictional-docx') == seed_data.report_template()
+    assert _error('get_report_template', 'missing-template')['status'] == 404
+
+    content = _answer('export_project_template', 'seed-template')
+    with ZipFile(io.BytesIO(content)) as archive:
+        template = json.loads(archive.read('project_template.json'))['projectTemplate']
+    imported = _answer('import_project_template', 'round-trip')
+    assert imported['name'] == template['name'] == seed_data.TEMPLATE['name']
+    assert imported['wikiPages'] == template['wikiPages']
+
+
+def test_issue_csv_and_archives_on_real_hive():
+    metadata = _answer('get_issues_csv_metadata', 'dialects')
+    assert 'UTF-8' in metadata['supportedEncodings']
+    assert 'EXCEL' in {dialect['dialect'] for dialect in metadata['dialectsSettings']}
+    content = _answer('export_issues_csv', 'one-issue')
+    row, = csv.DictReader(io.StringIO(content.decode('utf-8-sig')))
+    assert row['Title'] == 'SQL injection in login form (confirmed)'
+
+    content = _answer('get_project_task_result', 'issue-archive')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert {'issues_data.json', 'issue_schema.json', 'manifest.json'} <= set(archive.namelist())
+    assert _error('get_project_task_result', 'missing-task')['status'] == 404
+    issues = _answer('get_issues', 'after-artifact-import')['items']
+    assert any(item['name'] == seed_data.ISSUES['sqli']['name'] for item in issues)
+    rejected = _answer('get_project_task', 'different-existing-schema')
+    assert rejected['state'] == 'FAILED' and rejected['exc_type'] == 'IssuesImportError'
+
+
+def test_checklist_and_template_pack_round_trips_on_real_hive():
+    content = _answer('export_checklist_items', 'seed-tree')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert 'checklists.json' in archive.namelist()
+    root, = _answer('get_project_checklist', 'after-artifact-import')
+    assert root['name'] == 'Recon'
+    assert {node['name'] for node in root['children']} == {'Subdomain enumeration', 'Port scan'}
+
+    content = _answer('export_issue_template_pack', 'one-template')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert {'manifest.json', 'data.json'} <= set(archive.namelist())
+    assert _answer('import_issue_template_pack', 'round-trip') == {'isUpdated': True, 'numberUploaded': 1}
+
+
+def test_component_artifact_round_trips_on_real_hive():
+    task = _answer('get_component_task', 'value-export')
+    assert task['state'] == 'SUCCESS' and task['filename'].endswith('.zip')
+    content = _answer('get_component_task_result', 'value-archive')
+    with ZipFile(io.BytesIO(content)) as archive:
+        assert {'component_settings_schemas.json', 'component_settings_values.json'} <= set(archive.namelist())
+    assert _error('get_component_task_result', 'missing-task')['status'] == 404
+    restored, = _answer('get_component_values', 'after-artifact-import')
+    assert restored['fieldsValue'] == seed_data.COMPONENT_VALUE['fieldsValue']
+
+    exported, = json.loads(_answer('export_component_settings', 'one-definition'))
+    imported, = _answer('import_component_settings', 'round-trip')
+    assert imported['technicalName'] == exported['technicalName'] == seed_data.COMPONENT_SETTINGS['technicalName']
 
 
 def test_spec_deviations_are_up_to_date():

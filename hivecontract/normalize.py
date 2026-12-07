@@ -3,7 +3,8 @@
 * UUIDs (anywhere in strings: bodies, URL paths, JSON inside form fields) become
   ``00000000-0000-4000-8000-<n>`` in order of first appearance.
 * integer graph ids (keys ending in ``id`` or ``idList``, integer URL path segments and
-  the id in "No node found with <id> id") become 1001, 1002, ...
+  the id in "No node found with <id> id") become 1001, 1002, ... A recycled graph
+  id paired with a new UUID gets a new number.
 * timestamps become 2026-01-01T00:00:00 with the original precision and zone kept,
   except values the seed itself set (``keep``), such as project start/end dates.
 * values of secret-looking keys (token, secret, password, csrf) are redacted.
@@ -16,23 +17,29 @@ depend on the ids Hive happened to assign.
 
 from __future__ import annotations
 
+import io
 import json
 import re
 from typing import Any, Dict, Iterable, Set
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 UUID_RE = re.compile(r'[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}')
-DATETIME_RE = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?P<frac>\.\d+)?(?P<tz>Z|[+-]\d{2}:?\d{2})?$')
+DATETIME_RE = re.compile(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?P<frac>\.\d+)?(?P<tz>Z|[+-]\d{2}:?\d{2})?')
 SECRET_KEY_RE = re.compile(r'token|secret|password|csrf', re.IGNORECASE)
 UNORDERED_LISTS = frozenset({'permissions'})  # string lists in no stable order
 INT_PATH_SEGMENT_RE = re.compile(r'(?<=/)\d+(?=/|$)')
 # A graph id in Hive's error text: "NotFoundError, No node found with 4001 id ".
 NODE_ID_IN_TEXT_RE = re.compile(r'(?<=No node found with )\d+(?= id)')
+TASK_FILE_TIMESTAMP_RE = re.compile(r'(?<=_values-)\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}(?=\.zip$)')
 
 
 class Normalizer:
     def __init__(self, keep: Iterable[str] = ()) -> None:
         self.uuids: Dict[str, str] = {}
         self.ints: Dict[int, int] = {}
+        self._next_int = 1001
+        self._node_ids: Dict[tuple[int, str], int] = {}
+        self._node_uuids: Dict[int, str] = {}
         self.keep: Set[str] = set(keep)
 
     # -- mappings --------------------------------------------------------------
@@ -44,14 +51,25 @@ class Normalizer:
 
     def int_id(self, value: int) -> int:
         if value not in self.ints:
-            self.ints[value] = 1000 + len(self.ints) + 1
+            self.ints[value] = self._next_int
+            self._next_int += 1
         return self.ints[value]
+
+    def node_id(self, value: int, uuid: str) -> int:
+        uuid = uuid.lower()
+        key = (value, uuid)
+        if key not in self._node_ids:
+            if self._node_uuids.get(value, uuid) != uuid:
+                self.ints.pop(value)
+            self._node_ids[key] = self.int_id(value)
+            self._node_uuids[value] = uuid
+        return self._node_ids[key]
 
     # -- strings ---------------------------------------------------------------
     def string(self, value: str) -> str:
         if value in self.keep:
             return value
-        match = DATETIME_RE.match(value)
+        match = DATETIME_RE.fullmatch(value)
         if match:
             frac = match.group('frac') or ''
             return '2026-01-01T00:00:00' + ('.' + '0' * (len(frac) - 1) if frac else '') + (match.group('tz') or '')
@@ -72,7 +90,13 @@ class Normalizer:
     # -- structures ------------------------------------------------------------
     def value(self, value: Any, key: str = '') -> Any:
         if isinstance(value, dict):
-            return {k: self.value(value[k], k) for k in sorted(value)}
+            # The project membership timeline uses already observed user UUIDs as keys.
+            items = {self.uuid(k) if UUID_RE.fullmatch(k) else k: v for k, v in value.items()}
+            uuid = items.get('uuid')
+            if isinstance(uuid, str) and UUID_RE.fullmatch(uuid):
+                return {k: self.node_id(items[k], uuid) if k in ('id', '_id') and type(items[k]) is int
+                        else self.value(items[k], k) for k in sorted(items)}
+            return {k: self.value(items[k], k) for k in sorted(items)}
         if isinstance(value, list):
             items = [self.value(item, key) for item in value]
             if key in UNORDERED_LISTS and all(isinstance(item, str) for item in items):
@@ -85,5 +109,32 @@ class Normalizer:
         if isinstance(value, int) and (key.lower().endswith(('id', 'idlist')) or key == 'checklists'):
             return self.int_id(value)
         if isinstance(value, str):
+            if key == 'nodeId' and value.isdecimal():
+                return str(self.int_id(int(value)))
+            if key == 'filename':
+                value = TASK_FILE_TIMESTAMP_RE.sub('2026-01-01-00-00-00', value)
             return self.string(value)
         return value
+
+    def json_file(self, data: bytes) -> bytes:
+        """Normalize a generated JSON file without changing its data model."""
+        value = self.value(json.loads(data))
+        return (json.dumps(value, ensure_ascii=False) + '\n').encode('utf-8')
+
+    def zip_file(self, data: bytes) -> bytes:
+        """Normalize ZIP entry names, JSON contents, order and timestamps."""
+        buffer = io.BytesIO()
+        with ZipFile(io.BytesIO(data)) as original, ZipFile(buffer, 'w') as archive:
+            for entry in sorted(original.namelist()):
+                body = original.read(entry)
+                if entry.endswith('.json'):
+                    body = self.json_file(body)
+                normalized = ZipInfo(self.string(entry))
+                normalized.create_system = 0
+                archive.writestr(normalized, body, compress_type=ZIP_DEFLATED)
+        return buffer.getvalue()
+
+    def csv_file(self, data: bytes) -> bytes:
+        """Normalize timestamps and UUIDs in CSV while keeping its dialect."""
+        text = DATETIME_RE.sub(lambda match: self.string(match.group()), data.decode('utf-8'))
+        return UUID_RE.sub(lambda match: self.uuid(match.group()), text).encode('utf-8')

@@ -1,0 +1,27 @@
+{
+  "call": "get_notification_settings",
+  "cases": [
+    {
+      "case": "current",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/user/settings/notifications/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "enabled": true,
+              "issueStatusChange": true,
+              "newIssueMessage": true
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

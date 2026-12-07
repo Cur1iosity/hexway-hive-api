@@ -157,8 +157,8 @@ on a machine that has it.
 facade (synchronicity); both clients end in the same `AsyncHTTPClient`, whose
 `aiohttp.ClientSession` is swapped for an in-memory fake that:
 
-- records method, URL path (relative to `/api`), query parameters, JSON body or
-  multipart form fields;
+- records the method, URL path (relative to `/api`), query parameters and request body
+  for JSON, raw uploads and multipart forms;
 - answers `200` with a minimal body: a project for `GET /project/{id}`
   (because `update_project` reads the project before writing it), `{}` otherwise;
 - returns a `BSESSIONID` cookie on login, like Hive;
@@ -177,7 +177,7 @@ integer for graph nodes.
 | `test_every_public_method_has_a_scenario` | every public client method is in `SCENARIOS`, so a new method can't skip the contract check; and `SCENARIOS` has no leftovers |
 | `test_every_call_sends_a_request` | each scenario really reaches the transport |
 | `test_transport_accepts_the_arguments` | per request: `aiohttp` accepts every keyword argument |
-| `test_request_fits_the_contract` | per request: the operation exists in the contract, path and query parameters are declared and valid, the JSON body or form fields match the request body schema, required bodies and query parameters are present |
+| `test_request_fits_the_contract` | the operation, path and query parameters, body and content type match the contract |
 | `test_contract_has_no_unused_operations` | the contract holds nothing the library no longer calls |
 | `test_meta_matches_the_contract` | `meta.json` and `contract.yaml` were generated together and the directory name matches the version |
 | `test_sync_and_async_clients_send_the_same_requests` | both interfaces send identical requests for the same method (one implementation; this catches a facade that alters arguments) |
@@ -225,14 +225,15 @@ call. CI replays it, so the library is tested against real answers without a ser
 3. **Normalize** - `hivecontract/normalize.py` replaces what changes between runs:
    UUIDs -> `00000000-0000-4000-8000-<n>`, integer graph ids -> 1001, 1002..., timestamps ->
    `2026-01-01T00:00:00` (precision and zone kept), secrets -> `<redacted>`. Seed-set
-   values (project dates) are kept. `--check` records twice on freshly seeded data and
-   fails if anything differs, which proves the normalization is complete.
+   values (project dates) are kept. For generated artifacts, the snapshot also
+   normalizes ZIP entry timestamps and JSON contents, and volatile IDs and timestamps
+   in CSV. `--check` records twice on freshly seeded data and fails if anything differs.
 4. **Unseed** and write the files. The stand must hold nothing but seed data, or the
    snapshot refuses to run (it would otherwise leak other data into the repository).
 
 | File | Content |
 |---|---|
-| `calls/<method>.json` | per client method: cases with args and the exchanges (request: method, path, query, JSON body, form fields; response: status, content type, body) |
+| `calls/<method>.json` | cases with arguments, requests and responses for each client method. File bytes are base64-encoded, with filenames and media types recorded for multipart file parts. |
 | `index.json` | Hive version and the placeholder ids of the seeded objects |
 | `spec-deviations.json` | where real answers break the contract's response schemas (path, rule, expected); a value-free list, so it changes only when behavior changes |
 
@@ -323,6 +324,45 @@ pytest -m contract        # only the contract tests
 ```
 
 CI runs the same suite on every pull request and on pushes to `main`/`dev`.
+
+### Run a project workflow on the local stand
+
+With the Docker dev stand running and the `dev` dependencies installed, run
+the following from the repository root.
+
+```bash
+python -m hivecontract.project_workflow --output .hive/e2e-issues.zip
+```
+
+The runner reads `.hive/stack/state.json` and connects to loopback. It creates
+a project and an issue schema from the recorded fixture for the installed Hive
+version. Pass `--schema path/to/issue_schema.json` to use a schema from an issue
+archive. The two example issues supply `environment` and `effort` when the schema
+defines those fields.
+
+The workflow adds a temporary editor, applies the schema before creating issues,
+and checks that an attachment can be downloaded from the first issue. It waits
+for the export task and verifies both issues, their custom fields, the schema,
+and the attachment bytes in the ZIP. The export contains the selected issues
+and their attachments. Full project backup is outside the scope of this command.
+The project, schema, and editor are removed after the run. `--output` writes
+the verified ZIP to a new file. Omit it to check the archive in memory.
+
+#### Community Edition on Hive 2026.11.1
+
+| Resource | Confirmed on the local stand |
+|---|---|
+| Projects | Three. The fourth creation returned HTTP 461. |
+| Users | Three, including the built-in administrator. The fourth creation returned HTTP 500 with `LimitExceededError`. |
+| Project templates | The license counter reports two, including the built-in template. |
+| Issue schemas | Four custom schemas coexisted with the built-in schema. The upper limit was undetermined. |
+| Per-project counters | The license reports 3 checklists, 5 applications, 10 credentials, and 20 snapshots per project. These are reported limits. |
+
+The scenario needs one free project slot and one free user slot. An explicit
+`EDIT` membership can be added to the project and removed without deleting the
+user. Hive protects the last `OWNER` from removal. See
+[`remove_project_user`](methods.md#remove_project_user) and
+[`delete_user`](methods.md#delete_user) for the corresponding errors.
 
 ### Adding or changing a client method
 

@@ -55,6 +55,16 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_project_component_value`](#delete_project_component_value) | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | ✅ | ✅ |
 | [`get_projects`](#get_projects) | `POST /project/filter/` | ✅ | ✅ |
 | [`get_project`](#get_project) | `GET /project/{projectId}` | ✅ | ✅ |
+| [`get_project_dashboard`](#get_project_dashboard) | `GET /project/{projectId}/dashboard/` | ✅ | ✅ |
+| [`get_project_feed`](#get_project_feed) | `GET /project/{projectId}/feed` | ✅ | ✅ |
+| [`get_project_tasks`](#get_project_tasks) | `GET /project/{projectId}/tasks` | ✅ | ✅ |
+| [`get_project_task`](#get_project_task) | `GET /project/{projectId}/tasks/{taskId}` | ✅ | ✅ |
+| [`get_project_users_timeline`](#get_project_users_timeline) | `GET /project/{projectId}/users/timeline/` | ✅ | ✅ |
+| [`get_user_feed`](#get_user_feed) | `POST /user/{userId}/feed/` | ✅ | ✅ |
+| [`get_notifications`](#get_notifications) | `GET /notifications/` | ✅ | ✅ |
+| [`mark_notification_read`](#mark_notification_read) | `POST /notifications/{notificationID}/read/` | ✅ | ✅ |
+| [`get_notification_settings`](#get_notification_settings) | `GET /user/settings/notifications/` | ✅ | ✅ |
+| [`update_notification_settings`](#update_notification_settings) | `PATCH /user/settings/notifications/` | ✅ | ✅ |
 | [`update_project`](#update_project) | `GET` + `PUT /project/{projectId}` | ✅ | ✅ |
 | [`archive_project`](#archive_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
 | [`activate_project`](#activate_project) | `PUT /project/{projectId}/archive` | ✅ | ✅ |
@@ -84,6 +94,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
 | [`get_issue_history`](#get_issue_history) | `GET /project/{projectId}/issues/{issueId}/history/` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
+| [`get_project_attachment`](#get_project_attachment) | `GET /project/{projectId}/attachment/{attachmentId}/` | ✅ | ✅ |
+| [`upload_file`](#upload_file) | `POST /project/{projectId}/graph/file` | ✅ | ✅ |
+| [`upload_file_node`](#upload_file_node) | `POST /project/{projectId}/graph/file_node` | ✅ | ✅ |
 | [`get_users`](#get_users) | `GET /user/` | ✅ | ✅ |
 | [`get_user`](#get_user) | `GET /user/{userId}/` | ✅ | ✅ |
 | [`get_me`](#get_me) | `GET /user/me/` | ✅ | ✅ |
@@ -140,6 +153,27 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_pages`](#get_project_pages) | `POST /project/{projectId}/description/list/` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
+| [`get_report_templates`](#get_report_templates) | `GET /templates/report` | ✅ | ✅ |
+| [`get_report_template`](#get_report_template) | `GET /templates/report/{templateName}` | ✅ | ✅ |
+| [`upload_report_template`](#upload_report_template) | `POST /templates/report` | ✅ | ✅ |
+| [`delete_report_template`](#delete_report_template) | `DELETE /templates/report/{templateName}` | ✅ | ✅ |
+| [`export_project_template`](#export_project_template) | `GET /project/templates/{projectTemplateID}/export/` | ✅ | ✅ |
+| [`import_project_template`](#import_project_template) | `POST /project/templates/import/` | ✅ | ✅ |
+| [`export_issue_template_pack`](#export_issue_template_pack) | `POST /templates/issues/packs/export/` | ✅ | ✅ |
+| [`import_issue_template_pack`](#import_issue_template_pack) | `POST /templates/issues/packs/import/` | ✅ | ✅ |
+| [`get_issues_csv_metadata`](#get_issues_csv_metadata) | `GET /issues/export/csv/meta/` | ✅ | ✅ |
+| [`export_issues_csv`](#export_issues_csv) | `POST /project/{projectId}/issues/export/csv/` | ✅ | ✅ |
+| [`export_issues`](#export_issues) | `POST /project/{projectId}/graph/issues/export_items/` | ✅ | ✅ |
+| [`import_issues`](#import_issues) | `POST /project/{projectId}/graph/issues/import_items/` | ✅ | ✅ |
+| [`export_checklist_items`](#export_checklist_items) | `POST /project/{projectId}/graph/checklist/export_items/` | ✅ | ✅ |
+| [`import_checklist_items`](#import_checklist_items) | `POST /project/{projectId}/graph/checklist/import_items/` | ✅ | ✅ |
+| [`get_project_task_result`](#get_project_task_result) | `GET /project/{projectId}/tasks/{taskId}/result/` | ✅ | ✅ |
+| [`export_component_settings`](#export_component_settings) | `POST /settings/components/export_items/` | ✅ | ✅ |
+| [`import_component_settings`](#import_component_settings) | `POST /settings/components/import_items/` | ✅ | ✅ |
+| [`export_component_values`](#export_component_values) | `POST /settings/components/{componentSettingsId}/export_value/` | ✅ | ✅ |
+| [`import_component_values`](#import_component_values) | `POST /settings/components/{componentSettingsId}/import_value/` | ✅ | ✅ |
+| [`get_component_task`](#get_component_task) | `GET /settings/components/{componentSettingsId}/task/{taskId}/` | ✅ | ✅ |
+| [`get_component_task_result`](#get_component_task_result) | `GET /settings/components/{componentSettingsId}/task/{taskId}/result/` | ✅ | ✅ |
 | [`state`, `server`, `api_url`, `username`, `cert`](#state) | — | ✅ | ✅ |
 
 **Errors.** Everything the library raises derives from
@@ -402,6 +436,38 @@ projects to the group in one request (Hive answers `OK`). If one of the projects
 unknown or the user may not edit it, none is moved and Hive answers 400 ("Not all
 projects are found or available for editing (<ids>)"); an empty list is a 400 too.
 One project can also be moved with `update_project(project_id, {"group_id": ...})`.
+
+### `get_project_dashboard`
+
+`GET /project/{projectId}/dashboard/` returns the project's aggregate statistics
+under `issues`, `ports`, `nodes` and `users`. The issue statistics include counts
+by workflow status and weakness type. An unknown project is a 404.
+
+### `get_project_feed`
+
+`GET /project/{projectId}/feed` returns a list of activity events. Use `start`
+as the offset and `number` as the page size. Filters include `entityUuid`,
+`entityId`, `parentUuid`, and lists for `userId`, `action` and `entityType`.
+Events include `action`, `entityType`, `userId`, `timestamp` and entity data.
+On Hive 2026.11.1 an unknown project returns an empty list.
+
+### `get_project_tasks`
+
+`GET /project/{projectId}/tasks` returns a list of saved task records, which can
+include `taskId`, `taskState`, `taskType`, `current` and `total`. Use `start`
+and `number` for pagination. Projects without saved tasks return an empty list.
+
+### `get_project_task`
+
+`GET /project/{projectId}/tasks/{taskId}` returns the current task state and
+metadata for a `taskId` from the task list. The fields depend on the task type.
+For example, the recorded issue export returns `state`, `taskType` and its result
+filename. An unknown task is a 404.
+
+### `get_project_users_timeline`
+
+`GET /project/{projectId}/users/timeline/` returns a map keyed by user UUID.
+Each value has `latestActivity` and a list of `permissions` events.
 
 ### `get_project_users`
 
@@ -805,6 +871,8 @@ only those without).
 - An unknown issue or project is a 404 ("NotFoundError, No node found with <id> id",
   "No project with such id found").
 
+## Files and attachments
+
 ### `get_file`
 
 ```python
@@ -813,12 +881,32 @@ client.get_file(project_id, file_id) -> bytes
 
 Downloads a file attached to a project node. `file_id` is the file's `uuid`, e.g.
 from an issue's `files`. The content is returned as is, never parsed, also for
-JSON files.
+JSON files. Hive returns 425 while the file contents are still unavailable.
 
 ```python
 for f in issue["files"]:
     Path(f["filename"]).write_bytes(client.get_file(project_id, f["uuid"]))
 ```
+
+### `get_project_attachment`
+
+`GET /project/{projectId}/attachment/{attachmentId}/` returns the contents of a
+project field attachment as bytes. Pass an attachment UUID from a `FILE` field
+in the project's `data`. An unknown attachment is a 404.
+
+### `upload_file`
+
+`POST /project/{projectId}/graph/file` accepts bytes as
+`application/octet-stream` and returns upload metadata including `uuid`,
+`filesize`, `controlSum` and `mimetype`.
+
+### `upload_file_node`
+
+`POST /project/{projectId}/graph/file_node` uploads a multipart file and links
+the new file node to the parent with the given integer graph `node_id`.
+Pass the `filename` and file contents as bytes. `caption` defaults to an empty
+string, and `content_type` defaults to `application/octet-stream`. Hive returns
+the file node metadata. Pass its `uuid` to `get_file()` to retrieve the bytes.
 
 ## Issue schemas
 
@@ -959,6 +1047,34 @@ as a member of a group ([`get_group_users`](#get_group_users) and the methods af
 it) and as a member of a project ([`get_project_users`](#get_project_users) and the
 methods after it). The lists do not mix: a group member is not listed among the
 members of the group's projects, and project methods do not see them.
+
+### `get_user_feed`
+
+`POST /user/{userId}/feed/` returns `items`, `offset`, `totalCount` and
+`hasNext`. Pass `filters` as a JSON body with `projectId` (a list of project UUIDs),
+`entityUuid`, `parentUuid`, `action` or `entityType`. Pass `offset`, `limit`
+and `order` as query parameters.
+
+### `get_notifications`
+
+`GET /notifications/` returns the current user's notification records as a list.
+Use a record's `id` to mark it as read.
+
+### `mark_notification_read`
+
+`POST /notifications/{notificationID}/read/` marks the notification with the
+given UUID as read. An unknown notification is a 404.
+
+### `get_notification_settings`
+
+`GET /user/settings/notifications/` returns the current user's preferences.
+The boolean fields are `enabled`, `newIssueMessage` and `issueStatusChange`.
+
+### `update_notification_settings`
+
+`PATCH /user/settings/notifications/` takes a dict of changes and returns the
+saved preferences. Pass any of `enabled`, `newIssueMessage` and `issueStatusChange`.
+Hive keeps omitted preferences.
 
 ### `get_users`
 
@@ -1844,8 +1960,123 @@ Deletes the value and returns the deleted object.
 the UUID of the value attached to the project. This identifier refers to
 the project value. `delete_component_value()` operates on the definition's catalog.
 
-Component files, import, export and asynchronous task results are part of the
-artifact workflows.
+Component import, export and asynchronous task results are described below.
+
+## Reports and artifact exchange
+
+Downloads return bytes, including files served with a JSON media type. For calls
+that return a `taskId`, check the task status before requesting its result.
+
+### `get_report_templates`
+
+`GET /templates/report` returns the available template filenames as a list of strings.
+
+### `get_report_template`
+
+`GET /templates/report/{templateName}` downloads the DOC or DOCX by its filename
+from the template list. An unknown filename is a 404.
+
+### `upload_report_template`
+
+`POST /templates/report` uploads DOC or DOCX bytes. Pass the file's `filename`
+and `content`. Requires administrator access. Hive returns 204 on success.
+
+### `delete_report_template`
+
+`DELETE /templates/report/{templateName}` deletes the report template by filename.
+Hive returns 204 on success.
+
+### `export_project_template`
+
+`GET /project/templates/{projectTemplateID}/export/` returns a ZIP containing the
+project template, including its wiki pages, checklist tree and field definitions.
+
+### `import_project_template`
+
+`POST /project/templates/import/` takes a ZIP filename and bytes. Returns the
+imported template. Hive can return 461 when the edition's template limit is reached.
+
+### `export_issue_template_pack`
+
+`POST /templates/issues/packs/export/` creates a ZIP from selected templates.
+Pass `pack` as a dict with `name`, a `templates` list of `{"id", "packId"}` entries
+and optional pack fields like `id`, `version` and `description`.
+
+### `import_issue_template_pack`
+
+`POST /templates/issues/packs/import/` takes ZIP bytes and returns the upload
+summary with `isUpdated` and `numberUploaded`.
+
+### `get_issues_csv_metadata`
+
+`GET /issues/export/csv/meta/` returns `supportedEncodings` and `dialectsSettings`.
+Use them to choose CSV options.
+
+### `export_issues_csv`
+
+`POST /project/{projectId}/issues/export/csv/` returns the CSV as bytes.
+Pass `options` as a dict with Hive keys such as `issues` (UUID strings),
+`dialect`, `delimiter` and `encoding`.
+
+### `export_issues`
+
+`POST /project/{projectId}/graph/issues/export_items/` starts a ZIP export of
+issues selected by UUID and returns `{"taskId": ...}`. Download the ZIP with
+`get_project_task_result()` once available.
+
+### `import_issues`
+
+`POST /project/{projectId}/graph/issues/import_items/` uploads an issue ZIP into
+the selected project. Pass a filename and bytes. Optional `preserve_statuses`
+and `skip_duplicate_issues` control whether to retain statuses and skip names
+already present. Returns `{"taskId": ...}`.
+Hive can accept the upload and fail the task if the project already contains
+issues and its issue schema differs from the archive's.
+
+### `export_checklist_items`
+
+`POST /project/{projectId}/graph/checklist/export_items/` returns a ZIP with
+the selected checklist items. Pass their UUIDs.
+
+### `import_checklist_items`
+
+`POST /project/{projectId}/graph/checklist/import_items/` takes ZIP bytes.
+Hive 2026.11.1 returns `{"taskId": ...}`.
+
+### `get_project_task_result`
+
+`GET /project/{projectId}/tasks/{taskId}/result/` returns the available result
+as bytes. An unknown task or missing result is a 404.
+
+### `export_component_settings`
+
+`POST /settings/components/export_items/` takes component definition UUIDs and
+returns a JSON file as bytes.
+
+### `import_component_settings`
+
+`POST /settings/components/import_items/` takes a JSON filename and bytes,
+and returns a list of imported component definitions.
+
+### `export_component_values`
+
+`POST /settings/components/{componentSettingsId}/export_value/` requests a
+ZIP containing the component definition and its values. Returns `{"taskId": ...}`.
+
+### `import_component_values`
+
+`POST /settings/components/{componentSettingsId}/import_value/` takes a ZIP
+filename and bytes for the target definition. Returns `{"taskId": ...}`.
+
+### `get_component_task`
+
+`GET /settings/components/{componentSettingsId}/task/{taskId}/` returns the
+current state and task metadata. A completed export can include its result filename.
+
+### `get_component_task_result`
+
+`GET /settings/components/{componentSettingsId}/task/{taskId}/result/`
+downloads the available result as bytes. A missing task or result is a 404.
 
 ## Client properties
 

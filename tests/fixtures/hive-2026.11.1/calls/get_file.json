@@ -15,9 +15,30 @@
             "path": "/project/00000000-0000-4000-8000-000000000006/graph/file/00000000-0000-4000-8000-000000000012"
           },
           "response": {
+            "base64": "UE9TVCAvbG9naW4gSFRUUC8xLjENCkhvc3Q6IGFwcC5leGFtcGxlLnRlc3QNCg0KdXNlcj1hZG1pbictLSZwYXNzPXgNCg==",
             "contentType": "text/plain",
-            "status": 200,
-            "text": "POST /login HTTP/1.1\r\nHost: app.example.test\r\n\r\nuser=admin'--&pass=x\r\n"
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "uploaded-json",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000066"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/file/00000000-0000-4000-8000-000000000066"
+          },
+          "response": {
+            "base64": "eyJub3RlIjogIkZpY3Rpb25hbCBwcm9qZWN0IGV2aWRlbmNlIn0K",
+            "contentType": "application/json",
+            "status": 200
           }
         }
       ]

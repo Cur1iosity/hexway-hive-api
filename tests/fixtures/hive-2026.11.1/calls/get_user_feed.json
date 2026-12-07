@@ -1,0 +1,112 @@
+{
+  "call": "get_user_feed",
+  "cases": [
+    {
+      "case": "filtered-page",
+      "args": [
+        "00000000-0000-4000-8000-000000000001",
+        {
+          "action": [
+            "add"
+          ],
+          "entityUuid": "00000000-0000-4000-8000-000000000013",
+          "projectId": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        }
+      ],
+      "kwargs": {
+        "limit": 1,
+        "offset": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/user/00000000-0000-4000-8000-000000000001/feed/",
+            "query": {
+              "limit": [
+                "1"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {
+              "action": [
+                "add"
+              ],
+              "entityUuid": "00000000-0000-4000-8000-000000000013",
+              "projectId": [
+                "00000000-0000-4000-8000-000000000006"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "action": "add",
+                  "additionalInfo": null,
+                  "entityData": "SQL injection in login fo",
+                  "entityId": 1004,
+                  "entityType": "Issue",
+                  "entityUuid": "00000000-0000-4000-8000-000000000013",
+                  "id": 1030,
+                  "parentData": null,
+                  "parentType": null,
+                  "parentUuid": null,
+                  "projectId": "00000000-0000-4000-8000-000000000006",
+                  "timestamp": "2026-01-01T00:00:00.000000Z",
+                  "userId": "00000000-0000-4000-8000-000000000001"
+                }
+              ],
+              "offset": 0,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [
+        "00000000-0000-4000-8000-000000000001",
+        {
+          "entityUuid": "00000000-0000-4000-8000-000000000009",
+          "projectId": [
+            "00000000-0000-4000-8000-000000000006"
+          ]
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/user/00000000-0000-4000-8000-000000000001/feed/",
+            "json": {
+              "entityUuid": "00000000-0000-4000-8000-000000000009",
+              "projectId": [
+                "00000000-0000-4000-8000-000000000006"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

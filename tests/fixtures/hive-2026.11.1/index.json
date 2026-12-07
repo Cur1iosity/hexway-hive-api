@@ -69,7 +69,8 @@
       "no-match",
       "unknown-project",
       "after-deletes",
-      "other-project-kept"
+      "other-project-kept",
+      "after-artifact-import"
     ],
     "get_issue": [
       "by-uuid",
@@ -155,7 +156,8 @@
       "with-custom"
     ],
     "get_file": [
-      "issue-evidence"
+      "issue-evidence",
+      "uploaded-json"
     ],
     "get_project_pages_metadata": [
       "template-wiki"
@@ -207,7 +209,8 @@
     "get_project_checklist": [
       "empty-project",
       "object-view",
-      "with-issue-link"
+      "with-issue-link",
+      "after-artifact-import"
     ],
     "create_checklist_items": [
       "two-items"
@@ -479,7 +482,8 @@
       "minimal",
       "name-taken",
       "with-details",
-      "without-name"
+      "without-name",
+      "artifact-pack"
     ],
     "get_issue_template_pack": [
       "created",
@@ -493,7 +497,8 @@
       "with-custom-field",
       "schema-field-without-value",
       "bad-field-type",
-      "unknown-pack"
+      "unknown-pack",
+      "artifact-template"
     ],
     "create_issue_template": [
       "default-pack",
@@ -526,7 +531,8 @@
       "name-taken",
       "with-details",
       "default",
-      "not-found"
+      "not-found",
+      "artifact-pack"
     ],
     "get_issue_history": [
       "all",
@@ -543,7 +549,8 @@
       "with-custom-definition"
     ],
     "create_component_settings": [
-      "integer-and-boolean-fields"
+      "integer-and-boolean-fields",
+      "artifact-definition"
     ],
     "update_component_settings": [
       "edit-description-keep-fields"
@@ -552,20 +559,25 @@
       "empty",
       "scoped-to-definition",
       "unknown-definition",
-      "after-delete"
+      "after-delete",
+      "after-artifact-import"
     ],
     "create_component_value": [
       "invalid-integer",
-      "integer-and-boolean"
+      "integer-and-boolean",
+      "artifact-value"
     ],
     "update_component_value": [
       "change-saved-fields"
     ],
     "delete_component_value": [
-      "created"
+      "created",
+      "before-value-import",
+      "after-value-import"
     ],
     "delete_component_settings": [
-      "created"
+      "created",
+      "before-definition-import"
     ],
     "delete_project_component_value": [
       "missing-project-value"
@@ -585,6 +597,121 @@
       "created",
       "without-changes",
       "unknown-page"
+    ],
+    "get_project_dashboard": [
+      "seed-issues",
+      "unknown-project"
+    ],
+    "get_project_feed": [
+      "issue-activity",
+      "second-page",
+      "unknown-project"
+    ],
+    "get_project_tasks": [
+      "saved-task",
+      "no-tasks"
+    ],
+    "get_project_task": [
+      "saved-task",
+      "unknown-task",
+      "different-existing-schema"
+    ],
+    "get_project_users_timeline": [
+      "membership-events",
+      "no-members"
+    ],
+    "get_user_feed": [
+      "filtered-page",
+      "no-match"
+    ],
+    "get_notifications": [
+      "empty"
+    ],
+    "mark_notification_read": [
+      "unknown-notification"
+    ],
+    "get_notification_settings": [
+      "current"
+    ],
+    "update_notification_settings": [
+      "keep-current-enabled"
+    ],
+    "get_project_attachment": [
+      "from-file-field",
+      "missing-attachment"
+    ],
+    "upload_file": [
+      "raw-bytes"
+    ],
+    "upload_file_node": [
+      "json-file"
+    ],
+    "export_component_values": [
+      "one-value"
+    ],
+    "upload_report_template": [
+      "fictional-docx"
+    ],
+    "get_report_templates": [
+      "with-uploaded-template"
+    ],
+    "get_report_template": [
+      "fictional-docx",
+      "missing-template"
+    ],
+    "delete_report_template": [
+      "fictional-docx"
+    ],
+    "get_issues_csv_metadata": [
+      "dialects"
+    ],
+    "export_issues_csv": [
+      "one-issue"
+    ],
+    "export_issues": [
+      "one-issue"
+    ],
+    "get_project_task_result": [
+      "issue-archive",
+      "missing-task"
+    ],
+    "import_issues": [
+      "round-trip",
+      "different-existing-schema"
+    ],
+    "export_checklist_items": [
+      "seed-tree"
+    ],
+    "import_checklist_items": [
+      "round-trip"
+    ],
+    "export_issue_template_pack": [
+      "one-template"
+    ],
+    "import_issue_template_pack": [
+      "round-trip"
+    ],
+    "get_component_task": [
+      "value-export"
+    ],
+    "get_component_task_result": [
+      "value-archive",
+      "missing-task"
+    ],
+    "import_component_values": [
+      "round-trip"
+    ],
+    "export_component_settings": [
+      "one-definition"
+    ],
+    "import_component_settings": [
+      "round-trip"
+    ],
+    "export_project_template": [
+      "seed-template"
+    ],
+    "import_project_template": [
+      "round-trip"
     ],
     "disconnect": [
       "logout"

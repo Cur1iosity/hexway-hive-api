@@ -1,0 +1,52 @@
+{
+  "call": "get_project_attachment",
+  "cases": [
+    {
+      "case": "from-file-field",
+      "args": [
+        "00000000-0000-4000-8000-000000000063",
+        "00000000-0000-4000-8000-000000000064"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000063/attachment/00000000-0000-4000-8000-000000000064/"
+          },
+          "response": {
+            "base64": "eyJkb2N1bWVudCI6ICJGaWN0aW9uYWwgcHJvamVjdCBhdHRhY2htZW50In0K",
+            "contentType": "application/json",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "missing-attachment",
+      "args": [
+        "00000000-0000-4000-8000-000000000063",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000063/attachment/00000000-0000-4000-8000-000000000009/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ProjectAttachment with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

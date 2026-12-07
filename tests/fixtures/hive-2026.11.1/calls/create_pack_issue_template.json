@@ -222,6 +222,62 @@
           }
         }
       ]
+    },
+    {
+      "case": "artifact-template",
+      "args": [
+        "00000000-0000-4000-8000-000000000075",
+        {
+          "name": "hc-seed Archive example",
+          "templateFields": {
+            "name": "Fictional finding"
+          },
+          "templateSchema": {}
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000075",
+            "json": {
+              "name": "hc-seed Archive example",
+              "templateFields": {
+                "name": "Fictional finding"
+              },
+              "templateSchema": {}
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "edited": false,
+              "id": "00000000-0000-4000-8000-000000000076",
+              "keyWords": null,
+              "name": "hc-seed Archive example",
+              "pack": {
+                "author": "",
+                "description": "",
+                "format": 2,
+                "id": "00000000-0000-4000-8000-000000000075",
+                "last_update": "2026-01-01T00:00:00Z",
+                "locale": "unk",
+                "name": "hc-seed Archive examples",
+                "packType": "SYSTEM_WIDE",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "version": "1.0.0"
+              },
+              "packId": "00000000-0000-4000-8000-000000000075",
+              "templateFields": {
+                "name": "Fictional finding"
+              },
+              "templateSchema": {}
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

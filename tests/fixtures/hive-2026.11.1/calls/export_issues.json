@@ -1,0 +1,35 @@
+{
+  "call": "export_issues",
+  "cases": [
+    {
+      "case": "one-issue",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          "00000000-0000-4000-8000-000000000013"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/export_items/",
+            "json": {
+              "issues": [
+                "00000000-0000-4000-8000-000000000013"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000070"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

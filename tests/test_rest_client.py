@@ -110,8 +110,8 @@ def test_reconnect(hive):
         client.disconnect()
 
 
-def test_exceptions_are_the_same_classes(hive):
-    fake, url = hive
+def test_sync_session_errors(hive):
+    _, url = hive
     with pytest.raises(exceptions.ClientNotConnected):
         RestClient(server=url).get_project('p')
     with pytest.raises(exceptions.AuthenticationError) as info:
@@ -119,17 +119,11 @@ def test_exceptions_are_the_same_classes(hive):
     assert info.value.status_code == 401
     with pytest.raises(exceptions.MfaRequiredError):
         RestClient(server=url, username='mfa', password='pw').connect()
-    with RestClient().connection(server=url, **AUTH) as client:
-        client.api_url = f'{url}/api/error/not-found#'
-        with pytest.raises(exceptions.HiveRestError) as info:
-            client.get_users()
-        assert info.value.status_code == 404 and info.value.title == 'Not Found'
-        client.api_url = f'{url}/api'
 
 
 def test_sync_and_async_raise_the_same_error(hive):
     """Same error, same public semantics on both interfaces."""
-    fake, url = hive
+    _, url = hive
 
     def describe(error):
         return type(error), error.status_code, error.path, error.body, str(error)
@@ -147,6 +141,7 @@ def test_sync_and_async_raise_the_same_error(hive):
                     await client.get_statuses()
                 return async_error.value
 
+    assert sync_error.value.status_code == 404 and sync_error.value.title == 'Not Found'
     assert describe(sync_error.value) == describe(asyncio.run(run()))
 
 

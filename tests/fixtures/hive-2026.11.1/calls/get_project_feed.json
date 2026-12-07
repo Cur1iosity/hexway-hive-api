@@ -1,0 +1,179 @@
+{
+  "call": "get_project_feed",
+  "cases": [
+    {
+      "case": "issue-activity",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "action": [
+          "add",
+          "edit"
+        ],
+        "entityUuid": "00000000-0000-4000-8000-000000000013",
+        "number": 2,
+        "start": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/feed",
+            "query": {
+              "action": [
+                "add",
+                "edit"
+              ],
+              "entityUuid": [
+                "00000000-0000-4000-8000-000000000013"
+              ],
+              "number": [
+                "2"
+              ],
+              "start": [
+                "0"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "action": "edit",
+                "additionalInfo": null,
+                "entityData": "SQL injection in login fo",
+                "entityId": 1004,
+                "entityType": "Issue",
+                "entityUuid": "00000000-0000-4000-8000-000000000013",
+                "id": 1026,
+                "parentData": null,
+                "parentType": null,
+                "parentUuid": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              },
+              {
+                "action": "edit",
+                "additionalInfo": {
+                  "newStatus": "ready",
+                  "oldStatus": "hc_seed_accepted_risk"
+                },
+                "entityData": null,
+                "entityId": 1004,
+                "entityType": "issue_status",
+                "entityUuid": "00000000-0000-4000-8000-000000000013",
+                "id": 1027,
+                "parentData": null,
+                "parentType": null,
+                "parentUuid": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "second-page",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "action": [
+          "add",
+          "edit"
+        ],
+        "entityUuid": "00000000-0000-4000-8000-000000000013",
+        "number": 2,
+        "start": 2
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/feed",
+            "query": {
+              "action": [
+                "add",
+                "edit"
+              ],
+              "entityUuid": [
+                "00000000-0000-4000-8000-000000000013"
+              ],
+              "number": [
+                "2"
+              ],
+              "start": [
+                "2"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "action": "edit",
+                "additionalInfo": null,
+                "entityData": "SQL injection in login fo",
+                "entityId": 1004,
+                "entityType": "Issue",
+                "entityUuid": "00000000-0000-4000-8000-000000000013",
+                "id": 1028,
+                "parentData": null,
+                "parentType": null,
+                "parentUuid": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              },
+              {
+                "action": "edit",
+                "additionalInfo": {
+                  "newStatus": "hc_seed_accepted_risk",
+                  "oldStatus": "ready"
+                },
+                "entityData": null,
+                "entityId": 1004,
+                "entityType": "issue_status",
+                "entityUuid": "00000000-0000-4000-8000-000000000013",
+                "id": 1029,
+                "parentData": null,
+                "parentType": null,
+                "parentUuid": null,
+                "projectId": "00000000-0000-4000-8000-000000000006",
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000009/feed"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

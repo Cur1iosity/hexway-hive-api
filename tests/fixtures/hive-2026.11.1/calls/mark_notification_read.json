@@ -1,0 +1,30 @@
+{
+  "call": "mark_notification_read",
+  "cases": [
+    {
+      "case": "unknown-notification",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/notifications/00000000-0000-4000-8000-000000000009/read/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Notification with ID 00000000-0000-4000-8000-000000000009 is not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

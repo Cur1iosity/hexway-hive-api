@@ -1,0 +1,34 @@
+{
+  "call": "get_component_task",
+  "cases": [
+    {
+      "case": "value-export",
+      "args": [
+        "00000000-0000-4000-8000-000000000067",
+        "00000000-0000-4000-8000-000000000069"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000067/task/00000000-0000-4000-8000-000000000069/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "componentSettingsId": "00000000-0000-4000-8000-000000000067",
+              "content_type": "applicaiton/zip",
+              "filename": "hc-seed Inventory_values-2026-01-01-00-00-00.zip",
+              "state": "SUCCESS",
+              "taskType": "component_values_export",
+              "timestamp": "2026-01-01T00:00:00.000000Z",
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,41 +1,49 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.9.0",
+  "libraryVersion": "0.10.0",
   "total": 243,
-  "covered": 122,
-  "percent": 50.2,
+  "covered": 156,
+  "percent": 64.2,
   "bySection": {
     "Issue settings & templates": {
-      "covered": 29,
+      "covered": 31,
       "total": 31
     },
     "Checklists": {
-      "covered": 26,
+      "covered": 28,
       "total": 31
     },
     "Users & groups": {
-      "covered": 22,
+      "covered": 27,
       "total": 30
     },
     "Projects": {
-      "covered": 11,
+      "covered": 17,
       "total": 17
     },
+    "Components": {
+      "covered": 15,
+      "total": 18
+    },
     "Issues": {
-      "covered": 10,
+      "covered": 14,
       "total": 23
     },
-    "Components": {
-      "covered": 9,
-      "total": 18
+    "Project templates & schemas": {
+      "covered": 5,
+      "total": 8
     },
     "Saved filters": {
       "covered": 5,
       "total": 5
     },
-    "Project templates & schemas": {
-      "covered": 3,
-      "total": 8
+    "Files": {
+      "covered": 4,
+      "total": 5
+    },
+    "Reports": {
+      "covered": 4,
+      "total": 4
     },
     "Wiki & description": {
       "covered": 3,
@@ -49,10 +57,6 @@
       "covered": 1,
       "total": 34
     },
-    "Files": {
-      "covered": 1,
-      "total": 5
-    },
     "Server & administration": {
       "covered": 0,
       "total": 25
@@ -60,10 +64,6 @@
     "Snapshots": {
       "covered": 0,
       "total": 7
-    },
-    "Reports": {
-      "covered": 0,
-      "total": 4
     }
   },
   "coveredOperations": [
@@ -209,10 +209,31 @@
       ]
     },
     {
+      "operation": "GET /issues/export/csv/meta/",
+      "section": "Issues",
+      "calls": [
+        "get_issues_csv_metadata"
+      ]
+    },
+    {
       "operation": "POST /issues_list/",
       "section": "Issues",
       "calls": [
         "get_all_issues"
+      ]
+    },
+    {
+      "operation": "GET /notifications/",
+      "section": "Users & groups",
+      "calls": [
+        "get_notifications"
+      ]
+    },
+    {
+      "operation": "POST /notifications/{notificationID}/read/",
+      "section": "Users & groups",
+      "calls": [
+        "mark_notification_read"
       ]
     },
     {
@@ -244,10 +265,24 @@
       ]
     },
     {
+      "operation": "POST /project/templates/import/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "import_project_template"
+      ]
+    },
+    {
       "operation": "GET /project/templates/{projectTemplateID}/",
       "section": "Project templates & schemas",
       "calls": [
         "get_project_template"
+      ]
+    },
+    {
+      "operation": "GET /project/templates/{projectTemplateID}/export/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "export_project_template"
       ]
     },
     {
@@ -285,6 +320,13 @@
       "calls": [
         "activate_project",
         "archive_project"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/attachment/{attachmentId}/",
+      "section": "Files",
+      "calls": [
+        "get_project_attachment"
       ]
     },
     {
@@ -337,6 +379,13 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/dashboard/",
+      "section": "Projects",
+      "calls": [
+        "get_project_dashboard"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/description",
       "section": "Wiki & description",
       "calls": [
@@ -348,6 +397,13 @@
       "section": "Wiki & description",
       "calls": [
         "get_project_pages"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/feed",
+      "section": "Projects",
+      "calls": [
+        "get_project_feed"
       ]
     },
     {
@@ -376,6 +432,20 @@
       "section": "Checklists",
       "calls": [
         "delete_checklist_items"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/checklist/export_items/",
+      "section": "Checklists",
+      "calls": [
+        "export_checklist_items"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/checklist/import_items/",
+      "section": "Checklists",
+      "calls": [
+        "import_checklist_items"
       ]
     },
     {
@@ -428,10 +498,24 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/graph/file",
+      "section": "Files",
+      "calls": [
+        "upload_file"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/file/{fileId}",
       "section": "Files",
       "calls": [
         "get_file"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/file_node",
+      "section": "Files",
+      "calls": [
+        "upload_file_node"
       ]
     },
     {
@@ -454,6 +538,20 @@
       "calls": [
         "create_issue",
         "create_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues/export_items/",
+      "section": "Issues",
+      "calls": [
+        "export_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues/import_items/",
+      "section": "Issues",
+      "calls": [
+        "import_issues"
       ]
     },
     {
@@ -496,6 +594,13 @@
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_project_page_metadata"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/issues/export/csv/",
+      "section": "Issues",
+      "calls": [
+        "export_issues_csv"
       ]
     },
     {
@@ -548,6 +653,27 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/tasks",
+      "section": "Projects",
+      "calls": [
+        "get_project_tasks"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/tasks/{taskId}",
+      "section": "Projects",
+      "calls": [
+        "get_project_task"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/tasks/{taskId}/result/",
+      "section": "Projects",
+      "calls": [
+        "get_project_task_result"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/users",
       "section": "Projects",
       "calls": [
@@ -559,6 +685,13 @@
       "section": "Projects",
       "calls": [
         "add_project_users"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/users/timeline/",
+      "section": "Projects",
+      "calls": [
+        "get_project_users_timeline"
       ]
     },
     {
@@ -639,6 +772,20 @@
       ]
     },
     {
+      "operation": "POST /settings/components/export_items/",
+      "section": "Components",
+      "calls": [
+        "export_component_settings"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/import_items/",
+      "section": "Components",
+      "calls": [
+        "import_component_settings"
+      ]
+    },
+    {
       "operation": "DELETE /settings/components/{componentSettingsId}/",
       "section": "Components",
       "calls": [
@@ -650,6 +797,34 @@
       "section": "Components",
       "calls": [
         "update_component_settings"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/{componentSettingsId}/export_value/",
+      "section": "Components",
+      "calls": [
+        "export_component_values"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/{componentSettingsId}/import_value/",
+      "section": "Components",
+      "calls": [
+        "import_component_values"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/{componentSettingsId}/task/{taskId}/",
+      "section": "Components",
+      "calls": [
+        "get_component_task"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/{componentSettingsId}/task/{taskId}/result/",
+      "section": "Components",
+      "calls": [
+        "get_component_task_result"
       ]
     },
     {
@@ -779,6 +954,20 @@
       ]
     },
     {
+      "operation": "POST /templates/issues/packs/export/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "export_issue_template_pack"
+      ]
+    },
+    {
+      "operation": "POST /templates/issues/packs/import/",
+      "section": "Issue settings & templates",
+      "calls": [
+        "import_issue_template_pack"
+      ]
+    },
+    {
       "operation": "GET /templates/issues/packs/{packId}",
       "section": "Issue settings & templates",
       "calls": [
@@ -836,6 +1025,34 @@
       ]
     },
     {
+      "operation": "GET /templates/report",
+      "section": "Reports",
+      "calls": [
+        "get_report_templates"
+      ]
+    },
+    {
+      "operation": "POST /templates/report",
+      "section": "Reports",
+      "calls": [
+        "upload_report_template"
+      ]
+    },
+    {
+      "operation": "DELETE /templates/report/{templateName}",
+      "section": "Reports",
+      "calls": [
+        "delete_report_template"
+      ]
+    },
+    {
+      "operation": "GET /templates/report/{templateName}",
+      "section": "Reports",
+      "calls": [
+        "get_report_template"
+      ]
+    },
+    {
       "operation": "GET /user/",
       "section": "Users & groups",
       "calls": [
@@ -854,6 +1071,20 @@
       "section": "Users & groups",
       "calls": [
         "get_me"
+      ]
+    },
+    {
+      "operation": "GET /user/settings/notifications/",
+      "section": "Users & groups",
+      "calls": [
+        "get_notification_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /user/settings/notifications/",
+      "section": "Users & groups",
+      "calls": [
+        "update_notification_settings"
       ]
     },
     {
@@ -889,6 +1120,13 @@
       "section": "Users & groups",
       "calls": [
         "confirm_user"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/feed/",
+      "section": "Users & groups",
+      "calls": [
+        "get_user_feed"
       ]
     },
     {
@@ -928,67 +1166,39 @@
     }
   ],
   "notCovered": {
-    "Issue settings & templates": [
-      "POST /templates/issues/packs/export/",
-      "POST /templates/issues/packs/import/"
-    ],
     "Checklists": [
       "POST /project/{projectId}/graph/checklist/connections/",
-      "POST /project/{projectId}/graph/checklist/export_items/",
-      "POST /project/{projectId}/graph/checklist/import_items/",
       "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
       "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}"
     ],
     "Users & groups": [
-      "GET /notifications/",
-      "POST /notifications/{notificationID}/read/",
-      "GET /user/settings/notifications/",
-      "PATCH /user/settings/notifications/",
-      "POST /user/{userId}/feed/",
       "DELETE /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/confirm/"
     ],
-    "Projects": [
-      "GET /project/{projectId}/dashboard/",
-      "GET /project/{projectId}/feed",
-      "GET /project/{projectId}/tasks",
-      "GET /project/{projectId}/tasks/{taskId}",
-      "GET /project/{projectId}/tasks/{taskId}/result/",
-      "GET /project/{projectId}/users/timeline/"
+    "Components": [
+      "POST /settings/components/{componentSettingsId}/file/",
+      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
+      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/"
     ],
     "Issues": [
-      "GET /issues/export/csv/meta/",
       "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /project/{projectId}/graph/assets/filter/",
-      "POST /project/{projectId}/graph/issues/export_items/",
-      "POST /project/{projectId}/graph/issues/import_items/",
       "GET /project/{projectId}/graph/issues/{issueId}/assets/",
       "POST /project/{projectId}/graph/issues/{issueId}/assets/",
       "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
       "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
       "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
-      "POST /project/{projectId}/issues/export/csv/"
-    ],
-    "Components": [
-      "POST /settings/components/export_items/",
-      "POST /settings/components/import_items/",
-      "POST /settings/components/{componentSettingsId}/export_value/",
-      "POST /settings/components/{componentSettingsId}/file/",
-      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
-      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
-      "POST /settings/components/{componentSettingsId}/import_value/",
-      "GET /settings/components/{componentSettingsId}/task/{taskId}/",
-      "GET /settings/components/{componentSettingsId}/task/{taskId}/result/"
+      "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/"
     ],
     "Project templates & schemas": [
       "POST /project/templates/",
-      "POST /project/templates/import/",
       "DELETE /project/templates/{projectTemplateID}/",
-      "PATCH /project/templates/{projectTemplateID}/",
-      "GET /project/templates/{projectTemplateID}/export/"
+      "PATCH /project/templates/{projectTemplateID}/"
+    ],
+    "Files": [
+      "GET /files/{fileId}/"
     ],
     "Graph (hosts, services, apps)": [
       "DELETE /project/{projectId}/graph",
@@ -1025,12 +1235,6 @@
       "POST /project/{projectId}/graph/search/paginated/",
       "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
     ],
-    "Files": [
-      "GET /files/{fileId}/",
-      "GET /project/{projectId}/attachment/{attachmentId}/",
-      "POST /project/{projectId}/graph/file",
-      "POST /project/{projectId}/graph/file_node"
-    ],
     "Server & administration": [
       "POST /cvss",
       "GET /health/",
@@ -1066,12 +1270,6 @@
       "GET /project/{projectId}/graph/snapshots/{snapshotId}/",
       "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/",
       "GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/"
-    ],
-    "Reports": [
-      "GET /templates/report",
-      "POST /templates/report",
-      "DELETE /templates/report/{templateName}",
-      "GET /templates/report/{templateName}"
     ]
   },
   "notCounted": {

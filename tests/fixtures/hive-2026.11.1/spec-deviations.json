@@ -81,6 +81,20 @@
       "expected": "string"
     }
   ],
+  "DELETE /settings/components/{componentSettingsId}/ 200": [
+    {
+      "at": "updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/ 200": [
+    {
+      "at": "updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "DELETE /settings/issues/statuses/{statusName} 200": [
     {
       "at": "syncing",
@@ -119,6 +133,13 @@
       "at": "<value>",
       "rule": "type",
       "expected": "array"
+    }
+  ],
+  "GET /issues/export/csv/meta/ 200": [
+    {
+      "at": "dialectsSettings/*/escapeChar",
+      "rule": "type",
+      "expected": "string"
     }
   ],
   "GET /project/templates/ 200": [
@@ -217,6 +238,23 @@
       "at": "items/*/fieldsChanges/*/previousValue",
       "rule": "anyOf",
       "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/feed 200": [
+    {
+      "at": "*/parentData",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/parentType",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/parentUuid",
+      "rule": "type",
+      "expected": "string"
     }
   ],
   "GET /project/{projectId}/graph/checklist 200": [
@@ -471,6 +509,28 @@
       "expected": "string"
     }
   ],
+  "POST /project/templates/import/ 200": [
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    },
+    {
+      "at": "projectSchema/created",
+      "rule": "format",
+      "expected": "date-time"
+    },
+    {
+      "at": "projectSchema/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "POST /project/{projectId}/graph/issues 200": [
     {
       "at": "*/totalScore",
@@ -519,6 +579,13 @@
       "expected": "string"
     }
   ],
+  "POST /settings/components/import_items/ 200": [
+    {
+      "at": "*/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "POST /settings/components/{componentSettingsId}/values/ 200": [
     {
       "at": "updated",
@@ -540,6 +607,13 @@
       "expected": "string"
     }
   ],
+  "POST /templates/issues/packs/{packId} 200": [
+    {
+      "at": "keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "POST /user/ 200": [
     {
       "at": "additionalInfo",
@@ -555,6 +629,13 @@
       "at": "userLastConfirmed",
       "rule": "format",
       "expected": "date-time"
+    }
+  ],
+  "POST /user/{userId}/feed/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
     }
   ],
   "PUT /project/{projectId} 200": [

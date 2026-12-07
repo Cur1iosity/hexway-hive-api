@@ -1,0 +1,23 @@
+{
+  "call": "get_notifications",
+  "cases": [
+    {
+      "case": "empty",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/notifications/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

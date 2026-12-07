@@ -1,0 +1,64 @@
+{
+  "call": "upload_file_node",
+  "cases": [
+    {
+      "case": "json-file",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        1004,
+        "notes.json",
+        {
+          "$bytes": "eyJub3RlIjogIkZpY3Rpb25hbCBwcm9qZWN0IGV2aWRlbmNlIn0K"
+        }
+      ],
+      "kwargs": {
+        "caption": "Review notes",
+        "content_type": "application/json"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/file_node",
+            "form": {
+              "caption": "Review notes",
+              "file": {
+                "base64": "eyJub3RlIjogIkZpY3Rpb25hbCBwcm9qZWN0IGV2aWRlbmNlIn0K",
+                "contentType": "application/json",
+                "filename": "notes.json"
+              },
+              "filename": "notes.json",
+              "nodeId": "1004"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "baseNodeId": null,
+              "caption": "Review notes",
+              "controlSum": "sha256:2cd2498d70623764b0d9c78a14dc97e3dea49d361847d6741ca46877debf8a95",
+              "createTime": null,
+              "creatorUuid": null,
+              "filename": "notes.json",
+              "filesize": 39,
+              "id": 1031,
+              "labels": [
+                "File"
+              ],
+              "mimeType": "application/json",
+              "parentId": 1004,
+              "parentLabels": [
+                "Issue"
+              ],
+              "parentUuid": "00000000-0000-4000-8000-000000000013",
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "userUuid": "00000000-0000-4000-8000-000000000001",
+              "uuid": "00000000-0000-4000-8000-000000000066"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}
