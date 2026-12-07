@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [0.10.1] - 2026-12-08
+
+### Fixed
+
+- Both clients send the client certificate (`cert`) with `verify=False` too. Before, the
+  login failed with `RestConnectionError` against a Hive that asks for one.
+- With `verify=False`, every request opened a new TLS connection instead of reusing one.
+
 ## [0.10.0] - 2026-12-07
 
 ### Added
@@ -339,6 +347,7 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
+[0.10.1]: https://pypi.org/project/hexway-hive-api/0.10.1/
 [0.10.0]: https://pypi.org/project/hexway-hive-api/0.10.0/
 [0.9.0]: https://pypi.org/project/hexway-hive-api/0.9.0/
 [0.8.0]: https://pypi.org/project/hexway-hive-api/0.8.0/

@@ -1,7 +1,6 @@
 import aiohttp.multipart
 import hexway_hive_api.clients.async_rest_client
 import hexway_hive_api.rest.enums
-import ssl
 import synchronicity.combined_types
 import typing
 import typing_extensions
@@ -184,11 +183,6 @@ class RestClient:
             ...
 
     connection: __connection_spec[typing_extensions.Self]
-
-    @staticmethod
-    def _make_ssl_context(cert: typing.Union[str, tuple[str, str]]) -> ssl.SSLContext:
-        """Make a default SSL context with the client certificate loaded."""
-        ...
 
     @staticmethod
     def make_api_url_from(server: str, port: typing.Optional[int] = None) -> str:

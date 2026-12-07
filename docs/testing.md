@@ -42,7 +42,7 @@ library already calls in its public source code.
 | Layer | Where | Needs | Status |
 |---|---|---|---|
 | **unit**: models, URL building, TLS/proxy handling | `tests/test_*.py` | nothing | ✅ |
-| **transport/lifecycle**: real aiohttp sessions, both interfaces (sync through the real synchronicity bridge), login outcomes, errors, cleanup | `tests/test_rest_client.py`, `test_async_*.py`, `test_errors.py` against `tests/fake_hive.py` (in-process aiohttp server on 127.0.0.1, not a model of Hive) | nothing | ✅ |
+| **transport/lifecycle**: real aiohttp sessions, both interfaces (sync through the real synchronicity bridge), login outcomes, errors, cleanup, TLS (`verify`, client certificates) | `tests/test_rest_client.py`, `test_async_*.py`, `test_errors.py`, `test_tls.py` against `tests/fake_hive.py` (in-process aiohttp server on 127.0.0.1, not a model of Hive; TLS with certificates made up for the test session) | nothing | ✅ |
 | **contract**: every request the library sends fits the Hive OpenAPI contract | `tests/test_contract.py` | `contracts/` (committed) | ✅ |
 | **snapshot**: real Hive answers, recorded from a local Hive, replayed to both clients | `tests/test_snapshot.py` | `tests/fixtures/` (committed) | ✅ |
 | **coverage report** is up to date with what the library calls | `tests/test_coverage_report.py` | `api_coverage_info/` (committed) | ✅ |
