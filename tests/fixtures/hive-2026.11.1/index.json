@@ -77,6 +77,11 @@
       "by-graph-id",
       "after-failed-bulk-update"
     ],
+    "get_issue_uuids": [
+      "three-issues",
+      "no-issues",
+      "unknown-project"
+    ],
     "get_issue_schemas": [
       "default-and-seed"
     ],

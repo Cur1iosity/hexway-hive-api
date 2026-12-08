@@ -186,6 +186,7 @@ def test_no_match_is_an_empty_answer():
     ('get_project_template', 'not-found', "ProjectTemplate with '{id}' was not found."),
     ('delete_project', 'not-found', 'A Project with the specified ID was not found.'),
     ('get_issues', 'unknown-project', 'A Project with the specified ID was not found.'),
+    ('get_issue_uuids', 'unknown-project', 'No project with such id found'),
     ('get_issue_schema', 'not-found', 'No customization with such id found'),
     ('delete_issue_schema', 'not-found', 'No customization with such id found'),
     ('create_issues', 'unknown-project', 'No project with such id found'),
@@ -246,6 +247,12 @@ def test_issue_by_uuid_not_by_graph_id():
     assert 'checkmarks' in by_uuid  # the detail has the checkmarks, the list only their count
     refused = _cases('get_issue')['by-graph-id']['exchanges'][-1]['response']
     assert refused['status'] == 404 and refused['json']['detail'] == 'A issue with the specified ID was not found.'
+
+
+def test_issue_uuids_are_those_of_the_issues():
+    uuids = _answer('get_issue_uuids', 'three-issues')
+    assert sorted(uuids) == sorted(i['uuid'] for i in _answer('get_issues', 'three-issues')['items'])
+    assert _answer('get_issue_uuids', 'no-issues') == []
 
 
 def test_issues_of_all_projects():

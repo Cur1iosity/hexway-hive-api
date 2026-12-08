@@ -1,12 +1,12 @@
 {
-  "note": "Operations of the Hive 2026.11.1 API (243) that each library version calls. Released versions are read from their git tags.",
+  "note": "Operations of the Hive 2026.11.1 API (244) that each library version calls. Released versions are read from their git tags.",
   "versions": [
     {
       "library": "0.1.0",
       "covered": 8,
       "source": "git tag hexway-hive-api_v0.1.0",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 3.3
     },
     {
@@ -14,7 +14,7 @@
       "covered": 8,
       "source": "git tag hexway-hive-api_v0.1.2",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 3.3
     },
     {
@@ -22,7 +22,7 @@
       "covered": 8,
       "source": "git tag hexway-hive-api_v0.1.3",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 3.3
     },
     {
@@ -30,7 +30,7 @@
       "covered": 9,
       "source": "git tag hexway-hive-api_v0.1.4",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 3.7
     },
     {
@@ -38,7 +38,7 @@
       "covered": 10,
       "source": "git tag hexway-hive-api_v0.1.5",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.1
     },
     {
@@ -46,7 +46,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.1.6",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -54,7 +54,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.1.7",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -62,7 +62,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.2.0",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -70,7 +70,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.2.1",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -78,7 +78,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.2.2",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -86,7 +86,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.2.3",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -94,7 +94,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.2.4",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -102,7 +102,7 @@
       "covered": 11,
       "source": "git tag hexway-hive-api_v0.2.5",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 4.5
     },
     {
@@ -110,7 +110,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.6",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -118,7 +118,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.7",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -126,7 +126,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.8",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -134,7 +134,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.9",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -142,7 +142,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.10",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -150,7 +150,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.11",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -158,7 +158,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.12",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -166,7 +166,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.13",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -174,7 +174,7 @@
       "covered": 13,
       "source": "git tag hexway-hive-api_v0.2.14",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -182,7 +182,7 @@
       "covered": 13,
       "source": "git tag v0.3.0",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -190,7 +190,7 @@
       "covered": 13,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 5.3
     },
     {
@@ -198,7 +198,7 @@
       "covered": 17,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
+      "total": 244,
       "percent": 7.0
     },
     {
@@ -206,56 +206,64 @@
       "covered": 23,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
-      "percent": 9.5
+      "total": 244,
+      "percent": 9.4
     },
     {
       "library": "0.6.0",
       "covered": 34,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
-      "percent": 14.0
+      "total": 244,
+      "percent": 13.9
     },
     {
       "library": "0.7.0",
       "covered": 60,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
-      "percent": 24.7
+      "total": 244,
+      "percent": 24.6
     },
     {
       "library": "0.8.0",
       "covered": 85,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
-      "percent": 35.0
+      "total": 244,
+      "percent": 34.8
     },
     {
       "library": "0.9.0",
       "covered": 122,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
-      "percent": 50.2
+      "total": 244,
+      "percent": 50.0
     },
     {
       "library": "0.10.0",
       "covered": 156,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
-      "percent": 64.2
+      "total": 244,
+      "percent": 63.9
     },
     {
       "library": "0.10.1",
       "covered": 156,
       "source": "current",
       "hive": "2026.11.1",
-      "total": 243,
-      "percent": 64.2
+      "total": 244,
+      "percent": 63.9
+    },
+    {
+      "library": "0.11.0",
+      "covered": 157,
+      "source": "current",
+      "hive": "2026.11.1",
+      "total": 244,
+      "percent": 64.3
     }
   ]
 }

@@ -18,7 +18,7 @@
             "contentType": "application/json",
             "json": {
               "content_type": "applicaiton/zip",
-              "filename": "hc-seed-web-application-pentest_2026-12-06_issues.zip",
+              "filename": "hc-seed-web-application-pentest_2026-12-08_issues.zip",
               "issueUuids": [
                 "00000000-0000-4000-8000-000000000013"
               ],

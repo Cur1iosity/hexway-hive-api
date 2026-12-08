@@ -3162,6 +3162,34 @@ paths:
           description: A Project with the specified ID was not found.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues_uuid_list:
+    get:
+      tags:
+      - project
+      summary: Show all issues uuid of a project
+      operationId: project_project_id_graph_issues_uuid_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues uuid from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UUIDSchema'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issues:
     post:
       tags:

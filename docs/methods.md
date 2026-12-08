@@ -84,6 +84,7 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
 | [`get_issues`](#get_issues) | `POST /project/{projectId}/graph/issue_list` | ✅ | ✅ |
 | [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`get_issue_uuids`](#get_issue_uuids) | `GET /project/{projectId}/graph/issues_uuid_list` | ✅ | ✅ |
 | [`get_all_issues`](#get_all_issues) | `POST /issues_list/` | ✅ | ✅ |
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`update_issues`](#update_issues) | `PATCH /project/{projectId}/graph/issues` | ✅ | ✅ |
@@ -709,6 +710,24 @@ client.get_issue(project_id, issue_id) -> dict
 project. The fields of [`get_issues`](#get_issues), with `checkmarks` (the linked
 checklist items) and `nodeCreator` instead of `checkmarkCount`, `creatorUuid` and the
 message counts.
+
+### `get_issue_uuids`
+
+```python
+client.get_issue_uuids(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/issues_uuid_list`: the `uuid` of every issue of the
+project, a list of strings in no particular order (it takes no filter and no `order`).
+It gives the same UUIDs as the `items` of [`get_issues`](#get_issues) with `limit=-1`,
+in a far smaller answer: use it when only the UUIDs are needed, e.g. to walk the
+issues one by one with [`get_issue`](#get_issue). A project without issues gives `[]`;
+an unknown project is a 404 ("No project with such id found").
+
+```python
+for uuid in client.get_issue_uuids(project_id):
+    print(client.get_issue(project_id, uuid)["name"])
+```
 
 ### `get_all_issues`
 
@@ -2118,7 +2137,7 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `GET /groups/editable/` | the groups the user may edit | [`get_groups`](#get_groups): `permissionType` `OWNER`/`EDIT` (admins: all) |
 | `GET /project/schema/accessible/fields/` | the same fields as `GET /project/schema/fields/`, values as `possibleValues` | [`get_project_fields`](#get_project_fields) |
 | `GET /project/editable/` | the projects the user may edit | [`get_projects`](#get_projects): `projectPermission` `ADMIN`/`OWNER`/`EDIT` |
-| `GET /project/{projectId}/graph/issues_id_list`, `GET /project/{projectId}/graph/issues_uuid_list` | the `id`s or `uuid`s of the project's issues | [`get_issues`](#get_issues) with `limit=-1` |
+| `GET /project/{projectId}/graph/issues_id_list` | the graph `id`s of the project's issues | [`get_issues`](#get_issues) with `limit=-1` |
 | `GET /project/{projectId}/graph/issues/sources/` | the number of the project's issues per `issueSourceType` | [`get_issues`](#get_issues) with `limit=-1`, count `issueSourceType` |
 | `GET /project/{projectId}/issues_filter` | the values the web UI offers in the project's issue filter | [`get_issues`](#get_issues) (the values are in the issues) |
 | `GET /issues_filter/` | the fields the web UI offers in the filter of all issues: the additional fields of all schemas and `project` | [`get_issue_fields`](#get_issue_fields), [`get_issue_schemas`](#get_issue_schemas) |

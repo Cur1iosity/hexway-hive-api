@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**156 of 243 operations (64.2%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.10.1.
+**157 of 244 operations (64.3%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -16,8 +16,8 @@
 | Checklists | 28 | 31 | 90.3 |
 | Users & groups | 27 | 30 | 90.0 |
 | Projects | 17 | 17 | 100.0 |
+| Issues | 15 | 24 | 62.5 |
 | Components | 15 | 18 | 83.3 |
-| Issues | 14 | 23 | 60.9 |
 | Project templates & schemas | 5 | 8 | 62.5 |
 | Saved filters | 5 | 5 | 100.0 |
 | Files | 4 | 5 | 80.0 |
@@ -135,6 +135,21 @@
 | Projects | `POST /project/{projectId}/users` | `add_project_users` |
 | Projects | `PUT /project/{projectId}` | `update_project` |
 | Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
+| Issues | `DELETE /project/{projectId}/graph/issues/{issueId}` | `delete_issue` |
+| Issues | `GET /issues/export/csv/meta/` | `get_issues_csv_metadata` |
+| Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
+| Issues | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | `get_issue_status_changes` |
+| Issues | `GET /project/{projectId}/graph/issues_uuid_list` | `get_issue_uuids` |
+| Issues | `GET /project/{projectId}/issues/{issueId}/history/` | `get_issue_history` |
+| Issues | `PATCH /project/{projectId}/graph/issues` | `update_issues` |
+| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
+| Issues | `POST /issues_list/` | `get_all_issues` |
+| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
+| Issues | `POST /project/{projectId}/graph/issues` | `create_issue`, `create_issues` |
+| Issues | `POST /project/{projectId}/graph/issues/export_items/` | `export_issues` |
+| Issues | `POST /project/{projectId}/graph/issues/import_items/` | `import_issues` |
+| Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
+| Issues | `POST /project/{projectId}/issues/export/csv/` | `export_issues_csv` |
 | Components | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | `delete_project_component_value` |
 | Components | `DELETE /settings/components/{componentSettingsId}/` | `delete_component_settings` |
 | Components | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `delete_component_value` |
@@ -150,20 +165,6 @@
 | Components | `POST /settings/components/{componentSettingsId}/export_value/` | `export_component_values` |
 | Components | `POST /settings/components/{componentSettingsId}/import_value/` | `import_component_values` |
 | Components | `POST /settings/components/{componentSettingsId}/values/` | `create_component_value` |
-| Issues | `DELETE /project/{projectId}/graph/issues/{issueId}` | `delete_issue` |
-| Issues | `GET /issues/export/csv/meta/` | `get_issues_csv_metadata` |
-| Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
-| Issues | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | `get_issue_status_changes` |
-| Issues | `GET /project/{projectId}/issues/{issueId}/history/` | `get_issue_history` |
-| Issues | `PATCH /project/{projectId}/graph/issues` | `update_issues` |
-| Issues | `PATCH /project/{projectId}/graph/issues/{issueId}` | `update_issue` |
-| Issues | `POST /issues_list/` | `get_all_issues` |
-| Issues | `POST /project/{projectId}/graph/issue_list` | `get_issues` |
-| Issues | `POST /project/{projectId}/graph/issues` | `create_issue`, `create_issues` |
-| Issues | `POST /project/{projectId}/graph/issues/export_items/` | `export_issues` |
-| Issues | `POST /project/{projectId}/graph/issues/import_items/` | `import_issues` |
-| Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
-| Issues | `POST /project/{projectId}/issues/export/csv/` | `export_issues_csv` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
@@ -207,14 +208,6 @@
 
 </details>
 
-<details><summary>Components (3)</summary>
-
-- `POST /settings/components/{componentSettingsId}/file/`
-- `GET /settings/components/{componentSettingsId}/file/{fileId}/`
-- `PATCH /settings/components/{componentSettingsId}/file/{fileId}/`
-
-</details>
-
 <details><summary>Issues (9)</summary>
 
 - `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
@@ -226,6 +219,14 @@
 - `GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`
 - `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`
+
+</details>
+
+<details><summary>Components (3)</summary>
+
+- `POST /settings/components/{componentSettingsId}/file/`
+- `GET /settings/components/{componentSettingsId}/file/{fileId}/`
+- `PATCH /settings/components/{componentSettingsId}/file/{fileId}/`
 
 </details>
 
@@ -331,7 +332,7 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (54)</summary>
+<details><summary>Not counted (53)</summary>
 
 | Operation | Why |
 |---|---|
@@ -376,7 +377,6 @@
 | `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/` | internal: Hive-to-Hive sync (Hawser) |
 | `POST /project/{projectId}/graph/issues/{issueId}/send` | internal: Hive-to-Hive sync (Hawser) |
 | `GET /project/{projectId}/graph/issues_id_list` | duplicate: the ids of the issues of get_issues |
-| `GET /project/{projectId}/graph/issues_uuid_list` | duplicate: the uuids of the issues of get_issues |
 | `POST /project/{projectId}/graph/search` | deprecated in the spec |
 | `GET /project/{projectId}/graph/search/quick` | web UI helper: values for input autocomplete |
 | `GET /project/{projectId}/issues_filter` | web UI helper: values for the project's issue filter |

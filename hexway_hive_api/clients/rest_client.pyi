@@ -811,6 +811,33 @@ class RestClient:
 
     get_issue: __get_issue_spec
 
+    class __get_issue_uuids_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Return the UUIDs of all issues of a project.
+
+            ``GET /project/{projectId}/graph/issues_uuid_list``. The same ``uuid`` of
+            every issue as ``get_issues()`` with ``limit=-1`` returns, without the
+            issues themselves.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Return the UUIDs of all issues of a project.
+
+            ``GET /project/{projectId}/graph/issues_uuid_list``. The same ``uuid`` of
+            every issue as ``get_issues()`` with ``limit=-1`` returns, without the
+            issues themselves.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+    get_issue_uuids: __get_issue_uuids_spec
+
     class __get_all_issues_spec(typing_extensions.Protocol):
         def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
             """Return a page of the issues of all projects the user can see.

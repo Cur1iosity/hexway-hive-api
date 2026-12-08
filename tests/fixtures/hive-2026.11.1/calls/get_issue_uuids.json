@@ -1,0 +1,74 @@
+{
+  "call": "get_issue_uuids",
+  "cases": [
+    {
+      "case": "three-issues",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues_uuid_list"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              "00000000-0000-4000-8000-000000000017",
+              "00000000-0000-4000-8000-000000000015",
+              "00000000-0000-4000-8000-000000000013"
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-issues",
+      "args": [
+        "00000000-0000-4000-8000-000000000003"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000003/graph/issues_uuid_list"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000009/graph/issues_uuid_list"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No project with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

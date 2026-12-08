@@ -1,9 +1,9 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.10.1",
-  "total": 243,
-  "covered": 156,
-  "percent": 64.2,
+  "libraryVersion": "0.11.0",
+  "total": 244,
+  "covered": 157,
+  "percent": 64.3,
   "bySection": {
     "Issue settings & templates": {
       "covered": 31,
@@ -21,13 +21,13 @@
       "covered": 17,
       "total": 17
     },
+    "Issues": {
+      "covered": 15,
+      "total": 24
+    },
     "Components": {
       "covered": 15,
       "total": 18
-    },
-    "Issues": {
-      "covered": 14,
-      "total": 23
     },
     "Project templates & schemas": {
       "covered": 5,
@@ -587,6 +587,13 @@
       "section": "Issues",
       "calls": [
         "get_issue_status_changes"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues_uuid_list",
+      "section": "Issues",
+      "calls": [
+        "get_issue_uuids"
       ]
     },
     {
@@ -1176,11 +1183,6 @@
       "POST /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/confirm/"
     ],
-    "Components": [
-      "POST /settings/components/{componentSettingsId}/file/",
-      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
-      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/"
-    ],
     "Issues": [
       "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
       "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
@@ -1191,6 +1193,11 @@
       "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
       "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
       "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/"
+    ],
+    "Components": [
+      "POST /settings/components/{componentSettingsId}/file/",
+      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
+      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/"
     ],
     "Project templates & schemas": [
       "POST /project/templates/",
@@ -1314,7 +1321,6 @@
     "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/": "internal: Hive-to-Hive sync (Hawser)",
     "POST /project/{projectId}/graph/issues/{issueId}/send": "internal: Hive-to-Hive sync (Hawser)",
     "GET /project/{projectId}/graph/issues_id_list": "duplicate: the ids of the issues of get_issues",
-    "GET /project/{projectId}/graph/issues_uuid_list": "duplicate: the uuids of the issues of get_issues",
     "POST /project/{projectId}/graph/search": "deprecated in the spec",
     "GET /project/{projectId}/graph/search/quick": "web UI helper: values for input autocomplete",
     "GET /project/{projectId}/issues_filter": "web UI helper: values for the project's issue filter",
