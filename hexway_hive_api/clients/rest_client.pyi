@@ -692,6 +692,76 @@ class RestClient:
 
     get_project_snapshot: __get_project_snapshot_spec
 
+    class __create_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], name: str, description: str) -> dict[str, typing.Any]:
+            """Save the project's current graph state and return the snapshot metadata.
+
+            ``POST /project/{projectId}/graph/snapshots/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], name: str, description: str) -> dict[str, typing.Any]:
+            """Save the project's current graph state and return the snapshot metadata.
+
+            ``POST /project/{projectId}/graph/snapshots/``.
+            """
+            ...
+
+    create_project_snapshot: __create_project_snapshot_spec
+
+    class __update_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to the name or description of a saved snapshot.
+
+            ``PATCH /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to the name or description of a saved snapshot.
+
+            ``PATCH /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+    update_project_snapshot: __update_project_snapshot_spec
+
+    class __delete_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved snapshot by UUID and return its metadata.
+
+            ``DELETE /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved snapshot by UUID and return its metadata.
+
+            ``DELETE /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+    delete_project_snapshot: __delete_project_snapshot_spec
+
+    class __restore_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start restoring the project's graph from a snapshot and return the task ID payload.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/``. This
+            operation changes the saved graph when Hive runs the returned task.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start restoring the project's graph from a snapshot and return the task ID payload.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/``. This
+            operation changes the saved graph when Hive runs the returned task.
+            """
+            ...
+
+    restore_project_snapshot: __restore_project_snapshot_spec
+
     class __compare_project_snapshots_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], base_snapshot_id: typing.Union[str, uuid.UUID], compared_snapshot_id: typing.Union[str, uuid.UUID, None] = None) -> dict[str, typing.Any]:
             """Compare a saved graph snapshot with another snapshot or the current graph.

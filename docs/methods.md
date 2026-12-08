@@ -168,6 +168,10 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
 | [`get_project_snapshots`](#get_project_snapshots) | `GET /project/{projectId}/graph/snapshots/` | ✅ | ✅ |
 | [`get_project_snapshot`](#get_project_snapshot) | `GET /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
+| [`create_project_snapshot`](#create_project_snapshot) | `POST /project/{projectId}/graph/snapshots/` | ✅ | ✅ |
+| [`update_project_snapshot`](#update_project_snapshot) | `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
+| [`delete_project_snapshot`](#delete_project_snapshot) | `DELETE /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
+| [`restore_project_snapshot`](#restore_project_snapshot) | `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/` | ✅ | ✅ |
 | [`compare_project_snapshots`](#compare_project_snapshots) | `GET /project/{projectId}/graph/snapshots/compare/` | ✅ | ✅ |
 | [`get_report_templates`](#get_report_templates) | `GET /templates/report` | ✅ | ✅ |
 | [`get_report_template`](#get_report_template) | `GET /templates/report/{templateName}` | ✅ | ✅ |
@@ -1943,6 +1947,45 @@ client.get_project_snapshot(project_id, snapshot_id) -> dict
 The mapping keys combine the IP address and its integer graph ID as `address_id`.
 Pass the `id` from [`get_project_snapshots`](#get_project_snapshots). An unknown
 snapshot returns HTTP 404.
+
+### `create_project_snapshot`
+
+```python
+client.create_project_snapshot(project_id, name='Baseline', description='Initial inventory') -> dict
+```
+
+`POST /project/{projectId}/graph/snapshots/` saves the current graph and returns
+the new snapshot metadata, including its UUID in `id`.
+
+### `update_project_snapshot`
+
+```python
+client.update_project_snapshot(project_id, snapshot_id, {'description': 'Reviewed'}) -> dict
+```
+
+`PATCH /project/{projectId}/graph/snapshots/{snapshotId}/` applies a partial
+update of `name` or `description` and returns the metadata.
+
+### `delete_project_snapshot`
+
+```python
+client.delete_project_snapshot(project_id, snapshot_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/snapshots/{snapshotId}/` deletes the snapshot
+and returns its metadata. An unknown snapshot returns HTTP 404.
+
+### `restore_project_snapshot`
+
+```python
+client.restore_project_snapshot(project_id, snapshot_id) -> dict
+```
+
+`GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/` starts a task
+that changes the project's current graph to the saved state. The response has
+`taskId`. Check [`get_project_task`](#get_project_task) for completion. Hive can
+take a moment to register the task, and can queue a restore for an unknown
+snapshot UUID.
 
 ### `compare_project_snapshots`
 

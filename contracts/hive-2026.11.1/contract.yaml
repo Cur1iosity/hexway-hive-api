@@ -3172,6 +3172,38 @@ paths:
         '404':
           description: A Project with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: Create snapshot from current state of project graph
+      operationId: project_project_id_graph_snapshots_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to create snapshot on
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnapshotInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfo'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/snapshots/compare/:
     get:
       tags:
@@ -3246,6 +3278,111 @@ paths:
                 $ref: '#/components/schemas/SnapshotInfoExt'
         '404':
           description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: Delete snapshot of specified id
+      operationId: project_project_id_graph_snapshots_snapshot_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of project to delete snapshot from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: snapshotId
+        in: path
+        description: UUID of snapshot to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfo'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: Update snapshot of specified id
+      operationId: project_project_id_graph_snapshots_snapshot_id_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of project to patch snapshot in
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: snapshotId
+        in: path
+        description: UUID of snapshot to patch
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnapshotInfoPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfo'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/{snapshotId}/restore/:
+    get:
+      tags:
+      - project
+      summary: Restore the project data by snapshot uuid
+      operationId: project_project_id_graph_snapshots_restore_get
+      parameters:
+      - name: projectId
+        in: path
+        description: Project UUID
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: snapshotId
+        in: path
+        description: uuid of a snapshot to restore
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '404':
+          description: A Project or a snapshot with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/apps:
     get:
@@ -8657,6 +8794,17 @@ components:
         filesize: 1003
         userId: f93937f4-3894-4d35-958c-aad45df21d11
         projectId: 97640745-4bcd-437b-bd46-f51c105d8eda
+    SnapshotInfoPatch:
+      type: object
+      properties:
+        description:
+          type: string
+          description: Short info about a snapshot
+          example: This is snapshot after first nmap upload
+        name:
+          type: string
+          description: Name of a snapshot
+          example: After nmap import
     SnapshotInfoExt:
       allOf:
       - $ref: '#/components/schemas/SnapshotInfo'

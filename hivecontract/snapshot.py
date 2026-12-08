@@ -720,8 +720,11 @@ CASES: List[Case] = [
     Case('delete_project_template', 'unknown-template', lambda s: ([MISSING_ID], {}), fails=True),
     Case('import_project_template', 'round-trip', lambda s: (['template.zip', s.artifacts['project_template']], {})),
     Case('get_project_snapshots', 'empty', lambda s: ([s.projects['internal']], {})),
-    Case('get_project_snapshots', 'saved-snapshots', lambda s: ([s.projects['internal']], {}),
-         prepare=seed_mod.seed_graph_snapshots),
+    Case('create_project_snapshot', 'baseline', lambda s: ([s.projects['internal']], D.GRAPH_SNAPSHOTS['baseline']),
+         keep=lambda result: {'baseline_snapshot': result['id']}),
+    Case('create_project_snapshot', 'retest', lambda s: ([s.projects['internal']], D.GRAPH_SNAPSHOTS['retest']),
+         prepare=seed_mod.add_snapshot_host, keep=lambda result: {'retest_snapshot': result['id']}),
+    Case('get_project_snapshots', 'saved-snapshots', lambda s: ([s.projects['internal']], {})),
     Case('get_project_snapshot', 'baseline',
          lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {})),
     Case('get_project_snapshot', 'unknown-snapshot', lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
@@ -731,6 +734,19 @@ CASES: List[Case] = [
          lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {})),
     Case('compare_project_snapshots', 'unknown-baseline',
          lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
+    Case('update_project_snapshot', 'edit-description',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot'], {'description': 'Reviewed baseline'}], {})),
+    Case('restore_project_snapshot', 'baseline',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {}),
+         keep=lambda result: {'snapshot_restore_task': result['taskId']}),
+    Case('compare_project_snapshots', 'after-restore',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {}),
+         prepare=lambda c, s: seed_mod.wait_for_task(
+             lambda: c.get_project_task(s.projects['internal'], s.created['snapshot_restore_task']),
+             retry_not_found=True)),
+    Case('delete_project_snapshot', 'retest', lambda s: ([s.projects['internal'], s.created['retest_snapshot']], {})),
+    Case('delete_project_snapshot', 'unknown-snapshot', lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
+    Case('get_project_snapshots', 'after-delete', lambda s: ([s.projects['internal']], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -862,7 +878,10 @@ UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName',
 
 # The answer is a bare list of graph ids, which the normalizer knows only by their key.
 ID_LIST_ANSWERS = frozenset({'get_issue_ids'})
-GRAPH_SNAPSHOT_ANSWERS = frozenset({'get_project_snapshots', 'get_project_snapshot', 'compare_project_snapshots'})
+GRAPH_SNAPSHOT_ANSWERS = frozenset({
+    'get_project_snapshots', 'get_project_snapshot', 'compare_project_snapshots',
+    'create_project_snapshot', 'update_project_snapshot', 'delete_project_snapshot',
+})
 
 
 def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:

@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 172,
-  "percent": 70.2,
+  "covered": 176,
+  "percent": 71.8,
   "bySection": {
     "Issue settings & templates": {
       "covered": 31,
@@ -37,6 +37,10 @@
       "covered": 8,
       "total": 8
     },
+    "Snapshots": {
+      "covered": 7,
+      "total": 7
+    },
     "Saved filters": {
       "covered": 5,
       "total": 5
@@ -48,10 +52,6 @@
     "Reports": {
       "covered": 4,
       "total": 4
-    },
-    "Snapshots": {
-      "covered": 3,
-      "total": 7
     },
     "Wiki & description": {
       "covered": 3,
@@ -695,6 +695,13 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/graph/snapshots/",
+      "section": "Snapshots",
+      "calls": [
+        "create_project_snapshot"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/snapshots/compare/",
       "section": "Snapshots",
       "calls": [
@@ -702,10 +709,31 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "section": "Snapshots",
+      "calls": [
+        "delete_project_snapshot"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/snapshots/{snapshotId}/",
       "section": "Snapshots",
       "calls": [
         "get_project_snapshot"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "section": "Snapshots",
+      "calls": [
+        "update_project_snapshot"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/",
+      "section": "Snapshots",
+      "calls": [
+        "restore_project_snapshot"
       ]
     },
     {
@@ -1333,12 +1361,6 @@
     ],
     "Files": [
       "GET /files/{fileId}/"
-    ],
-    "Snapshots": [
-      "POST /project/{projectId}/graph/snapshots/",
-      "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/",
-      "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/",
-      "GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/"
     ],
     "Server & administration": [
       "POST /cvss",

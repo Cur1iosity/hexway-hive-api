@@ -47,6 +47,13 @@
       "expected": "array"
     }
   ],
+  "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
   "DELETE /project/{projectId}/settings/issues/statuses/{statusName} 200": [
     {
       "at": "syncing",
@@ -466,6 +473,13 @@
       "expected": "array"
     }
   ],
+  "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
   "PATCH /project/{projectId}/settings/issues/statuses/{statusName} 200": [
     {
       "at": "syncing",
@@ -636,6 +650,13 @@
       "at": "<value>",
       "rule": "type",
       "expected": "array"
+    }
+  ],
+  "POST /project/{projectId}/graph/snapshots/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
     }
   ],
   "POST /project/{projectId}/settings/issues/statuses/ 200": [

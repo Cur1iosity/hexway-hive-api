@@ -461,6 +461,41 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/snapshots/{snapshot_id}/')
 
+    async def create_project_snapshot(self, project_id: Union[str, UUID], name: str,
+                                      description: str) -> dict[str, Any]:
+        """Save the project's current graph state and return the snapshot metadata.
+
+        ``POST /project/{projectId}/graph/snapshots/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/snapshots/',
+                                           json={'name': name, 'description': description})
+
+    async def update_project_snapshot(self, project_id: Union[str, UUID], snapshot_id: Union[str, UUID],
+                                      changes: dict[str, Any]) -> dict[str, Any]:
+        """Apply partial changes to the name or description of a saved snapshot.
+
+        ``PATCH /project/{projectId}/graph/snapshots/{snapshotId}/``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/project/{project_id}/graph/snapshots/{snapshot_id}/',
+                                            json=changes)
+
+    async def delete_project_snapshot(self, project_id: Union[str, UUID],
+                                      snapshot_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a saved snapshot by UUID and return its metadata.
+
+        ``DELETE /project/{projectId}/graph/snapshots/{snapshotId}/``.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/graph/snapshots/{snapshot_id}/')
+
+    async def restore_project_snapshot(self, project_id: Union[str, UUID],
+                                       snapshot_id: Union[str, UUID]) -> dict[str, Any]:
+        """Start restoring the project's graph from a snapshot and return the task ID payload.
+
+        ``GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/``. This
+        operation changes the saved graph when Hive runs the returned task.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/snapshots/{snapshot_id}/restore/')
+
     async def compare_project_snapshots(self, project_id: Union[str, UUID], base_snapshot_id: Union[str, UUID],
                                         compared_snapshot_id: Optional[Union[str, UUID]] = None) -> dict[str, Any]:
         """Compare a saved graph snapshot with another snapshot or the current graph.

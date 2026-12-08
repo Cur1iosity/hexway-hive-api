@@ -20,7 +20,7 @@ from zipfile import ZipFile
 
 from hexway_hive_api import AsyncRestClient
 from hexway_hive_api.clients._shared import ISSUE_SCHEMA_FIELDS, make_file_form, project_update_form
-from hexway_hive_api.rest.exceptions import ClientError
+from hexway_hive_api.rest.exceptions import ClientError, HiveRestError
 from hivecontract import seed_data as D
 
 LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1'}
@@ -318,15 +318,10 @@ async def remove_seed_template(client: AsyncRestClient, seeded: Seeded) -> None:
     await client.delete_project_template(seeded.template)
 
 
-async def seed_graph_snapshots(client: AsyncRestClient, seeded: Seeded) -> None:
-    """Save two graph states on a seed project that unseed removes."""
+async def add_snapshot_host(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Change the seed project's graph between its two snapshots."""
     graph_api = _api(client, f'/project/{seeded.projects["internal"]}/graph')
-    http = client.http_client
-    baseline = await http.post(f'{graph_api}/snapshots/', json=D.GRAPH_SNAPSHOTS['baseline'])
-    await http.post(f'{graph_api}/nodes', json=[{'ip': D.SNAPSHOT_ADDED_IP}])
-    retest = await http.post(f'{graph_api}/snapshots/', json=D.GRAPH_SNAPSHOTS['retest'])
-    seeded.created['baseline_snapshot'] = baseline['id']
-    seeded.created['retest_snapshot'] = retest['id']
+    await client.http_client.post(f'{graph_api}/nodes', json=[{'ip': D.SNAPSHOT_ADDED_IP}])
 
 
 async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> None:
@@ -338,11 +333,18 @@ async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> N
     await client.set_project_issue_schema(seeded.created['attachment_project'], restored['id'])
 
 
-async def wait_for_task(read_state: Callable[[], Awaitable[dict[str, Any]]], *, expected: str = 'SUCCESS') -> None:
+async def wait_for_task(read_state: Callable[[], Awaitable[dict[str, Any]]], *, expected: str = 'SUCCESS',
+                        retry_not_found: bool = False) -> None:
     """Wait for a seed artifact task before recording the result or imported records."""
     async with asyncio.timeout(10):
         while True:
-            task = await read_state()
+            try:
+                task = await read_state()
+            except HiveRestError as error:
+                if not retry_not_found or error.status_code != 404:
+                    raise
+                await asyncio.sleep(0.2)
+                continue
             state = task['state']
             if state == expected:
                 return

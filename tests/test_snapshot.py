@@ -306,6 +306,16 @@ def test_project_snapshot_detail_and_comparisons_use_the_saved_states():
     assert changes == {'192.168.56.20': 'unchanged', seed_data.SNAPSHOT_ADDED_IP: 'added'}
 
 
+def test_project_snapshot_lifecycle_restores_the_graph_and_preserves_other_snapshots():
+    baseline = _answer('create_project_snapshot', 'baseline')
+    updated = _answer('update_project_snapshot', 'edit-description')
+    assert updated == dict(baseline, description='Reviewed baseline')
+    assert _answer('restore_project_snapshot', 'baseline')['taskId']
+    assert _answer('compare_project_snapshots', 'after-restore')['compareState'] == 'unchanged'
+    assert _answer('delete_project_snapshot', 'retest') == _answer('create_project_snapshot', 'retest')
+    assert _answer('get_project_snapshots', 'after-delete') == [updated]
+
+
 def test_issues_of_all_projects():
     page = _answer('get_all_issues', 'all')
     assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',
