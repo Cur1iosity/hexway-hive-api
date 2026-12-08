@@ -1,0 +1,28 @@
+{
+  "call": "delete_ldap_settings",
+  "cases": [
+    {
+      "case": "unconfigured",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/service/ldap/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "LDAP authentication is not configured.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

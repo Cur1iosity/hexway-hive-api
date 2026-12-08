@@ -1,0 +1,42 @@
+{
+  "call": "test_ldap_connection",
+  "cases": [
+    {
+      "case": "license-required",
+      "args": [
+        {
+          "adminLogin": "cn=fixture,dc=example,dc=test",
+          "adminPassword": "<redacted>",
+          "baseDN": "dc=example,dc=test",
+          "enabled": false,
+          "host": "127.0.0.1",
+          "port": 1,
+          "protocol": "ldap"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/service/ldap/test/",
+            "json": {
+              "adminLogin": "cn=fixture,dc=example,dc=test",
+              "adminPassword": "<redacted>",
+              "baseDN": "dc=example,dc=test",
+              "enabled": false,
+              "host": "127.0.0.1",
+              "port": 1,
+              "protocol": "ldap"
+            }
+          },
+          "response": {
+            "contentType": "text/plain",
+            "status": 461,
+            "text": "Your license does not support LDAP configuration."
+          }
+        }
+      ]
+    }
+  ]
+}

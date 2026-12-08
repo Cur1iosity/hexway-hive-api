@@ -1,9 +1,9 @@
-"""Record what a real Hive answers to every library call, as test fixtures.
+"""Record live Hive answers as test fixtures.
 
 ``python -m hivecontract snapshot`` (local Hive only):
 
 1. ``unseed`` + ``seed`` (:mod:`hivecontract.seed`) - known data;
-2. every public client method is called (:data:`CASES`) through the library's client
+2. the live scenarios (:data:`CASES`) run through the library's client
    (``AsyncRestClient``, the implementation behind both interfaces), with its HTTP
    client tapped to record each request and response;
 3. the whole recording is normalized (:mod:`hivecontract.normalize`) and written to
@@ -905,6 +905,28 @@ CASES: List[Case] = [
          prepare=lambda c, s: seed_mod.wait_for_inventory_task(c, s, 'inventory_file_task')),
     Case('clear_project_graph', 'inventory', lambda s: ([s.created['move_target']], {})),
     Case('get_graph_hosts', 'after-clear', lambda s: ([s.created['move_target']], {})),
+    Case('get_expired_license_counters', 'community', lambda s: ([], {})),
+    Case('update_system_settings', 'reapply-defaults',
+         lambda s: ([{'mfaRequired': False, 'maintenanceMode': False}], {}),
+         prepare=seed_mod.require_default_system_settings),
+    Case('get_ldap_settings', 'unconfigured', lambda s: ([], {}), fails=True),
+    Case('create_ldap_settings', 'license-required', lambda s: ([D.LDAP_TEST_CONFIG], {}), fails=True),
+    Case('update_ldap_settings', 'license-required', lambda s: ([D.LDAP_TEST_CONFIG], {}), fails=True),
+    Case('test_ldap_connection', 'license-required', lambda s: ([D.LDAP_TEST_CONFIG], {}), fails=True),
+    Case('delete_ldap_settings', 'unconfigured', lambda s: ([], {}), fails=True),
+    Case('get_oidc_configs', 'unconfigured', lambda s: ([], {})),
+    Case('get_oidc_defaults', 'keycloak',
+         lambda s: (['keycloak'], {'url': D.OIDC_TEST_CONFIG['url'], 'realm': D.OIDC_TEST_CONFIG['realm']})),
+    Case('test_oidc_connection', 'loopback-unavailable',
+         lambda s: (['keycloak', {'url': D.OIDC_TEST_CONFIG['url'], 'realm': D.OIDC_TEST_CONFIG['realm']}], {})),
+    Case('create_oidc_config', 'license-required', lambda s: ([D.OIDC_TEST_CONFIG], {}), fails=True),
+    Case('get_oidc_config', 'unknown-config', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('update_oidc_config', 'unknown-config', lambda s: ([MISSING_ID, D.OIDC_TEST_CONFIG], {}), fails=True),
+    Case('delete_oidc_config', 'unknown-config', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('enroll_user_mfa', 'license-required', lambda s: ([s.users['analyst']], {}),
+         prepare=seed_mod.switch_to_seed_analyst, fails=True),
+    Case('confirm_user_mfa', 'not-enrolled', lambda s: ([s.users['analyst']], {'mfa_token': '000000'}), fails=True),
+    Case('remove_user_mfa', 'not-enrolled', lambda s: ([s.users['analyst']], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -1107,10 +1129,20 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
                 response = dict(response, json=[norm.int_id(i) for i in response['json']])
             if call in GRAPH_SNAPSHOT_ANSWERS and 'json' in response:
                 response = dict(response, json=norm.graph_snapshot(response['json']))
+            if call == 'enroll_user_mfa' and isinstance(response.get('json'), dict):
+                # Both the enrollment URI and the base32 seed contain the same secret.
+                response = dict(response, json={k: '<redacted>' if k in ('base32', 'otpauthUrl') else v
+                                                for k, v in response['json'].items()})
             if 'base64' in response:
                 response = dict(response, base64=_encoded_artifact(norm, call, base64.b64decode(response['base64'])))
+            if call == 'import_project_graph_rows_direct' and isinstance(response.get('json'), dict):
+                # The receipt refers to new graph nodes and carries no datasource UUID.
+                for key in ('datasourceId', 'fileId'):
+                    node_id = response['json'].get(key)
+                    if type(node_id) is int:
+                        norm.new_int_id(node_id)
             response = norm.value(response)
-            if call == 'get_license_counters' and isinstance(response.get('json'), dict):
+            if call in ('get_license_counters', 'get_expired_license_counters') and isinstance(response.get('json'), dict):
                 projects = response['json'].get('projects')
                 if isinstance(projects, list):
                     projects.sort(key=lambda project: project['projectId'])

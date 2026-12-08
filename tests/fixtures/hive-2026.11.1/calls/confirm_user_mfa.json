@@ -1,0 +1,35 @@
+{
+  "call": "confirm_user_mfa",
+  "cases": [
+    {
+      "case": "not-enrolled",
+      "args": [
+        "00000000-0000-4000-8000-000000000022"
+      ],
+      "kwargs": {
+        "mfa_token": "<redacted>"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/user/00000000-0000-4000-8000-000000000022/mfa/confirm/",
+            "json": {
+              "mfaToken": "<redacted>"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'NoneType' object is not subscriptable",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

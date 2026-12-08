@@ -1,0 +1,48 @@
+{
+  "call": "update_oidc_config",
+  "cases": [
+    {
+      "case": "unknown-config",
+      "args": [
+        "00000000-0000-4000-8000-000000000009",
+        {
+          "clientID": "hiveapi-fixture",
+          "clientName": "hc-seed identity fixture",
+          "clientSecret": "<redacted>",
+          "enabled": false,
+          "provider": "keycloak",
+          "realm": "fixture",
+          "url": "http://127.0.0.1:1"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/service/oidc/00000000-0000-4000-8000-000000000009/",
+            "json": {
+              "clientID": "hiveapi-fixture",
+              "clientName": "hc-seed identity fixture",
+              "clientSecret": "<redacted>",
+              "enabled": false,
+              "provider": "keycloak",
+              "realm": "fixture",
+              "url": "http://127.0.0.1:1"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "OIDCConfig with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

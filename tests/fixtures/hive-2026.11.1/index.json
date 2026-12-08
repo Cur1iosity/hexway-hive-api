@@ -962,6 +962,57 @@
     "clear_project_graph": [
       "inventory"
     ],
+    "get_expired_license_counters": [
+      "community"
+    ],
+    "update_system_settings": [
+      "reapply-defaults"
+    ],
+    "get_ldap_settings": [
+      "unconfigured"
+    ],
+    "create_ldap_settings": [
+      "license-required"
+    ],
+    "update_ldap_settings": [
+      "license-required"
+    ],
+    "test_ldap_connection": [
+      "license-required"
+    ],
+    "delete_ldap_settings": [
+      "unconfigured"
+    ],
+    "get_oidc_configs": [
+      "unconfigured"
+    ],
+    "get_oidc_defaults": [
+      "keycloak"
+    ],
+    "test_oidc_connection": [
+      "loopback-unavailable"
+    ],
+    "create_oidc_config": [
+      "license-required"
+    ],
+    "get_oidc_config": [
+      "unknown-config"
+    ],
+    "update_oidc_config": [
+      "unknown-config"
+    ],
+    "delete_oidc_config": [
+      "unknown-config"
+    ],
+    "enroll_user_mfa": [
+      "license-required"
+    ],
+    "confirm_user_mfa": [
+      "not-enrolled"
+    ],
+    "remove_user_mfa": [
+      "not-enrolled"
+    ],
     "disconnect": [
       "logout"
     ]

@@ -204,8 +204,9 @@ request that kept the old `projectName`. Such bugs need behavior tests
 
 ## Recorded answers (snapshot fixtures)
 
-`tests/fixtures/hive-<version>/` holds what a real Hive answered to every library
-call. CI replays it, so the library is tested against real answers without a server.
+`tests/fixtures/hive-<version>/` holds the recorded responses of a local Hive.
+CI replays them for both clients. License upload and deletion use separate
+synthetic exchanges in `tests/test_snapshot.py` to preserve the installed license.
 
 ### Where they come from
 
@@ -218,7 +219,7 @@ call. CI replays it, so the library is tested against real answers without a ser
    and an attached evidence file, a few graph nodes. All names start with `hc-seed`;
    `python -m hivecontract unseed` removes them. The data is fictional, so the
    fixtures can be published.
-2. **Record** - every public client method runs once or more (`CASES` in
+2. **Record** - each live scenario runs once (`CASES` in
    `hivecontract/snapshot.py`: pagination, archived project, project without schema,
    updates...) through `AsyncRestClient` (the implementation behind both clients),
    with `AsyncHTTPClient.exchange` tapped to record each request and answer.

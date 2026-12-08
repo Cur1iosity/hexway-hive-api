@@ -1,4 +1,4 @@
-"""Replay real Hive answers (tests/fixtures/hive-<newest>/) to both clients. No server needed.
+"""Replay live Hive answers and the synthetic license cases to both clients.
 
 The fixtures come from `python -m hivecontract snapshot` against a local Hive
 seeded with hivecontract/seed_data.py; see docs/testing.md. Set
@@ -21,6 +21,7 @@ import pytest
 from hexway_hive_api import AsyncRestClient, Issue, Project, RestClient
 from hivecontract import recorder, schema_check, seed_data, spec as spec_mod
 from hivecontract.__main__ import CONTRACT, CONTRACTS_DIR
+from hivecontract.normalize import Normalizer
 from hexway_hive_api.clients.rest_client import _async_client_of
 from hexway_hive_api.rest.exceptions import HiveRestError
 from hivecontract.replay import AsyncReplaySession, Script, load_fixtures, newest_fixtures_dir, response_body
@@ -37,8 +38,33 @@ SEED = FIXTURES['index']['seed']
 API_URL = 'https://hive.invalid:443/api'
 REGENERATE = 'regenerate with `python -m hivecontract snapshot` on a local Hive (see docs/testing.md)'
 
+# The two license mutations use synthetic replay so the stand keeps its installed license.
+OFFLINE_CALLS = {
+    'upload_license': [{
+        'case': 'synthetic-license-upload',
+        'args': ['fixture.license', {'$bytes': 'Zml4dHVyZQ=='}],
+        'kwargs': {},
+        'exchanges': [{
+            'request': {'method': 'POST', 'path': '/license/', 'form': {
+                'license': {'filename': 'fixture.license', 'contentType': 'application/octet-stream',
+                            'base64': 'Zml4dHVyZQ=='},
+            }},
+            'response': {'status': 200, 'contentType': 'text/plain', 'text': 'OK'},
+        }],
+    }],
+    'delete_license': [{
+        'case': 'synthetic-license-deletion',
+        'args': [],
+        'kwargs': {},
+        'exchanges': [{
+            'request': {'method': 'DELETE', 'path': '/license/'},
+            'response': {'status': 200, 'contentType': 'text/plain', 'text': 'OK'},
+        }],
+    }],
+}
+REPLAY_CALLS = FIXTURES['calls'] | OFFLINE_CALLS
 CASES = [(client, call, case) for client in ('sync', 'async')
-         for call, cases in sorted(FIXTURES['calls'].items())
+         for call, cases in sorted(REPLAY_CALLS.items())
          for case in cases
          if hasattr(RestClient if client == 'sync' else AsyncRestClient, call)]
 
@@ -92,7 +118,8 @@ def test_replay(param):
     if answer['status'] >= 400:  # a recorded error answer: both clients raise it
         with pytest.raises(HiveRestError) as error:
             run()
-        assert error.value.status_code == answer['status'] and error.value.body == response_body(answer)
+        expected_error = answer.get('json', answer.get('text') or None)
+        assert error.value.status_code == answer['status'] and error.value.body == expected_error
     else:
         result = run()
 
@@ -107,7 +134,7 @@ def test_replay(param):
 
 def test_every_client_call_has_fixtures():
     expected = set(recorder.SCENARIOS) | {'connect', 'disconnect'}
-    missing = expected - set(FIXTURES['calls'])
+    missing = expected - set(REPLAY_CALLS)
     assert not missing, f'no recorded answers for {sorted(missing)}; add a Case to hivecontract/snapshot.py and {REGENERATE}'
 
 
@@ -358,6 +385,17 @@ def test_graph_inventory_is_imported_and_cleared_on_the_seed_project():
     assert _answer('get_graph_hosts', 'after-clear')['items'] == []
     assert _answer('update_graph_node', 'edit-note')['text'] == 'Reviewed note'
     assert _answer('get_file_by_id', 'file-node-by-uuid') == seed_data.GRAPH_FILE
+
+
+def test_new_graph_id_is_stable_when_hive_recycles_an_old_integer():
+    def import_ids(datasource_id):
+        norm = Normalizer()
+        norm.int_id(21)
+        norm.new_int_id(datasource_id)
+        norm.new_int_id(23)
+        return [norm.int_id(value) for value in (datasource_id, 23, 24)]
+
+    assert import_ids(21) == import_ids(22) == [1002, 1003, 1004]
 
 
 def test_issues_of_all_projects():

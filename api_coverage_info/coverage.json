@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 223,
-  "percent": 91.0,
+  "covered": 242,
+  "percent": 98.8,
   "bySection": {
     "Graph (hosts, services, apps)": {
       "covered": 31,
@@ -18,10 +18,14 @@
       "total": 31
     },
     "Users & groups": {
-      "covered": 27,
+      "covered": 30,
       "total": 30
     },
     "Issues": {
+      "covered": 25,
+      "total": 25
+    },
+    "Server & administration": {
       "covered": 25,
       "total": 25
     },
@@ -32,10 +36,6 @@
     "Projects": {
       "covered": 17,
       "total": 17
-    },
-    "Server & administration": {
-      "covered": 9,
-      "total": 25
     },
     "Project templates & schemas": {
       "covered": 8,
@@ -244,6 +244,13 @@
       ]
     },
     {
+      "operation": "DELETE /license/",
+      "section": "Server & administration",
+      "calls": [
+        "delete_license"
+      ]
+    },
+    {
       "operation": "GET /license/",
       "section": "Server & administration",
       "calls": [
@@ -251,10 +258,24 @@
       ]
     },
     {
+      "operation": "POST /license/",
+      "section": "Server & administration",
+      "calls": [
+        "upload_license"
+      ]
+    },
+    {
       "operation": "GET /license/counter/",
       "section": "Server & administration",
       "calls": [
         "get_license_counters"
+      ]
+    },
+    {
+      "operation": "GET /license/counter/expired/",
+      "section": "Server & administration",
+      "calls": [
+        "get_expired_license_counters"
       ]
     },
     {
@@ -1143,6 +1164,90 @@
       ]
     },
     {
+      "operation": "DELETE /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "delete_ldap_settings"
+      ]
+    },
+    {
+      "operation": "GET /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "get_ldap_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "update_ldap_settings"
+      ]
+    },
+    {
+      "operation": "POST /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "create_ldap_settings"
+      ]
+    },
+    {
+      "operation": "POST /service/ldap/test/",
+      "section": "Server & administration",
+      "calls": [
+        "test_ldap_connection"
+      ]
+    },
+    {
+      "operation": "GET /service/oidc/",
+      "section": "Server & administration",
+      "calls": [
+        "get_oidc_configs"
+      ]
+    },
+    {
+      "operation": "POST /service/oidc/",
+      "section": "Server & administration",
+      "calls": [
+        "create_oidc_config"
+      ]
+    },
+    {
+      "operation": "DELETE /service/oidc/{configID}/",
+      "section": "Server & administration",
+      "calls": [
+        "delete_oidc_config"
+      ]
+    },
+    {
+      "operation": "GET /service/oidc/{configID}/",
+      "section": "Server & administration",
+      "calls": [
+        "get_oidc_config"
+      ]
+    },
+    {
+      "operation": "PATCH /service/oidc/{configID}/",
+      "section": "Server & administration",
+      "calls": [
+        "update_oidc_config"
+      ]
+    },
+    {
+      "operation": "GET /service/oidc/{provider}/defaults/",
+      "section": "Server & administration",
+      "calls": [
+        "get_oidc_defaults"
+      ]
+    },
+    {
+      "operation": "POST /service/oidc/{provider}/test_connect/",
+      "section": "Server & administration",
+      "calls": [
+        "test_oidc_connection"
+      ]
+    },
+    {
       "operation": "GET /service/user_roles/",
       "section": "Server & administration",
       "calls": [
@@ -1343,6 +1448,13 @@
       "section": "Server & administration",
       "calls": [
         "get_system_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/system/",
+      "section": "Server & administration",
+      "calls": [
+        "update_system_settings"
       ]
     },
     {
@@ -1599,6 +1711,27 @@
       ]
     },
     {
+      "operation": "DELETE /user/{userId}/mfa/",
+      "section": "Users & groups",
+      "calls": [
+        "remove_user_mfa"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/mfa/",
+      "section": "Users & groups",
+      "calls": [
+        "enroll_user_mfa"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/mfa/confirm/",
+      "section": "Users & groups",
+      "calls": [
+        "confirm_user_mfa"
+      ]
+    },
+    {
       "operation": "GET /user/{userId}/projects/",
       "section": "Users & groups",
       "calls": [
@@ -1639,29 +1772,6 @@
       "GET /project/{projectId}/graph/nodes/credentials/",
       "POST /project/{projectId}/graph/nodes/credentials/",
       "POST /project/{projectId}/graph/nodes/credentials/custom/parse"
-    ],
-    "Users & groups": [
-      "DELETE /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/confirm/"
-    ],
-    "Server & administration": [
-      "DELETE /license/",
-      "POST /license/",
-      "GET /license/counter/expired/",
-      "DELETE /service/ldap/",
-      "GET /service/ldap/",
-      "PATCH /service/ldap/",
-      "POST /service/ldap/",
-      "POST /service/ldap/test/",
-      "GET /service/oidc/",
-      "POST /service/oidc/",
-      "DELETE /service/oidc/{configID}/",
-      "GET /service/oidc/{configID}/",
-      "PATCH /service/oidc/{configID}/",
-      "GET /service/oidc/{provider}/defaults/",
-      "POST /service/oidc/{provider}/test_connect/",
-      "PATCH /settings/system/"
     ]
   },
   "notCounted": {

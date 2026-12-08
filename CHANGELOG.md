@@ -28,6 +28,7 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Upload and download component files and link them to saved values.
 - Manage saved graph nodes, application URIs, relationships, tags and checklist links in bulk.
 - Parse and import saved graph inventory, clear the project graph, and download files by UUID.
+- Manage LDAP and OpenID Connect configurations, system settings, MFA enrollment and server licenses.
 
 ## [0.10.1] - 2026-12-08
 

@@ -61,6 +61,11 @@ class Normalizer:
             self._next_int += 1
         return self.ints[value]
 
+    def new_int_id(self, value: int) -> int:
+        """Assign an ID to a newly created record even if Hive recycled its integer."""
+        self.ints.pop(value, None)
+        return self.int_id(value)
+
     def node_id(self, value: int, uuid: str) -> int:
         uuid = uuid.lower()
         key = (value, uuid)

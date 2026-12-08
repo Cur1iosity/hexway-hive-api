@@ -416,6 +416,329 @@ class RestClient:
 
     calculate_cvss: __calculate_cvss_spec
 
+    class __upload_license_spec(typing_extensions.Protocol):
+        def __call__(self, /, filename: str, content: bytes) -> None:
+            """Upload a license file using Hive's multipart license field.
+
+            ``POST /license/``.
+            """
+            ...
+
+        async def aio(self, /, filename: str, content: bytes) -> None:
+            """Upload a license file using Hive's multipart license field.
+
+            ``POST /license/``.
+            """
+            ...
+
+    upload_license: __upload_license_spec
+
+    class __delete_license_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> None:
+            """Remove the installed license. Hive documents this operation as irreversible.
+
+            ``DELETE /license/``.
+            """
+            ...
+
+        async def aio(self, /) -> None:
+            """Remove the installed license. Hive documents this operation as irreversible.
+
+            ``DELETE /license/``.
+            """
+            ...
+
+    delete_license: __delete_license_spec
+
+    class __get_expired_license_counters_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read counters through Hive's expired-license route.
+
+            ``GET /license/counter/expired/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read counters through Hive's expired-license route.
+
+            ``GET /license/counter/expired/``.
+            """
+            ...
+
+    get_expired_license_counters: __get_expired_license_counters_spec
+
+    class __get_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the current LDAP authentication settings.
+
+            ``GET /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the current LDAP authentication settings.
+
+            ``GET /service/ldap/``.
+            """
+            ...
+
+    get_ldap_settings: __get_ldap_settings_spec
+
+    class __create_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Configure LDAP authentication using Hive's settings object.
+
+            ``POST /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Configure LDAP authentication using Hive's settings object.
+
+            ``POST /service/ldap/``.
+            """
+            ...
+
+    create_ldap_settings: __create_ldap_settings_spec
+
+    class __update_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update LDAP settings. Include the required connection and bind fields.
+
+            ``PATCH /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update LDAP settings. Include the required connection and bind fields.
+
+            ``PATCH /service/ldap/``.
+            """
+            ...
+
+    update_ldap_settings: __update_ldap_settings_spec
+
+    class __delete_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> None:
+            """Remove the LDAP authentication configuration.
+
+            ``DELETE /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /) -> None:
+            """Remove the LDAP authentication configuration.
+
+            ``DELETE /service/ldap/``.
+            """
+            ...
+
+    delete_ldap_settings: __delete_ldap_settings_spec
+
+    class __test_ldap_connection_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to test a supplied LDAP configuration.
+
+            ``POST /service/ldap/test/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to test a supplied LDAP configuration.
+
+            ``POST /service/ldap/test/``.
+            """
+            ...
+
+    test_ldap_connection: __test_ldap_connection_spec
+
+    class __get_oidc_configs_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the OpenID Connect configurations.
+
+            ``GET /service/oidc/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the OpenID Connect configurations.
+
+            ``GET /service/oidc/``.
+            """
+            ...
+
+    get_oidc_configs: __get_oidc_configs_spec
+
+    class __create_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an OpenID Connect configuration and return it.
+
+            ``POST /service/oidc/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an OpenID Connect configuration and return it.
+
+            ``POST /service/oidc/``.
+            """
+            ...
+
+    create_oidc_config: __create_oidc_config_spec
+
+    class __get_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read one OpenID Connect configuration by UUID.
+
+            ``GET /service/oidc/{configID}/``.
+            """
+            ...
+
+        async def aio(self, /, config_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read one OpenID Connect configuration by UUID.
+
+            ``GET /service/oidc/{configID}/``.
+            """
+            ...
+
+    get_oidc_config: __get_oidc_config_spec
+
+    class __update_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config_id: typing.Union[str, uuid.UUID], config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update an OpenID Connect configuration by UUID.
+
+            ``PATCH /service/oidc/{configID}/``.
+            """
+            ...
+
+        async def aio(self, /, config_id: typing.Union[str, uuid.UUID], config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update an OpenID Connect configuration by UUID.
+
+            ``PATCH /service/oidc/{configID}/``.
+            """
+            ...
+
+    update_oidc_config: __update_oidc_config_spec
+
+    class __delete_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove an OpenID Connect configuration by UUID.
+
+            ``DELETE /service/oidc/{configID}/``.
+            """
+            ...
+
+        async def aio(self, /, config_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove an OpenID Connect configuration by UUID.
+
+            ``DELETE /service/oidc/{configID}/``.
+            """
+            ...
+
+    delete_oidc_config: __delete_oidc_config_spec
+
+    class __get_oidc_defaults_spec(typing_extensions.Protocol):
+        def __call__(self, /, provider: str, url: typing.Optional[str] = None, realm: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Read attribute and URL defaults for an OpenID Connect provider.
+
+            ``GET /service/oidc/{provider}/defaults/``.
+            """
+            ...
+
+        async def aio(self, /, provider: str, url: typing.Optional[str] = None, realm: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Read attribute and URL defaults for an OpenID Connect provider.
+
+            ``GET /service/oidc/{provider}/defaults/``.
+            """
+            ...
+
+    get_oidc_defaults: __get_oidc_defaults_spec
+
+    class __test_oidc_connection_spec(typing_extensions.Protocol):
+        def __call__(self, /, provider: str, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to check reachability of the supplied OpenID Connect provider URLs.
+
+            ``POST /service/oidc/{provider}/test_connect/``.
+            """
+            ...
+
+        async def aio(self, /, provider: str, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to check reachability of the supplied OpenID Connect provider URLs.
+
+            ``POST /service/oidc/{provider}/test_connect/``.
+            """
+            ...
+
+    test_oidc_connection: __test_oidc_connection_spec
+
+    class __update_system_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update Hive's system-wide settings and return the resulting object.
+
+            ``PATCH /settings/system/``.
+            """
+            ...
+
+        async def aio(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update Hive's system-wide settings and return the resulting object.
+
+            ``PATCH /settings/system/``.
+            """
+            ...
+
+    update_system_settings: __update_system_settings_spec
+
+    class __enroll_user_mfa_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start MFA enrollment for a user and return enrollment details.
+
+            ``POST /user/{userId}/mfa/``.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start MFA enrollment for a user and return enrollment details.
+
+            ``POST /user/{userId}/mfa/``.
+            """
+            ...
+
+    enroll_user_mfa: __enroll_user_mfa_spec
+
+    class __confirm_user_mfa_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID], mfa_token: str) -> None:
+            """Confirm MFA enrollment using a code supplied by the authenticator.
+
+            ``POST /user/{userId}/mfa/confirm/``.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID], mfa_token: str) -> None:
+            """Confirm MFA enrollment using a code supplied by the authenticator.
+
+            ``POST /user/{userId}/mfa/confirm/``.
+            """
+            ...
+
+    confirm_user_mfa: __confirm_user_mfa_spec
+
+    class __remove_user_mfa_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove MFA enrollment for the user identified by UUID.
+
+            ``DELETE /user/{userId}/mfa/``.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove MFA enrollment for the user identified by UUID.
+
+            ``DELETE /user/{userId}/mfa/``.
+            """
+            ...
+
+    remove_user_mfa: __remove_user_mfa_spec
+
     class __get_project_tasks_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
             """List saved tasks in a project.

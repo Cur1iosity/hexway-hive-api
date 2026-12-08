@@ -243,6 +243,14 @@ PROJECT_ATTACHMENT_NAME = 'supporting.json'
 PROJECT_ATTACHMENT = b'{"document": "Fictional project attachment"}\n'
 REPORT_TEMPLATE_NAME = f'{PREFIX} report.docx'
 DEFAULT_REPORT_TEMPLATES = frozenset({'template.docx', 'universal-template.docx'})
+LDAP_TEST_CONFIG = {
+    'protocol': 'ldap', 'host': '127.0.0.1', 'port': 1, 'baseDN': 'dc=example,dc=test',
+    'adminLogin': 'cn=fixture,dc=example,dc=test', 'adminPassword': 'fixture-placeholder', 'enabled': False,
+}
+OIDC_TEST_CONFIG = {
+    'provider': 'keycloak', 'url': 'http://127.0.0.1:1', 'realm': 'fixture', 'enabled': False,
+    'clientName': f'{PREFIX} identity fixture', 'clientID': 'hiveapi-fixture', 'clientSecret': 'fixture-placeholder',
+}
 ARTIFACT_PACK = {'name': f'{PREFIX} Archive examples', 'version': '1.0.0'}
 
 

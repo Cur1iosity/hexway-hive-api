@@ -1,0 +1,49 @@
+{
+  "call": "get_oidc_defaults",
+  "cases": [
+    {
+      "case": "keycloak",
+      "args": [
+        "keycloak"
+      ],
+      "kwargs": {
+        "realm": "fixture",
+        "url": "http://127.0.0.1:1"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/service/oidc/keycloak/defaults/",
+            "query": {
+              "realm": [
+                "fixture"
+              ],
+              "url": [
+                "http://127.0.0.1:1"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "accessTokenURL": "<redacted>",
+              "authorizeURL": "http://127.0.0.1:1/realms/fixture/protocol/openid-connect/auth",
+              "callbackURL": "http://hive.example.com/api/oidc/keycloak/callback/",
+              "clientScopesURL": "http://127.0.0.1:1/admin/master/console/#/fixture/client-scopes",
+              "clientsURL": "http://127.0.0.1:1/admin/master/console/#/fixture/clients",
+              "emailAttribute": "email",
+              "firstNameAttribute": "given_name",
+              "lastNameAttribute": "family_name",
+              "loginAttribute": "preferred_username",
+              "scope": "openid email profile",
+              "serverMetadataURL": "http://127.0.0.1:1/realms/fixture/.well-known/openid-configuration",
+              "userInfoURL": "http://127.0.0.1:1/realms/fixture/protocol/openid-connect/userinfo"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -180,6 +180,25 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_system_settings`](#get_system_settings) | `GET /settings/system/` | ✅ | ✅ |
 | [`get_license_info`](#get_license_info) | `GET /license/` | ✅ | ✅ |
 | [`get_license_counters`](#get_license_counters) | `GET /license/counter/` | ✅ | ✅ |
+| [`upload_license`](#upload_license) | `POST /license/` | ✅ | ✅ |
+| [`delete_license`](#delete_license) | `DELETE /license/` | ✅ | ✅ |
+| [`get_expired_license_counters`](#get_expired_license_counters) | `GET /license/counter/expired/` | ✅ | ✅ |
+| [`get_ldap_settings`](#get_ldap_settings) | `GET /service/ldap/` | ✅ | ✅ |
+| [`create_ldap_settings`](#create_ldap_settings) | `POST /service/ldap/` | ✅ | ✅ |
+| [`update_ldap_settings`](#update_ldap_settings) | `PATCH /service/ldap/` | ✅ | ✅ |
+| [`delete_ldap_settings`](#delete_ldap_settings) | `DELETE /service/ldap/` | ✅ | ✅ |
+| [`test_ldap_connection`](#test_ldap_connection) | `POST /service/ldap/test/` | ✅ | ✅ |
+| [`get_oidc_configs`](#get_oidc_configs) | `GET /service/oidc/` | ✅ | ✅ |
+| [`create_oidc_config`](#create_oidc_config) | `POST /service/oidc/` | ✅ | ✅ |
+| [`get_oidc_config`](#get_oidc_config) | `GET /service/oidc/{configID}/` | ✅ | ✅ |
+| [`update_oidc_config`](#update_oidc_config) | `PATCH /service/oidc/{configID}/` | ✅ | ✅ |
+| [`delete_oidc_config`](#delete_oidc_config) | `DELETE /service/oidc/{configID}/` | ✅ | ✅ |
+| [`get_oidc_defaults`](#get_oidc_defaults) | `GET /service/oidc/{provider}/defaults/` | ✅ | ✅ |
+| [`test_oidc_connection`](#test_oidc_connection) | `POST /service/oidc/{provider}/test_connect/` | ✅ | ✅ |
+| [`update_system_settings`](#update_system_settings) | `PATCH /settings/system/` | ✅ | ✅ |
+| [`enroll_user_mfa`](#enroll_user_mfa) | `POST /user/{userId}/mfa/` | ✅ | ✅ |
+| [`confirm_user_mfa`](#confirm_user_mfa) | `POST /user/{userId}/mfa/confirm/` | ✅ | ✅ |
+| [`remove_user_mfa`](#remove_user_mfa) | `DELETE /user/{userId}/mfa/` | ✅ | ✅ |
 | [`calculate_cvss`](#calculate_cvss) | `POST /cvss` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
@@ -2721,6 +2740,10 @@ downloads the available result as bytes. A missing task or result is a 404.
 
 ## Server metadata
 
+The recorded Community Edition stand returns HTTP 461 for LDAP configuration,
+OIDC creation and MFA enrollment. License upload and deletion use synthetic
+replay tests alongside OpenAPI request validation.
+
 ### `ping`
 
 ```python
@@ -2797,6 +2820,178 @@ client.calculate_cvss(vector) -> dict
 
 `POST /cvss` sends the supplied CVSS vector as `vector` in JSON. Hive returns
 `cvssScore` and `totalScore`. An unsupported vector raises `HiveRestError`.
+
+### `upload_license`
+
+```python
+client.upload_license(filename, content) -> None
+```
+
+`POST /license/`.
+Upload a license file using Hive's multipart license field.
+
+### `delete_license`
+
+```python
+client.delete_license() -> None
+```
+
+`DELETE /license/`.
+Remove the installed license. Hive documents this operation as irreversible.
+
+### `get_expired_license_counters`
+
+```python
+client.get_expired_license_counters() -> dict
+```
+
+`GET /license/counter/expired/`.
+Read counters through Hive's expired-license route.
+
+### `get_ldap_settings`
+
+```python
+client.get_ldap_settings() -> dict
+```
+
+`GET /service/ldap/`.
+Read the current LDAP authentication settings.
+
+### `create_ldap_settings`
+
+```python
+client.create_ldap_settings(config) -> dict
+```
+
+`POST /service/ldap/`.
+Configure LDAP authentication using Hive's settings object.
+
+### `update_ldap_settings`
+
+```python
+client.update_ldap_settings(config) -> dict
+```
+
+`PATCH /service/ldap/`.
+Update LDAP settings. Include the required connection and bind fields.
+
+### `delete_ldap_settings`
+
+```python
+client.delete_ldap_settings() -> None
+```
+
+`DELETE /service/ldap/`.
+Remove the LDAP authentication configuration.
+
+### `test_ldap_connection`
+
+```python
+client.test_ldap_connection(config) -> dict
+```
+
+`POST /service/ldap/test/`.
+Ask Hive to test a supplied LDAP configuration.
+
+### `get_oidc_configs`
+
+```python
+client.get_oidc_configs() -> list
+```
+
+`GET /service/oidc/`.
+List the OpenID Connect configurations.
+
+### `create_oidc_config`
+
+```python
+client.create_oidc_config(config) -> dict
+```
+
+`POST /service/oidc/`.
+Create an OpenID Connect configuration and return it.
+
+### `get_oidc_config`
+
+```python
+client.get_oidc_config(config_id) -> dict
+```
+
+`GET /service/oidc/{configID}/`.
+Read one OpenID Connect configuration by UUID.
+
+### `update_oidc_config`
+
+```python
+client.update_oidc_config(config_id, config) -> dict
+```
+
+`PATCH /service/oidc/{configID}/`.
+Update an OpenID Connect configuration by UUID.
+
+### `delete_oidc_config`
+
+```python
+client.delete_oidc_config(config_id) -> None
+```
+
+`DELETE /service/oidc/{configID}/`.
+Remove an OpenID Connect configuration by UUID.
+
+### `get_oidc_defaults`
+
+```python
+client.get_oidc_defaults(provider, url=None, realm=None) -> dict
+```
+
+`GET /service/oidc/{provider}/defaults/`.
+Read attribute and URL defaults for an OpenID Connect provider.
+
+### `test_oidc_connection`
+
+```python
+client.test_oidc_connection(provider, config) -> dict
+```
+
+`POST /service/oidc/{provider}/test_connect/`.
+Ask Hive to check reachability of the supplied OpenID Connect provider URLs.
+
+### `update_system_settings`
+
+```python
+client.update_system_settings(settings) -> dict
+```
+
+`PATCH /settings/system/`.
+Update Hive's system-wide settings and return the resulting object.
+
+### `enroll_user_mfa`
+
+```python
+client.enroll_user_mfa(user_id) -> dict
+```
+
+`POST /user/{userId}/mfa/`.
+Start MFA enrollment for a user and return the authenticator URI and secret.
+On a later login, `connect()` raises `MfaRequiredError` if Hive requests an MFA code.
+
+### `confirm_user_mfa`
+
+```python
+client.confirm_user_mfa(user_id, mfa_token) -> None
+```
+
+`POST /user/{userId}/mfa/confirm/`.
+Confirm MFA enrollment using a code supplied by the authenticator.
+
+### `remove_user_mfa`
+
+```python
+client.remove_user_mfa(user_id) -> None
+```
+
+`DELETE /user/{userId}/mfa/`.
+Remove MFA enrollment for the user identified by UUID.
 
 ## Client properties
 

@@ -582,6 +582,13 @@
       "expected": "list"
     }
   ],
+  "PATCH /settings/system/ 200": [
+    {
+      "at": "maintenanceText",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
   "PATCH /user/{userId}/ 200": [
     {
       "at": "sessionRefreshDate",

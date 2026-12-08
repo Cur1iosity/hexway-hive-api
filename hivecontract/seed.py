@@ -353,6 +353,18 @@ async def wait_for_inventory_task(client: AsyncRestClient, seeded: Seeded, task:
                         retry_not_found=True)
 
 
+async def require_default_system_settings(client: AsyncRestClient, _: Seeded) -> None:
+    settings = await client.get_system_settings()
+    if settings.get('mfaRequired') or settings.get('maintenanceMode') or settings.get('maintenanceText'):
+        raise RuntimeError('the system settings fixture re-applies the defaults on a clean local stand')
+
+
+async def switch_to_seed_analyst(client: AsyncRestClient, _: Seeded) -> None:
+    analyst = D.USERS['analyst']
+    await client.disconnect()
+    await client.connect(username=analyst['email'], password=analyst['password'])
+
+
 async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> None:
     """Recreate the source definition removed by the earlier issue schema cases."""
     with ZipFile(io.BytesIO(seeded.artifacts['issues'])) as archive:

@@ -122,6 +122,141 @@ paths:
               schema:
                 $ref: '#/components/schemas/ServiceInfoSchema'
       x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/ldap/:
+    get:
+      tags:
+      - server
+      summary: Get existing LDAP authentication config
+      operationId: ldap_config_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LDAPAuthenticationConfigSchemaResponse'
+        '400':
+          description: LDAP authentication is not configured.
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    post:
+      tags:
+      - server
+      summary: Create new LDAP authentication config
+      operationId: ldap_config_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LDAPAuthenticationConfigSchemaResponse'
+        '400':
+          description: Invalid request body
+        '461':
+          description: '"Not accessible by license"
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotAccessibleByLicenseSchema'
+              examples:
+                community example:
+                  value:
+                    detail: LDAP integration is not accessible by license
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+                expired license example:
+                  value:
+                    detail: LDAP integration is not accessible by license  (Your current license is expired)
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    delete:
+      tags:
+      - server
+      summary: Delete LDAP authentication config
+      operationId: ldap_config_delete
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: LDAP authentication is not configured.
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    patch:
+      tags:
+      - server
+      summary: Update LDAP authentication config
+      operationId: ldap_config_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LDAPAuthenticationConfigSchemaResponse'
+        '400':
+          description: Invalid request body
+        '461':
+          description: '"Not accessible by license"
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotAccessibleByLicenseSchema'
+              examples:
+                community example:
+                  value:
+                    detail: LDAP integration is not accessible by license
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+                expired license example:
+                  value:
+                    detail: LDAP integration is not accessible by license  (Your current license is expired)
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/ldap/test/:
+    post:
+      tags:
+      - server
+      summary: Test LDAP authentication config without creation
+      operationId: ldap_config_test
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200'
+        '400':
+          description: Invalid request body
+        '503':
+          description: Internal service communication problem
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
   /service/user_roles/:
     get:
       tags:
@@ -137,6 +272,208 @@ paths:
                 items:
                   $ref: '#/components/schemas/UserRoleSchema'
                 x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/:
+    get:
+      tags:
+      - server
+      summary: Get existing OpenID connect configs
+      operationId: oidc_config_list
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OIDCConfigSchema'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    post:
+      tags:
+      - server
+      summary: Create new OpenID connect config
+      operationId: oidc_config_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OIDCConfigSchema'
+            example:
+              provider: keycloak
+              url: http://keyclaok.local
+              realm: test_realm
+              scope: openid email profile
+              callbackURL: http://hive.local/oidc/keycloak/callback/
+              clientID: client_id
+              clientName: client_name
+              clientSecret: client_secret
+              groupsAttribute: user_groups
+              emailAttribute: email
+              loginAttribute: preferred_username
+              firstNameAttribute: given_name
+              lastNameAttribute: family_name
+              mappedGroups:
+                ADMIN:
+                - /admin
+              blockedGroups:
+              - /blocked
+              authorizeURL: http://keyclaok.local/auth
+              accessTokenURL: http://keyclaok.local/access_token
+              userInfoURL: http://keyclaok.local/user_info
+              serverMetadataURL: http://keyclaok.local/server_metadata
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCConfigSchema'
+        '400':
+          description: Invalid request body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/{configID}/:
+    get:
+      tags:
+      - server
+      summary: Get existing OpenID connect configs
+      operationId: oidc_config_get
+      parameters:
+      - name: configID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCConfigSchema'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    delete:
+      tags:
+      - server
+      summary: Delete existing OpenID connect config
+      operationId: oidc_config_delete
+      parameters:
+      - name: configID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '500':
+          description: Unexpected error occurred
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    patch:
+      tags:
+      - server
+      summary: Patch existing OpenID connect config
+      operationId: oidc_config_patch
+      parameters:
+      - name: configID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OIDCConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCConfigSchema'
+        '400':
+          description: Invalid request body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/{provider}/defaults/:
+    get:
+      tags:
+      - server
+      summary: Get default value for OIDC provider attributes
+      description: Get default value for OIDC provider attributes
+      operationId: oidc_config_defaults
+      parameters:
+      - name: provider
+        in: path
+        description: OIDC provider type
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/OIDCProviderSchema'
+      - name: url
+        in: query
+        description: OIDC provider URL
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          example: http://keycloak.local
+      - name: realm
+        in: query
+        description: OIDC provider realm
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          example: test_realm
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCDefaultsSchema'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/{provider}/test_connect/:
+    post:
+      tags:
+      - server
+      summary: Test connection to OIDC provider server
+      description: Test connection to OIDC provider server
+      operationId: oidc_test_connect
+      parameters:
+      - name: provider
+        in: path
+        description: OIDC provider type
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/OIDCProviderSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OIDCTestConnectRequestSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCTestConnectResponseSchema'
       x-openapi-router-controller: swagger_server.controllers.server_controller
   /session:
     post:
@@ -195,12 +532,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/LicenseInfo'
       x-openapi-router-controller: swagger_server.controllers.license_controller
+    post:
+      tags:
+      - license
+      summary: Post new license
+      operationId: license_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/body'
+      responses:
+        '200':
+          description: '"OK"
+
+            '
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.license_controller
+    delete:
+      tags:
+      - license
+      summary: Delete current license. This action can not be reversed
+      operationId: license_delete
+      responses:
+        '200':
+          description: '"OK"
+
+            '
+      x-openapi-router-controller: swagger_server.controllers.license_controller
   /license/counter/:
     get:
       tags:
       - license
       summary: Get current license counters
       operationId: license_counter_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseCounter'
+      x-openapi-router-controller: swagger_server.controllers.license_controller
+  /license/counter/expired/:
+    get:
+      tags:
+      - license
+      summary: Get license counters in case license is expired
+      operationId: license_counter_expired_get
       responses:
         '200':
           description: OK
@@ -437,6 +816,25 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemWideSettingsSchema'
+      x-openapi-router-controller: swagger_server.controllers.settings_controller
+    patch:
+      tags:
+      - settings
+      summary: Patch system settings.
+      operationId: system_settings_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemWideSettingsSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemWideSettingsSchema'
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.settings_controller
   /settings/issues/statuses/{statusName}:
     delete:
@@ -6540,6 +6938,79 @@ paths:
           description: A user with the specified ID was not found.
         '409':
           description: Conflict. User with this email already exists.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/{userId}/mfa/:
+    post:
+      tags:
+      - user
+      operationId: users_mfa_post
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to create mfa on
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMFASchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+    delete:
+      tags:
+      - user
+      operationId: users_mfa_delete
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to delete mfa from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/{userId}/mfa/confirm/:
+    post:
+      tags:
+      - user
+      operationId: users_mfa_confirm_post
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to create mfa on
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Create new project
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaConfirmation'
+        required: true
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Mfa token is incorrect, try again.
+        '403':
+          description: You lack sufficient rights to access this endpoint.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.user_controller
   /user/{userId}/confirm:
@@ -14662,6 +15133,28 @@ components:
           description: Mfa token for login
           nullable: true
           example: '352403'
+    MfaConfirmation:
+      required:
+      - mfaToken
+      properties:
+        mfaToken:
+          type: string
+          description: Mfa token for login
+          nullable: true
+          example: '352403'
+    UserMFASchema:
+      properties:
+        base32:
+          type: string
+          description: base32 mfa key to be used to generate tokens for future use
+          example: ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+        otpauthUrl:
+          type: string
+          description: url to save base32 key
+          example: otpauth://totp/Hive?secret=ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+      example:
+        base32: ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+        otpauthUrl: otpauth://totp/Hive?secret=ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
     SearchString:
       required:
       - searchString
@@ -14804,6 +15297,133 @@ components:
         authenticationMethods:
         - PLAIN
         - KEYCLOAK
+    LDAPAuthenticationConfigSchema:
+      required:
+      - adminLogin
+      - adminPassword
+      - baseDN
+      - host
+      properties:
+        protocol:
+          type: string
+          example: ldap
+          enum:
+          - ldap
+          - ldaps
+        host:
+          type: string
+          example: ldap.example.com
+        port:
+          type: integer
+          example: 389
+        baseDN:
+          type: string
+          example: CN=users,DC=example,DC=com
+        adminLogin:
+          type: string
+          example: admin@example.com
+        adminPassword:
+          type: string
+          example: str0ng_p@s$w0rD
+        adminGroupDN:
+          type: string
+          nullable: true
+          example: CN=Admins,CN=users,DC=example,DC=com
+        editorGroupDN:
+          type: string
+          nullable: true
+          example: CN=Editors,CN=users,DC=example,DC=com
+        readonlyGroupDN:
+          type: string
+          nullable: true
+          example: CN=Readonly,CN=users,DC=example,DC=com
+        blockedGroupDN:
+          type: string
+          example: CN=Blocks,CN=users,DC=example,DC=com
+        customGroupDNSettings:
+          type: array
+          nullable: true
+          example:
+          - role: ADMIN_READONLY
+            dn: CN=AdminReadOnly,CN=users,DC=example,DC=com
+          - role: ENGINEER
+            dn: CN=Engineer,CN=users,DC=example,DC=com
+          items:
+            $ref: '#/components/schemas/LDAPAuthenticationConfigSchema_customGroupDNSettings'
+        userFilter:
+          type: string
+          example: (objectClass=User)
+        objectClass:
+          type: string
+          example: user
+        loginAttribute:
+          type: string
+          example: sAMAccountName
+        emailAttribute:
+          type: string
+          example: userPrincipalName
+        firstNameAttribute:
+          type: string
+          example: givenName
+        lastNameAttribute:
+          type: string
+          example: sn
+        enabled:
+          type: boolean
+          example: true
+    LDAPAuthenticationConfigSchemaResponse:
+      allOf:
+      - $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      - type: object
+        properties:
+          adminPassword:
+            type: string
+            nullable: true
+            example: engine=kv-v1,mount_point=kv1-mount_point,path=my_secret,key=ldap_pass
+    LDAPUserSchema:
+      properties:
+        login:
+          type: string
+          example: user
+        email:
+          type: string
+          example: user@us.er
+        dn:
+          type: string
+          example: cn=user,ou=users,dc=example,dc=org
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: Doe
+        groups:
+          type: array
+          example:
+          - cn=blocked,ou=users,dc=example,dc=org
+          items:
+            type: string
+        isAdmin:
+          type: boolean
+          example: false
+        isBlocked:
+          type: boolean
+          example: true
+        userRole:
+          type: string
+          nullable: true
+          example: EDITOR
+      example:
+        firstName: John
+        lastName: Doe
+        isBlocked: true
+        groups:
+        - cn=blocked,ou=users,dc=example,dc=org
+        dn: cn=user,ou=users,dc=example,dc=org
+        isAdmin: false
+        login: user
+        userRole: EDITOR
+        email: user@us.er
     FieldBaseSchema:
       required:
       - displayName
@@ -15032,6 +15652,20 @@ components:
           type: array
           items:
             type: object
+    NotAccessibleByLicenseSchema:
+      properties:
+        detail:
+          type: string
+          example: You already generated 15 reports out of 15 accessible by license
+        status:
+          type: integer
+          example: 461
+        title:
+          type: string
+          example: Not Accessible By License
+        type:
+          type: string
+          example: about:blank
     ApplicationConnectBaseSchema:
       required:
       - type
@@ -15455,6 +16089,268 @@ components:
         addProjectTags:
           type: boolean
           default: false
+    OIDCProviderSchema:
+      type: string
+      description: OIDC provider type
+      example: keycloak
+      enum:
+      - keycloak
+    OIDCConfigSchema:
+      properties:
+        id:
+          type: string
+          description: UUID of OIDC config
+          format: uuid
+          readOnly: true
+        enabled:
+          type: boolean
+          example: true
+          default: true
+        provider:
+          $ref: '#/components/schemas/OIDCProviderSchema'
+        url:
+          type: string
+          description: OIDC provider URL
+          example: https://keycloak.com
+        realm:
+          type: string
+          description: OIDC provider realm
+          example: test_realm
+        scope:
+          type: string
+          description: OIDC provider scope
+          example: openid email profile
+          default: openid email profile
+        clientID:
+          type: string
+          description: OIDC client ID
+          example: keycloak_client_id
+        clientName:
+          type: string
+          description: OIDC client name
+          example: keycloak_client_name
+        clientSecret:
+          type: string
+          description: OIDC client secret
+          example: keycloak_client_secret
+        emailAttribute:
+          type: string
+          description: user email attribute name in userInfo
+          example: email
+          default: email
+        loginAttribute:
+          type: string
+          description: user login attribute name in userInfo
+          example: preferred_username
+          default: preferred_username
+        firstNameAttribute:
+          type: string
+          description: user first name attribute name in userInfo
+          example: given_name
+          default: given_name
+        lastNameAttribute:
+          type: string
+          description: user last name attribute name in userInfo
+          example: family_name
+          default: family_name
+        groupsAttribute:
+          type: string
+          description: user groups attribute name in userInfo
+          example: user_groups
+        mappedGroups:
+          type: object
+          description: Map list of OIDC groups to user role
+          example:
+            ADMIN:
+            - /admin
+        blockedGroups:
+          type: array
+          description: list of OIDC blocked groups
+          example:
+          - /block
+          items:
+            type: string
+        adminGroups:
+          type: array
+          description: list of OIDC admin groups
+          readOnly: true
+          example:
+          - /admin
+          items:
+            type: string
+        editorGroups:
+          type: array
+          description: list of OIDC editor groups
+          readOnly: true
+          example:
+          - /editor
+          items:
+            type: string
+        readonlyGroups:
+          type: array
+          description: list of OIDC readonly groups
+          readOnly: true
+          example:
+          - /readonly
+          items:
+            type: string
+        callbackURL:
+          type: string
+          description: Hive callback URL
+          example: https://hive.local/api/oidc/keycloak/callback/
+        authorizeURL:
+          type: string
+          description: OIDC provider authorize URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        accessTokenURL:
+          type: string
+          description: OIDC provider access token URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        userInfoURL:
+          type: string
+          description: OIDC provider user info URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        serverMetadataURL:
+          type: string
+          description: OIDC server metadata URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+      example:
+        userInfoURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        firstNameAttribute: given_name
+        mappedGroups:
+          ADMIN:
+          - /admin
+        clientID: keycloak_client_id
+        loginAttribute: preferred_username
+        authorizeURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        clientName: keycloak_client_name
+        adminGroups:
+        - /admin
+        serverMetadataURL: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+        blockedGroups:
+        - /block
+        enabled: true
+        url: https://keycloak.com
+        provider: keycloak
+        lastNameAttribute: family_name
+        scope: openid email profile
+        accessTokenURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        editorGroups:
+        - /editor
+        readonlyGroups:
+        - /readonly
+        groupsAttribute: user_groups
+        realm: test_realm
+        clientSecret: keycloak_client_secret
+        callbackURL: https://hive.local/api/oidc/keycloak/callback/
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        emailAttribute: email
+    OIDCDefaultsSchema:
+      properties:
+        scope:
+          type: string
+          description: OIDC provider scope
+          example: openid email profile
+        emailAttribute:
+          type: string
+          description: user email attribute name in userInfo
+          example: email
+        loginAttribute:
+          type: string
+          description: user login attribute name in userInfo
+          example: preferred_username
+        firstNameAttribute:
+          type: string
+          description: user first name attribute name in userInfo
+          example: given_name
+        lastNameAttribute:
+          type: string
+          description: user last name attribute name in userInfo
+          example: family_name
+        authorizeURL:
+          type: string
+          description: OIDC provider authorize URL
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        accessTokenURL:
+          type: string
+          description: OIDC provider access token URL
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        userInfoURL:
+          type: string
+          description: OIDC provider user info URL
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        serverMetadataURL:
+          type: string
+          description: OIDC server metadata URL
+          example: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+        callbackURL:
+          type: string
+          description: Hive callback URL
+          example: https://hive.local/api/oidc/keycloak/callback/
+      example:
+        userInfoURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        firstNameAttribute: given_name
+        loginAttribute: preferred_username
+        authorizeURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        lastNameAttribute: family_name
+        scope: openid email profile
+        accessTokenURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        serverMetadataURL: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+        callbackURL: https://hive.local/api/oidc/keycloak/callback/
+        emailAttribute: email
+    OIDCTestConnectURLSchema:
+      properties:
+        available:
+          type: boolean
+          description: Available OIDC server URL or not
+          example: true
+        message:
+          type: string
+          description: Test connection message
+          example: 'Successfully connect to OIDC keycloak URL: http://keycloak.local/test'
+      example:
+        available: true
+        message: 'Successfully connect to OIDC keycloak URL: http://keycloak.local/test'
+    OIDCTestConnectRequestSchema:
+      properties:
+        url:
+          type: string
+          description: OIDC server URL
+          example: http://keycloak.local
+        realm:
+          type: string
+          description: OIDC realm
+          example: realm
+        authorizeURL:
+          type: string
+          description: OIDC server authorize URL
+          example: http://keycloak.local/authorize
+        accessTokenURL:
+          type: string
+          description: OIDC server access token URL
+          example: http://keycloak.local/access
+        userInfoURL:
+          type: string
+          description: OIDC server user info URL
+          example: http://keycloak.local/user
+        serverMetadataURL:
+          type: string
+          description: OIDC server metadata URL
+          example: http://keycloak.local/metadata
+    OIDCTestConnectResponseSchema:
+      properties:
+        authorizeURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+        accessTokenURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+        userInfoURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+        serverMetadataURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+      example:
+        authorizeURL:
+          available: true
+          message: 'Successfully connect to OIDC keycloak URL: http://keycloak.local/test'
     ExportCSVMetaInfoResponse:
       properties:
         supportedEncodings:
@@ -15657,10 +16553,49 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/UUIDSchema'
+    inline_response_200:
+      properties:
+        totalCount:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LDAPUserSchema'
+      example:
+        totalCount: 0
+        items:
+        - firstName: John
+          lastName: Doe
+          isBlocked: true
+          groups:
+          - cn=blocked,ou=users,dc=example,dc=org
+          dn: cn=user,ou=users,dc=example,dc=org
+          isAdmin: false
+          login: user
+          userRole: EDITOR
+          email: user@us.er
+        - firstName: John
+          lastName: Doe
+          isBlocked: true
+          groups:
+          - cn=blocked,ou=users,dc=example,dc=org
+          dn: cn=user,ou=users,dc=example,dc=org
+          isAdmin: false
+          login: user
+          userRole: EDITOR
+          email: user@us.er
     inline_response_200_1:
       oneOf:
       - $ref: '#/components/schemas/UserOutput'
       - $ref: '#/components/schemas/UserMFAOutput'
+    body:
+      required:
+      - license
+      type: object
+      properties:
+        license:
+          type: string
+          format: binary
     body_1:
       type: object
       properties:
@@ -15998,6 +16933,14 @@ components:
         _type: Tag
         name: Todo
         _id: 22
+    LDAPAuthenticationConfigSchema_customGroupDNSettings:
+      properties:
+        role:
+          type: string
+          example: ADMIN_READONLY
+        dn:
+          type: string
+          example: CN=AdminReadOnly,CN=users,DC=example,DC=com
     FieldMinimizedSchema_allowedValues:
       properties:
         value:

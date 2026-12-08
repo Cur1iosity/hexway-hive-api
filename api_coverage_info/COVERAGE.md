@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**223 of 245 operations (91.0%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**242 of 245 operations (98.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -15,11 +15,11 @@
 | Graph (hosts, services, apps) | 31 | 34 | 91.2 |
 | Checklists | 31 | 31 | 100.0 |
 | Issue settings & templates | 31 | 31 | 100.0 |
-| Users & groups | 27 | 30 | 90.0 |
+| Users & groups | 30 | 30 | 100.0 |
 | Issues | 25 | 25 | 100.0 |
+| Server & administration | 25 | 25 | 100.0 |
 | Components | 18 | 18 | 100.0 |
 | Projects | 17 | 17 | 100.0 |
-| Server & administration | 9 | 25 | 36.0 |
 | Project templates & schemas | 8 | 8 | 100.0 |
 | Snapshots | 7 | 7 | 100.0 |
 | Files | 5 | 5 | 100.0 |
@@ -128,6 +128,7 @@
 | Users & groups | `DELETE /groups/{groupId}` | `delete_group` |
 | Users & groups | `DELETE /groups/{groupId}/users/{userId}` | `remove_group_user` |
 | Users & groups | `DELETE /user/{userId}/` | `delete_user` |
+| Users & groups | `DELETE /user/{userId}/mfa/` | `remove_user_mfa` |
 | Users & groups | `GET /groups/` | `get_groups` |
 | Users & groups | `GET /groups/{groupId}` | `get_group` |
 | Users & groups | `GET /groups/{groupId}/users/` | `get_group_users` |
@@ -149,6 +150,8 @@
 | Users & groups | `POST /user/` | `create_user` |
 | Users & groups | `POST /user/{userId}/add-permission/projects/` | `add_user_to_projects` |
 | Users & groups | `POST /user/{userId}/feed/` | `get_user_feed` |
+| Users & groups | `POST /user/{userId}/mfa/` | `enroll_user_mfa` |
+| Users & groups | `POST /user/{userId}/mfa/confirm/` | `confirm_user_mfa` |
 | Users & groups | `POST /user/{userId}/remove-permission/projects/` | `remove_user_from_projects` |
 | Users & groups | `POST /users/add-permission/projects/` | `add_users_to_projects` |
 | Users & groups | `PUT /user/{userId}/confirm` | `confirm_user` |
@@ -177,6 +180,31 @@
 | Issues | `POST /project/{projectId}/graph/issues/mass_delete/` | `delete_issues` |
 | Issues | `POST /project/{projectId}/graph/issues/{issueId}/assets/` | `create_issue_assets` |
 | Issues | `POST /project/{projectId}/issues/export/csv/` | `export_issues_csv` |
+| Server & administration | `DELETE /license/` | `delete_license` |
+| Server & administration | `DELETE /service/ldap/` | `delete_ldap_settings` |
+| Server & administration | `DELETE /service/oidc/{configID}/` | `delete_oidc_config` |
+| Server & administration | `GET /health/` | `get_server_health` |
+| Server & administration | `GET /license/` | `get_license_info` |
+| Server & administration | `GET /license/counter/` | `get_license_counters` |
+| Server & administration | `GET /license/counter/expired/` | `get_expired_license_counters` |
+| Server & administration | `GET /ping` | `ping` |
+| Server & administration | `GET /service/info/` | `get_service_info` |
+| Server & administration | `GET /service/ldap/` | `get_ldap_settings` |
+| Server & administration | `GET /service/oidc/` | `get_oidc_configs` |
+| Server & administration | `GET /service/oidc/{configID}/` | `get_oidc_config` |
+| Server & administration | `GET /service/oidc/{provider}/defaults/` | `get_oidc_defaults` |
+| Server & administration | `GET /service/user_roles/` | `get_user_roles` |
+| Server & administration | `GET /settings/system/` | `get_system_settings` |
+| Server & administration | `GET /transport-protocols/` | `get_transport_protocols` |
+| Server & administration | `PATCH /service/ldap/` | `update_ldap_settings` |
+| Server & administration | `PATCH /service/oidc/{configID}/` | `update_oidc_config` |
+| Server & administration | `PATCH /settings/system/` | `update_system_settings` |
+| Server & administration | `POST /cvss` | `calculate_cvss` |
+| Server & administration | `POST /license/` | `upload_license` |
+| Server & administration | `POST /service/ldap/` | `create_ldap_settings` |
+| Server & administration | `POST /service/ldap/test/` | `test_ldap_connection` |
+| Server & administration | `POST /service/oidc/` | `create_oidc_config` |
+| Server & administration | `POST /service/oidc/{provider}/test_connect/` | `test_oidc_connection` |
 | Components | `DELETE /project/{projectId}/components/{projectComponentValueId}/` | `delete_project_component_value` |
 | Components | `DELETE /settings/components/{componentSettingsId}/` | `delete_component_settings` |
 | Components | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | `delete_component_value` |
@@ -212,15 +240,6 @@
 | Projects | `POST /project/{projectId}/users` | `add_project_users` |
 | Projects | `PUT /project/{projectId}` | `update_project` |
 | Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
-| Server & administration | `GET /health/` | `get_server_health` |
-| Server & administration | `GET /license/` | `get_license_info` |
-| Server & administration | `GET /license/counter/` | `get_license_counters` |
-| Server & administration | `GET /ping` | `ping` |
-| Server & administration | `GET /service/info/` | `get_service_info` |
-| Server & administration | `GET /service/user_roles/` | `get_user_roles` |
-| Server & administration | `GET /settings/system/` | `get_system_settings` |
-| Server & administration | `GET /transport-protocols/` | `get_transport_protocols` |
-| Server & administration | `POST /cvss` | `calculate_cvss` |
 | Project templates & schemas | `DELETE /project/templates/{projectTemplateID}/` | `delete_project_template` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
@@ -263,35 +282,6 @@
 - `GET /project/{projectId}/graph/nodes/credentials/`
 - `POST /project/{projectId}/graph/nodes/credentials/`
 - `POST /project/{projectId}/graph/nodes/credentials/custom/parse`
-
-</details>
-
-<details><summary>Users &amp; groups (3)</summary>
-
-- `DELETE /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/`
-- `POST /user/{userId}/mfa/confirm/`
-
-</details>
-
-<details><summary>Server &amp; administration (16)</summary>
-
-- `DELETE /license/`
-- `POST /license/`
-- `GET /license/counter/expired/`
-- `DELETE /service/ldap/`
-- `GET /service/ldap/`
-- `PATCH /service/ldap/`
-- `POST /service/ldap/`
-- `POST /service/ldap/test/`
-- `GET /service/oidc/`
-- `POST /service/oidc/`
-- `DELETE /service/oidc/{configID}/`
-- `GET /service/oidc/{configID}/`
-- `PATCH /service/oidc/{configID}/`
-- `GET /service/oidc/{provider}/defaults/`
-- `POST /service/oidc/{provider}/test_connect/`
-- `PATCH /settings/system/`
 
 </details>
 

@@ -322,6 +322,150 @@ class AsyncRestClient:
         """
         return await self.http_client.post(f'{self.api_url}/cvss', json={'vector': vector})
 
+    async def upload_license(self, filename: str, content: bytes) -> None:
+        """Upload a license file using Hive's multipart license field.
+
+        ``POST /license/``.
+        """
+        form = _shared.make_file_form({}, filename, content, 'application/octet-stream', field_name='license')
+        await self.http_client.post(f'{self.api_url}/license/', data=form, expect='empty')
+
+    async def delete_license(self) -> None:
+        """Remove the installed license. Hive documents this operation as irreversible.
+
+        ``DELETE /license/``.
+        """
+        await self.http_client.delete(f'{self.api_url}/license/', expect='empty')
+
+    async def get_expired_license_counters(self) -> dict[str, Any]:
+        """Read counters through Hive's expired-license route.
+
+        ``GET /license/counter/expired/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/license/counter/expired/')
+
+    async def get_ldap_settings(self) -> dict[str, Any]:
+        """Read the current LDAP authentication settings.
+
+        ``GET /service/ldap/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/service/ldap/')
+
+    async def create_ldap_settings(self, config: dict[str, Any]) -> dict[str, Any]:
+        """Configure LDAP authentication using Hive's settings object.
+
+        ``POST /service/ldap/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/service/ldap/', json=config)
+
+    async def update_ldap_settings(self, config: dict[str, Any]) -> dict[str, Any]:
+        """Update LDAP settings. Include the required connection and bind fields.
+
+        ``PATCH /service/ldap/``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/service/ldap/', json=config)
+
+    async def delete_ldap_settings(self) -> None:
+        """Remove the LDAP authentication configuration.
+
+        ``DELETE /service/ldap/``.
+        """
+        await self.http_client.delete(f'{self.api_url}/service/ldap/', expect='empty')
+
+    async def test_ldap_connection(self, config: dict[str, Any]) -> dict[str, Any]:
+        """Ask Hive to test a supplied LDAP configuration.
+
+        ``POST /service/ldap/test/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/service/ldap/test/', json=config)
+
+    async def get_oidc_configs(self) -> list[dict[str, Any]]:
+        """List the OpenID Connect configurations.
+
+        ``GET /service/oidc/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/service/oidc/')
+
+    async def create_oidc_config(self, config: dict[str, Any]) -> dict[str, Any]:
+        """Create an OpenID Connect configuration and return it.
+
+        ``POST /service/oidc/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/service/oidc/', json=config)
+
+    async def get_oidc_config(self, config_id: Union[str, UUID]) -> dict[str, Any]:
+        """Read one OpenID Connect configuration by UUID.
+
+        ``GET /service/oidc/{configID}/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/service/oidc/{config_id}/')
+
+    async def update_oidc_config(self, config_id: Union[str, UUID], config: dict[str, Any]) -> dict[str, Any]:
+        """Update an OpenID Connect configuration by UUID.
+
+        ``PATCH /service/oidc/{configID}/``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/service/oidc/{config_id}/', json=config)
+
+    async def delete_oidc_config(self, config_id: Union[str, UUID]) -> None:
+        """Remove an OpenID Connect configuration by UUID.
+
+        ``DELETE /service/oidc/{configID}/``.
+        """
+        await self.http_client.delete(f'{self.api_url}/service/oidc/{config_id}/', expect='empty')
+
+    async def get_oidc_defaults(
+        self,
+        provider: str,
+        url: Optional[str] = None,
+        realm: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Read attribute and URL defaults for an OpenID Connect provider.
+
+        ``GET /service/oidc/{provider}/defaults/``.
+        """
+        params = _shared.query_params({'url': url, 'realm': realm})
+        return await self.http_client.get(f'{self.api_url}/service/oidc/{provider}/defaults/', params=params)
+
+    async def test_oidc_connection(self, provider: str, config: dict[str, Any]) -> dict[str, Any]:
+        """Ask Hive to check reachability of the supplied OpenID Connect provider URLs.
+
+        ``POST /service/oidc/{provider}/test_connect/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/service/oidc/{provider}/test_connect/', json=config)
+
+    async def update_system_settings(self, settings: dict[str, Any]) -> dict[str, Any]:
+        """Update Hive's system-wide settings and return the resulting object.
+
+        ``PATCH /settings/system/``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/settings/system/', json=settings)
+
+    async def enroll_user_mfa(self, user_id: Union[str, UUID]) -> dict[str, Any]:
+        """Start MFA enrollment for a user and return enrollment details.
+
+        ``POST /user/{userId}/mfa/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/user/{user_id}/mfa/')
+
+    async def confirm_user_mfa(self, user_id: Union[str, UUID], mfa_token: str) -> None:
+        """Confirm MFA enrollment using a code supplied by the authenticator.
+
+        ``POST /user/{userId}/mfa/confirm/``.
+        """
+        await self.http_client.post(
+            f'{self.api_url}/user/{user_id}/mfa/confirm/',
+            json={'mfaToken': mfa_token},
+            expect='empty',
+        )
+
+    async def remove_user_mfa(self, user_id: Union[str, UUID]) -> None:
+        """Remove MFA enrollment for the user identified by UUID.
+
+        ``DELETE /user/{userId}/mfa/``.
+        """
+        await self.http_client.delete(f'{self.api_url}/user/{user_id}/mfa/', expect='empty')
+
     async def get_project_tasks(self, project_id: Union[str, UUID], **params: Any) -> list[dict[str, Any]]:
         """List saved tasks in a project.
 

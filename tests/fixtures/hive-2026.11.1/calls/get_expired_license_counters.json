@@ -1,0 +1,110 @@
+{
+  "call": "get_expired_license_counters",
+  "cases": [
+    {
+      "case": "community",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/license/counter/expired/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "projectTemplatesCounter": {
+                "currentCount": 2,
+                "isAvailable": false,
+                "maxCount": 2
+              },
+              "projects": [
+                {
+                  "applicationCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 5
+                  },
+                  "checklistCounter": {
+                    "currentCount": 1,
+                    "isAvailable": true,
+                    "maxCount": 3
+                  },
+                  "credentialsCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 10
+                  },
+                  "projectId": "00000000-0000-4000-8000-000000000005",
+                  "snapshotCounter": {
+                    "currentCount": 1,
+                    "isAvailable": true,
+                    "maxCount": 20
+                  }
+                },
+                {
+                  "applicationCounter": {
+                    "currentCount": 1,
+                    "isAvailable": true,
+                    "maxCount": 5
+                  },
+                  "checklistCounter": {
+                    "currentCount": 2,
+                    "isAvailable": true,
+                    "maxCount": 3
+                  },
+                  "credentialsCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 10
+                  },
+                  "projectId": "00000000-0000-4000-8000-000000000006",
+                  "snapshotCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 20
+                  }
+                },
+                {
+                  "applicationCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 5
+                  },
+                  "checklistCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 3
+                  },
+                  "credentialsCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 10
+                  },
+                  "projectId": "00000000-0000-4000-8000-000000000108",
+                  "snapshotCounter": {
+                    "currentCount": 0,
+                    "isAvailable": true,
+                    "maxCount": 20
+                  }
+                }
+              ],
+              "projectsCounter": {
+                "currentCount": 3,
+                "isAvailable": false,
+                "maxCount": 3
+              },
+              "usersCounter": {
+                "currentCount": 2,
+                "isAvailable": true,
+                "maxCount": 3
+              }
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}
