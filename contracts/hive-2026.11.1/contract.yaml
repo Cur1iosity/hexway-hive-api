@@ -3144,6 +3144,109 @@ paths:
         '425':
           description: A file with the specified ID was not found on a disk. Try again later
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/:
+    get:
+      tags:
+      - project
+      summary: Get list of snapshots from a project
+      operationId: project_project_id_graph_snapshots_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get list of snapshots from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SnapshotInfo'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/compare/:
+    get:
+      tags:
+      - project
+      summary: Compare two snapshots, id of a base one must be provided, if second id is not provided,
+        current state of the graph will be used instead
+      operationId: project_project_id_graph_snapshots_compare_get
+      parameters:
+      - name: projectId
+        in: path
+        description: Compare snapshots from this project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: baseSnapshotId
+        in: query
+        description: uuid of a base snapshot to compare another one with
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: comparedSnapshotId
+        in: query
+        description: uuid of a second snapshot. Can be skipped
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: dictionary containing various fields, see example
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotComparison'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/{snapshotId}/:
+    get:
+      tags:
+      - project
+      summary: Get snapshot data of specified id
+      operationId: project_project_id_graph_snapshots_snapshot_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of project to delete get from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: snapshotId
+        in: path
+        description: UUID of get to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfoExt'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/apps:
     get:
       tags:
@@ -8418,6 +8521,239 @@ components:
         - filterName: filterName
           filterText: filterText
           filterUuid: filterUuid
+    SnapshotInfo:
+      required:
+      - description
+      - name
+      type: object
+      properties:
+        description:
+          type: string
+          description: Short info about a snapshot
+          example: This is snapshot after first nmap upload
+        name:
+          type: string
+          description: Name of a snapshot
+          example: After nmap import
+        id:
+          type: string
+          description: uuid of a snapshot
+          readOnly: true
+          example: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        filesize:
+          type: integer
+          description: size of a file in bytes
+          readOnly: true
+          example: 1003
+        checksum:
+          type: string
+          description: control sum of a file
+          readOnly: true
+          example: 9bff601cec084432a684668c641ea05b
+        mimetype:
+          type: string
+          description: mime type of a file
+          readOnly: true
+          example: text/plain
+        userId:
+          type: string
+          description: uuid of a user who created snapshot
+          readOnly: true
+          example: f93937f4-3894-4d35-958c-aad45df21d11
+        projectId:
+          type: string
+          description: uuid of a project of snapshot
+          readOnly: true
+          example: 97640745-4bcd-437b-bd46-f51c105d8eda
+      example:
+        name: After nmap import
+        checksum: 9bff601cec084432a684668c641ea05b
+        description: This is snapshot after first nmap upload
+        mimetype: text/plain
+        id: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        filesize: 1003
+        userId: f93937f4-3894-4d35-958c-aad45df21d11
+        projectId: 97640745-4bcd-437b-bd46-f51c105d8eda
+    SnapshotInfoExt:
+      allOf:
+      - $ref: '#/components/schemas/SnapshotInfo'
+      - type: object
+        properties:
+          snapshotData:
+            type: object
+            description: full snapshot data
+    SnapshotComparison:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        ips:
+          type: array
+          description: array of ips
+          items:
+            $ref: '#/components/schemas/SnapshotIp'
+      example:
+        compareState: edited
+        ips:
+        - compareState: edited
+          ip: ip
+          ipBinary: ipBinary
+          hostnames:
+          - hostname: hostname
+            compareState: edited
+          - hostname: hostname
+            compareState: edited
+          ports:
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+        - compareState: edited
+          ip: ip
+          ipBinary: ipBinary
+          hostnames:
+          - hostname: hostname
+            compareState: edited
+          - hostname: hostname
+            compareState: edited
+          ports:
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+    SnapshotIp:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        ip:
+          type: string
+        ipBinary:
+          type: string
+        hostnames:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotHostname'
+        ports:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotPort'
+      example:
+        compareState: edited
+        ip: ip
+        ipBinary: ipBinary
+        hostnames:
+        - hostname: hostname
+          compareState: edited
+        - hostname: hostname
+          compareState: edited
+        ports:
+        - product: product
+          protocol: protocol
+          port: port
+          service: service
+          compareState: edited
+          state: state
+          version: version
+          cpelist: cpelist
+        - product: product
+          protocol: protocol
+          port: port
+          service: service
+          compareState: edited
+          state: state
+          version: version
+          cpelist: cpelist
+    SnapshotHostname:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        hostname:
+          type: string
+      example:
+        hostname: hostname
+        compareState: edited
+    SnapshotPort:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        cpelist:
+          type: string
+        port:
+          type: string
+        product:
+          type: string
+        protocol:
+          type: string
+        service:
+          type: string
+        state:
+          type: string
+        version:
+          type: string
+      example:
+        product: product
+        protocol: protocol
+        port: port
+        service: service
+        compareState: edited
+        state: state
+        version: version
+        cpelist: cpelist
     FileInfo:
       properties:
         uuid:

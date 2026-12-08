@@ -656,6 +656,63 @@ class RestClient:
 
     get_graph_app_requests: __get_graph_app_requests_spec
 
+    class __get_project_snapshots_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List saved graph snapshots and their metadata.
+
+            ``GET /project/{projectId}/graph/snapshots/``. Use each item's ``id``
+            to read its saved data or compare it with another graph state.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List saved graph snapshots and their metadata.
+
+            ``GET /project/{projectId}/graph/snapshots/``. Use each item's ``id``
+            to read its saved data or compare it with another graph state.
+            """
+            ...
+
+    get_project_snapshots: __get_project_snapshots_spec
+
+    class __get_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read a saved graph snapshot by UUID, including its ``snapshotData``.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read a saved graph snapshot by UUID, including its ``snapshotData``.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+    get_project_snapshot: __get_project_snapshot_spec
+
+    class __compare_project_snapshots_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], base_snapshot_id: typing.Union[str, uuid.UUID], compared_snapshot_id: typing.Union[str, uuid.UUID, None] = None) -> dict[str, typing.Any]:
+            """Compare a saved graph snapshot with another snapshot or the current graph.
+
+            ``GET /project/{projectId}/graph/snapshots/compare/``. Omit
+            ``compared_snapshot_id`` to compare the base snapshot with the current
+            graph. Hive returns ``compareState`` and the comparison of the ``ips``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], base_snapshot_id: typing.Union[str, uuid.UUID], compared_snapshot_id: typing.Union[str, uuid.UUID, None] = None) -> dict[str, typing.Any]:
+            """Compare a saved graph snapshot with another snapshot or the current graph.
+
+            ``GET /project/{projectId}/graph/snapshots/compare/``. Omit
+            ``compared_snapshot_id`` to compare the base snapshot with the current
+            graph. Hive returns ``compareState`` and the comparison of the ``ips``.
+            """
+            ...
+
+    compare_project_snapshots: __compare_project_snapshots_spec
+
     class __get_wiki_page_history_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], wiki_page_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
             """Return a page of the change history of a wiki page, newest first.

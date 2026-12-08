@@ -446,6 +446,34 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps/{app_id}/requests')
 
+    async def get_project_snapshots(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """List saved graph snapshots and their metadata.
+
+        ``GET /project/{projectId}/graph/snapshots/``. Use each item's ``id``
+        to read its saved data or compare it with another graph state.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/snapshots/')
+
+    async def get_project_snapshot(self, project_id: Union[str, UUID], snapshot_id: Union[str, UUID]) -> dict[str, Any]:
+        """Read a saved graph snapshot by UUID, including its ``snapshotData``.
+
+        ``GET /project/{projectId}/graph/snapshots/{snapshotId}/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/snapshots/{snapshot_id}/')
+
+    async def compare_project_snapshots(self, project_id: Union[str, UUID], base_snapshot_id: Union[str, UUID],
+                                        compared_snapshot_id: Optional[Union[str, UUID]] = None) -> dict[str, Any]:
+        """Compare a saved graph snapshot with another snapshot or the current graph.
+
+        ``GET /project/{projectId}/graph/snapshots/compare/``. Omit
+        ``compared_snapshot_id`` to compare the base snapshot with the current
+        graph. Hive returns ``compareState`` and the comparison of the ``ips``.
+        """
+        params = {'baseSnapshotId': str(base_snapshot_id)}
+        if compared_snapshot_id is not None:
+            params['comparedSnapshotId'] = str(compared_snapshot_id)
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/snapshots/compare/', params=params)
+
     async def get_wiki_page_history(self, project_id: Union[str, UUID], wiki_page_id: Union[str, UUID],
                                     **params: Any) -> dict[str, Any]:
         """Return a page of the change history of a wiki page, newest first.

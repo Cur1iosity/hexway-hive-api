@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**166 of 245 operations (67.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**169 of 245 operations (69.0%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -23,10 +23,10 @@
 | Saved filters | 5 | 5 | 100.0 |
 | Files | 4 | 5 | 80.0 |
 | Reports | 4 | 4 | 100.0 |
+| Snapshots | 3 | 7 | 42.9 |
 | Wiki & description | 3 | 3 | 100.0 |
 | Session & login | 2 | 2 | 100.0 |
 | Server & administration | 0 | 25 | 0.0 |
-| Snapshots | 0 | 7 | 0.0 |
 
 ## Covered operations
 
@@ -193,6 +193,9 @@
 | Reports | `GET /templates/report` | `get_report_templates` |
 | Reports | `GET /templates/report/{templateName}` | `get_report_template` |
 | Reports | `POST /templates/report` | `upload_report_template` |
+| Snapshots | `GET /project/{projectId}/graph/snapshots/` | `get_project_snapshots` |
+| Snapshots | `GET /project/{projectId}/graph/snapshots/compare/` | `compare_project_snapshots` |
+| Snapshots | `GET /project/{projectId}/graph/snapshots/{snapshotId}/` | `get_project_snapshot` |
 | Wiki & description | `GET /project/{projectId}/description` | `get_project_pages_metadata` |
 | Wiki & description | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | `get_wiki_page_history` |
 | Wiki & description | `POST /project/{projectId}/description/list/` | `get_project_pages` |
@@ -283,6 +286,15 @@
 
 </details>
 
+<details><summary>Snapshots (4)</summary>
+
+- `POST /project/{projectId}/graph/snapshots/`
+- `DELETE /project/{projectId}/graph/snapshots/{snapshotId}/`
+- `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/`
+- `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/`
+
+</details>
+
 <details><summary>Server &amp; administration (25)</summary>
 
 - `POST /cvss`
@@ -310,18 +322,6 @@
 - `GET /settings/system/`
 - `PATCH /settings/system/`
 - `GET /transport-protocols/`
-
-</details>
-
-<details><summary>Snapshots (7)</summary>
-
-- `GET /project/{projectId}/graph/snapshots/`
-- `POST /project/{projectId}/graph/snapshots/`
-- `GET /project/{projectId}/graph/snapshots/compare/`
-- `DELETE /project/{projectId}/graph/snapshots/{snapshotId}/`
-- `GET /project/{projectId}/graph/snapshots/{snapshotId}/`
-- `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/`
-- `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/`
 
 </details>
 

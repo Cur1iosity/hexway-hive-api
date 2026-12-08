@@ -311,6 +311,20 @@
       "expected": "array"
     }
   ],
+  "GET /project/{projectId}/graph/snapshots/ 200": [
+    {
+      "at": "*/filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
   "GET /project/{projectId}/settings/issues/statuses/ 200": [
     {
       "at": "*/syncing",

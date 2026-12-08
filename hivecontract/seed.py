@@ -319,6 +319,17 @@ async def remove_seed_template(client: AsyncRestClient, seeded: Seeded) -> None:
     await client.http_client.delete(_api(client, f'/project/templates/{seeded.template}/'))
 
 
+async def seed_graph_snapshots(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Save two graph states on a seed project that unseed removes."""
+    graph_api = _api(client, f'/project/{seeded.projects["internal"]}/graph')
+    http = client.http_client
+    baseline = await http.post(f'{graph_api}/snapshots/', json=D.GRAPH_SNAPSHOTS['baseline'])
+    await http.post(f'{graph_api}/nodes', json=[{'ip': D.SNAPSHOT_ADDED_IP}])
+    retest = await http.post(f'{graph_api}/snapshots/', json=D.GRAPH_SNAPSHOTS['retest'])
+    seeded.created['baseline_snapshot'] = baseline['id']
+    seeded.created['retest_snapshot'] = retest['id']
+
+
 async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> None:
     """Recreate the source definition removed by the earlier issue schema cases."""
     with ZipFile(io.BytesIO(seeded.artifacts['issues'])) as archive:

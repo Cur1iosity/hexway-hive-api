@@ -1,0 +1,130 @@
+{
+  "call": "compare_project_snapshots",
+  "cases": [
+    {
+      "case": "saved-states",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000097",
+        "00000000-0000-4000-8000-000000000096"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/compare/",
+            "query": {
+              "baseSnapshotId": [
+                "00000000-0000-4000-8000-000000000097"
+              ],
+              "comparedSnapshotId": [
+                "00000000-0000-4000-8000-000000000096"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "compareState": "edited_children",
+              "ips": [
+                {
+                  "compareState": "added",
+                  "hash": "00000000000000000000000000000005",
+                  "hostnames": [],
+                  "ip": "192.0.2.44",
+                  "ipBinary": "11000000000000000000001000101100",
+                  "ports": []
+                },
+                {
+                  "compareState": "unchanged",
+                  "hostnames": [],
+                  "ip": "192.168.56.20",
+                  "ipBinary": "11000000101010000011100000010100",
+                  "ports": []
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "current-graph",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000097"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/compare/",
+            "query": {
+              "baseSnapshotId": [
+                "00000000-0000-4000-8000-000000000097"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "compareState": "edited_children",
+              "ips": [
+                {
+                  "compareState": "added",
+                  "hash": "00000000000000000000000000000005",
+                  "hostnames": [],
+                  "ip": "192.0.2.44",
+                  "ipBinary": "11000000000000000000001000101100",
+                  "ports": []
+                },
+                {
+                  "compareState": "unchanged",
+                  "hostnames": [],
+                  "ip": "192.168.56.20",
+                  "ipBinary": "11000000101010000011100000010100",
+                  "ports": []
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-baseline",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/compare/",
+            "query": {
+              "baseSnapshotId": [
+                "00000000-0000-4000-8000-000000000009"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No snapshot with id 00000000-0000-4000-8000-000000000009 found on project 00000000-0000-4000-8000-000000000005 ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

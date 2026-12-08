@@ -1,0 +1,68 @@
+{
+  "call": "get_project_snapshots",
+  "cases": [
+    {
+      "case": "empty",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "saved-snapshots",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+                "description": "Inventory after adding a test IP",
+                "filesize": 413.0,
+                "id": "00000000-0000-4000-8000-000000000096",
+                "mimetype": "application/json",
+                "name": "hc-seed Retest snapshot",
+                "projectId": "00000000-0000-4000-8000-000000000005",
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              },
+              {
+                "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000002",
+                "description": "Initial inventory",
+                "filesize": 236.0,
+                "id": "00000000-0000-4000-8000-000000000097",
+                "mimetype": "application/json",
+                "name": "hc-seed Baseline snapshot",
+                "projectId": "00000000-0000-4000-8000-000000000005",
+                "timestamp": "2026-01-01T00:00:00.000000Z",
+                "userId": "00000000-0000-4000-8000-000000000001"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

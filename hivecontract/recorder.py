@@ -41,6 +41,8 @@ FILE_ID = 'a1b2c3d4-e5f6-4789-8abc-def012345678'
 NODE_ID = 42  # graph node ids are integers in Hive
 WIKI_PAGE_ID = '1c6f338b-21a4-4c28-9a05-64e984b15957'
 TASK_ID = '62023cc8-49b2-4971-a3d2-8a3d134628b1'
+SNAPSHOT_ID = '94c9a0a9-60d7-42c5-a3f1-e3fb52d7f0a1'
+COMPARED_SNAPSHOT_ID = 'bce92ae8-ef80-4c54-9ada-d51a96d64df2'
 NOTIFICATION_ID = 'd2e6d3ce-b6ff-4590-9c44-319dfc2ed85e'
 ARTIFACT = b'fixture'
 GROUP_ID = '5d4c3b2a-1908-4766-8554-433221100fed'
@@ -217,6 +219,9 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_graph_node_counts': ((PROJECT_ID, 'port'), {}),
     'get_graph_apps': ((PROJECT_ID,), {}),
     'get_graph_app_requests': ((PROJECT_ID, NODE_ID), {}),
+    'get_project_snapshots': ((PROJECT_ID,), {}),
+    'get_project_snapshot': ((PROJECT_ID, SNAPSHOT_ID), {}),
+    'compare_project_snapshots': ((PROJECT_ID, SNAPSHOT_ID, COMPARED_SNAPSHOT_ID), {}),
     'get_wiki_page_history': ((PROJECT_ID, WIKI_PAGE_ID),
                               {'offset': 0, 'limit': 10, 'actionType': 'EDIT', 'withTrackableChanges': True}),
     'get_project_dashboard': ((PROJECT_ID,), {}),

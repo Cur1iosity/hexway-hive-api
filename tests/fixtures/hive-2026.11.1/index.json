@@ -761,6 +761,19 @@
     "import_project_template": [
       "round-trip"
     ],
+    "get_project_snapshots": [
+      "empty",
+      "saved-snapshots"
+    ],
+    "get_project_snapshot": [
+      "baseline",
+      "unknown-snapshot"
+    ],
+    "compare_project_snapshots": [
+      "saved-states",
+      "current-graph",
+      "unknown-baseline"
+    ],
     "disconnect": [
       "logout"
     ]

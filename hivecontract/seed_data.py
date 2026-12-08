@@ -111,6 +111,12 @@ APP_REQUESTS = {
     ],
 }
 
+SNAPSHOT_ADDED_IP = '192.0.2.44'
+GRAPH_SNAPSHOTS = {
+    'baseline': {'name': f'{PREFIX} Baseline snapshot', 'description': 'Initial inventory'},
+    'retest': {'name': f'{PREFIX} Retest snapshot', 'description': 'Inventory after adding a test IP'},
+}
+
 PROJECTS = {
     'web': {
         'name': f'{PREFIX} Web application pentest',

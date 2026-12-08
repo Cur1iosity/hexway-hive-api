@@ -163,6 +163,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_graph_node_counts`](#get_graph_node_counts) | `GET /project/{projectId}/graph/nodes/info` | ✅ | ✅ |
 | [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps` | ✅ | ✅ |
 | [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
+| [`get_project_snapshots`](#get_project_snapshots) | `GET /project/{projectId}/graph/snapshots/` | ✅ | ✅ |
+| [`get_project_snapshot`](#get_project_snapshot) | `GET /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
+| [`compare_project_snapshots`](#compare_project_snapshots) | `GET /project/{projectId}/graph/snapshots/compare/` | ✅ | ✅ |
 | [`get_report_templates`](#get_report_templates) | `GET /templates/report` | ✅ | ✅ |
 | [`get_report_template`](#get_report_template) | `GET /templates/report/{templateName}` | ✅ | ✅ |
 | [`upload_report_template`](#upload_report_template) | `POST /templates/report` | ✅ | ✅ |
@@ -1779,6 +1782,12 @@ page's `uuid`. Pass `offset`, `limit`, `actionType` (`"CREATE"` or `"EDIT"`)
 and `withTrackableChanges` as query parameters. `True` selects entries with
 tracked field changes and `False` selects entries without them.
 
+The response has `items`, `offset`, `totalCount`, `hasNext` and
+`countForTheHighestLicense`. Entries are newest first and include `actionType`,
+`authorUuid`, `created` and `fieldsChanges` with `fieldLabel`, `previousValue`
+and `nextValue`. On creation, `previousValue` can be `null`.
+An unknown wiki page is a 404.
+
 ## Project graph
 
 ### `get_graph_hosts`
@@ -1875,11 +1884,42 @@ metadata for an application. Pass the integer `id` from
 a `responseCode`, a `requestId` and a `hasNotes` flag. A URI without saved
 requests appears with `hasRequests: false`.
 
-The response has `items`, `offset`, `totalCount`, `hasNext` and
-`countForTheHighestLicense`. Entries are newest first and include `actionType`,
-`authorUuid`, `created` and `fieldsChanges` with `fieldLabel`, `previousValue`
-and `nextValue`. On creation, `previousValue` can be `null`.
-An unknown wiki page is a 404.
+## Project snapshots
+
+### `get_project_snapshots`
+
+```python
+client.get_project_snapshots(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/snapshots/` lists saved graph snapshots, with the
+snapshot `id` (UUID), `name`, `description`, `timestamp`, `checksum`, `filesize`
+and `mimetype`. Hive 2026.11.1 sends `filesize` as a floating-point number in
+both the list and the detail. A project with no snapshots returns `[]`.
+
+### `get_project_snapshot`
+
+```python
+client.get_project_snapshot(project_id, snapshot_id) -> dict
+```
+
+`GET /project/{projectId}/graph/snapshots/{snapshotId}/` returns the metadata and
+`snapshotData`, a JSON object with `hash` and an `ips` mapping for the saved graph.
+The mapping keys combine the IP address and its integer graph ID as `address_id`.
+Pass the `id` from [`get_project_snapshots`](#get_project_snapshots). An unknown
+snapshot returns HTTP 404.
+
+### `compare_project_snapshots`
+
+```python
+client.compare_project_snapshots(project_id, base_snapshot_id, compared_snapshot_id=None) -> dict
+```
+
+`GET /project/{projectId}/graph/snapshots/compare/` accepts `baseSnapshotId` and
+optionally `comparedSnapshotId`. When omitted, Hive compares the saved baseline
+with the current graph. The result has an overall `compareState` and an `ips`
+list with states such as `added`, `deleted` and `unchanged`. Hive returns HTTP 404
+for an unknown baseline.
 
 ## Checklists
 

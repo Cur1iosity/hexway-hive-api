@@ -283,6 +283,21 @@ def test_graph_node_counts_keep_the_ip_node_id():
     assert _answer('get_graph_node_counts', 'no-closed-ports') == []
 
 
+def test_project_snapshot_detail_and_comparisons_use_the_saved_states():
+    assert _answer('get_project_snapshots', 'empty') == []
+    listed = _answer('get_project_snapshots', 'saved-snapshots')
+    baseline = _answer('get_project_snapshot', 'baseline')
+    metadata = next(snapshot for snapshot in listed if snapshot['id'] == baseline['id'])
+    assert {key: value for key, value in baseline.items() if key != 'snapshotData'} == metadata
+    ips = baseline['snapshotData']['ips']
+    assert ips and all(key == f'{node["ip"]}_{node["id"]}' for key, node in ips.items())
+
+    saved = _answer('compare_project_snapshots', 'saved-states')
+    assert saved == _answer('compare_project_snapshots', 'current-graph')
+    changes = {row['ip']: row['compareState'] for row in saved['ips']}
+    assert changes == {'192.168.56.20': 'unchanged', seed_data.SNAPSHOT_ADDED_IP: 'added'}
+
+
 def test_issues_of_all_projects():
     page = _answer('get_all_issues', 'all')
     assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',

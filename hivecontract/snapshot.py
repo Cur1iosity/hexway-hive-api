@@ -710,6 +710,18 @@ CASES: List[Case] = [
     Case('export_project_template', 'seed-template', lambda s: ([s.template], {}), store_artifact='project_template'),
     Case('import_project_template', 'round-trip',
          lambda s: (['template.zip', s.artifacts['project_template']], {}), prepare=seed_mod.remove_seed_template),
+    Case('get_project_snapshots', 'empty', lambda s: ([s.projects['internal']], {})),
+    Case('get_project_snapshots', 'saved-snapshots', lambda s: ([s.projects['internal']], {}),
+         prepare=seed_mod.seed_graph_snapshots),
+    Case('get_project_snapshot', 'baseline',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {})),
+    Case('get_project_snapshot', 'unknown-snapshot', lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
+    Case('compare_project_snapshots', 'saved-states',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot'], s.created['retest_snapshot']], {})),
+    Case('compare_project_snapshots', 'current-graph',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {})),
+    Case('compare_project_snapshots', 'unknown-baseline',
+         lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -841,6 +853,7 @@ UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName',
 
 # The answer is a bare list of graph ids, which the normalizer knows only by their key.
 ID_LIST_ANSWERS = frozenset({'get_issue_ids'})
+GRAPH_SNAPSHOT_ANSWERS = frozenset({'get_project_snapshots', 'get_project_snapshot', 'compare_project_snapshots'})
 
 
 def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:
@@ -906,6 +919,8 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             response = _sorted_answer(call, exchange['response'])
             if call in ID_LIST_ANSWERS and isinstance(response.get('json'), list):
                 response = dict(response, json=[norm.int_id(i) for i in response['json']])
+            if call in GRAPH_SNAPSHOT_ANSWERS and 'json' in response:
+                response = dict(response, json=norm.graph_snapshot(response['json']))
             if 'base64' in response:
                 response = dict(response, base64=_encoded_artifact(norm, call, base64.b64decode(response['base64'])))
             exchanges.append({'request': request, 'response': norm.value(response)})

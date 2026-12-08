@@ -1,0 +1,75 @@
+{
+  "call": "get_project_snapshot",
+  "cases": [
+    {
+      "case": "baseline",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000097"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/00000000-0000-4000-8000-000000000097/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000002",
+              "description": "Initial inventory",
+              "filesize": 236.0,
+              "id": "00000000-0000-4000-8000-000000000097",
+              "mimetype": "application/json",
+              "name": "hc-seed Baseline snapshot",
+              "projectId": "00000000-0000-4000-8000-000000000005",
+              "snapshotData": {
+                "hash": "00000000000000000000000000000003",
+                "ips": {
+                  "192.168.56.20_1052": {
+                    "hash": "00000000000000000000000000000004",
+                    "hostnames": {},
+                    "id": 1052,
+                    "ip": "192.168.56.20",
+                    "ipBinary": "11000000101010000011100000010100",
+                    "ports": {}
+                  }
+                }
+              },
+              "timestamp": "2026-01-01T00:00:00.000000Z",
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-snapshot",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/00000000-0000-4000-8000-000000000009/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No snapshot with id 00000000-0000-4000-8000-000000000009 found on project 00000000-0000-4000-8000-000000000005 ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

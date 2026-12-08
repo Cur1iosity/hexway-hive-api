@@ -7,6 +7,8 @@
   id paired with a new UUID gets a new number.
 * graph relationship endpoints use the node ID mapping; relationship IDs have
   their own numbering because Hive can reuse the same integer for a node and an edge.
+* graph snapshot data uses normalized node IDs in its map keys and stable
+  placeholders for storage checksums and subtree hashes.
 * timestamps become 2026-01-01T00:00:00 with the original precision and zone kept,
   except values the seed itself set (``keep``), such as project start/end dates.
 * values of secret-looking keys (token, secret, password, csrf) are redacted.
@@ -43,6 +45,7 @@ class Normalizer:
         self._node_ids: Dict[tuple[int, str], int] = {}
         self._node_uuids: Dict[int, str] = {}
         self._relationship_ids: Dict[int, int] = {}
+        self._snapshot_digests: Dict[str, int] = {}
         self.keep: Set[str] = set(keep)
 
     # -- mappings --------------------------------------------------------------
@@ -124,6 +127,25 @@ class Normalizer:
                 value = TASK_FILE_TIMESTAMP_RE.sub('2026-01-01-00-00-00', value)
             return self.string(value)
         return value
+
+    def graph_snapshot(self, value: Any) -> Any:
+        """Normalize snapshot-specific keys and opaque digests before normalizing the ordinary fields."""
+        if isinstance(value, list):
+            return [self.graph_snapshot(item) for item in value]
+        if not isinstance(value, dict):
+            return value
+        items = {}
+        for key, item in sorted(value.items()):
+            if key in ('hash', 'checksum') and isinstance(item, str) and item:
+                algorithm, separator, digest = item.rpartition(':')
+                number = self._snapshot_digests.setdefault(item, len(self._snapshot_digests) + 1)
+                items[key] = f'{algorithm}{separator}{number:0{len(digest)}x}'
+                continue
+            node_id = item.get('id') if isinstance(item, dict) else None
+            if type(node_id) is int and key.endswith(f'_{node_id}'):
+                key = f'{key.rsplit("_", 1)[0]}_{self.int_id(node_id)}'
+            items[key] = self.graph_snapshot(item)
+        return items
 
     def json_file(self, data: bytes) -> bytes:
         """Normalize a generated JSON file without changing its data model."""
