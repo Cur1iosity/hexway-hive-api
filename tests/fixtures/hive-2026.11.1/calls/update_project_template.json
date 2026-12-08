@@ -1,0 +1,72 @@
+{
+  "call": "update_project_template",
+  "cases": [
+    {
+      "case": "edit-description",
+      "args": [
+        "00000000-0000-4000-8000-000000000094",
+        {
+          "description": "Updated description"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/templates/00000000-0000-4000-8000-000000000094/",
+            "json": {
+              "description": "Updated description"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checklists": null,
+              "defaultIssueSchemaID": null,
+              "defaultReportTemplateName": "",
+              "description": "Updated description",
+              "id": "00000000-0000-4000-8000-000000000094",
+              "isDefault": false,
+              "name": "hc-seed Draft project template",
+              "projectSchema": null,
+              "wikiPages": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-template",
+      "args": [
+        "00000000-0000-4000-8000-000000000009",
+        {
+          "description": "Updated description"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/templates/00000000-0000-4000-8000-000000000009/",
+            "json": {
+              "description": "Updated description"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ProjectTemplate with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

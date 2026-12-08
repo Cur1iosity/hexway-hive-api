@@ -283,6 +283,14 @@ def test_graph_node_counts_keep_the_ip_node_id():
     assert _answer('get_graph_node_counts', 'no-closed-ports') == []
 
 
+def test_project_template_patch_keeps_the_other_fields_and_delete_removes_it():
+    created = _answer('create_project_template', 'draft')
+    updated = _answer('update_project_template', 'edit-description')
+    assert updated == dict(created, description='Updated description')
+    assert _answer('get_project_template', 'updated-draft') == updated
+    assert _cases('get_project_template')['deleted-draft']['exchanges'][-1]['response']['status'] == 404
+
+
 def test_project_snapshot_detail_and_comparisons_use_the_saved_states():
     assert _answer('get_project_snapshots', 'empty') == []
     listed = _answer('get_project_snapshots', 'saved-snapshots')

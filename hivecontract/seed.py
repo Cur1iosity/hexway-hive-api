@@ -144,7 +144,7 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     templates = await client.http_client.get(_api(client, '/project/templates/'), params={'limit': 1000})
     for template in templates.get('items', templates) if isinstance(templates, dict) else templates:
         if str(template.get('name', '')).startswith(D.PREFIX):
-            await client.http_client.delete(_api(client, f'/project/templates/{template["id"]}/'))
+            await client.delete_project_template(template['id'])
             removed['templates'] += 1
 
     for schema in await client.http_client.get(_api(client, '/customization/issues/')):
@@ -221,10 +221,9 @@ async def seed(client: AsyncRestClient) -> Seeded:
             await http.post(_api(client, f'/groups/{out.groups[group]}/users/'),
                             json=[{'userId': out.users[key], 'permissionType': permission}])
 
-    template = await http.post(_api(client, '/project/templates/'),
-                         json={'name': D.TEMPLATE['name'], 'description': D.TEMPLATE['description']})
+    template = await client.create_project_template({'name': D.TEMPLATE['name'], 'description': D.TEMPLATE['description']})
     out.template = template['id']
-    await http.patch(_api(client, f'/project/templates/{out.template}/'), json=_template_body())
+    await client.update_project_template(out.template, _template_body())
 
     for key, spec in D.PROJECTS.items():
         form = {'projectGroupId': out.groups[spec['group']], 'projectName': spec['name'],
@@ -298,7 +297,7 @@ async def seed_project_attachment(client: AsyncRestClient, seeded: Seeded) -> No
     )
     schema['fieldsOrder'].append(key)
     http = client.http_client
-    await http.patch(_api(client, f'/project/templates/{seeded.template}/'), json=body)
+    await client.update_project_template(seeded.template, body)
     project = await client.create_project({
         'name': f'{D.PREFIX} Attachment project', 'group_id': seeded.groups['red'],
         'start_date': D.START, 'end_date': D.END, 'projectTemplateID': seeded.template,
@@ -315,8 +314,8 @@ async def seed_project_attachment(client: AsyncRestClient, seeded: Seeded) -> No
 
 
 async def remove_seed_template(client: AsyncRestClient, seeded: Seeded) -> None:
-    """Free the stand's custom template slot before reimporting the seed template."""
-    await client.http_client.delete(_api(client, f'/project/templates/{seeded.template}/'))
+    """Free the stand's custom template slot after the seed template is exported."""
+    await client.delete_project_template(seeded.template)
 
 
 async def seed_graph_snapshots(client: AsyncRestClient, seeded: Seeded) -> None:

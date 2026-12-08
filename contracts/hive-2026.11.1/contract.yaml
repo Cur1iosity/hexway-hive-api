@@ -4129,6 +4129,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/inline_response_200_8'
       x-openapi-router-controller: swagger_server.controllers.project_template_controller
+    post:
+      tags:
+      - project_template
+      summary: Create Project Template
+      operationId: project_template_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectTemplatePostBody'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTemplateInstance'
+        '400':
+          description: Validation error.
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '461':
+          description: Limit exceeded for ProjectTemplate for the current edition.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
   /project/schema/fields/:
     get:
       tags:
@@ -4173,6 +4198,64 @@ paths:
           description: You lack sufficient rights to access this endpoint.
         '404':
           description: Not found
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
+    delete:
+      tags:
+      - project_template
+      summary: Delete Project Template
+      operationId: project_template_delete
+      parameters:
+      - name: projectTemplateID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: NotAllowedError, Deleting 'is_default' ProjectTemplate is not allowed!
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: No found
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
+    patch:
+      tags:
+      - project_template
+      summary: Patch Project Template
+      operationId: project_template_patch
+      parameters:
+      - name: projectTemplateID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectTemplatePatchBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTemplateInstance'
+        '400':
+          description: Validation error
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: No found
+        '461':
+          description: Limit exceeded for checklists for the current edition.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_template_controller
   /project/templates/{projectTemplateID}/export/:
     get:
@@ -11928,6 +12011,73 @@ components:
             $ref: '#/components/schemas/WikiPagesSchema'
           projectSchema:
             $ref: '#/components/schemas/ProjectSchema'
+    ProjectTemplatePostBody:
+      example:
+        name: My custom template
+        description: '...'
+      allOf:
+      - $ref: '#/components/schemas/ProjectTemplateInstance'
+    ProjectTemplatePatchBody:
+      example:
+        name: My custom template
+        description: '...'
+        checklists:
+        - name: Checklist 1
+          description: '...'
+          children:
+          - name: Checklist 1.a
+            description: '...'
+            children: []
+          - name: Checklist 1.b
+            description: '...'
+            children: []
+        - name: Checklist 2
+          description: '...'
+          children: []
+        wikiPages:
+        - name: Wiki page 1
+          pageText: '# Main page'
+          children:
+          - name: Wiki page 1.1
+            pageText: '## 1.1'
+          - name: Wiki page 1.2
+            pageText: '## 1.2'
+        projectSchema:
+          fieldsOrder:
+          - companyName
+          - starsNumber
+          predefinedFieldsSettings: []
+          additionalFieldsSettings:
+          - name: companyName
+            type: TEXT_SUGGESTED
+            required: true
+            hidden: false
+            displayName: Company name
+            isList: false
+            allowedValues: []
+            metadata:
+              placeholder: Official client compony name
+          - name: starsNumber
+            type: INTEGER
+            required: false
+            hidden: false
+            displayName: Project rate in stars
+            isList: false
+            allowedValues:
+            - value: 1
+              displayValue: Disgusting
+            - value: 2
+              displayValue: Bad
+            - value: 3
+              displayValue: Medium
+            - value: 4
+              displayValue: Good
+            - value: 5
+              displayValue: Perfectly
+            metadata:
+              placeholder: Rate project from 1 to 5
+      allOf:
+      - $ref: '#/components/schemas/ProjectTemplateInstance'
     WikiPagesSchema:
       properties:
         name:

@@ -532,6 +532,30 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/templates/{template_id}/')
 
+    async def create_project_template(self, template: dict[str, Any]) -> dict[str, Any]:
+        """Create a project template from Hive's JSON fields and return the saved template.
+
+        ``POST /project/templates/``. A name and description can be supplied on
+        their own. An edition limit raises ``HiveRestError`` with status 461.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/templates/', json=template)
+
+    async def update_project_template(self, template_id: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Apply partial changes to a project template and return the updated template.
+
+        ``PATCH /project/templates/{projectTemplateID}/``. Send the Hive fields
+        you want to change, for example ``description`` or ``projectSchema``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/project/templates/{template_id}/', json=changes)
+
+    async def delete_project_template(self, template_id: Union[str, UUID]) -> None:
+        """Delete a project template by UUID.
+
+        ``DELETE /project/templates/{projectTemplateID}/``. An unknown template
+        raises ``HiveRestError`` with status 404.
+        """
+        await self.http_client.delete(f'{self.api_url}/project/templates/{template_id}/', expect='empty')
+
     async def export_project_template(self, template_id: Union[str, UUID]) -> bytes:
         """Export a project template as ZIP bytes.
 

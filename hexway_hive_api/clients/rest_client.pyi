@@ -831,6 +831,63 @@ class RestClient:
 
     get_project_template: __get_project_template_spec
 
+    class __create_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a project template from Hive's JSON fields and return the saved template.
+
+            ``POST /project/templates/``. A name and description can be supplied on
+            their own. An edition limit raises ``HiveRestError`` with status 461.
+            """
+            ...
+
+        async def aio(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a project template from Hive's JSON fields and return the saved template.
+
+            ``POST /project/templates/``. A name and description can be supplied on
+            their own. An edition limit raises ``HiveRestError`` with status 461.
+            """
+            ...
+
+    create_project_template: __create_project_template_spec
+
+    class __update_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a project template and return the updated template.
+
+            ``PATCH /project/templates/{projectTemplateID}/``. Send the Hive fields
+            you want to change, for example ``description`` or ``projectSchema``.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a project template and return the updated template.
+
+            ``PATCH /project/templates/{projectTemplateID}/``. Send the Hive fields
+            you want to change, for example ``description`` or ``projectSchema``.
+            """
+            ...
+
+    update_project_template: __update_project_template_spec
+
+    class __delete_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> None:
+            """Delete a project template by UUID.
+
+            ``DELETE /project/templates/{projectTemplateID}/``. An unknown template
+            raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID]) -> None:
+            """Delete a project template by UUID.
+
+            ``DELETE /project/templates/{projectTemplateID}/``. An unknown template
+            raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+    delete_project_template: __delete_project_template_spec
+
     class __export_project_template_spec(typing_extensions.Protocol):
         def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> bytes:
             """Export a project template as ZIP bytes.

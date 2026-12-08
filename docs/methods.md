@@ -81,6 +81,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`add_users_to_projects`](#add_users_to_projects) | `POST /users/add-permission/projects/` | ✅ | ✅ |
 | [`get_project_templates`](#get_project_templates) | `GET /project/templates/` | ✅ | ✅ |
 | [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
+| [`create_project_template`](#create_project_template) | `POST /project/templates/` | ✅ | ✅ |
+| [`update_project_template`](#update_project_template) | `PATCH /project/templates/{projectTemplateID}/` | ✅ | ✅ |
+| [`delete_project_template`](#delete_project_template) | `DELETE /project/templates/{projectTemplateID}/` | ✅ | ✅ |
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
 | [`get_issues`](#get_issues) | `POST /project/{projectId}/graph/issue_list` | ✅ | ✅ |
 | [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
@@ -645,6 +648,7 @@ client.get_project_template(template_id) -> dict
 [`get_project_templates`](#get_project_templates) plus `projectSchema` (`null` for a
 template without one), `checklists` (`[{"name", "description", "children"}]`) and
 `wikiPages` (`{"name", "pageText", "children"}`), which new projects start with.
+Hive can return `checklists: null` for a template with no checklist.
 
 `projectSchema`: `id`, `version`, `created`, `updated`, `fieldsOrder` (field names),
 `predefinedFieldsSettings` and `additionalFieldsSettings`: field definitions
@@ -654,6 +658,37 @@ template without one), `checklists` (`[{"name", "description", "children"}]`) an
 
 An unknown id raises `HiveRestError` with `status_code` 404 ("ProjectTemplate with
 '<id>' was not found.").
+
+### `create_project_template`
+
+```python
+client.create_project_template({'name': 'Project template', 'description': 'For new projects'}) -> dict
+```
+
+`POST /project/templates/` takes Hive's template fields as JSON and returns the
+saved template, including its UUID in `id`. A template created with a name and
+description has `projectSchema: null` and `isDefault: false`. The edition limit
+returns HTTP 461.
+
+### `update_project_template`
+
+```python
+client.update_project_template(template_id, {'description': 'Updated description'}) -> dict
+```
+
+`PATCH /project/templates/{projectTemplateID}/` takes the fields to change and
+returns the updated template. For example, a description-only patch keeps the
+template's name and UUID. Pass `projectSchema` to change the definitions for
+future projects made from the template. An unknown UUID returns HTTP 404.
+
+### `delete_project_template`
+
+```python
+client.delete_project_template(template_id) -> None
+```
+
+`DELETE /project/templates/{projectTemplateID}/` deletes the template by UUID.
+Hive returns HTTP 404 for an unknown template and HTTP 400 for its default template.
 
 ### `get_project_fields`
 

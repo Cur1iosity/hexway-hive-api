@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 169,
-  "percent": 69.0,
+  "covered": 172,
+  "percent": 70.2,
   "bySection": {
     "Issue settings & templates": {
       "covered": 31,
@@ -34,7 +34,7 @@
       "total": 34
     },
     "Project templates & schemas": {
-      "covered": 5,
+      "covered": 8,
       "total": 8
     },
     "Saved filters": {
@@ -265,6 +265,13 @@
       ]
     },
     {
+      "operation": "POST /project/templates/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "create_project_template"
+      ]
+    },
+    {
       "operation": "POST /project/templates/import/",
       "section": "Project templates & schemas",
       "calls": [
@@ -272,10 +279,24 @@
       ]
     },
     {
+      "operation": "DELETE /project/templates/{projectTemplateID}/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "delete_project_template"
+      ]
+    },
+    {
       "operation": "GET /project/templates/{projectTemplateID}/",
       "section": "Project templates & schemas",
       "calls": [
         "get_project_template"
+      ]
+    },
+    {
+      "operation": "PATCH /project/templates/{projectTemplateID}/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "update_project_template"
       ]
     },
     {
@@ -1309,11 +1330,6 @@
       "POST /project/{projectId}/graph/relationships",
       "DELETE /project/{projectId}/graph/relationships/{nodeId}",
       "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
-    ],
-    "Project templates & schemas": [
-      "POST /project/templates/",
-      "DELETE /project/templates/{projectTemplateID}/",
-      "PATCH /project/templates/{projectTemplateID}/"
     ],
     "Files": [
       "GET /files/{fileId}/"

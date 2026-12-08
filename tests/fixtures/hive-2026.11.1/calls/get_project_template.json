@@ -168,6 +168,61 @@
           }
         }
       ]
+    },
+    {
+      "case": "updated-draft",
+      "args": [
+        "00000000-0000-4000-8000-000000000094"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/00000000-0000-4000-8000-000000000094/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checklists": null,
+              "defaultIssueSchemaID": null,
+              "defaultReportTemplateName": "",
+              "description": "Updated description",
+              "id": "00000000-0000-4000-8000-000000000094",
+              "isDefault": false,
+              "name": "hc-seed Draft project template",
+              "projectSchema": null,
+              "wikiPages": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "deleted-draft",
+      "args": [
+        "00000000-0000-4000-8000-000000000094"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/00000000-0000-4000-8000-000000000094/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ProjectTemplate with '00000000-0000-4000-8000-000000000094' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
     }
   ]
 }

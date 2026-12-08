@@ -1,0 +1,42 @@
+{
+  "call": "create_project_template",
+  "cases": [
+    {
+      "case": "draft",
+      "args": [
+        {
+          "description": "Initial description",
+          "name": "hc-seed Draft project template"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/templates/",
+            "json": {
+              "description": "Initial description",
+              "name": "hc-seed Draft project template"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checklists": null,
+              "defaultIssueSchemaID": null,
+              "defaultReportTemplateName": "",
+              "description": "Initial description",
+              "id": "00000000-0000-4000-8000-000000000094",
+              "isDefault": false,
+              "name": "hc-seed Draft project template",
+              "projectSchema": null,
+              "wikiPages": null
+            },
+            "status": 201
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -111,6 +111,8 @@ APP_REQUESTS = {
     ],
 }
 
+PROJECT_TEMPLATE_DRAFT = {'name': f'{PREFIX} Draft project template', 'description': 'Initial description'}
+
 SNAPSHOT_ADDED_IP = '192.0.2.44'
 GRAPH_SNAPSHOTS = {
     'baseline': {'name': f'{PREFIX} Baseline snapshot', 'description': 'Initial inventory'},

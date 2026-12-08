@@ -18,6 +18,7 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Read a stored graph node by UUID (`get_graph_node_by_uuid`) and get grouped counts for graph
   attributes such as ports and services (`get_graph_node_counts`).
 - List and read saved project graph snapshots, and compare them with another snapshot or the current graph.
+- Create, edit and delete project templates by UUID.
 
 ## [0.10.1] - 2026-12-08
 

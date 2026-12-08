@@ -134,7 +134,9 @@
     ],
     "get_project_template": [
       "with-schema",
-      "not-found"
+      "not-found",
+      "updated-draft",
+      "deleted-draft"
     ],
     "get_project_fields": [
       "seed-template"
@@ -757,6 +759,17 @@
     ],
     "export_project_template": [
       "seed-template"
+    ],
+    "create_project_template": [
+      "draft"
+    ],
+    "update_project_template": [
+      "edit-description",
+      "unknown-template"
+    ],
+    "delete_project_template": [
+      "draft",
+      "unknown-template"
     ],
     "import_project_template": [
       "round-trip"

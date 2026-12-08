@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**169 of 245 operations (69.0%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**172 of 245 operations (70.2%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -19,7 +19,7 @@
 | Issues | 16 | 25 | 64.0 |
 | Components | 15 | 18 | 83.3 |
 | Graph (hosts, services, apps) | 9 | 34 | 26.5 |
-| Project templates & schemas | 5 | 8 | 62.5 |
+| Project templates & schemas | 8 | 8 | 100.0 |
 | Saved filters | 5 | 5 | 100.0 |
 | Files | 4 | 5 | 80.0 |
 | Reports | 4 | 4 | 100.0 |
@@ -175,10 +175,13 @@
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/paginated/` | `get_graph_hosts` |
 | Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/get-multiple/` | `get_graph_nodes` |
 | Graph (hosts, services, apps) | `POST /project/{projectId}/graph/search/paginated/` | `search_graph_hosts` |
+| Project templates & schemas | `DELETE /project/templates/{projectTemplateID}/` | `delete_project_template` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/export/` | `export_project_template` |
+| Project templates & schemas | `PATCH /project/templates/{projectTemplateID}/` | `update_project_template` |
+| Project templates & schemas | `POST /project/templates/` | `create_project_template` |
 | Project templates & schemas | `POST /project/templates/import/` | `import_project_template` |
 | Saved filters | `DELETE /filters/{filterId}` | `delete_saved_filter` |
 | Saved filters | `GET /filters` | `get_saved_filters` |
@@ -269,14 +272,6 @@
 - `POST /project/{projectId}/graph/relationships`
 - `DELETE /project/{projectId}/graph/relationships/{nodeId}`
 - `DELETE /project/{projectId}/graph/tag/{tagUuid}/`
-
-</details>
-
-<details><summary>Project templates &amp; schemas (3)</summary>
-
-- `POST /project/templates/`
-- `DELETE /project/templates/{projectTemplateID}/`
-- `PATCH /project/templates/{projectTemplateID}/`
 
 </details>
 

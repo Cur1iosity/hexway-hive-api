@@ -156,6 +156,11 @@
   ],
   "GET /project/templates/{projectTemplateID}/ 200": [
     {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
       "at": "defaultIssueSchemaID",
       "rule": "type",
       "expected": "string"
@@ -437,6 +442,23 @@
       "expected": "array"
     }
   ],
+  "PATCH /project/templates/{projectTemplateID}/ 200": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    }
+  ],
   "PATCH /project/{projectId}/graph/checklist/items/{itemId} 200": [
     {
       "at": "<value>",
@@ -554,6 +576,23 @@
       "at": "items/*/projectScope",
       "rule": "type",
       "expected": "string"
+    }
+  ],
+  "POST /project/templates/ 201": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
     }
   ],
   "POST /project/templates/import/ 200": [
