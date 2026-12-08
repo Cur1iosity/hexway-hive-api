@@ -91,6 +91,8 @@
     "GET /project/{projectId}/graph/issues_id_list",
     "GET /project/{projectId}/graph/issues_uuid_list",
     "POST /project/{projectId}/graph/nodes/get-multiple/",
+    "GET /project/{projectId}/graph/nodes/info",
+    "GET /project/{projectId}/graph/nodes/uuid/{nodeId}",
     "GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/",
     "GET /project/{projectId}/graph/nodes/{nodeId}",
     "GET /project/{projectId}/graph/paginated/",

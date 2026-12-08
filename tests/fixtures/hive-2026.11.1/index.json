@@ -203,6 +203,17 @@
     "get_graph_app_requests": [
       "uri-with-and-without-requests"
     ],
+    "get_graph_node_by_uuid": [
+      "issue",
+      "application",
+      "unknown-node"
+    ],
+    "get_graph_node_counts": [
+      "ports",
+      "ips-with-node-ids",
+      "no-closed-ports",
+      "unknown-label"
+    ],
     "get_checklist_templates": [
       "empty",
       "one-template"

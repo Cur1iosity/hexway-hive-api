@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**164 of 245 operations (66.9%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**166 of 245 operations (67.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -18,7 +18,7 @@
 | Projects | 17 | 17 | 100.0 |
 | Issues | 16 | 25 | 64.0 |
 | Components | 15 | 18 | 83.3 |
-| Graph (hosts, services, apps) | 7 | 34 | 20.6 |
+| Graph (hosts, services, apps) | 9 | 34 | 26.5 |
 | Project templates & schemas | 5 | 8 | 62.5 |
 | Saved filters | 5 | 5 | 100.0 |
 | Files | 4 | 5 | 80.0 |
@@ -168,6 +168,8 @@
 | Components | `POST /settings/components/{componentSettingsId}/values/` | `create_component_value` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps` | `get_graph_apps` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps/{appId}/requests` | `get_graph_app_requests` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/info` | `get_graph_node_counts` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}` | `get_graph_node_by_uuid` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | `get_graph_node_neighbors` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/paginated/` | `get_graph_hosts` |
@@ -237,7 +239,7 @@
 
 </details>
 
-<details><summary>Graph (hosts, services, apps) (27)</summary>
+<details><summary>Graph (hosts, services, apps) (25)</summary>
 
 - `DELETE /project/{projectId}/graph`
 - `POST /project/{projectId}/graph`
@@ -256,11 +258,9 @@
 - `POST /project/{projectId}/graph/nodes/credentials/custom/parse`
 - `DELETE /project/{projectId}/graph/nodes/hostname/`
 - `DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/`
-- `GET /project/{projectId}/graph/nodes/info`
 - `DELETE /project/{projectId}/graph/nodes/ip/`
 - `DELETE /project/{projectId}/graph/nodes/port/`
 - `POST /project/{projectId}/graph/nodes/tag/`
-- `GET /project/{projectId}/graph/nodes/uuid/{nodeId}`
 - `DELETE /project/{projectId}/graph/nodes/{nodeId}`
 - `PATCH /project/{projectId}/graph/nodes/{nodeId}`
 - `POST /project/{projectId}/graph/relationships`

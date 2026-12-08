@@ -381,6 +381,15 @@ class AsyncRestClient:
         return await self.http_client.post(
             f'{self.api_url}/project/{project_id}/graph/nodes/get-multiple/', json=list(node_ids))
 
+    async def get_graph_node_by_uuid(self, project_id: Union[str, UUID], node_uuid: Union[str, UUID]) -> dict[str, Any]:
+        """Return a stored graph node by UUID, with fields specific to its type.
+
+        ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}``. Use the node's
+        ``uuid``, for example from ``get_graph_hosts()`` or ``get_graph_apps()``.
+        An unknown UUID raises ``HiveRestError`` with status 404.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/uuid/{node_uuid}')
+
     async def get_graph_node_neighbors(self, project_id: Union[str, UUID], node_uuid: Union[str, UUID],
                                        **params: Any) -> dict[str, Any]:
         """Return the nodes and the relationships around a graph node.
@@ -400,6 +409,20 @@ class AsyncRestClient:
         return await self.http_client.get(
             f'{self.api_url}/project/{project_id}/graph/nodes/uuid/{node_uuid}/neighbors/',
             params=_shared.query_params(params))
+
+    async def get_graph_node_counts(self, project_id: Union[str, UUID], label: str) -> list[dict[str, Any]]:
+        """Return the project's graph counts grouped by the requested attribute.
+
+        ``GET /project/{projectId}/graph/nodes/info``. Each row has a ``label``
+        value and its ``count``. IP and hostname rows also include a graph ``id``.
+
+        Args:
+            project_id: Project UUID.
+            label: Grouping attribute such as ``ip``, ``hostname``, ``service`` or ``port``.
+                Hive returns HTTP 400 for an unsupported attribute.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/info',
+                                          params={'label': label})
 
     async def get_graph_apps(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Return the applications of a project's graph.

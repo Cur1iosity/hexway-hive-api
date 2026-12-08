@@ -283,6 +283,20 @@
       "expected": "string"
     }
   ],
+  "GET /project/{projectId}/graph/nodes/info 200": [
+    {
+      "at": "*/label",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/graph/nodes/uuid/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
   "GET /project/{projectId}/graph/nodes/{nodeId} 200": [
     {
       "at": "<value>",

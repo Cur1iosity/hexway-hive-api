@@ -3707,6 +3707,41 @@ paths:
                 x-content-type: application/json
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/uuid/{nodeId}:
+    get:
+      tags:
+      - project
+      summary: Get project's graph's specific node
+      operationId: project_project_id_graph_nodes_uuid_node_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: Id of a node to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_6'
+        '403':
+          description: Impossible to show this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/nodes/get-multiple/:
     post:
       tags:
@@ -3826,6 +3861,52 @@ paths:
           description: Impossible to show this node
         '404':
           description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/info:
+    get:
+      tags:
+      - project
+      summary: Get project's graph's specific node
+      operationId: project_project_id_graph_nodes_info_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: label
+        in: query
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+          enum:
+          - tag
+          - service
+          - protocol
+          - port
+          - openPort
+          - closedPort
+          - product
+          - ip
+          - hostname
+          - credType
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LabelInfo'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/users/{userId}:
     delete:
@@ -6738,6 +6819,19 @@ components:
           example: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
       example:
         taskId: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+    LabelInfo:
+      properties:
+        label:
+          type: string
+          description: label of nodes
+          example: udp
+        count:
+          type: integer
+          description: count of elements with this name
+          example: 48
+      example:
+        count: 48
+        label: udp
     FilterPost:
       required:
       - filterName
@@ -12171,6 +12265,23 @@ components:
           description: File description
           nullable: true
           example: i am a picture of vulnerability
+    inline_response_200_6:
+      oneOf:
+      - $ref: '#/components/schemas/IpInfo'
+      - $ref: '#/components/schemas/PortInfo'
+      - $ref: '#/components/schemas/HostnameInfo'
+      - $ref: '#/components/schemas/NoteInfo'
+      - $ref: '#/components/schemas/TagInfo'
+      - $ref: '#/components/schemas/FileNodeInfo'
+      - $ref: '#/components/schemas/DescriptionInfo'
+      - $ref: '#/components/schemas/AppInfo'
+      - $ref: '#/components/schemas/IssueInfoPost'
+      - $ref: '#/components/schemas/FeatureInfo'
+      - $ref: '#/components/schemas/UriInfo'
+      - $ref: '#/components/schemas/QueryInfo'
+      - $ref: '#/components/schemas/RequestInfo'
+      - $ref: '#/components/schemas/DatasourceInfo'
+      - $ref: '#/components/schemas/CredentialPost'
     inline_response_200_7:
       oneOf:
       - $ref: '#/components/schemas/IpInfoDetails'

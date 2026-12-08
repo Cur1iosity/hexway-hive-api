@@ -158,7 +158,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_graph_hosts`](#get_graph_hosts) | `GET /project/{projectId}/graph/paginated/` | ✅ | ✅ |
 | [`search_graph_hosts`](#search_graph_hosts) | `POST /project/{projectId}/graph/search/paginated/` | ✅ | ✅ |
 | [`get_graph_nodes`](#get_graph_nodes) | `POST /project/{projectId}/graph/nodes/get-multiple/` | ✅ | ✅ |
+| [`get_graph_node_by_uuid`](#get_graph_node_by_uuid) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}` | ✅ | ✅ |
 | [`get_graph_node_neighbors`](#get_graph_node_neighbors) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | ✅ | ✅ |
+| [`get_graph_node_counts`](#get_graph_node_counts) | `GET /project/{projectId}/graph/nodes/info` | ✅ | ✅ |
 | [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps` | ✅ | ✅ |
 | [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
 | [`get_report_templates`](#get_report_templates) | `GET /templates/report` | ✅ | ✅ |
@@ -1814,6 +1816,17 @@ integer graph IDs and returns the raw node objects. Fields vary by type, as in
 [`get_project_page_metadata`](#get_project_page_metadata). An empty ID list
 returns HTTP 400. An unknown ID returns HTTP 404.
 
+### `get_graph_node_by_uuid`
+
+```python
+client.get_graph_node_by_uuid(project_id, node_uuid) -> dict
+```
+
+`GET /project/{projectId}/graph/nodes/uuid/{nodeId}` reads a graph node by its
+`uuid`. The response has the same type-specific fields as an integer-ID lookup
+with [`get_project_page_metadata`](#get_project_page_metadata). An unknown UUID
+returns HTTP 404.
+
 ### `get_graph_node_neighbors`
 
 ```python
@@ -1826,6 +1839,19 @@ Use `0` for the node alone. The result has `nodes` (`id`, `label`, `properties`)
 and `relationships` (`id`, `start`, `end`, `type`, `properties`). `start` and
 `end` are integer node IDs. Looking up the neighbors of an application node
 returns HTTP 404.
+
+### `get_graph_node_counts`
+
+```python
+client.get_graph_node_counts(project_id, label='port') -> list
+```
+
+`GET /project/{projectId}/graph/nodes/info` returns counts grouped by the supplied
+`label` query parameter. Each row has a `label` value and an integer `count`.
+For `port`, for example, a row can be `{"label": 443, "count": 1}`. Rows for `ip`
+and `hostname` also include the integer graph `id` of the node. Use `service`,
+`protocol`, `openPort`, `closedPort`, `product` or `tag` for other inventory groups.
+An empty group returns `[]`, and an unsupported label returns HTTP 400.
 
 ### `get_graph_apps`
 

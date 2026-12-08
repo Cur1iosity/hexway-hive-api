@@ -519,6 +519,27 @@ class RestClient:
 
     get_graph_nodes: __get_graph_nodes_spec
 
+    class __get_graph_node_by_uuid_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return a stored graph node by UUID, with fields specific to its type.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}``. Use the node's
+            ``uuid``, for example from ``get_graph_hosts()`` or ``get_graph_apps()``.
+            An unknown UUID raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return a stored graph node by UUID, with fields specific to its type.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}``. Use the node's
+            ``uuid``, for example from ``get_graph_hosts()`` or ``get_graph_apps()``.
+            An unknown UUID raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+    get_graph_node_by_uuid: __get_graph_node_by_uuid_spec
+
     class __get_graph_node_neighbors_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
             """Return the nodes and the relationships around a graph node.
@@ -555,6 +576,35 @@ class RestClient:
             ...
 
     get_graph_node_neighbors: __get_graph_node_neighbors_spec
+
+    class __get_graph_node_counts_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], label: str) -> list[dict[str, typing.Any]]:
+            """Return the project's graph counts grouped by the requested attribute.
+
+            ``GET /project/{projectId}/graph/nodes/info``. Each row has a ``label``
+            value and its ``count``. IP and hostname rows also include a graph ``id``.
+
+            Args:
+                project_id: Project UUID.
+                label: Grouping attribute such as ``ip``, ``hostname``, ``service`` or ``port``.
+                    Hive returns HTTP 400 for an unsupported attribute.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], label: str) -> list[dict[str, typing.Any]]:
+            """Return the project's graph counts grouped by the requested attribute.
+
+            ``GET /project/{projectId}/graph/nodes/info``. Each row has a ``label``
+            value and its ``count``. IP and hostname rows also include a graph ``id``.
+
+            Args:
+                project_id: Project UUID.
+                label: Grouping attribute such as ``ip``, ``hostname``, ``service`` or ``port``.
+                    Hive returns HTTP 400 for an unsupported attribute.
+            """
+            ...
+
+    get_graph_node_counts: __get_graph_node_counts_spec
 
     class __get_graph_apps_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:

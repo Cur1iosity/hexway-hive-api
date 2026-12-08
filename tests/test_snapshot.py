@@ -269,6 +269,20 @@ def test_graph_fixture_relationships_reference_normalized_nodes():
     assert all({rel['start'], rel['end']} <= node_ids for rel in graph['relationships'])
 
 
+def test_graph_node_lookup_by_uuid_matches_lookup_by_id():
+    assert _answer('get_graph_node_by_uuid', 'issue') == _answer('get_project_page_metadata', 'issue-node')
+
+
+def test_graph_node_counts_keep_the_ip_node_id():
+    hosts = _answer('get_graph_hosts', 'ip-and-hostname')['items']
+    ip = next(host for host in hosts if host['ip'])
+    assert _answer('get_graph_node_counts', 'ips-with-node-ids') == [
+        {'label': ip['ip'], 'count': 1, 'id': ip['id']},
+    ]
+    assert _answer('get_graph_node_counts', 'ports') == [{'label': 443, 'count': 1}]
+    assert _answer('get_graph_node_counts', 'no-closed-ports') == []
+
+
 def test_issues_of_all_projects():
     page = _answer('get_all_issues', 'all')
     assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',

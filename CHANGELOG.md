@@ -15,6 +15,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Read the graph ids of a project's issues the same way (`get_issue_ids`).
 - Browse and filter stored project graph hosts, read multiple nodes and their neighbors, and list
   applications and their saved request metadata.
+- Read a stored graph node by UUID (`get_graph_node_by_uuid`) and get grouped counts for graph
+  attributes such as ports and services (`get_graph_node_counts`).
 
 ## [0.10.1] - 2026-12-08
 

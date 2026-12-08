@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 164,
-  "percent": 66.9,
+  "covered": 166,
+  "percent": 67.8,
   "bySection": {
     "Issue settings & templates": {
       "covered": 31,
@@ -30,7 +30,7 @@
       "total": 18
     },
     "Graph (hosts, services, apps)": {
-      "covered": 7,
+      "covered": 9,
       "total": 34
     },
     "Project templates & schemas": {
@@ -622,6 +622,20 @@
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_graph_nodes"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/info",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_node_counts"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/uuid/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_node_by_uuid"
       ]
     },
     {
@@ -1266,11 +1280,9 @@
       "POST /project/{projectId}/graph/nodes/credentials/custom/parse",
       "DELETE /project/{projectId}/graph/nodes/hostname/",
       "DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/",
-      "GET /project/{projectId}/graph/nodes/info",
       "DELETE /project/{projectId}/graph/nodes/ip/",
       "DELETE /project/{projectId}/graph/nodes/port/",
       "POST /project/{projectId}/graph/nodes/tag/",
-      "GET /project/{projectId}/graph/nodes/uuid/{nodeId}",
       "DELETE /project/{projectId}/graph/nodes/{nodeId}",
       "PATCH /project/{projectId}/graph/nodes/{nodeId}",
       "POST /project/{projectId}/graph/relationships",
