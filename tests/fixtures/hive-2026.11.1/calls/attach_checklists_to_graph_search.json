@@ -1,0 +1,38 @@
+{
+  "call": "attach_checklists_to_graph_search",
+  "cases": [
+    {
+      "case": "match-one-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        "ip",
+        "ip == 192.0.2.61",
+        [
+          "00000000-0000-4000-8000-000000000120"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/bulk/checklist/ip/search/",
+            "json": {
+              "checklists": [
+                "00000000-0000-4000-8000-000000000120"
+              ],
+              "searchString": "ip == 192.0.2.61"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000121"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

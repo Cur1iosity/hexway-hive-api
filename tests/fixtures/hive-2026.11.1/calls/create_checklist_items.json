@@ -146,6 +146,63 @@
           }
         }
       ]
+    },
+    {
+      "case": "for-bulk-inventory",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "children": [],
+            "description": "Synthetic",
+            "name": "Check scope",
+            "order": 0
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/checklist/items",
+            "json": [
+              {
+                "children": [],
+                "description": "Synthetic",
+                "name": "Check scope",
+                "order": 0
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": null,
+                "children": [],
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Synthetic",
+                "done": "not_done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1067,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Check scope",
+                "order": 0,
+                "parentId": null,
+                "resolution": "",
+                "status": "indeterminate",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000120"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

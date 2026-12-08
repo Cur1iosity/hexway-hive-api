@@ -348,6 +348,11 @@ async def wait_for_issue_move(client: AsyncRestClient, seeded: Seeded) -> None:
                 return
 
 
+async def wait_for_inventory_task(client: AsyncRestClient, seeded: Seeded, task: str) -> None:
+    await wait_for_task(lambda: client.get_project_task(seeded.created['move_target'], seeded.created[task]),
+                        retry_not_found=True)
+
+
 async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> None:
     """Recreate the source definition removed by the earlier issue schema cases."""
     with ZipFile(io.BytesIO(seeded.artifacts['issues'])) as archive:

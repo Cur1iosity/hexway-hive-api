@@ -121,7 +121,7 @@ class Normalizer:
         if isinstance(value, int) and (key.lower().endswith(('id', 'idlist')) or key == 'checklists'):
             return self.int_id(value)
         if isinstance(value, str):
-            if key == 'nodeId' and value.isdecimal():
+            if key in ('nodeId', 'relatedNode') and value.isdecimal():
                 return str(self.int_id(int(value)))
             if key == 'filename':
                 value = TASK_FILE_TIMESTAMP_RE.sub('2026-01-01-00-00-00', value)

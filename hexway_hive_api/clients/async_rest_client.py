@@ -509,6 +509,312 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps/{app_id}/requests')
 
+    async def create_graph_app_uris(
+        self,
+        project_id: Union[str, UUID],
+        app_id: int,
+        uris: Iterable[str],
+    ) -> list[dict[str, Any]]:
+        """Add URI records to the application identified by its integer graph ID.
+
+        ``POST /project/{projectId}/graph/apps/{appId}/uris``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_id}/uris',
+            json=[{'uri': uri} for uri in uris],
+        )
+
+    async def get_graph_app_uri_requests(
+        self,
+        project_id: Union[str, UUID],
+        app_id: int,
+        uri_id: int,
+    ) -> list[dict[str, Any]]:
+        """List stored request summaries for one URI. Use the integer application and URI IDs.
+
+        ``GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_id}/uris/{uri_id}/requests',
+        )
+
+    async def create_graph_nodes(
+        self,
+        project_id: Union[str, UUID],
+        nodes: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Create stored graph nodes from a list of Hive records. The fields depend on the node type.
+
+        ``POST /project/{projectId}/graph/nodes``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/nodes', json=nodes)
+
+    async def update_graph_node(
+        self,
+        project_id: Union[str, UUID],
+        node_id: int,
+        changes: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Edit a node by its integer graph ID. The response and accepted fields depend on the node type.
+
+        ``PATCH /project/{projectId}/graph/nodes/{nodeId}``.
+        """
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}',
+            json=changes,
+        )
+
+    async def delete_graph_node(self, project_id: Union[str, UUID], node_id: int) -> dict[str, Any]:
+        """Delete a node by integer graph ID. Hive marks this route deprecated and still uses it for notes and
+        other node types.
+
+        ``DELETE /project/{projectId}/graph/nodes/{nodeId}``.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}')
+
+    async def create_graph_relationships(
+        self,
+        project_id: Union[str, UUID],
+        relationships: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Create relationships between existing graph nodes, identified by integer IDs in the request records.
+
+        ``POST /project/{projectId}/graph/relationships``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/relationships',
+            json=relationships,
+        )
+
+    async def delete_graph_relationship(
+        self,
+        project_id: Union[str, UUID],
+        node_id: int,
+        related_node_id: int,
+    ) -> dict[str, Any]:
+        """Remove a relationship between two integer node IDs and return the updated base node.
+
+        ``DELETE /project/{projectId}/graph/relationships/{nodeId}``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/relationships/{node_id}',
+            params={'relatedNode': related_node_id},
+        )
+
+    async def delete_graph_hostnames(
+        self,
+        project_id: Union[str, UUID],
+        hostname_uuids: Iterable[Union[str, UUID]],
+    ) -> list[str]:
+        """Delete the supplied hostname UUIDs and return the IDs reported by Hive.
+
+        ``DELETE /project/{projectId}/graph/nodes/hostname/``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/nodes/hostname/',
+            json=[str(value) for value in hostname_uuids],
+        )
+
+    async def delete_graph_hostname_ip_links(
+        self,
+        project_id: Union[str, UUID],
+        hostname_uuids: Iterable[Union[str, UUID]],
+        ip_uuids: Iterable[Union[str, UUID]],
+    ) -> None:
+        """Remove host-to-IP relationships between the supplied hostname and IP UUIDs.
+
+        ``DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/``.
+        """
+        body = {'hostnameUuids': [str(value) for value in hostname_uuids],
+                'ipUuids': [str(value) for value in ip_uuids]}
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/nodes/hostname/relationship/ip/',
+            json=body,
+            expect='empty',
+        )
+
+    async def delete_graph_ips(
+        self,
+        project_id: Union[str, UUID],
+        ip_uuids: Iterable[Union[str, UUID]],
+    ) -> list[str]:
+        """Delete the supplied IP node UUIDs and return the IDs reported by Hive.
+
+        ``DELETE /project/{projectId}/graph/nodes/ip/``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/nodes/ip/',
+            json=[str(value) for value in ip_uuids],
+        )
+
+    async def delete_graph_ports(
+        self,
+        project_id: Union[str, UUID],
+        port_uuids: Iterable[Union[str, UUID]],
+    ) -> list[str]:
+        """Delete the supplied port UUIDs and return the IDs reported by Hive.
+
+        ``DELETE /project/{projectId}/graph/nodes/port/``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/nodes/port/',
+            json=[str(value) for value in port_uuids],
+        )
+
+    async def create_graph_node_tags(
+        self,
+        project_id: Union[str, UUID],
+        tags: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Attach tags to existing nodes. Pass ``parentNodeUuid`` and ``tag`` in each record.
+
+        ``POST /project/{projectId}/graph/nodes/tag/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/nodes/tag/', json=tags)
+
+    async def delete_graph_tag(
+        self,
+        project_id: Union[str, UUID],
+        tag_uuid: Union[str, UUID],
+    ) -> dict[str, Any]:
+        """Delete a tag by UUID and remove its graph relationships.
+
+        ``DELETE /project/{projectId}/graph/tag/{tagUuid}/``.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/graph/tag/{tag_uuid}/')
+
+    async def attach_checklists_to_graph_search(
+        self,
+        project_id: Union[str, UUID],
+        node_type: str,
+        search: str,
+        checklist_uuids: Iterable[Union[str, UUID]],
+    ) -> dict[str, Any]:
+        """Start attaching existing checklist items to stored nodes matching a graph search. Returns ``taskId``.
+
+        ``POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/``.
+        """
+        body = {'searchString': search, 'checklists': [str(value) for value in checklist_uuids]}
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/nodes/bulk/checklist/{node_type}/search/',
+            json=body,
+        )
+
+    async def tag_graph_search_matches(
+        self,
+        project_id: Union[str, UUID],
+        node_type: str,
+        search: str,
+        tags: Iterable[str],
+    ) -> dict[str, Any]:
+        """Start tagging stored nodes matching a graph search. Returns ``taskId``.
+
+        ``POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/nodes/bulk/tag/{node_type}/search/',
+            json={'searchString': search, 'tags': list(tags)},
+        )
+
+    async def delete_graph_search_matches(
+        self,
+        project_id: Union[str, UUID],
+        node_type: str,
+        search: str,
+        deletion_type: str,
+    ) -> dict[str, Any]:
+        """Start deleting stored nodes or their relationships by search. Select ``completely`` or
+        ``relationship`` explicitly.
+
+        ``DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/nodes/bulk/{node_type}/search/',
+            json={'searchString': search, 'typeDeleting': deletion_type},
+        )
+
+    async def clear_project_graph(self, project_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a project's graph. Hive returns change and progress metadata.
+
+        ``DELETE /project/{projectId}/graph``.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/graph')
+
+    async def import_project_graph(
+        self,
+        project_id: Union[str, UUID],
+        filename: str,
+        content: bytes,
+        import_type: str,
+        options: Optional[dict[str, str]] = None,
+    ) -> dict[str, Any]:
+        """Import a saved inventory file and return ``taskId``. Use Hive's wire names for optional multipart
+        fields.
+
+        ``POST /project/{projectId}/graph``.
+        """
+        fields = dict(options or {}, importType=import_type)
+        form = _shared.make_file_form(fields, filename, content, 'application/octet-stream')
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph', data=form)
+
+    async def import_parsed_project_graph(
+        self,
+        project_id: Union[str, UUID],
+        rows: list[dict[str, Any]],
+        import_type: Optional[str] = None,
+        source_type: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Start importing already parsed inventory records and return ``taskId``.
+
+        ``POST /project/{projectId}/graph/api``.
+        """
+        params = _shared.query_params({'importType': import_type, 'sourceType': source_type})
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/api',
+            params=params,
+            json=rows,
+        )
+
+    async def import_project_graph_rows(
+        self,
+        project_id: Union[str, UUID],
+        payload: dict[str, Any],
+        source_type: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Start importing custom inventory rows and return ``taskId``. Optional ``source_type`` labels the data
+        source.
+
+        ``POST /project/{projectId}/graph/custom``.
+        """
+        params = _shared.query_params({'sourceType': source_type})
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/custom',
+            params=params,
+            json=payload,
+        )
+
+    async def import_project_graph_rows_direct(
+        self,
+        project_id: Union[str, UUID],
+        payload: dict[str, Any],
+    ) -> dict[str, Any]:
+        """Import inventory rows through Hive's direct route and return import metadata.
+
+        ``POST /project/{projectId}/graph/custom/direct``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/custom/direct', json=payload)
+
+    async def parse_project_graph_rows(
+        self,
+        project_id: Union[str, UUID],
+        settings: dict[str, Any],
+    ) -> list[dict[str, Any]]:
+        """Parse inventory text using Hive's ``columns``, ``rowSep``, ``columnSep`` and ``data`` fields.
+
+        ``POST /project/{projectId}/graph/custom/parse``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/custom/parse', json=settings)
+
     async def get_project_snapshots(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """List saved graph snapshots and their metadata.
 
@@ -707,6 +1013,13 @@ class AsyncRestClient:
         ``type``, ``isList`` and ``allowedValues``.
         """
         return await self.http_client.get(f'{self.api_url}/project/schema/fields/')
+
+    async def get_file_by_id(self, file_id: Union[str, UUID]) -> bytes:
+        """Download a stored file by UUID without supplying its project ID.
+
+        ``GET /files/{fileId}/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/files/{file_id}/', expect='bytes')
 
     async def get_file(self, project_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
         """Download a file attached to a project.

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**200 of 245 operations (81.6%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**223 of 245 operations (91.0%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -12,18 +12,18 @@
 
 | Section | Covered | Total | % |
 |---|---:|---:|---:|
+| Graph (hosts, services, apps) | 31 | 34 | 91.2 |
 | Checklists | 31 | 31 | 100.0 |
 | Issue settings & templates | 31 | 31 | 100.0 |
 | Users & groups | 27 | 30 | 90.0 |
 | Issues | 25 | 25 | 100.0 |
 | Components | 18 | 18 | 100.0 |
 | Projects | 17 | 17 | 100.0 |
-| Graph (hosts, services, apps) | 9 | 34 | 26.5 |
 | Server & administration | 9 | 25 | 36.0 |
 | Project templates & schemas | 8 | 8 | 100.0 |
 | Snapshots | 7 | 7 | 100.0 |
+| Files | 5 | 5 | 100.0 |
 | Saved filters | 5 | 5 | 100.0 |
-| Files | 4 | 5 | 80.0 |
 | Reports | 4 | 4 | 100.0 |
 | Wiki & description | 3 | 3 | 100.0 |
 | Session & login | 2 | 2 | 100.0 |
@@ -32,6 +32,37 @@
 
 | Section | Operation | Library methods |
 |---|---|---|
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph` | `clear_project_graph` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/` | `delete_graph_search_matches` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/nodes/hostname/` | `delete_graph_hostnames` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/` | `delete_graph_hostname_ip_links` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/nodes/ip/` | `delete_graph_ips` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/nodes/port/` | `delete_graph_ports` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/nodes/{nodeId}` | `delete_graph_node` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/relationships/{nodeId}` | `delete_graph_relationship` |
+| Graph (hosts, services, apps) | `DELETE /project/{projectId}/graph/tag/{tagUuid}/` | `delete_graph_tag` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps` | `get_graph_apps` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps/{appId}/requests` | `get_graph_app_requests` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests` | `get_graph_app_uri_requests` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/info` | `get_graph_node_counts` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}` | `get_graph_node_by_uuid` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | `get_graph_node_neighbors` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/paginated/` | `get_graph_hosts` |
+| Graph (hosts, services, apps) | `PATCH /project/{projectId}/graph/nodes/{nodeId}` | `update_graph_node` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph` | `import_project_graph` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/api` | `import_parsed_project_graph` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/apps/{appId}/uris` | `create_graph_app_uris` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/custom` | `import_project_graph_rows` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/custom/direct` | `import_project_graph_rows_direct` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/custom/parse` | `parse_project_graph_rows` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes` | `create_graph_nodes` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/` | `attach_checklists_to_graph_search` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/` | `tag_graph_search_matches` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/get-multiple/` | `get_graph_nodes` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/tag/` | `create_graph_node_tags` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/relationships` | `create_graph_relationships` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/search/paginated/` | `search_graph_hosts` |
 | Checklists | `DELETE /project/{projectId}/checklist/status/{name}/` | `delete_project_checklist_status` |
 | Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}` | `delete_checklist_item` |
 | Checklists | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId}` | `unlink_checklist_issue` |
@@ -181,15 +212,6 @@
 | Projects | `POST /project/{projectId}/users` | `add_project_users` |
 | Projects | `PUT /project/{projectId}` | `update_project` |
 | Projects | `PUT /project/{projectId}/archive` | `activate_project`, `archive_project` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps` | `get_graph_apps` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps/{appId}/requests` | `get_graph_app_requests` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/info` | `get_graph_node_counts` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}` | `get_graph_node_by_uuid` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | `get_graph_node_neighbors` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/paginated/` | `get_graph_hosts` |
-| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/get-multiple/` | `get_graph_nodes` |
-| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/search/paginated/` | `search_graph_hosts` |
 | Server & administration | `GET /health/` | `get_server_health` |
 | Server & administration | `GET /license/` | `get_license_info` |
 | Server & administration | `GET /license/counter/` | `get_license_counters` |
@@ -214,15 +236,16 @@
 | Snapshots | `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/` | `restore_project_snapshot` |
 | Snapshots | `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/` | `update_project_snapshot` |
 | Snapshots | `POST /project/{projectId}/graph/snapshots/` | `create_project_snapshot` |
+| Files | `GET /files/{fileId}/` | `get_file_by_id` |
+| Files | `GET /project/{projectId}/attachment/{attachmentId}/` | `get_project_attachment` |
+| Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
+| Files | `POST /project/{projectId}/graph/file` | `upload_file` |
+| Files | `POST /project/{projectId}/graph/file_node` | `upload_file_node` |
 | Saved filters | `DELETE /filters/{filterId}` | `delete_saved_filter` |
 | Saved filters | `GET /filters` | `get_saved_filters` |
 | Saved filters | `GET /filters/{filterId}` | `get_saved_filter` |
 | Saved filters | `PATCH /filters/{filterId}` | `update_saved_filter` |
 | Saved filters | `POST /filters` | `create_saved_filter` |
-| Files | `GET /project/{projectId}/attachment/{attachmentId}/` | `get_project_attachment` |
-| Files | `GET /project/{projectId}/graph/file/{fileId}` | `get_file` |
-| Files | `POST /project/{projectId}/graph/file` | `upload_file` |
-| Files | `POST /project/{projectId}/graph/file_node` | `upload_file_node` |
 | Reports | `DELETE /templates/report/{templateName}` | `delete_report_template` |
 | Reports | `GET /templates/report` | `get_report_templates` |
 | Reports | `GET /templates/report/{templateName}` | `get_report_template` |
@@ -235,41 +258,19 @@
 
 ## Not covered yet
 
+<details><summary>Graph (hosts, services, apps) (3)</summary>
+
+- `GET /project/{projectId}/graph/nodes/credentials/`
+- `POST /project/{projectId}/graph/nodes/credentials/`
+- `POST /project/{projectId}/graph/nodes/credentials/custom/parse`
+
+</details>
+
 <details><summary>Users &amp; groups (3)</summary>
 
 - `DELETE /user/{userId}/mfa/`
 - `POST /user/{userId}/mfa/`
 - `POST /user/{userId}/mfa/confirm/`
-
-</details>
-
-<details><summary>Graph (hosts, services, apps) (25)</summary>
-
-- `DELETE /project/{projectId}/graph`
-- `POST /project/{projectId}/graph`
-- `POST /project/{projectId}/graph/api`
-- `POST /project/{projectId}/graph/apps/{appId}/uris`
-- `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests`
-- `POST /project/{projectId}/graph/custom`
-- `POST /project/{projectId}/graph/custom/direct`
-- `POST /project/{projectId}/graph/custom/parse`
-- `POST /project/{projectId}/graph/nodes`
-- `POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/`
-- `POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/`
-- `DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/`
-- `GET /project/{projectId}/graph/nodes/credentials/`
-- `POST /project/{projectId}/graph/nodes/credentials/`
-- `POST /project/{projectId}/graph/nodes/credentials/custom/parse`
-- `DELETE /project/{projectId}/graph/nodes/hostname/`
-- `DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/`
-- `DELETE /project/{projectId}/graph/nodes/ip/`
-- `DELETE /project/{projectId}/graph/nodes/port/`
-- `POST /project/{projectId}/graph/nodes/tag/`
-- `DELETE /project/{projectId}/graph/nodes/{nodeId}`
-- `PATCH /project/{projectId}/graph/nodes/{nodeId}`
-- `POST /project/{projectId}/graph/relationships`
-- `DELETE /project/{projectId}/graph/relationships/{nodeId}`
-- `DELETE /project/{projectId}/graph/tag/{tagUuid}/`
 
 </details>
 
@@ -291,12 +292,6 @@
 - `GET /service/oidc/{provider}/defaults/`
 - `POST /service/oidc/{provider}/test_connect/`
 - `PATCH /settings/system/`
-
-</details>
-
-<details><summary>Files (1)</summary>
-
-- `GET /files/{fileId}/`
 
 </details>
 

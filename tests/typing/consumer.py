@@ -116,6 +116,53 @@ def blocking() -> None:
         assert_type(connected.get_graph_node_counts('p', 'port'), list[dict[str, Any]])
         assert_type(connected.get_graph_apps('p'), list[dict[str, Any]])
         assert_type(connected.get_graph_app_requests('p', 42), list[dict[str, Any]])
+        assert_type(connected.get_file_by_id('fixture'), bytes)
+        assert_type(connected.create_graph_app_uris('fixture', 42, ['/inventory']), list[dict[str, Any]])
+        assert_type(connected.get_graph_app_uri_requests('fixture', 42, 42), list[dict[str, Any]])
+        assert_type(connected.create_graph_nodes('fixture', [{'ip': '192.0.2.61'}]), list[dict[str, Any]])
+        assert_type(connected.update_graph_node('fixture', 42, {'text': 'Reviewed note'}), dict[str, Any])
+        assert_type(connected.delete_graph_node('fixture', 42), dict[str, Any])
+        assert_type(
+            connected.create_graph_relationships('fixture', [{'hostnameId': 42, 'ipId': 43}]),
+            list[dict[str, Any]],
+        )
+        assert_type(connected.delete_graph_relationship('fixture', 42, 43), dict[str, Any])
+        assert_type(connected.delete_graph_hostnames('fixture', ['fixture']), list[str])
+        assert_type(connected.delete_graph_hostname_ip_links('fixture', ['fixture'], ['fixture']), None)
+        assert_type(connected.delete_graph_ips('fixture', ['fixture']), list[str])
+        assert_type(connected.delete_graph_ports('fixture', ['fixture']), list[str])
+        assert_type(
+            connected.create_graph_node_tags('fixture', [{'parentNodeUuid': 'fixture', 'tag': 'Reviewed'}]),
+            list[dict[str, Any]],
+        )
+        assert_type(connected.delete_graph_tag('fixture', 'fixture'), dict[str, Any])
+        assert_type(
+            connected.attach_checklists_to_graph_search('fixture', 'ip', 'ip == 192.0.2.61', ['fixture']),
+            dict[str, Any],
+        )
+        assert_type(
+            connected.tag_graph_search_matches('fixture', 'ip', 'ip == 192.0.2.61', ['Reviewed']),
+            dict[str, Any],
+        )
+        assert_type(
+            connected.delete_graph_search_matches('fixture', 'ip', 'ip == 192.0.2.61', 'completely'),
+            dict[str, Any],
+        )
+        assert_type(connected.clear_project_graph('fixture'), dict[str, Any])
+        assert_type(connected.import_project_graph('fixture', 'inventory.xml', b'data', 'nmap'), dict[str, Any])
+        assert_type(
+            connected.import_parsed_project_graph('fixture', [{'ipv4': '192.0.2.73', 'hostnames': [], 'ports': []}]),
+            dict[str, Any],
+        )
+        assert_type(connected.import_project_graph_rows('fixture', {'rows': [{'ip': '192.0.2.72'}]}), dict[str, Any])
+        assert_type(
+            connected.import_project_graph_rows_direct('fixture', {'rows': [{'ip': '192.0.2.71'}]}),
+            dict[str, Any],
+        )
+        assert_type(
+            connected.parse_project_graph_rows('fixture', {'columns': ['ip'], 'rowSep': '\n', 'columnSep': ',', 'data': '192.0.2.70'}),
+            list[dict[str, Any]],
+        )
         assert_type(connected.get_project_snapshots('p'), list[dict[str, Any]])
         assert_type(connected.get_project_snapshot('p', 's'), dict[str, Any])
         assert_type(connected.create_project_snapshot('p', 'Baseline', 'Saved inventory'), dict[str, Any])

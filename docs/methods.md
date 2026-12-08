@@ -113,6 +113,7 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_issues`](#delete_issues) | `POST /project/{projectId}/graph/issues/mass_delete/` | ✅ | ✅ |
 | [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
 | [`get_issue_history`](#get_issue_history) | `GET /project/{projectId}/issues/{issueId}/history/` | ✅ | ✅ |
+| [`get_file_by_id`](#get_file_by_id) | `GET /files/{fileId}/` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_project_attachment`](#get_project_attachment) | `GET /project/{projectId}/attachment/{attachmentId}/` | ✅ | ✅ |
 | [`upload_file`](#upload_file) | `POST /project/{projectId}/graph/file` | ✅ | ✅ |
@@ -190,6 +191,28 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_graph_node_counts`](#get_graph_node_counts) | `GET /project/{projectId}/graph/nodes/info` | ✅ | ✅ |
 | [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps` | ✅ | ✅ |
 | [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
+| [`create_graph_app_uris`](#create_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appId}/uris` | ✅ | ✅ |
+| [`get_graph_app_uri_requests`](#get_graph_app_uri_requests) | `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests` | ✅ | ✅ |
+| [`create_graph_nodes`](#create_graph_nodes) | `POST /project/{projectId}/graph/nodes` | ✅ | ✅ |
+| [`update_graph_node`](#update_graph_node) | `PATCH /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
+| [`delete_graph_node`](#delete_graph_node) | `DELETE /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
+| [`create_graph_relationships`](#create_graph_relationships) | `POST /project/{projectId}/graph/relationships` | ✅ | ✅ |
+| [`delete_graph_relationship`](#delete_graph_relationship) | `DELETE /project/{projectId}/graph/relationships/{nodeId}` | ✅ | ✅ |
+| [`delete_graph_hostnames`](#delete_graph_hostnames) | `DELETE /project/{projectId}/graph/nodes/hostname/` | ✅ | ✅ |
+| [`delete_graph_hostname_ip_links`](#delete_graph_hostname_ip_links) | `DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/` | ✅ | ✅ |
+| [`delete_graph_ips`](#delete_graph_ips) | `DELETE /project/{projectId}/graph/nodes/ip/` | ✅ | ✅ |
+| [`delete_graph_ports`](#delete_graph_ports) | `DELETE /project/{projectId}/graph/nodes/port/` | ✅ | ✅ |
+| [`create_graph_node_tags`](#create_graph_node_tags) | `POST /project/{projectId}/graph/nodes/tag/` | ✅ | ✅ |
+| [`delete_graph_tag`](#delete_graph_tag) | `DELETE /project/{projectId}/graph/tag/{tagUuid}/` | ✅ | ✅ |
+| [`attach_checklists_to_graph_search`](#attach_checklists_to_graph_search) | `POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/` | ✅ | ✅ |
+| [`tag_graph_search_matches`](#tag_graph_search_matches) | `POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/` | ✅ | ✅ |
+| [`delete_graph_search_matches`](#delete_graph_search_matches) | `DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/` | ✅ | ✅ |
+| [`clear_project_graph`](#clear_project_graph) | `DELETE /project/{projectId}/graph` | ✅ | ✅ |
+| [`import_project_graph`](#import_project_graph) | `POST /project/{projectId}/graph` | ✅ | ✅ |
+| [`import_parsed_project_graph`](#import_parsed_project_graph) | `POST /project/{projectId}/graph/api` | ✅ | ✅ |
+| [`import_project_graph_rows`](#import_project_graph_rows) | `POST /project/{projectId}/graph/custom` | ✅ | ✅ |
+| [`import_project_graph_rows_direct`](#import_project_graph_rows_direct) | `POST /project/{projectId}/graph/custom/direct` | ✅ | ✅ |
+| [`parse_project_graph_rows`](#parse_project_graph_rows) | `POST /project/{projectId}/graph/custom/parse` | ✅ | ✅ |
 | [`get_project_snapshots`](#get_project_snapshots) | `GET /project/{projectId}/graph/snapshots/` | ✅ | ✅ |
 | [`get_project_snapshot`](#get_project_snapshot) | `GET /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
 | [`create_project_snapshot`](#create_project_snapshot) | `POST /project/{projectId}/graph/snapshots/` | ✅ | ✅ |
@@ -1060,6 +1083,15 @@ only those without).
   "No project with such id found").
 
 ## Files and attachments
+
+### `get_file_by_id`
+
+```python
+client.get_file_by_id(file_id) -> bytes
+```
+
+`GET /files/{fileId}/`.
+Download a stored file by UUID without supplying its project ID.
 
 ### `get_file`
 
@@ -2027,6 +2059,209 @@ metadata for an application. Pass the integer `id` from
 [`get_graph_apps`](#get_graph_apps). Each saved request has a `uri`, a `method`,
 a `responseCode`, a `requestId` and a `hasNotes` flag. A URI without saved
 requests appears with `hasRequests: false`.
+
+### `create_graph_app_uris`
+
+```python
+client.create_graph_app_uris(project_id, app_id, uris) -> list
+```
+
+`POST /project/{projectId}/graph/apps/{appId}/uris`.
+Add URI records to the application identified by its integer graph ID.
+
+### `get_graph_app_uri_requests`
+
+```python
+client.get_graph_app_uri_requests(project_id, app_id, uri_id) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests`.
+List stored request summaries for one URI. Use the integer application and URI IDs.
+
+### `create_graph_nodes`
+
+```python
+client.create_graph_nodes(project_id, nodes) -> list
+```
+
+`POST /project/{projectId}/graph/nodes`.
+Create stored graph nodes from a list of Hive records. The fields depend on the node type.
+
+### `update_graph_node`
+
+```python
+client.update_graph_node(project_id, node_id, changes) -> dict
+```
+
+`PATCH /project/{projectId}/graph/nodes/{nodeId}`.
+Edit a node by its integer graph ID. The response and accepted fields depend on the node type.
+
+### `delete_graph_node`
+
+```python
+client.delete_graph_node(project_id, node_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/nodes/{nodeId}`.
+Delete a node by integer graph ID. Hive marks this route deprecated and still uses it for notes and
+other node types.
+
+### `create_graph_relationships`
+
+```python
+client.create_graph_relationships(project_id, relationships) -> list
+```
+
+`POST /project/{projectId}/graph/relationships`.
+Create relationships between existing graph nodes, identified by integer IDs in the request records.
+
+### `delete_graph_relationship`
+
+```python
+client.delete_graph_relationship(project_id, node_id, related_node_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/relationships/{nodeId}`.
+Remove a relationship between two integer node IDs and return the updated base node.
+
+### `delete_graph_hostnames`
+
+```python
+client.delete_graph_hostnames(project_id, hostname_uuids) -> list
+```
+
+`DELETE /project/{projectId}/graph/nodes/hostname/`.
+Delete the supplied hostname UUIDs and return the IDs reported by Hive.
+
+### `delete_graph_hostname_ip_links`
+
+```python
+client.delete_graph_hostname_ip_links(project_id, hostname_uuids, ip_uuids) -> None
+```
+
+`DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/`.
+Remove host-to-IP relationships between the supplied hostname and IP UUIDs.
+
+### `delete_graph_ips`
+
+```python
+client.delete_graph_ips(project_id, ip_uuids) -> list
+```
+
+`DELETE /project/{projectId}/graph/nodes/ip/`.
+Delete the supplied IP node UUIDs and return the IDs reported by Hive.
+
+### `delete_graph_ports`
+
+```python
+client.delete_graph_ports(project_id, port_uuids) -> list
+```
+
+`DELETE /project/{projectId}/graph/nodes/port/`.
+Delete the supplied port UUIDs and return the IDs reported by Hive.
+
+### `create_graph_node_tags`
+
+```python
+client.create_graph_node_tags(project_id, tags) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/tag/`.
+Attach tags to existing nodes. Pass `parentNodeUuid` and `tag` in each record.
+
+### `delete_graph_tag`
+
+```python
+client.delete_graph_tag(project_id, tag_uuid) -> dict
+```
+
+`DELETE /project/{projectId}/graph/tag/{tagUuid}/`.
+Delete a tag by UUID and remove its graph relationships.
+
+### `attach_checklists_to_graph_search`
+
+```python
+client.attach_checklists_to_graph_search(project_id, node_type, search, checklist_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/`.
+Start attaching existing checklist items to stored nodes matching a graph search. Returns `taskId`.
+
+### `tag_graph_search_matches`
+
+```python
+client.tag_graph_search_matches(project_id, node_type, search, tags) -> dict
+```
+
+`POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/`.
+Start tagging stored nodes matching a graph search. Returns `taskId`.
+
+### `delete_graph_search_matches`
+
+```python
+client.delete_graph_search_matches(project_id, node_type, search, deletion_type) -> dict
+```
+
+`DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/`.
+Start deleting stored nodes or their relationships by search. Select `completely` or `relationship`
+explicitly.
+
+### `clear_project_graph`
+
+```python
+client.clear_project_graph(project_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph`.
+Delete a project's graph. Hive returns change and progress metadata.
+
+### `import_project_graph`
+
+```python
+client.import_project_graph(project_id, filename, content, import_type, options=None) -> dict
+```
+
+`POST /project/{projectId}/graph`.
+Import a saved inventory file and return `taskId`. Use Hive's wire names for optional multipart fields.
+
+### `import_parsed_project_graph`
+
+```python
+client.import_parsed_project_graph(project_id, rows, import_type=None, source_type=None) -> dict
+```
+
+`POST /project/{projectId}/graph/api`.
+Start importing already parsed inventory records and return `taskId`.
+Hive 2026.11.1 expects the `ipv6` key in each row even for IPv4 inventory. Pass
+`ipv6: null` for a row with no IPv6 address.
+
+### `import_project_graph_rows`
+
+```python
+client.import_project_graph_rows(project_id, payload, source_type=None) -> dict
+```
+
+`POST /project/{projectId}/graph/custom`.
+Start importing custom inventory rows and return `taskId`. Optional `source_type` labels the data
+source.
+
+### `import_project_graph_rows_direct`
+
+```python
+client.import_project_graph_rows_direct(project_id, payload) -> dict
+```
+
+`POST /project/{projectId}/graph/custom/direct`.
+Import inventory rows through Hive's direct route and return import metadata.
+
+### `parse_project_graph_rows`
+
+```python
+client.parse_project_graph_rows(project_id, settings) -> list
+```
+
+`POST /project/{projectId}/graph/custom/parse`.
+Parse inventory text using Hive's `columns`, `rowSep`, `columnSep` and `data` fields.
 
 ## Project snapshots
 

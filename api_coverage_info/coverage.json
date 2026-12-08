@@ -2,9 +2,13 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 200,
-  "percent": 81.6,
+  "covered": 223,
+  "percent": 91.0,
   "bySection": {
+    "Graph (hosts, services, apps)": {
+      "covered": 31,
+      "total": 34
+    },
     "Checklists": {
       "covered": 31,
       "total": 31
@@ -29,10 +33,6 @@
       "covered": 17,
       "total": 17
     },
-    "Graph (hosts, services, apps)": {
-      "covered": 9,
-      "total": 34
-    },
     "Server & administration": {
       "covered": 9,
       "total": 25
@@ -45,12 +45,12 @@
       "covered": 7,
       "total": 7
     },
-    "Saved filters": {
+    "Files": {
       "covered": 5,
       "total": 5
     },
-    "Files": {
-      "covered": 4,
+    "Saved filters": {
+      "covered": 5,
       "total": 5
     },
     "Reports": {
@@ -115,6 +115,13 @@
       "section": "Server & administration",
       "calls": [
         "calculate_cvss"
+      ]
+    },
+    {
+      "operation": "GET /files/{fileId}/",
+      "section": "Files",
+      "calls": [
+        "get_file_by_id"
       ]
     },
     {
@@ -477,6 +484,27 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/graph",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "clear_project_graph"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_project_graph"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/api",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_parsed_project_graph"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/apps",
       "section": "Graph (hosts, services, apps)",
       "calls": [
@@ -488,6 +516,20 @@
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_graph_app_requests"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appId}/uris",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_app_uris"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uri_requests"
       ]
     },
     {
@@ -607,6 +649,27 @@
       "section": "Checklists",
       "calls": [
         "unassign_checklist_items"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/custom",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_project_graph_rows"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/custom/direct",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_project_graph_rows_direct"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/custom/parse",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "parse_project_graph_rows"
       ]
     },
     {
@@ -758,6 +821,34 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/graph/nodes",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_nodes"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "attach_checklists_to_graph_search"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "tag_graph_search_matches"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_search_matches"
+      ]
+    },
+    {
       "operation": "POST /project/{projectId}/graph/nodes/get-multiple/",
       "section": "Graph (hosts, services, apps)",
       "calls": [
@@ -765,10 +856,45 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/graph/nodes/hostname/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_hostnames"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_hostname_ip_links"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/nodes/info",
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_graph_node_counts"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/ip/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_ips"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/port/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_ports"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/tag/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_node_tags"
       ]
     },
     {
@@ -786,6 +912,13 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/graph/nodes/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_node"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/nodes/{nodeId}",
       "section": "Graph (hosts, services, apps)",
       "calls": [
@@ -793,10 +926,31 @@
       ]
     },
     {
+      "operation": "PATCH /project/{projectId}/graph/nodes/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "update_graph_node"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/paginated/",
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_graph_hosts"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/relationships",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_relationships"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/relationships/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_relationship"
       ]
     },
     {
@@ -853,6 +1007,13 @@
       "section": "Snapshots",
       "calls": [
         "restore_project_snapshot"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/tag/{tagUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_tag"
       ]
     },
     {
@@ -1474,37 +1635,15 @@
     }
   ],
   "notCovered": {
+    "Graph (hosts, services, apps)": [
+      "GET /project/{projectId}/graph/nodes/credentials/",
+      "POST /project/{projectId}/graph/nodes/credentials/",
+      "POST /project/{projectId}/graph/nodes/credentials/custom/parse"
+    ],
     "Users & groups": [
       "DELETE /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/confirm/"
-    ],
-    "Graph (hosts, services, apps)": [
-      "DELETE /project/{projectId}/graph",
-      "POST /project/{projectId}/graph",
-      "POST /project/{projectId}/graph/api",
-      "POST /project/{projectId}/graph/apps/{appId}/uris",
-      "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests",
-      "POST /project/{projectId}/graph/custom",
-      "POST /project/{projectId}/graph/custom/direct",
-      "POST /project/{projectId}/graph/custom/parse",
-      "POST /project/{projectId}/graph/nodes",
-      "POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/",
-      "POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/",
-      "DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/",
-      "GET /project/{projectId}/graph/nodes/credentials/",
-      "POST /project/{projectId}/graph/nodes/credentials/",
-      "POST /project/{projectId}/graph/nodes/credentials/custom/parse",
-      "DELETE /project/{projectId}/graph/nodes/hostname/",
-      "DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/",
-      "DELETE /project/{projectId}/graph/nodes/ip/",
-      "DELETE /project/{projectId}/graph/nodes/port/",
-      "POST /project/{projectId}/graph/nodes/tag/",
-      "DELETE /project/{projectId}/graph/nodes/{nodeId}",
-      "PATCH /project/{projectId}/graph/nodes/{nodeId}",
-      "POST /project/{projectId}/graph/relationships",
-      "DELETE /project/{projectId}/graph/relationships/{nodeId}",
-      "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
     ],
     "Server & administration": [
       "DELETE /license/",
@@ -1523,9 +1662,6 @@
       "GET /service/oidc/{provider}/defaults/",
       "POST /service/oidc/{provider}/test_connect/",
       "PATCH /settings/system/"
-    ],
-    "Files": [
-      "GET /files/{fileId}/"
     ]
   },
   "notCounted": {

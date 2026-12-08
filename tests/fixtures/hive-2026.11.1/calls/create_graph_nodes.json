@@ -1,0 +1,251 @@
+{
+  "call": "create_graph_nodes",
+  "cases": [
+    {
+      "case": "inventory",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "ip": "192.0.2.61"
+          },
+          {
+            "hostname": "inventory.example.test"
+          },
+          {
+            "ip": "192.0.2.62"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes",
+            "json": [
+              {
+                "ip": "192.0.2.61"
+              },
+              {
+                "hostname": "inventory.example.test"
+              },
+              {
+                "ip": "192.0.2.62"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "checkmarks": [],
+                "connectedIssues": [],
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "credentials": [],
+                "files": [],
+                "hostnames": [],
+                "id": 1058,
+                "ip": "192.0.2.61",
+                "ipBinary": "11000000000000000000001000111101",
+                "labels": [
+                  "Ip"
+                ],
+                "notes": null,
+                "ports": [],
+                "records": {},
+                "sources": [],
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000111",
+                "version": 4
+              },
+              {
+                "applications": [],
+                "checkmarks": [],
+                "connectedIssues": [],
+                "count": 1,
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "credentials": [],
+                "files": [],
+                "hostname": "inventory.example.test",
+                "id": 1059,
+                "ips": [
+                  {
+                    "id": 1060,
+                    "ip": "",
+                    "ports": null,
+                    "tags": null,
+                    "uuid": "00000000-0000-4000-8000-000000000112"
+                  }
+                ],
+                "labels": [
+                  "Hostname"
+                ],
+                "notes": null,
+                "records": {},
+                "sources": [],
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000113"
+              },
+              {
+                "checkmarks": [],
+                "connectedIssues": [],
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "credentials": [],
+                "files": [],
+                "hostnames": [],
+                "id": 1061,
+                "ip": "192.0.2.62",
+                "ipBinary": "11000000000000000000001000111110",
+                "labels": [
+                  "Ip"
+                ],
+                "notes": null,
+                "ports": [],
+                "records": {},
+                "sources": [],
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000114",
+                "version": 4
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "inventory-port",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "parentId": 1058,
+            "port": 443,
+            "protocol": "tcp",
+            "service": {
+              "cpelist": "",
+              "name": "https",
+              "product": "",
+              "version": ""
+            },
+            "state": "open"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes",
+            "json": [
+              {
+                "parentId": 1058,
+                "port": 443,
+                "protocol": "tcp",
+                "service": {
+                  "cpelist": "",
+                  "name": "https",
+                  "product": "",
+                  "version": ""
+                },
+                "state": "open"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "baseNodeId": 1058,
+                "checkmarks": [],
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "files": [],
+                "id": 1062,
+                "ip": "192.0.2.61",
+                "labels": [
+                  "Port"
+                ],
+                "notes": null,
+                "port": 443,
+                "protocol": "tcp",
+                "records": {},
+                "service": {
+                  "cpelist": "",
+                  "name": "https",
+                  "product": "",
+                  "version": ""
+                },
+                "sources": [],
+                "state": "open",
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000115"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "inventory-note",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "nodeId": 1058,
+            "text": "Original note"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes",
+            "json": [
+              {
+                "nodeId": 1058,
+                "text": "Original note"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "_id": 1063,
+                "_type": "Node",
+                "baseNodeId": 1058,
+                "checkmarks": [],
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "deleteTime": null,
+                "havefile": [],
+                "havenote": null,
+                "id": 1063,
+                "labels": [
+                  "Note"
+                ],
+                "parentId": 1058,
+                "parentLabels": [
+                  "Ip"
+                ],
+                "tags": [],
+                "text": "Original note",
+                "uuid": "00000000-0000-4000-8000-000000000116"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

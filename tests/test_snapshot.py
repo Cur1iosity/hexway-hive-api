@@ -352,6 +352,14 @@ def test_graph_checklist_link_tracks_completion_until_unlinked():
     assert _answer('unlink_checklist_node', 'host')['connectedIps'] == []
 
 
+def test_graph_inventory_is_imported_and_cleared_on_the_seed_project():
+    hosts = _answer('get_graph_hosts', 'imported-inventory')['items']
+    assert {host['ip'] for host in hosts} == {'192.0.2.71', '192.0.2.72', '192.0.2.73', '192.0.2.74'}
+    assert _answer('get_graph_hosts', 'after-clear')['items'] == []
+    assert _answer('update_graph_node', 'edit-note')['text'] == 'Reviewed note'
+    assert _answer('get_file_by_id', 'file-node-by-uuid') == seed_data.GRAPH_FILE
+
+
 def test_issues_of_all_projects():
     page = _answer('get_all_issues', 'all')
     assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',

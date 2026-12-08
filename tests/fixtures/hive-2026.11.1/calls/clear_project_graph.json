@@ -1,0 +1,30 @@
+{
+  "call": "clear_project_graph",
+  "cases": [
+    {
+      "case": "inventory",
+      "args": [
+        "00000000-0000-4000-8000-000000000108"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "changeId": 1074,
+              "changeStatus": "APPLIED",
+              "progressAll": 1,
+              "progressDown": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

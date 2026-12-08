@@ -1,0 +1,33 @@
+{
+  "call": "delete_graph_ips",
+  "cases": [
+    {
+      "case": "one-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          "00000000-0000-4000-8000-000000000111"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/ip/",
+            "json": [
+              "00000000-0000-4000-8000-000000000111"
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              "192.0.2.61"
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

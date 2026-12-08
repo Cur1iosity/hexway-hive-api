@@ -186,6 +186,117 @@
           }
         }
       ]
+    },
+    {
+      "case": "imported-inventory",
+      "args": [
+        "00000000-0000-4000-8000-000000000108"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/paginated/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [],
+                  "id": 1070,
+                  "ip": "192.0.2.71",
+                  "ipBinary": "11000000000000000000001001000111",
+                  "issueCount": 0,
+                  "notes": [],
+                  "ports": [],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000128",
+                  "version": 4
+                },
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [],
+                  "id": 1071,
+                  "ip": "192.0.2.72",
+                  "ipBinary": "11000000000000000000001001001000",
+                  "issueCount": 0,
+                  "notes": [],
+                  "ports": [],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000129",
+                  "version": 4
+                },
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [],
+                  "id": 1072,
+                  "ip": "192.0.2.73",
+                  "ipBinary": "11000000000000000000001001001001",
+                  "issueCount": 0,
+                  "notes": [],
+                  "ports": [],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000130",
+                  "version": 4
+                },
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [],
+                  "id": 1073,
+                  "ip": "192.0.2.74",
+                  "ipBinary": "11000000000000000000001001001010",
+                  "issueCount": 0,
+                  "notes": [],
+                  "ports": [],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000131",
+                  "version": 4
+                }
+              ],
+              "offset": 0,
+              "totalCount": 4
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-clear",
+      "args": [
+        "00000000-0000-4000-8000-000000000108"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/paginated/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

@@ -233,6 +233,10 @@ COMPONENT_SETTINGS = {
 COMPONENT_VALUE = {'name': f'{PREFIX} Sample inventory', 'fieldsValue': {'count': 12, 'enabled': True}}
 
 RAW_FILE = b'\x00\x01Hive fixture\xff\n'
+GRAPH_INVENTORY_XML = (
+    b'<?xml version="1.0"?><nmaprun><host><status state="up"/>'
+    b'<address addr="192.0.2.74" addrtype="ipv4"/><ports/></host></nmaprun>'
+)
 GRAPH_FILE_NAME = 'notes.json'
 GRAPH_FILE = b'{"note": "Fictional project evidence"}\n'
 PROJECT_ATTACHMENT_NAME = 'supporting.json'

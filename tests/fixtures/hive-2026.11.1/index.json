@@ -211,7 +211,9 @@
     "get_graph_hosts": [
       "ip-and-hostname",
       "first-host",
-      "empty-project"
+      "empty-project",
+      "imported-inventory",
+      "after-clear"
     ],
     "search_graph_hosts": [
       "network-and-port",
@@ -294,7 +296,8 @@
     ],
     "create_checklist_items": [
       "two-items",
-      "for-graph-connection"
+      "for-graph-connection",
+      "for-bulk-inventory"
     ],
     "update_checklist_item": [
       "custom-status",
@@ -886,6 +889,78 @@
     ],
     "move_issues": [
       "one-issue"
+    ],
+    "get_file_by_id": [
+      "file-node-by-uuid"
+    ],
+    "create_graph_app_uris": [
+      "saved-uri"
+    ],
+    "get_graph_app_uri_requests": [
+      "uri-without-requests"
+    ],
+    "create_graph_nodes": [
+      "inventory",
+      "inventory-port",
+      "inventory-note"
+    ],
+    "update_graph_node": [
+      "edit-note"
+    ],
+    "delete_graph_node": [
+      "remove-note"
+    ],
+    "create_graph_relationships": [
+      "hostname-to-ip",
+      "relink-hostname-to-ip"
+    ],
+    "delete_graph_relationship": [
+      "hostname-to-ip"
+    ],
+    "delete_graph_hostname_ip_links": [
+      "hostname-to-ip"
+    ],
+    "create_graph_node_tags": [
+      "inventory-tag"
+    ],
+    "delete_graph_tag": [
+      "inventory-tag"
+    ],
+    "attach_checklists_to_graph_search": [
+      "match-one-ip"
+    ],
+    "tag_graph_search_matches": [
+      "match-one-ip"
+    ],
+    "delete_graph_search_matches": [
+      "delete-second-ip"
+    ],
+    "delete_graph_ports": [
+      "one-port"
+    ],
+    "delete_graph_hostnames": [
+      "one-hostname"
+    ],
+    "delete_graph_ips": [
+      "one-ip"
+    ],
+    "parse_project_graph_rows": [
+      "csv-inventory"
+    ],
+    "import_project_graph_rows_direct": [
+      "one-ip"
+    ],
+    "import_project_graph_rows": [
+      "one-ip"
+    ],
+    "import_parsed_project_graph": [
+      "one-ip"
+    ],
+    "import_project_graph": [
+      "inventory-file"
+    ],
+    "clear_project_graph": [
+      "inventory"
     ],
     "disconnect": [
       "logout"

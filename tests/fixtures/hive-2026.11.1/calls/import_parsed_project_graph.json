@@ -1,0 +1,49 @@
+{
+  "call": "import_parsed_project_graph",
+  "cases": [
+    {
+      "case": "one-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "hostnames": [],
+            "ipv4": "192.0.2.73",
+            "ipv6": null,
+            "notes": [],
+            "ports": [],
+            "records": [],
+            "tags": []
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/api",
+            "json": [
+              {
+                "hostnames": [],
+                "ipv4": "192.0.2.73",
+                "ipv6": null,
+                "notes": [],
+                "ports": [],
+                "records": [],
+                "tags": []
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000126"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

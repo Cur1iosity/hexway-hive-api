@@ -1,0 +1,50 @@
+{
+  "call": "import_project_graph_rows_direct",
+  "cases": [
+    {
+      "case": "one-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        {
+          "rows": [
+            {
+              "ip": "192.0.2.71"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/custom/direct",
+            "json": {
+              "rows": [
+                {
+                  "ip": "192.0.2.71"
+                }
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "current": 1,
+              "datasourceId": 1068,
+              "fileId": 1069,
+              "fileUuid": "00000000-0000-4000-8000-000000000124",
+              "filename": "custom_import.json",
+              "projectId": "00000000-0000-4000-8000-000000000108",
+              "taskType": "custom_import",
+              "timestamp": "2026-01-01T00:00:00.000000Z",
+              "total": 1,
+              "userId": "00000000-0000-4000-8000-000000000001"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

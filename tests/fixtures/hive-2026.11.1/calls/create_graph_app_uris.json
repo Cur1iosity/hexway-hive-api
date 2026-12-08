@@ -1,0 +1,53 @@
+{
+  "call": "create_graph_app_uris",
+  "cases": [
+    {
+      "case": "saved-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        1021,
+        [
+          "/inventory"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/1021/uris",
+            "json": [
+              {
+                "uri": "/inventory"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "baseNodeId": 1021,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "features": [],
+                "files": [],
+                "fullPath": "/inventory",
+                "id": 1057,
+                "labels": [
+                  "Uri"
+                ],
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "requests": [],
+                "tags": [],
+                "uri": "/inventory",
+                "uuid": "00000000-0000-4000-8000-000000000110"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

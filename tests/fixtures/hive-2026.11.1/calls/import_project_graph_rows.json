@@ -1,0 +1,41 @@
+{
+  "call": "import_project_graph_rows",
+  "cases": [
+    {
+      "case": "one-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        {
+          "rows": [
+            {
+              "ip": "192.0.2.72"
+            }
+          ]
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/custom",
+            "json": {
+              "rows": [
+                {
+                  "ip": "192.0.2.72"
+                }
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000125"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

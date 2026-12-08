@@ -54,6 +54,20 @@
       "expected": "array"
     }
   ],
+  "DELETE /project/{projectId}/graph/nodes/port/ 200": [
+    {
+      "at": "*",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/relationships/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
   "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
     {
       "at": "filesize",
@@ -284,6 +298,18 @@
     }
   ],
   "GET /project/{projectId}/graph/apps/{appId}/requests 200": [
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/responseCode",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests 200": [
     {
       "at": "*/method",
       "rule": "type",
@@ -673,7 +699,28 @@
       "expected": "integer"
     }
   ],
+  "POST /project/{projectId}/graph/nodes 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
   "POST /project/{projectId}/graph/nodes/get-multiple/ 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes/tag/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "object"
+    }
+  ],
+  "POST /project/{projectId}/graph/relationships 200": [
     {
       "at": "*",
       "rule": "oneOf",
