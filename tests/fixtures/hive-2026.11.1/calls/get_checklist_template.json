@@ -4,14 +4,14 @@
     {
       "case": "with-children",
       "args": [
-        "00000000-0000-4000-8000-000000000039"
+        "00000000-0000-4000-8000-000000000040"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/templates/checklists/00000000-0000-4000-8000-000000000039"
+            "path": "/templates/checklists/00000000-0000-4000-8000-000000000040"
           },
           "response": {
             "contentType": "application/json",
@@ -19,7 +19,7 @@
               "dateAdded": "2026-01-01T00:00:00.000000Z",
               "dateModified": "2026-01-01T00:00:00.000000Z",
               "description": "Checklist for a fictional project",
-              "id": "00000000-0000-4000-8000-000000000039",
+              "id": "00000000-0000-4000-8000-000000000040",
               "modifiedUserId": "00000000-0000-4000-8000-000000000001",
               "name": "hc-seed Scope review",
               "template": [

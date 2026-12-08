@@ -156,6 +156,15 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_saved_filter`](#delete_saved_filter) | `DELETE /filters/{filterId}` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
 | [`get_project_pages`](#get_project_pages) | `POST /project/{projectId}/description/list/` | ✅ | ✅ |
+| [`ping`](#ping) | `GET /ping` | ✅ | ✅ |
+| [`get_server_health`](#get_server_health) | `GET /health/` | ✅ | ✅ |
+| [`get_service_info`](#get_service_info) | `GET /service/info/` | ✅ | ✅ |
+| [`get_user_roles`](#get_user_roles) | `GET /service/user_roles/` | ✅ | ✅ |
+| [`get_transport_protocols`](#get_transport_protocols) | `GET /transport-protocols/` | ✅ | ✅ |
+| [`get_system_settings`](#get_system_settings) | `GET /settings/system/` | ✅ | ✅ |
+| [`get_license_info`](#get_license_info) | `GET /license/` | ✅ | ✅ |
+| [`get_license_counters`](#get_license_counters) | `GET /license/counter/` | ✅ | ✅ |
+| [`calculate_cvss`](#calculate_cvss) | `POST /cvss` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
 | [`get_graph_hosts`](#get_graph_hosts) | `GET /project/{projectId}/graph/paginated/` | ✅ | ✅ |
@@ -2332,6 +2341,85 @@ current state and task metadata. A completed export can include its result filen
 
 `GET /settings/components/{componentSettingsId}/task/{taskId}/result/`
 downloads the available result as bytes. A missing task or result is a 404.
+
+## Server metadata
+
+### `ping`
+
+```python
+client.ping() -> str
+```
+
+`GET /ping` returns `pong` on Hive 2026.11.1.
+
+### `get_server_health`
+
+```python
+client.get_server_health() -> dict
+```
+
+`GET /health/` returns server readiness flags and task counts. When a service is
+unavailable, Hive can return HTTP 503 with health details in the error body.
+
+### `get_service_info`
+
+```python
+client.get_service_info() -> dict
+```
+
+`GET /service/info/` returns the available authentication methods in
+`authenticationMethods`, for example `['PLAIN']`.
+
+### `get_user_roles`
+
+```python
+client.get_user_roles() -> list
+```
+
+`GET /service/user_roles/` lists built-in user roles with their `name`,
+`displayName` and `permissions`.
+
+### `get_transport_protocols`
+
+```python
+client.get_transport_protocols() -> list
+```
+
+`GET /transport-protocols/` lists the transport protocol names recognized by the server.
+
+### `get_system_settings`
+
+```python
+client.get_system_settings() -> dict
+```
+
+`GET /settings/system/` returns `mfaRequired`, `maintenanceMode` and `maintenanceText`.
+
+### `get_license_info`
+
+```python
+client.get_license_info() -> dict
+```
+
+`GET /license/` returns the installed license's edition, validity and plan limits.
+
+### `get_license_counters`
+
+```python
+client.get_license_counters() -> dict
+```
+
+`GET /license/counter/` returns usage and limits for licensed resources, including
+projects, users and templates, plus counters scoped to individual projects.
+
+### `calculate_cvss`
+
+```python
+client.calculate_cvss(vector) -> dict
+```
+
+`POST /cvss` sends the supplied CVSS vector as `vector` in JSON. Hive returns
+`cvssScore` and `totalScore`. An unsupported vector raises `HiveRestError`.
 
 ## Client properties
 

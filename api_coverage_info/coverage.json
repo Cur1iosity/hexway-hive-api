@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 176,
-  "percent": 71.8,
+  "covered": 185,
+  "percent": 75.5,
   "bySection": {
     "Issue settings & templates": {
       "covered": 31,
@@ -33,6 +33,10 @@
       "covered": 9,
       "total": 34
     },
+    "Server & administration": {
+      "covered": 9,
+      "total": 25
+    },
     "Project templates & schemas": {
       "covered": 8,
       "total": 8
@@ -60,10 +64,6 @@
     "Session & login": {
       "covered": 2,
       "total": 2
-    },
-    "Server & administration": {
-      "covered": 0,
-      "total": 25
     }
   },
   "coveredOperations": [
@@ -108,6 +108,13 @@
       "section": "Issue settings & templates",
       "calls": [
         "update_issue_schema"
+      ]
+    },
+    {
+      "operation": "POST /cvss",
+      "section": "Server & administration",
+      "calls": [
+        "calculate_cvss"
       ]
     },
     {
@@ -209,6 +216,13 @@
       ]
     },
     {
+      "operation": "GET /health/",
+      "section": "Server & administration",
+      "calls": [
+        "get_server_health"
+      ]
+    },
+    {
       "operation": "GET /issues/export/csv/meta/",
       "section": "Issues",
       "calls": [
@@ -223,6 +237,20 @@
       ]
     },
     {
+      "operation": "GET /license/",
+      "section": "Server & administration",
+      "calls": [
+        "get_license_info"
+      ]
+    },
+    {
+      "operation": "GET /license/counter/",
+      "section": "Server & administration",
+      "calls": [
+        "get_license_counters"
+      ]
+    },
+    {
       "operation": "GET /notifications/",
       "section": "Users & groups",
       "calls": [
@@ -234,6 +262,13 @@
       "section": "Users & groups",
       "calls": [
         "mark_notification_read"
+      ]
+    },
+    {
+      "operation": "GET /ping",
+      "section": "Server & administration",
+      "calls": [
+        "ping"
       ]
     },
     {
@@ -856,6 +891,20 @@
       ]
     },
     {
+      "operation": "GET /service/info/",
+      "section": "Server & administration",
+      "calls": [
+        "get_service_info"
+      ]
+    },
+    {
+      "operation": "GET /service/user_roles/",
+      "section": "Server & administration",
+      "calls": [
+        "get_user_roles"
+      ]
+    },
+    {
       "operation": "DELETE /session",
       "section": "Session & login",
       "calls": [
@@ -1021,6 +1070,13 @@
       "section": "Issue settings & templates",
       "calls": [
         "update_status"
+      ]
+    },
+    {
+      "operation": "GET /settings/system/",
+      "section": "Server & administration",
+      "calls": [
+        "get_system_settings"
       ]
     },
     {
@@ -1193,6 +1249,13 @@
       ]
     },
     {
+      "operation": "GET /transport-protocols/",
+      "section": "Server & administration",
+      "calls": [
+        "get_transport_protocols"
+      ]
+    },
+    {
       "operation": "GET /user/",
       "section": "Users & groups",
       "calls": [
@@ -1359,19 +1422,10 @@
       "DELETE /project/{projectId}/graph/relationships/{nodeId}",
       "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
     ],
-    "Files": [
-      "GET /files/{fileId}/"
-    ],
     "Server & administration": [
-      "POST /cvss",
-      "GET /health/",
       "DELETE /license/",
-      "GET /license/",
       "POST /license/",
-      "GET /license/counter/",
       "GET /license/counter/expired/",
-      "GET /ping",
-      "GET /service/info/",
       "DELETE /service/ldap/",
       "GET /service/ldap/",
       "PATCH /service/ldap/",
@@ -1384,10 +1438,10 @@
       "PATCH /service/oidc/{configID}/",
       "GET /service/oidc/{provider}/defaults/",
       "POST /service/oidc/{provider}/test_connect/",
-      "GET /service/user_roles/",
-      "GET /settings/system/",
-      "PATCH /settings/system/",
-      "GET /transport-protocols/"
+      "PATCH /settings/system/"
+    ],
+    "Files": [
+      "GET /files/{fileId}/"
     ]
   },
   "notCounted": {

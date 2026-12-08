@@ -4,7 +4,7 @@
     {
       "case": "edit-description-keep-fields",
       "args": [
-        "00000000-0000-4000-8000-000000000068",
+        "00000000-0000-4000-8000-000000000069",
         {
           "description": "Updated inventory",
           "fieldsSettings": [
@@ -32,7 +32,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000068/",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000069/",
             "json": {
               "description": "Updated inventory",
               "fieldsSettings": [
@@ -82,7 +82,7 @@
                   "type": "BOOLEAN"
                 }
               ],
-              "id": "00000000-0000-4000-8000-000000000068",
+              "id": "00000000-0000-4000-8000-000000000069",
               "name": "hc-seed Inventory",
               "order": [
                 "count",

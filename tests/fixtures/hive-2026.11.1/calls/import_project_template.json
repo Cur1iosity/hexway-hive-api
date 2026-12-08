@@ -47,7 +47,7 @@
               "defaultIssueSchemaID": null,
               "defaultReportTemplateName": "",
               "description": "Template with a project schema for the seed data",
-              "id": "00000000-0000-4000-8000-000000000095",
+              "id": "00000000-0000-4000-8000-000000000096",
               "isDefault": false,
               "name": "hc-seed Pentest template",
               "projectSchema": {
@@ -142,7 +142,7 @@
                   "notes",
                   "supportingFiles"
                 ],
-                "id": "00000000-0000-4000-8000-000000000096",
+                "id": "00000000-0000-4000-8000-000000000097",
                 "predefinedFieldsSettings": [],
                 "updated": null,
                 "version": 1

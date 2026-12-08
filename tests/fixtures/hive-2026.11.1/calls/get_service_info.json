@@ -1,0 +1,27 @@
+{
+  "call": "get_service_info",
+  "cases": [
+    {
+      "case": "server",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/service/info/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "authenticationMethods": [
+                "PLAIN"
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

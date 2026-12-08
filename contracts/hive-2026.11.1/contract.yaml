@@ -22,7 +22,122 @@ tags:
   description: Operations about history of objects
 - name: user
   description: Operations about user
+- name: server
+  description: Operations about server
+- name: license
+  description: Operations related to license management
+- name: settings
+  description: Operations related to user settings
 paths:
+  /ping:
+    get:
+      tags:
+      - server
+      summary: Returns simple response. Can be accessed without login
+      operationId: ping_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /cvss:
+    post:
+      tags:
+      - server
+      summary: Returns CVSS score from vector
+      operationId: cvss_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CvssScoreRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CvssScoreResponse'
+        '400':
+          description: Not found CVSS vector in request.
+        '403':
+          description: Bad CVSS vector.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /transport-protocols/:
+    get:
+      tags:
+      - server
+      summary: Returns list of transport protocols
+      operationId: get_transport_protocols
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                example:
+                - tcp
+                - udp
+                items:
+                  type: string
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /health/:
+    get:
+      tags:
+      - server
+      summary: Returns simple response. Can be accessed without login
+      operationId: health_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: At least one server not responding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/info/:
+    get:
+      tags:
+      - server
+      summary: Get various server-related info for client
+      operationId: service_info
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceInfoSchema'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/user_roles/:
+    get:
+      tags:
+      - server
+      operationId: get_user_roles
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserRoleSchema'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
   /session:
     post:
       tags:
@@ -66,6 +181,34 @@ paths:
 
             '
       x-openapi-router-controller: swagger_server.controllers.session_controller
+  /license/:
+    get:
+      tags:
+      - license
+      summary: Get current license information
+      operationId: license_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseInfo'
+      x-openapi-router-controller: swagger_server.controllers.license_controller
+  /license/counter/:
+    get:
+      tags:
+      - license
+      summary: Get current license counters
+      operationId: license_counter_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseCounter'
+      x-openapi-router-controller: swagger_server.controllers.license_controller
   /templates/issues:
     get:
       tags:
@@ -281,6 +424,20 @@ paths:
                 $ref: '#/components/schemas/IssueStatus'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /settings/system/:
+    get:
+      tags:
+      - settings
+      summary: Get system settings.
+      operationId: system_settings_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemWideSettingsSchema'
+      x-openapi-router-controller: swagger_server.controllers.settings_controller
   /settings/issues/statuses/{statusName}:
     delete:
       tags:
@@ -5701,6 +5858,235 @@ components:
       pattern: ^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$
       type: string
       format: uuid
+    LicenseSingleCounter:
+      properties:
+        currentCount:
+          type: integer
+          description: current number of created entities
+        maxCount:
+          type: integer
+          description: maximum number of created entities
+          nullable: true
+        isAvailable:
+          type: boolean
+          description: true if it is possible to create new titular entity
+      example:
+        isAvailable: true
+        currentCount: 0
+        maxCount: 6
+    PerProjectCounter:
+      properties:
+        projectId:
+          type: string
+          description: id of a described project
+        checklistCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        applicationCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        snapshotCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        credentialsCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+      example:
+        projectId: projectId
+    LicenseCounter:
+      properties:
+        projectsCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        userCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        projectTemplatesCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        projects:
+          type: array
+          description: list of projects and its specific counters
+          items:
+            $ref: '#/components/schemas/PerProjectCounter'
+      example:
+        projects:
+        - projectId: projectId
+        - projectId: projectId
+        projectsCounter:
+          isAvailable: true
+          currentCount: 0
+          maxCount: 6
+    LicensePlan:
+      properties:
+        applicationCount:
+          type: integer
+          description: maximum amount of applications per project. If null, there is no limits
+          nullable: true
+        credentialsCount:
+          type: integer
+          description: maximum amount of credentials per project. If null, there is no limits
+          nullable: true
+        checklistCount:
+          type: integer
+          description: maximum amount of checklists per project. If null, there is no limits
+          nullable: true
+        projectCount:
+          type: integer
+          description: maximum amount of projects. If null, there is no limits
+          nullable: true
+        snapshotCount:
+          type: integer
+          description: maximum amount of snapshots per project. If null, there is no limits
+          nullable: true
+        userCount:
+          type: integer
+          description: maximum amount of users. If null, there is no limits
+          nullable: true
+        projectTemplateCount:
+          type: integer
+          description: maximum amount of project templates. If null, there is no limits
+          nullable: true
+        licenseType:
+          type: string
+          description: type of the license
+        applicationConnect:
+          type: boolean
+      example:
+        applicationCount: 0
+        licenseType: licenseType
+        projectCount: 5
+        userCount: 2
+        credentialsCount: 6
+        snapshotCount: 5
+        projectTemplateCount: 7
+        applicationConnect: true
+        checklistCount: 1
+    LicenseInfo:
+      properties:
+        customerName:
+          type: string
+          description: name of a current customer
+        endDate:
+          type: string
+          description: license end date
+          format: date
+          nullable: true
+        id:
+          type: string
+          description: license id
+        isNotExpired:
+          type: boolean
+          description: is license expired
+        isValid:
+          type: boolean
+          description: is license valid
+        licenseType:
+          type: string
+          description: type of license
+        plan:
+          $ref: '#/components/schemas/LicensePlan'
+        productName:
+          type: string
+          description: license product name
+        startDate:
+          type: string
+          description: license start date
+          format: date
+        userCount:
+          type: integer
+          description: maximum allowed users
+        projectCount:
+          type: integer
+          description: maximum allowed projects
+        version:
+          type: integer
+          description: license version
+      example:
+        isNotExpired: true
+        licenseType: licenseType
+        projectCount: 3
+        userCount: 9
+        endDate: 2000-01-23
+        isValid: true
+        id: id
+        plan:
+          applicationCount: 0
+          licenseType: licenseType
+          projectCount: 5
+          userCount: 2
+          credentialsCount: 6
+          snapshotCount: 5
+          projectTemplateCount: 7
+          applicationConnect: true
+          checklistCount: 1
+        version: 2
+        customerName: customerName
+        productName: productName
+        startDate: 2000-01-23
+    HealthResponse:
+      properties:
+        dataStorageReady:
+          type: boolean
+          description: Status of postgres server.
+          example: true
+        graphStorageReady:
+          type: boolean
+          description: Status of neo4j server.
+          example: false
+        redisStorageReady:
+          type: boolean
+          description: Status of redis server.
+          example: false
+        conveyServiceReady:
+          type: boolean
+          description: Status of convey server.
+          example: false
+        vaultServiceReady:
+          type: boolean
+          description: Status of vault server.
+          nullable: true
+          example: false
+        reportgenServiceReady:
+          type: boolean
+          description: Status of report generator.
+          example: false
+        eventProcessorReady:
+          type: boolean
+          description: Status of event processor.
+          example: false
+        pendingTasksCount:
+          type: integer
+          description: Number of tasks with pending state.
+          nullable: true
+          example: 0
+        progressTasksCount:
+          type: integer
+          description: Number of tasks with progress state.
+          nullable: true
+          example: 0
+      example:
+        pendingTasksCount: 0
+        conveyServiceReady: false
+        reportgenServiceReady: false
+        redisStorageReady: false
+        progressTasksCount: 0
+        graphStorageReady: false
+        eventProcessorReady: false
+        dataStorageReady: true
+        vaultServiceReady: false
+    CvssScoreRequest:
+      properties:
+        vector:
+          type: string
+          description: CVSS vector.
+          example: CVSS:3.0/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    CvssScoreResponse:
+      properties:
+        cvssScore:
+          type: number
+          description: CVSS score.
+          example: 8.1
+        totalScore:
+          type: number
+          description: Total score.
+          example: 3
+      example:
+        cvssScore: 8.1
+        totalScore: 3
     Archived:
       required:
       - archived
@@ -11848,6 +12234,26 @@ components:
           type: string
           description: url to save base32 key
           example: otpauth://totp/Hive?secret=ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+    SystemWideSettingsSchema:
+      properties:
+        mfaRequired:
+          type: boolean
+          description: 'If this is set to true, all users without set mfa will lose their session. When
+            this happens users will be unable to login without setting up mfa.
+
+            '
+          default: false
+        maintenanceMode:
+          type: boolean
+          description: Turn on the maintenance mode, that response 503 all users except root user
+          default: false
+        maintenanceText:
+          type: string
+          default: 'null'
+      example:
+        maintenanceText: 'null'
+        mfaRequired: false
+        maintenanceMode: false
     UserPermissions:
       required:
       - permissionType
@@ -12011,6 +12417,24 @@ components:
         author: example@dot.com
         oldValue: new_issue
         source: local
+    ServiceInfoSchema:
+      properties:
+        authenticationMethods:
+          type: array
+          description: returns auth methods without requiring authentication
+          example:
+          - PLAIN
+          - KEYCLOAK
+          items:
+            type: string
+            enum:
+            - PLAIN
+            - LDAP
+            - KEYCLOAK
+      example:
+        authenticationMethods:
+        - PLAIN
+        - KEYCLOAK
     FieldBaseSchema:
       required:
       - displayName
@@ -12315,6 +12739,24 @@ components:
     RemoveChecklistsSchema:
       oneOf:
       - $ref: '#/components/schemas/RemoveAssigneeUserToChecklistSchema'
+    UserRoleSchema:
+      properties:
+        name:
+          type: string
+          example: ADMIN
+        displayName:
+          type: string
+          example: Admin
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserRolePermissionEnum'
+      example:
+        displayName: Admin
+        permissions:
+        - ALL
+        - ALL
+        name: ADMIN
     UserRolePermissionEnum:
       type: string
       enum:

@@ -42,7 +42,7 @@
               "resolution": "",
               "status": "hc-seed_review",
               "synchronizable": false,
-              "uuid": "00000000-0000-4000-8000-000000000040"
+              "uuid": "00000000-0000-4000-8000-000000000041"
             },
             "status": 200
           }
@@ -92,7 +92,7 @@
               "resolution": "",
               "status": "done",
               "synchronizable": false,
-              "uuid": "00000000-0000-4000-8000-000000000040"
+              "uuid": "00000000-0000-4000-8000-000000000041"
             },
             "status": 200
           }

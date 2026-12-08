@@ -93,7 +93,7 @@
                 "status": "draft",
                 "syncStatus": "new",
                 "totalScore": 2,
-                "uuid": "00000000-0000-4000-8000-000000000047",
+                "uuid": "00000000-0000-4000-8000-000000000048",
                 "weaknessType": "CWE-601"
               },
               {
@@ -131,7 +131,7 @@
                 "status": "draft",
                 "syncStatus": "new",
                 "totalScore": null,
-                "uuid": "00000000-0000-4000-8000-000000000048",
+                "uuid": "00000000-0000-4000-8000-000000000049",
                 "weaknessType": null
               }
             ],
@@ -207,7 +207,7 @@
                 "status": "draft",
                 "syncStatus": "new",
                 "totalScore": null,
-                "uuid": "00000000-0000-4000-8000-000000000049",
+                "uuid": "00000000-0000-4000-8000-000000000050",
                 "weaknessType": null
               }
             ],

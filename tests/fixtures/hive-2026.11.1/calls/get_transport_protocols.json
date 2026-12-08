@@ -1,0 +1,38 @@
+{
+  "call": "get_transport_protocols",
+  "cases": [
+    {
+      "case": "server",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/transport-protocols/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              "tcp",
+              "udp",
+              "atp",
+              "cudp",
+              "dccp",
+              "fcp",
+              "il",
+              "mptcp",
+              "norm",
+              "rdp",
+              "rudp",
+              "sctp",
+              "spx",
+              "sst"
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

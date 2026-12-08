@@ -4,28 +4,28 @@
     {
       "case": "created-pack",
       "args": [
-        "00000000-0000-4000-8000-000000000060"
+        "00000000-0000-4000-8000-000000000061"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000060"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000061"
           },
           "response": {
             "contentType": "application/json",
             "json": [
               {
                 "edited": false,
-                "id": "00000000-0000-4000-8000-000000000063",
+                "id": "00000000-0000-4000-8000-000000000064",
                 "keyWords": "sqli,web",
                 "name": "hc-seed SQL injection",
                 "pack": {
                   "author": "",
                   "description": "",
                   "format": 2,
-                  "id": "00000000-0000-4000-8000-000000000060",
+                  "id": "00000000-0000-4000-8000-000000000061",
                   "last_update": "2026-01-01T00:00:00Z",
                   "locale": "unk",
                   "name": "hc-seed Web application findings",
@@ -33,7 +33,7 @@
                   "userId": "00000000-0000-4000-8000-000000000001",
                   "version": "1.1.0"
                 },
-                "packId": "00000000-0000-4000-8000-000000000060",
+                "packId": "00000000-0000-4000-8000-000000000061",
                 "templateFields": {
                   "criticalityScore": 4,
                   "effort": 8,
@@ -61,14 +61,14 @@
     {
       "case": "empty-pack",
       "args": [
-        "00000000-0000-4000-8000-000000000062"
+        "00000000-0000-4000-8000-000000000063"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000062"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000063"
           },
           "response": {
             "contentType": "application/json",

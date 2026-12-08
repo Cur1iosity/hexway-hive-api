@@ -316,6 +316,13 @@ def test_project_snapshot_lifecycle_restores_the_graph_and_preserves_other_snaps
     assert _answer('get_project_snapshots', 'after-delete') == [updated]
 
 
+def test_server_metadata_reports_supported_protocols_and_readiness():
+    assert _answer('ping', 'server') == 'pong'
+    assert _answer('get_server_health', 'server')['graphStorageReady'] is True
+    assert 'tcp' in _answer('get_transport_protocols', 'server')
+    assert _answer('calculate_cvss', 'v3.1')['cvssScore'] == 5.3
+
+
 def test_issues_of_all_projects():
     page = _answer('get_all_issues', 'all')
     assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',

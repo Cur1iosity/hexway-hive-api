@@ -5,7 +5,7 @@
       "case": "to-edit",
       "args": [
         "00000000-0000-4000-8000-000000000004",
-        "00000000-0000-4000-8000-000000000021",
+        "00000000-0000-4000-8000-000000000022",
         "EDIT"
       ],
       "kwargs": {},
@@ -13,7 +13,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/groups/00000000-0000-4000-8000-000000000004/users/00000000-0000-4000-8000-000000000021",
+            "path": "/groups/00000000-0000-4000-8000-000000000004/users/00000000-0000-4000-8000-000000000022",
             "json": {
               "permissionType": "EDIT"
             }
@@ -28,7 +28,7 @@
               "id": "00000000-0000-4000-8000-000000000004",
               "lastUpdated": "2026-01-01T00:00:00.000000Z",
               "name": "hc-seed Blue Team (internal)",
-              "parentId": "00000000-0000-4000-8000-000000000024",
+              "parentId": "00000000-0000-4000-8000-000000000025",
               "permissionType": "OWNER",
               "projectPermission": "ADMIN",
               "slug": "hc-seed-blue-team",
@@ -42,7 +42,7 @@
                 {
                   "permissionType": "EDIT",
                   "userEmail": "hc-seed.analyst@example.invalid",
-                  "userId": "00000000-0000-4000-8000-000000000021",
+                  "userId": "00000000-0000-4000-8000-000000000022",
                   "userName": "hc-seed Analyst"
                 }
               ]

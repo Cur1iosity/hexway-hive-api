@@ -4,19 +4,19 @@
     {
       "case": "one-value",
       "args": [
-        "00000000-0000-4000-8000-000000000077"
+        "00000000-0000-4000-8000-000000000078"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "POST",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000077/export_value/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000078/export_value/"
           },
           "response": {
             "contentType": "application/json",
             "json": {
-              "taskId": "00000000-0000-4000-8000-000000000079"
+              "taskId": "00000000-0000-4000-8000-000000000080"
             },
             "status": 200
           }

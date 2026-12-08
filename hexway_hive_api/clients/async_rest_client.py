@@ -259,6 +259,69 @@ class AsyncRestClient:
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/feed',
                                           params=_shared.query_params(params))
 
+    async def ping(self) -> str:
+        """Return Hive's liveness reply.
+
+        ``GET /ping``.
+        """
+        return await self.http_client.get(f'{self.api_url}/ping')
+
+    async def get_server_health(self) -> dict[str, Any]:
+        """Read readiness flags and task counts for the server.
+
+        ``GET /health/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/health/')
+
+    async def get_service_info(self) -> dict[str, Any]:
+        """Read the server's available authentication methods.
+
+        ``GET /service/info/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/service/info/')
+
+    async def get_user_roles(self) -> list[dict[str, Any]]:
+        """List the server's built-in user roles and their permissions.
+
+        ``GET /service/user_roles/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/service/user_roles/')
+
+    async def get_transport_protocols(self) -> list[str]:
+        """List the transport protocol names recognized by the server.
+
+        ``GET /transport-protocols/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/transport-protocols/')
+
+    async def get_system_settings(self) -> dict[str, Any]:
+        """Read the server's system-wide settings.
+
+        ``GET /settings/system/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/settings/system/')
+
+    async def get_license_info(self) -> dict[str, Any]:
+        """Read the installed Hive license metadata.
+
+        ``GET /license/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/license/')
+
+    async def get_license_counters(self) -> dict[str, Any]:
+        """Read the current license usage counters.
+
+        ``GET /license/counter/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/license/counter/')
+
+    async def calculate_cvss(self, vector: str) -> dict[str, Any]:
+        """Calculate the scores for a CVSS vector.
+
+        ``POST /cvss``. Returns Hive's ``cvssScore`` and ``totalScore``.
+        """
+        return await self.http_client.post(f'{self.api_url}/cvss', json={'vector': vector})
+
     async def get_project_tasks(self, project_id: Union[str, UUID], **params: Any) -> list[dict[str, Any]]:
         """List saved tasks in a project.
 

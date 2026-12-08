@@ -149,6 +149,13 @@
       "expected": "string"
     }
   ],
+  "GET /license/ 200": [
+    {
+      "at": "startDate",
+      "rule": "format",
+      "expected": "date"
+    }
+  ],
   "GET /project/templates/ 200": [
     {
       "at": "items/*/defaultIssueSchemaID",
@@ -370,6 +377,13 @@
       "at": "<value>",
       "rule": "type",
       "expected": "object"
+    }
+  ],
+  "GET /settings/system/ 200": [
+    {
+      "at": "maintenanceText",
+      "rule": "type",
+      "expected": "string"
     }
   ],
   "GET /templates/checklists/{templateId} 200": [

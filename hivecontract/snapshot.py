@@ -80,6 +80,16 @@ CASES: List[Case] = [
     Case('get_project', 'with-schema-and-data', lambda s: ([s.projects['web']], {})),
     Case('get_project', 'archived', lambda s: ([s.projects['archived']], {})),
     Case('get_project', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('ping', 'server', lambda s: ([], {})),
+    Case('get_server_health', 'server', lambda s: ([], {})),
+    Case('get_service_info', 'server', lambda s: ([], {})),
+    Case('get_user_roles', 'server', lambda s: ([], {})),
+    Case('get_transport_protocols', 'server', lambda s: ([], {})),
+    Case('get_system_settings', 'server', lambda s: ([], {})),
+    Case('get_license_info', 'server', lambda s: ([], {})),
+    Case('get_license_counters', 'server', lambda s: ([], {})),
+    Case('calculate_cvss', 'v3.1', lambda s: (['CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N'], {})),
+    Case('calculate_cvss', 'invalid-vector', lambda s: (['not a CVSS vector'], {}), fails=True),
     Case('get_issues', 'three-issues', lambda s: ([s.projects['web']], {})),
     Case('get_issues', 'page-of-1', lambda s: ([s.projects['web']], {'offset': 1, 'limit': 1})),
     Case('get_issues', 'project-without-schema', lambda s: ([s.projects['internal']], {})),
@@ -874,7 +884,7 @@ def _keep_values() -> List[str]:
 # recorded answer is sorted by this key before the ids are numbered.
 UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName', 'get_project_users': 'userName',
                      'get_issue_templates': 'name', 'get_pack_issue_templates': 'name',
-                     'get_issue_template_packs': 'name'}
+                     'get_issue_template_packs': 'name', 'get_user_roles': 'name'}
 
 # The answer is a bare list of graph ids, which the normalizer knows only by their key.
 ID_LIST_ANSWERS = frozenset({'get_issue_ids'})
@@ -951,7 +961,12 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
                 response = dict(response, json=norm.graph_snapshot(response['json']))
             if 'base64' in response:
                 response = dict(response, base64=_encoded_artifact(norm, call, base64.b64decode(response['base64'])))
-            exchanges.append({'request': request, 'response': norm.value(response)})
+            response = norm.value(response)
+            if call == 'get_license_counters' and isinstance(response.get('json'), dict):
+                projects = response['json'].get('projects')
+                if isinstance(projects, list):
+                    projects.sort(key=lambda project: project['projectId'])
+            exchanges.append({'request': request, 'response': response})
         args = [_normalized_arg(norm, call, a) for a in item['args']]
         cases.setdefault(call, []).append({
             'case': item['case'], 'args': args, 'kwargs': norm.value(item['kwargs']), 'exchanges': exchanges})

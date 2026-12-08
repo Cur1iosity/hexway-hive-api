@@ -263,6 +263,159 @@ class RestClient:
 
     get_project_feed: __get_project_feed_spec
 
+    class __ping_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> str:
+            """Return Hive's liveness reply.
+
+            ``GET /ping``.
+            """
+            ...
+
+        async def aio(self, /) -> str:
+            """Return Hive's liveness reply.
+
+            ``GET /ping``.
+            """
+            ...
+
+    ping: __ping_spec
+
+    class __get_server_health_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read readiness flags and task counts for the server.
+
+            ``GET /health/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read readiness flags and task counts for the server.
+
+            ``GET /health/``.
+            """
+            ...
+
+    get_server_health: __get_server_health_spec
+
+    class __get_service_info_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the server's available authentication methods.
+
+            ``GET /service/info/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the server's available authentication methods.
+
+            ``GET /service/info/``.
+            """
+            ...
+
+    get_service_info: __get_service_info_spec
+
+    class __get_user_roles_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the server's built-in user roles and their permissions.
+
+            ``GET /service/user_roles/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the server's built-in user roles and their permissions.
+
+            ``GET /service/user_roles/``.
+            """
+            ...
+
+    get_user_roles: __get_user_roles_spec
+
+    class __get_transport_protocols_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[str]:
+            """List the transport protocol names recognized by the server.
+
+            ``GET /transport-protocols/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[str]:
+            """List the transport protocol names recognized by the server.
+
+            ``GET /transport-protocols/``.
+            """
+            ...
+
+    get_transport_protocols: __get_transport_protocols_spec
+
+    class __get_system_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the server's system-wide settings.
+
+            ``GET /settings/system/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the server's system-wide settings.
+
+            ``GET /settings/system/``.
+            """
+            ...
+
+    get_system_settings: __get_system_settings_spec
+
+    class __get_license_info_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the installed Hive license metadata.
+
+            ``GET /license/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the installed Hive license metadata.
+
+            ``GET /license/``.
+            """
+            ...
+
+    get_license_info: __get_license_info_spec
+
+    class __get_license_counters_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the current license usage counters.
+
+            ``GET /license/counter/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the current license usage counters.
+
+            ``GET /license/counter/``.
+            """
+            ...
+
+    get_license_counters: __get_license_counters_spec
+
+    class __calculate_cvss_spec(typing_extensions.Protocol):
+        def __call__(self, /, vector: str) -> dict[str, typing.Any]:
+            """Calculate the scores for a CVSS vector.
+
+            ``POST /cvss``. Returns Hive's ``cvssScore`` and ``totalScore``.
+            """
+            ...
+
+        async def aio(self, /, vector: str) -> dict[str, typing.Any]:
+            """Calculate the scores for a CVSS vector.
+
+            ``POST /cvss``. Returns Hive's ``cvssScore`` and ``totalScore``.
+            """
+            ...
+
+    calculate_cvss: __calculate_cvss_spec
+
     class __get_project_tasks_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
             """List saved tasks in a project.

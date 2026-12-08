@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**176 of 245 operations (71.8%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**185 of 245 operations (75.5%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -19,6 +19,7 @@
 | Issues | 16 | 25 | 64.0 |
 | Components | 15 | 18 | 83.3 |
 | Graph (hosts, services, apps) | 9 | 34 | 26.5 |
+| Server & administration | 9 | 25 | 36.0 |
 | Project templates & schemas | 8 | 8 | 100.0 |
 | Snapshots | 7 | 7 | 100.0 |
 | Saved filters | 5 | 5 | 100.0 |
@@ -26,7 +27,6 @@
 | Reports | 4 | 4 | 100.0 |
 | Wiki & description | 3 | 3 | 100.0 |
 | Session & login | 2 | 2 | 100.0 |
-| Server & administration | 0 | 25 | 0.0 |
 
 ## Covered operations
 
@@ -175,6 +175,15 @@
 | Graph (hosts, services, apps) | `GET /project/{projectId}/graph/paginated/` | `get_graph_hosts` |
 | Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/get-multiple/` | `get_graph_nodes` |
 | Graph (hosts, services, apps) | `POST /project/{projectId}/graph/search/paginated/` | `search_graph_hosts` |
+| Server & administration | `GET /health/` | `get_server_health` |
+| Server & administration | `GET /license/` | `get_license_info` |
+| Server & administration | `GET /license/counter/` | `get_license_counters` |
+| Server & administration | `GET /ping` | `ping` |
+| Server & administration | `GET /service/info/` | `get_service_info` |
+| Server & administration | `GET /service/user_roles/` | `get_user_roles` |
+| Server & administration | `GET /settings/system/` | `get_system_settings` |
+| Server & administration | `GET /transport-protocols/` | `get_transport_protocols` |
+| Server & administration | `POST /cvss` | `calculate_cvss` |
 | Project templates & schemas | `DELETE /project/templates/{projectTemplateID}/` | `delete_project_template` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
@@ -279,23 +288,11 @@
 
 </details>
 
-<details><summary>Files (1)</summary>
+<details><summary>Server &amp; administration (16)</summary>
 
-- `GET /files/{fileId}/`
-
-</details>
-
-<details><summary>Server &amp; administration (25)</summary>
-
-- `POST /cvss`
-- `GET /health/`
 - `DELETE /license/`
-- `GET /license/`
 - `POST /license/`
-- `GET /license/counter/`
 - `GET /license/counter/expired/`
-- `GET /ping`
-- `GET /service/info/`
 - `DELETE /service/ldap/`
 - `GET /service/ldap/`
 - `PATCH /service/ldap/`
@@ -308,10 +305,13 @@
 - `PATCH /service/oidc/{configID}/`
 - `GET /service/oidc/{provider}/defaults/`
 - `POST /service/oidc/{provider}/test_connect/`
-- `GET /service/user_roles/`
-- `GET /settings/system/`
 - `PATCH /settings/system/`
-- `GET /transport-protocols/`
+
+</details>
+
+<details><summary>Files (1)</summary>
+
+- `GET /files/{fileId}/`
 
 </details>
 

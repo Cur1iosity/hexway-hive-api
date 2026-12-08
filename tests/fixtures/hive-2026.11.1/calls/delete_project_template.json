@@ -4,14 +4,14 @@
     {
       "case": "draft",
       "args": [
-        "00000000-0000-4000-8000-000000000094"
+        "00000000-0000-4000-8000-000000000095"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/project/templates/00000000-0000-4000-8000-000000000094/"
+            "path": "/project/templates/00000000-0000-4000-8000-000000000095/"
           },
           "response": {
             "contentType": "text/html",

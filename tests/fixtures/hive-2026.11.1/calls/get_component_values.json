@@ -4,14 +4,14 @@
     {
       "case": "empty",
       "args": [
-        "00000000-0000-4000-8000-000000000068"
+        "00000000-0000-4000-8000-000000000069"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000068/values/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000069/values/"
           },
           "response": {
             "contentType": "application/json",
@@ -24,14 +24,14 @@
     {
       "case": "scoped-to-definition",
       "args": [
-        "00000000-0000-4000-8000-000000000068"
+        "00000000-0000-4000-8000-000000000069"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000068/values/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000069/values/"
           },
           "response": {
             "contentType": "application/json",
@@ -42,7 +42,7 @@
                   "count": 12,
                   "enabled": true
                 },
-                "id": "00000000-0000-4000-8000-000000000069",
+                "id": "00000000-0000-4000-8000-000000000070",
                 "name": "hc-seed Sample inventory",
                 "updated": null
               }
@@ -80,14 +80,14 @@
     {
       "case": "after-delete",
       "args": [
-        "00000000-0000-4000-8000-000000000068"
+        "00000000-0000-4000-8000-000000000069"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000068/values/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000069/values/"
           },
           "response": {
             "contentType": "application/json",
@@ -100,14 +100,14 @@
     {
       "case": "after-artifact-import",
       "args": [
-        "00000000-0000-4000-8000-000000000077"
+        "00000000-0000-4000-8000-000000000078"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000077/values/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000078/values/"
           },
           "response": {
             "contentType": "application/json",
@@ -118,7 +118,7 @@
                   "count": 12,
                   "enabled": true
                 },
-                "id": "00000000-0000-4000-8000-000000000093",
+                "id": "00000000-0000-4000-8000-000000000094",
                 "name": "hc-seed Sample inventory",
                 "updated": null
               }

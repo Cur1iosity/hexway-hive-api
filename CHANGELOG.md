@@ -20,6 +20,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - List and read saved project graph snapshots, and compare them with another snapshot or the current graph.
 - Create, edit and delete project templates by UUID.
 - Create, edit, delete and explicitly restore project graph snapshots.
+- Read server readiness, service and license metadata, system settings, roles and transport protocols.
+- Calculate CVSS scores from vectors.
 
 ## [0.10.1] - 2026-12-08
 

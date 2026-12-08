@@ -4,14 +4,14 @@
     {
       "case": "seed-user",
       "args": [
-        "00000000-0000-4000-8000-000000000021"
+        "00000000-0000-4000-8000-000000000022"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/user/00000000-0000-4000-8000-000000000021/"
+            "path": "/user/00000000-0000-4000-8000-000000000022/"
           },
           "response": {
             "contentType": "application/json",
@@ -44,7 +44,7 @@
               "sessionRefreshDate": null,
               "userCreateDate": "2026-01-01T00:00:00.000000Z",
               "userEmail": "hc-seed.analyst@example.invalid",
-              "userId": "00000000-0000-4000-8000-000000000021",
+              "userId": "00000000-0000-4000-8000-000000000022",
               "userIsAdmin": false,
               "userIsConfirmed": true,
               "userLastConfirmed": "2026-01-01T00:00:00.000000",
@@ -85,14 +85,14 @@
     {
       "case": "blocked",
       "args": [
-        "00000000-0000-4000-8000-000000000054"
+        "00000000-0000-4000-8000-000000000055"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/user/00000000-0000-4000-8000-000000000054/"
+            "path": "/user/00000000-0000-4000-8000-000000000055/"
           },
           "response": {
             "contentType": "application/json",
@@ -113,7 +113,7 @@
               "sessionRefreshDate": null,
               "userCreateDate": "2026-01-01T00:00:00.000000Z",
               "userEmail": "hc-seed.contractor@example.invalid",
-              "userId": "00000000-0000-4000-8000-000000000054",
+              "userId": "00000000-0000-4000-8000-000000000055",
               "userIsAdmin": false,
               "userIsConfirmed": false,
               "userLastConfirmed": "2026-01-01T00:00:00.000000",
