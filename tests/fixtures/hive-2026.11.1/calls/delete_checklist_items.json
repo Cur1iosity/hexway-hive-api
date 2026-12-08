@@ -6,7 +6,7 @@
       "args": [
         "00000000-0000-4000-8000-000000000006",
         [
-          1018
+          1032
         ]
       ],
       "kwargs": {},
@@ -17,7 +17,7 @@
             "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/delete_items/",
             "json": {
               "checklists": [
-                1018
+                1032
               ]
             }
           },
@@ -30,7 +30,7 @@
                 "description": "Synthetic",
                 "done": "not_done",
                 "editorUuid": "00000000-0000-4000-8000-000000000001",
-                "id": 1018,
+                "id": 1032,
                 "labels": [
                   "Checkmark"
                 ],
@@ -39,7 +39,7 @@
                 "resolution": "",
                 "status": "indeterminate",
                 "synchronizable": false,
-                "uuid": "00000000-0000-4000-8000-000000000031"
+                "uuid": "00000000-0000-4000-8000-000000000042"
               }
             ],
             "status": 200

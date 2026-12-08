@@ -4,7 +4,7 @@
     {
       "case": "rename-and-role",
       "args": [
-        "00000000-0000-4000-8000-000000000044",
+        "00000000-0000-4000-8000-000000000055",
         {
           "additionalInfo": "External contractor",
           "role": "READONLY",
@@ -16,7 +16,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/user/00000000-0000-4000-8000-000000000044/",
+            "path": "/user/00000000-0000-4000-8000-000000000055/",
             "json": {
               "additionalInfo": "External contractor",
               "role": "READONLY",
@@ -42,7 +42,7 @@
               "sessionRefreshDate": null,
               "userCreateDate": "2026-01-01T00:00:00.000000Z",
               "userEmail": "hc-seed.contractor@example.invalid",
-              "userId": "00000000-0000-4000-8000-000000000044",
+              "userId": "00000000-0000-4000-8000-000000000055",
               "userIsAdmin": false,
               "userIsConfirmed": true,
               "userLastConfirmed": "2026-01-01T00:00:00.000000",
@@ -58,7 +58,7 @@
     {
       "case": "email-taken",
       "args": [
-        "00000000-0000-4000-8000-000000000044",
+        "00000000-0000-4000-8000-000000000055",
         {
           "userEmail": "hc-seed.analyst@example.invalid"
         }
@@ -68,7 +68,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/user/00000000-0000-4000-8000-000000000044/",
+            "path": "/user/00000000-0000-4000-8000-000000000055/",
             "json": {
               "userEmail": "hc-seed.analyst@example.invalid"
             }
@@ -89,7 +89,7 @@
     {
       "case": "unknown-field",
       "args": [
-        "00000000-0000-4000-8000-000000000044",
+        "00000000-0000-4000-8000-000000000055",
         {
           "login": "contractor"
         }
@@ -99,7 +99,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/user/00000000-0000-4000-8000-000000000044/",
+            "path": "/user/00000000-0000-4000-8000-000000000055/",
             "json": {
               "login": "contractor"
             }

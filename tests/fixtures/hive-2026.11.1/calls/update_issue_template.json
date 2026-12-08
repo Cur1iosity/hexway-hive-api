@@ -4,8 +4,8 @@
     {
       "case": "rename-and-keywords",
       "args": [
-        "00000000-0000-4000-8000-000000000050",
-        "00000000-0000-4000-8000-000000000053",
+        "00000000-0000-4000-8000-000000000061",
+        "00000000-0000-4000-8000-000000000064",
         {
           "keyWords": "sqli,web,auth",
           "name": "hc-seed SQL injection (login)"
@@ -16,20 +16,20 @@
         {
           "request": {
             "method": "GET",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/00000000-0000-4000-8000-000000000053"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000061/00000000-0000-4000-8000-000000000064"
           },
           "response": {
             "contentType": "application/json",
             "json": {
               "edited": false,
-              "id": "00000000-0000-4000-8000-000000000053",
+              "id": "00000000-0000-4000-8000-000000000064",
               "keyWords": "sqli,web",
               "name": "hc-seed SQL injection",
               "pack": {
                 "author": "",
                 "description": "",
                 "format": 2,
-                "id": "00000000-0000-4000-8000-000000000050",
+                "id": "00000000-0000-4000-8000-000000000061",
                 "last_update": "2026-01-01T00:00:00Z",
                 "locale": "unk",
                 "name": "hc-seed Web application findings",
@@ -37,7 +37,7 @@
                 "userId": "00000000-0000-4000-8000-000000000001",
                 "version": "1.1.0"
               },
-              "packId": "00000000-0000-4000-8000-000000000050",
+              "packId": "00000000-0000-4000-8000-000000000061",
               "templateFields": {
                 "criticalityScore": 4,
                 "effort": 8,
@@ -62,7 +62,7 @@
         {
           "request": {
             "method": "PUT",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/00000000-0000-4000-8000-000000000053",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000061/00000000-0000-4000-8000-000000000064",
             "json": {
               "keyWords": "sqli,web,auth",
               "name": "hc-seed SQL injection (login)",
@@ -89,14 +89,14 @@
             "contentType": "application/json",
             "json": {
               "edited": true,
-              "id": "00000000-0000-4000-8000-000000000053",
+              "id": "00000000-0000-4000-8000-000000000064",
               "keyWords": "sqli,web,auth",
               "name": "hc-seed SQL injection (login)",
               "pack": {
                 "author": "",
                 "description": "",
                 "format": 2,
-                "id": "00000000-0000-4000-8000-000000000050",
+                "id": "00000000-0000-4000-8000-000000000061",
                 "last_update": "2026-01-01T00:00:00Z",
                 "locale": "unk",
                 "name": "hc-seed Web application findings",
@@ -104,7 +104,7 @@
                 "userId": "00000000-0000-4000-8000-000000000001",
                 "version": "1.1.0"
               },
-              "packId": "00000000-0000-4000-8000-000000000050",
+              "packId": "00000000-0000-4000-8000-000000000061",
               "templateFields": {
                 "criticalityScore": 4,
                 "effort": 8,
@@ -131,8 +131,8 @@
     {
       "case": "clear-keywords",
       "args": [
-        "00000000-0000-4000-8000-000000000050",
-        "00000000-0000-4000-8000-000000000053",
+        "00000000-0000-4000-8000-000000000061",
+        "00000000-0000-4000-8000-000000000064",
         {
           "keyWords": null
         }
@@ -142,20 +142,20 @@
         {
           "request": {
             "method": "GET",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/00000000-0000-4000-8000-000000000053"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000061/00000000-0000-4000-8000-000000000064"
           },
           "response": {
             "contentType": "application/json",
             "json": {
               "edited": true,
-              "id": "00000000-0000-4000-8000-000000000053",
+              "id": "00000000-0000-4000-8000-000000000064",
               "keyWords": "sqli,web,auth",
               "name": "hc-seed SQL injection (login)",
               "pack": {
                 "author": "",
                 "description": "",
                 "format": 2,
-                "id": "00000000-0000-4000-8000-000000000050",
+                "id": "00000000-0000-4000-8000-000000000061",
                 "last_update": "2026-01-01T00:00:00Z",
                 "locale": "unk",
                 "name": "hc-seed Web application findings",
@@ -163,7 +163,7 @@
                 "userId": "00000000-0000-4000-8000-000000000001",
                 "version": "1.1.0"
               },
-              "packId": "00000000-0000-4000-8000-000000000050",
+              "packId": "00000000-0000-4000-8000-000000000061",
               "templateFields": {
                 "criticalityScore": 4,
                 "effort": 8,
@@ -188,7 +188,7 @@
         {
           "request": {
             "method": "PUT",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/00000000-0000-4000-8000-000000000053",
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000061/00000000-0000-4000-8000-000000000064",
             "json": {
               "name": "hc-seed SQL injection (login)",
               "templateFields": {
@@ -214,14 +214,14 @@
             "contentType": "application/json",
             "json": {
               "edited": true,
-              "id": "00000000-0000-4000-8000-000000000053",
+              "id": "00000000-0000-4000-8000-000000000064",
               "keyWords": null,
               "name": "hc-seed SQL injection (login)",
               "pack": {
                 "author": "",
                 "description": "",
                 "format": 2,
-                "id": "00000000-0000-4000-8000-000000000050",
+                "id": "00000000-0000-4000-8000-000000000061",
                 "last_update": "2026-01-01T00:00:00Z",
                 "locale": "unk",
                 "name": "hc-seed Web application findings",
@@ -229,7 +229,7 @@
                 "userId": "00000000-0000-4000-8000-000000000001",
                 "version": "1.1.0"
               },
-              "packId": "00000000-0000-4000-8000-000000000050",
+              "packId": "00000000-0000-4000-8000-000000000061",
               "templateFields": {
                 "criticalityScore": 4,
                 "effort": 8,
@@ -256,7 +256,7 @@
     {
       "case": "not-found",
       "args": [
-        "00000000-0000-4000-8000-000000000050",
+        "00000000-0000-4000-8000-000000000061",
         "00000000-0000-4000-8000-000000000009",
         {
           "name": "No such"
@@ -267,7 +267,7 @@
         {
           "request": {
             "method": "GET",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/00000000-0000-4000-8000-000000000009"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000061/00000000-0000-4000-8000-000000000009"
           },
           "response": {
             "contentType": "application/json",

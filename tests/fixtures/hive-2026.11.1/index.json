@@ -6,12 +6,12 @@
     "groups": {
       "red": "00000000-0000-4000-8000-000000000002",
       "blue": "00000000-0000-4000-8000-000000000004",
-      "spare": "00000000-0000-4000-8000-000000000025"
+      "spare": "00000000-0000-4000-8000-000000000026"
     },
-    "template": "00000000-0000-4000-8000-000000000023",
+    "template": "00000000-0000-4000-8000-000000000024",
     "issueSchema": "00000000-0000-4000-8000-000000000007",
     "users": {
-      "analyst": "00000000-0000-4000-8000-000000000021"
+      "analyst": "00000000-0000-4000-8000-000000000022"
     },
     "me": "00000000-0000-4000-8000-000000000001",
     "projects": {
@@ -21,24 +21,24 @@
     },
     "issues": {
       "sqli": {
-        "uuid": "00000000-0000-4000-8000-000000000013",
+        "uuid": "00000000-0000-4000-8000-000000000014",
         "id": 1004
       },
       "xss": {
-        "uuid": "00000000-0000-4000-8000-000000000015",
+        "uuid": "00000000-0000-4000-8000-000000000016",
         "id": 1006
       },
       "tls": {
-        "uuid": "00000000-0000-4000-8000-000000000017",
+        "uuid": "00000000-0000-4000-8000-000000000018",
         "id": 1008
       },
       "smb": {
-        "uuid": "00000000-0000-4000-8000-000000000019",
+        "uuid": "00000000-0000-4000-8000-000000000020",
         "id": 1010
       }
     },
     "files": {
-      "sqli": "00000000-0000-4000-8000-000000000012"
+      "sqli": "00000000-0000-4000-8000-000000000013"
     }
   },
   "calls": {
@@ -59,6 +59,34 @@
       "archived",
       "not-found"
     ],
+    "ping": [
+      "server"
+    ],
+    "get_server_health": [
+      "server"
+    ],
+    "get_service_info": [
+      "server"
+    ],
+    "get_user_roles": [
+      "server"
+    ],
+    "get_transport_protocols": [
+      "server"
+    ],
+    "get_system_settings": [
+      "server"
+    ],
+    "get_license_info": [
+      "server"
+    ],
+    "get_license_counters": [
+      "server"
+    ],
+    "calculate_cvss": [
+      "v3.1",
+      "invalid-vector"
+    ],
     "get_issues": [
       "three-issues",
       "page-of-1",
@@ -75,7 +103,19 @@
     "get_issue": [
       "by-uuid",
       "by-graph-id",
-      "after-failed-bulk-update"
+      "after-failed-bulk-update",
+      "moved-issue",
+      "moved-from-project"
+    ],
+    "get_issue_uuids": [
+      "three-issues",
+      "no-issues",
+      "unknown-project"
+    ],
+    "get_issue_ids": [
+      "three-issues",
+      "no-issues",
+      "unknown-project"
     ],
     "get_issue_schemas": [
       "default-and-seed"
@@ -124,7 +164,9 @@
     ],
     "get_project_template": [
       "with-schema",
-      "not-found"
+      "not-found",
+      "updated-draft",
+      "deleted-draft"
     ],
     "get_project_fields": [
       "seed-template"
@@ -165,6 +207,46 @@
     "get_project_page_metadata": [
       "issue-node",
       "wiki-page"
+    ],
+    "get_graph_hosts": [
+      "ip-and-hostname",
+      "first-host",
+      "empty-project",
+      "imported-inventory",
+      "after-clear"
+    ],
+    "search_graph_hosts": [
+      "network-and-port",
+      "no-match",
+      "invalid-syntax"
+    ],
+    "get_graph_nodes": [
+      "mixed-node-types",
+      "empty-list",
+      "unknown-node"
+    ],
+    "get_graph_node_neighbors": [
+      "host-with-neighbors",
+      "host-only",
+      "unsupported-app-node"
+    ],
+    "get_graph_apps": [
+      "one-app",
+      "no-apps"
+    ],
+    "get_graph_app_requests": [
+      "uri-with-and-without-requests"
+    ],
+    "get_graph_node_by_uuid": [
+      "issue",
+      "application",
+      "unknown-node"
+    ],
+    "get_graph_node_counts": [
+      "ports",
+      "ips-with-node-ids",
+      "no-closed-ports",
+      "unknown-label"
     ],
     "get_checklist_templates": [
       "empty",
@@ -213,7 +295,9 @@
       "after-artifact-import"
     ],
     "create_checklist_items": [
-      "two-items"
+      "two-items",
+      "for-graph-connection",
+      "for-bulk-inventory"
     ],
     "update_checklist_item": [
       "custom-status",
@@ -277,7 +361,9 @@
       "unknown-project"
     ],
     "create_issue": [
-      "field-not-in-schema"
+      "field-not-in-schema",
+      "for-asset-lifecycle",
+      "for-project-move"
     ],
     "delete_issue": [
       "by-uuid",
@@ -550,7 +636,8 @@
     ],
     "create_component_settings": [
       "integer-and-boolean-fields",
-      "artifact-definition"
+      "artifact-definition",
+      "file-owner"
     ],
     "update_component_settings": [
       "edit-description-keep-fields"
@@ -565,7 +652,8 @@
     "create_component_value": [
       "invalid-integer",
       "integer-and-boolean",
-      "artifact-value"
+      "artifact-value",
+      "file-owner"
     ],
     "update_component_value": [
       "change-saved-fields"
@@ -573,11 +661,13 @@
     "delete_component_value": [
       "created",
       "before-value-import",
-      "after-value-import"
+      "after-value-import",
+      "file-owner"
     ],
     "delete_component_settings": [
       "created",
-      "before-definition-import"
+      "before-definition-import",
+      "file-owner"
     ],
     "delete_project_component_value": [
       "missing-project-value"
@@ -710,8 +800,228 @@
     "export_project_template": [
       "seed-template"
     ],
+    "create_project_template": [
+      "draft"
+    ],
+    "update_project_template": [
+      "edit-description",
+      "unknown-template"
+    ],
+    "delete_project_template": [
+      "draft",
+      "unknown-template"
+    ],
     "import_project_template": [
       "round-trip"
+    ],
+    "get_project_snapshots": [
+      "empty",
+      "saved-snapshots",
+      "after-delete"
+    ],
+    "create_project_snapshot": [
+      "baseline",
+      "retest"
+    ],
+    "get_project_snapshot": [
+      "baseline",
+      "unknown-snapshot"
+    ],
+    "compare_project_snapshots": [
+      "saved-states",
+      "current-graph",
+      "unknown-baseline",
+      "after-restore"
+    ],
+    "update_project_snapshot": [
+      "edit-description"
+    ],
+    "restore_project_snapshot": [
+      "baseline"
+    ],
+    "delete_project_snapshot": [
+      "retest",
+      "unknown-snapshot"
+    ],
+    "filter_project_assets": [
+      "asset-facets"
+    ],
+    "get_issue_assets": [
+      "existing"
+    ],
+    "create_issue_assets": [
+      "stored-hostname"
+    ],
+    "get_issue_asset": [
+      "stored-hostname",
+      "deleted"
+    ],
+    "update_issue_asset": [
+      "replace-fields"
+    ],
+    "delete_issue_asset": [
+      "stored-hostname"
+    ],
+    "delete_issue_component_value": [
+      "missing-value"
+    ],
+    "link_checklist_nodes": [
+      "host"
+    ],
+    "update_checklist_node_link": [
+      "complete"
+    ],
+    "unlink_checklist_node": [
+      "host"
+    ],
+    "upload_component_file": [
+      "binary"
+    ],
+    "link_component_file_to_value": [
+      "attach"
+    ],
+    "get_component_file": [
+      "binary",
+      "deleted-with-value"
+    ],
+    "check_issue_move": [
+      "compatible-projects"
+    ],
+    "move_issues": [
+      "one-issue"
+    ],
+    "get_file_by_id": [
+      "file-node-by-uuid"
+    ],
+    "create_graph_app_uris": [
+      "saved-uri"
+    ],
+    "get_graph_app_uri_requests": [
+      "uri-without-requests"
+    ],
+    "create_graph_nodes": [
+      "inventory",
+      "inventory-port",
+      "inventory-note"
+    ],
+    "update_graph_node": [
+      "edit-note"
+    ],
+    "delete_graph_node": [
+      "remove-note"
+    ],
+    "create_graph_relationships": [
+      "hostname-to-ip",
+      "relink-hostname-to-ip"
+    ],
+    "delete_graph_relationship": [
+      "hostname-to-ip"
+    ],
+    "delete_graph_hostname_ip_links": [
+      "hostname-to-ip"
+    ],
+    "create_graph_node_tags": [
+      "inventory-tag"
+    ],
+    "delete_graph_tag": [
+      "inventory-tag"
+    ],
+    "attach_checklists_to_graph_search": [
+      "match-one-ip"
+    ],
+    "tag_graph_search_matches": [
+      "match-one-ip"
+    ],
+    "delete_graph_search_matches": [
+      "delete-second-ip"
+    ],
+    "delete_graph_ports": [
+      "one-port"
+    ],
+    "delete_graph_hostnames": [
+      "one-hostname"
+    ],
+    "delete_graph_ips": [
+      "one-ip"
+    ],
+    "parse_project_graph_rows": [
+      "csv-inventory"
+    ],
+    "import_project_graph_rows_direct": [
+      "one-ip"
+    ],
+    "import_project_graph_rows": [
+      "one-ip"
+    ],
+    "import_parsed_project_graph": [
+      "one-ip"
+    ],
+    "import_project_graph": [
+      "inventory-file"
+    ],
+    "clear_project_graph": [
+      "inventory"
+    ],
+    "get_graph_credentials": [
+      "empty",
+      "after-preview"
+    ],
+    "create_graph_credentials": [
+      "stored-artifact"
+    ],
+    "parse_graph_credentials": [
+      "preview"
+    ],
+    "get_expired_license_counters": [
+      "community"
+    ],
+    "update_system_settings": [
+      "reapply-defaults"
+    ],
+    "get_ldap_settings": [
+      "unconfigured"
+    ],
+    "create_ldap_settings": [
+      "license-required"
+    ],
+    "update_ldap_settings": [
+      "license-required"
+    ],
+    "test_ldap_connection": [
+      "license-required"
+    ],
+    "delete_ldap_settings": [
+      "unconfigured"
+    ],
+    "get_oidc_configs": [
+      "unconfigured"
+    ],
+    "get_oidc_defaults": [
+      "keycloak"
+    ],
+    "test_oidc_connection": [
+      "loopback-unavailable"
+    ],
+    "create_oidc_config": [
+      "license-required"
+    ],
+    "get_oidc_config": [
+      "unknown-config"
+    ],
+    "update_oidc_config": [
+      "unknown-config"
+    ],
+    "delete_oidc_config": [
+      "unknown-config"
+    ],
+    "enroll_user_mfa": [
+      "license-required"
+    ],
+    "confirm_user_mfa": [
+      "not-enrolled"
+    ],
+    "remove_user_mfa": [
+      "not-enrolled"
     ],
     "disconnect": [
       "logout"

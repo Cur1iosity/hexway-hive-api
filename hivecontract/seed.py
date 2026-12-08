@@ -20,7 +20,7 @@ from zipfile import ZipFile
 
 from hexway_hive_api import AsyncRestClient
 from hexway_hive_api.clients._shared import ISSUE_SCHEMA_FIELDS, make_file_form, project_update_form
-from hexway_hive_api.rest.exceptions import ClientError
+from hexway_hive_api.rest.exceptions import ClientError, HiveRestError
 from hivecontract import seed_data as D
 
 LOCAL_HOSTS = {'localhost', '127.0.0.1', '::1'}
@@ -59,7 +59,8 @@ class Seeded:
     projects: Dict[str, str] = field(default_factory=dict)
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
     files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
-    nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
+    nodes: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)  # project handle -> [{'id', 'uuid'}]
+    graph: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'id', 'uuid'} of a port or app node
     wiki_page: Dict[str, Any] = field(default_factory=dict)  # {'uuid', 'id'}
     checklist_root: Optional[str] = None
     project_task: Optional[str] = None
@@ -143,7 +144,7 @@ async def unseed(client: AsyncRestClient) -> Dict[str, int]:
     templates = await client.http_client.get(_api(client, '/project/templates/'), params={'limit': 1000})
     for template in templates.get('items', templates) if isinstance(templates, dict) else templates:
         if str(template.get('name', '')).startswith(D.PREFIX):
-            await client.http_client.delete(_api(client, f'/project/templates/{template["id"]}/'))
+            await client.delete_project_template(template['id'])
             removed['templates'] += 1
 
     for schema in await client.http_client.get(_api(client, '/customization/issues/')):
@@ -181,6 +182,26 @@ def _template_body() -> Dict[str, Any]:
     return body
 
 
+async def _seed_app(client: AsyncRestClient, pid: str, app: Dict[str, Any], nodes: List[Dict[str, Any]],
+                    out: Dict[str, Dict[str, Any]]) -> None:
+    """Seed a port on the first host, with an application and saved URI and request records."""
+    http = client.http_client
+    nodes_api = _api(client, f'/project/{pid}/graph/nodes')
+    port = (await http.post(nodes_api, json=[
+        {'port': app['port'], 'parentId': nodes[0]['id'], 'state': 'open', 'protocol': 'tcp',
+         'service': {'name': 'https', 'cpelist': '', 'product': '', 'version': ''}}]))[0]
+    out['port'] = {k: port[k] for k in ('id', 'uuid')}
+    application = (await http.post(nodes_api, json=[
+        {'name': app['name'], 'appType': 'web', 'nodeId': port['id']}]))[0]
+    out['app'] = {k: application[k] for k in ('id', 'uuid')}
+    for uri in app['uris']:
+        node = (await http.post(_api(client, f'/project/{pid}/graph/apps/{application["id"]}/uris'),
+                                json=[{'uri': uri}]))[0]
+        requests = [dict(request, nodeId=node['id']) for request in D.APP_REQUESTS.get(uri, [])]
+        if requests:
+            await http.post(nodes_api, json=requests)
+
+
 async def seed(client: AsyncRestClient) -> Seeded:
     """Create the seed data (removing leftovers of an earlier seed first)."""
     await unseed(client)
@@ -200,10 +221,9 @@ async def seed(client: AsyncRestClient) -> Seeded:
             await http.post(_api(client, f'/groups/{out.groups[group]}/users/'),
                             json=[{'userId': out.users[key], 'permissionType': permission}])
 
-    template = await http.post(_api(client, '/project/templates/'),
-                         json={'name': D.TEMPLATE['name'], 'description': D.TEMPLATE['description']})
+    template = await client.create_project_template({'name': D.TEMPLATE['name'], 'description': D.TEMPLATE['description']})
     out.template = template['id']
-    await http.patch(_api(client, f'/project/templates/{out.template}/'), json=_template_body())
+    await client.update_project_template(out.template, _template_body())
 
     for key, spec in D.PROJECTS.items():
         form = {'projectGroupId': out.groups[spec['group']], 'projectName': spec['name'],
@@ -218,7 +238,9 @@ async def seed(client: AsyncRestClient) -> Seeded:
             await client.update_project(pid, {'data': spec['data']})
         if spec.get('nodes'):
             created = await http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
-            out.nodes[key] = [node['id'] for node in created]
+            out.nodes[key] = [{k: node[k] for k in ('id', 'uuid')} for node in created]
+        if spec.get('app'):
+            await _seed_app(client, pid, spec['app'], out.nodes[key], out.graph)
 
     # Give a template page both a CREATE and an EDIT history entry.
     pid = out.projects['web']
@@ -275,7 +297,7 @@ async def seed_project_attachment(client: AsyncRestClient, seeded: Seeded) -> No
     )
     schema['fieldsOrder'].append(key)
     http = client.http_client
-    await http.patch(_api(client, f'/project/templates/{seeded.template}/'), json=body)
+    await client.update_project_template(seeded.template, body)
     project = await client.create_project({
         'name': f'{D.PREFIX} Attachment project', 'group_id': seeded.groups['red'],
         'start_date': D.START, 'end_date': D.END, 'projectTemplateID': seeded.template,
@@ -292,8 +314,55 @@ async def seed_project_attachment(client: AsyncRestClient, seeded: Seeded) -> No
 
 
 async def remove_seed_template(client: AsyncRestClient, seeded: Seeded) -> None:
-    """Free the stand's custom template slot before reimporting the seed template."""
-    await client.http_client.delete(_api(client, f'/project/templates/{seeded.template}/'))
+    """Free the stand's custom template slot after the seed template is exported."""
+    await client.delete_project_template(seeded.template)
+
+
+async def add_snapshot_host(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Change the seed project's graph between its two snapshots."""
+    graph_api = _api(client, f'/project/{seeded.projects["internal"]}/graph')
+    await client.http_client.post(f'{graph_api}/nodes', json=[{'ip': D.SNAPSHOT_ADDED_IP}])
+
+
+async def prepare_issue_move(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Reuse the attachment project's slot for a destination with the default issue schema."""
+    await client.delete_project(seeded.created['attachment_project'])
+    project = await client.create_project({
+        'name': f'{D.PREFIX} Move destination', 'group_id': seeded.groups['red'],
+        'start_date': D.START, 'end_date': D.END,
+    })
+    seeded.created['move_target'] = project['projectId']
+
+
+async def wait_for_issue_move(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Wait for the asynchronous move to reach the destination being recorded."""
+    async with asyncio.timeout(10):
+        while True:
+            try:
+                await client.get_issue(seeded.created['move_target'], seeded.created['issue_to_move'])
+            except HiveRestError as error:
+                if error.status_code != 404:
+                    raise
+                await asyncio.sleep(0.2)
+            else:
+                return
+
+
+async def wait_for_inventory_task(client: AsyncRestClient, seeded: Seeded, task: str) -> None:
+    await wait_for_task(lambda: client.get_project_task(seeded.created['move_target'], seeded.created[task]),
+                        retry_not_found=True)
+
+
+async def require_default_system_settings(client: AsyncRestClient, _: Seeded) -> None:
+    settings = await client.get_system_settings()
+    if settings.get('mfaRequired') or settings.get('maintenanceMode') or settings.get('maintenanceText'):
+        raise RuntimeError('the system settings fixture re-applies the defaults on a clean local stand')
+
+
+async def switch_to_seed_analyst(client: AsyncRestClient, _: Seeded) -> None:
+    analyst = D.USERS['analyst']
+    await client.disconnect()
+    await client.connect(username=analyst['email'], password=analyst['password'])
 
 
 async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> None:
@@ -305,11 +374,18 @@ async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> N
     await client.set_project_issue_schema(seeded.created['attachment_project'], restored['id'])
 
 
-async def wait_for_task(read_state: Callable[[], Awaitable[dict[str, Any]]], *, expected: str = 'SUCCESS') -> None:
+async def wait_for_task(read_state: Callable[[], Awaitable[dict[str, Any]]], *, expected: str = 'SUCCESS',
+                        retry_not_found: bool = False) -> None:
     """Wait for a seed artifact task before recording the result or imported records."""
     async with asyncio.timeout(10):
         while True:
-            task = await read_state()
+            try:
+                task = await read_state()
+            except HiveRestError as error:
+                if not retry_not_found or error.status_code != 404:
+                    raise
+                await asyncio.sleep(0.2)
+                continue
             state = task['state']
             if state == expected:
                 return

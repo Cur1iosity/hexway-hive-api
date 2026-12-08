@@ -71,8 +71,6 @@ NOT_COUNTED: Dict[str, str] = {
     'GET /project/schema/accessible/fields/': 'duplicate: the fields of GET /project/schema/fields/ '
                                               '(get_project_fields)',
     'GET /project/editable/': 'duplicate: the projects of POST /project/filter/ (get_projects) the user may edit',
-    'GET /project/{projectId}/graph/issues_id_list': 'duplicate: the ids of the issues of get_issues',
-    'GET /project/{projectId}/graph/issues_uuid_list': 'duplicate: the uuids of the issues of get_issues',
     'GET /project/{projectId}/graph/issues/sources/': 'duplicate: issueSourceType of the issues of get_issues, counted',
     'GET /project/{projectId}/issues_filter': "web UI helper: values for the project's issue filter",
     'GET /issues_filter/': 'web UI helper: fields for the filter of all issues (get_issue_fields plus project)',

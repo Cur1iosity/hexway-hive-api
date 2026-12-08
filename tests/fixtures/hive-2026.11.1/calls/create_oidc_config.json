@@ -1,0 +1,42 @@
+{
+  "call": "create_oidc_config",
+  "cases": [
+    {
+      "case": "license-required",
+      "args": [
+        {
+          "clientID": "hiveapi-fixture",
+          "clientName": "hc-seed identity fixture",
+          "clientSecret": "<redacted>",
+          "enabled": false,
+          "provider": "keycloak",
+          "realm": "fixture",
+          "url": "http://127.0.0.1:1"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/service/oidc/",
+            "json": {
+              "clientID": "hiveapi-fixture",
+              "clientName": "hc-seed identity fixture",
+              "clientSecret": "<redacted>",
+              "enabled": false,
+              "provider": "keycloak",
+              "realm": "fixture",
+              "url": "http://127.0.0.1:1"
+            }
+          },
+          "response": {
+            "contentType": "text/plain",
+            "status": 461,
+            "text": "Your license does not support OIDC configuration."
+          }
+        }
+      ]
+    }
+  ]
+}

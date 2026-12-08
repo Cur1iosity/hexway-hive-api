@@ -1,44 +1,56 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.10.1",
-  "total": 243,
-  "covered": 156,
-  "percent": 64.2,
+  "libraryVersion": "1.0.0",
+  "total": 245,
+  "covered": 245,
+  "percent": 100.0,
   "bySection": {
+    "Graph (hosts, services, apps)": {
+      "covered": 34,
+      "total": 34
+    },
+    "Checklists": {
+      "covered": 31,
+      "total": 31
+    },
     "Issue settings & templates": {
       "covered": 31,
       "total": 31
     },
-    "Checklists": {
-      "covered": 28,
-      "total": 31
-    },
     "Users & groups": {
-      "covered": 27,
+      "covered": 30,
       "total": 30
+    },
+    "Issues": {
+      "covered": 25,
+      "total": 25
+    },
+    "Server & administration": {
+      "covered": 25,
+      "total": 25
+    },
+    "Components": {
+      "covered": 18,
+      "total": 18
     },
     "Projects": {
       "covered": 17,
       "total": 17
     },
-    "Components": {
-      "covered": 15,
-      "total": 18
-    },
-    "Issues": {
-      "covered": 14,
-      "total": 23
-    },
     "Project templates & schemas": {
-      "covered": 5,
+      "covered": 8,
       "total": 8
     },
-    "Saved filters": {
+    "Snapshots": {
+      "covered": 7,
+      "total": 7
+    },
+    "Files": {
       "covered": 5,
       "total": 5
     },
-    "Files": {
-      "covered": 4,
+    "Saved filters": {
+      "covered": 5,
       "total": 5
     },
     "Reports": {
@@ -52,18 +64,6 @@
     "Session & login": {
       "covered": 2,
       "total": 2
-    },
-    "Graph (hosts, services, apps)": {
-      "covered": 1,
-      "total": 34
-    },
-    "Server & administration": {
-      "covered": 0,
-      "total": 25
-    },
-    "Snapshots": {
-      "covered": 0,
-      "total": 7
     }
   },
   "coveredOperations": [
@@ -108,6 +108,20 @@
       "section": "Issue settings & templates",
       "calls": [
         "update_issue_schema"
+      ]
+    },
+    {
+      "operation": "POST /cvss",
+      "section": "Server & administration",
+      "calls": [
+        "calculate_cvss"
+      ]
+    },
+    {
+      "operation": "GET /files/{fileId}/",
+      "section": "Files",
+      "calls": [
+        "get_file_by_id"
       ]
     },
     {
@@ -209,6 +223,13 @@
       ]
     },
     {
+      "operation": "GET /health/",
+      "section": "Server & administration",
+      "calls": [
+        "get_server_health"
+      ]
+    },
+    {
       "operation": "GET /issues/export/csv/meta/",
       "section": "Issues",
       "calls": [
@@ -223,6 +244,55 @@
       ]
     },
     {
+      "operation": "DELETE /license/",
+      "section": "Server & administration",
+      "calls": [
+        "delete_license"
+      ]
+    },
+    {
+      "operation": "GET /license/",
+      "section": "Server & administration",
+      "calls": [
+        "get_license_info"
+      ]
+    },
+    {
+      "operation": "POST /license/",
+      "section": "Server & administration",
+      "calls": [
+        "upload_license"
+      ]
+    },
+    {
+      "operation": "GET /license/counter/",
+      "section": "Server & administration",
+      "calls": [
+        "get_license_counters"
+      ]
+    },
+    {
+      "operation": "GET /license/counter/expired/",
+      "section": "Server & administration",
+      "calls": [
+        "get_expired_license_counters"
+      ]
+    },
+    {
+      "operation": "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "section": "Issues",
+      "calls": [
+        "check_issue_move"
+      ]
+    },
+    {
+      "operation": "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "section": "Issues",
+      "calls": [
+        "move_issues"
+      ]
+    },
+    {
       "operation": "GET /notifications/",
       "section": "Users & groups",
       "calls": [
@@ -234,6 +304,13 @@
       "section": "Users & groups",
       "calls": [
         "mark_notification_read"
+      ]
+    },
+    {
+      "operation": "GET /ping",
+      "section": "Server & administration",
+      "calls": [
+        "ping"
       ]
     },
     {
@@ -265,6 +342,13 @@
       ]
     },
     {
+      "operation": "POST /project/templates/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "create_project_template"
+      ]
+    },
+    {
       "operation": "POST /project/templates/import/",
       "section": "Project templates & schemas",
       "calls": [
@@ -272,10 +356,24 @@
       ]
     },
     {
+      "operation": "DELETE /project/templates/{projectTemplateID}/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "delete_project_template"
+      ]
+    },
+    {
       "operation": "GET /project/templates/{projectTemplateID}/",
       "section": "Project templates & schemas",
       "calls": [
         "get_project_template"
+      ]
+    },
+    {
+      "operation": "PATCH /project/templates/{projectTemplateID}/",
+      "section": "Project templates & schemas",
+      "calls": [
+        "update_project_template"
       ]
     },
     {
@@ -407,10 +505,73 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/graph",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "clear_project_graph"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_project_graph"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/api",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_parsed_project_graph"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_apps"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appId}/requests",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_requests"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appId}/uris",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_app_uris"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uri_requests"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/assets/filter/",
+      "section": "Issues",
+      "calls": [
+        "filter_project_assets"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/checklist",
       "section": "Checklists",
       "calls": [
         "get_project_checklist"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/checklist/connections/",
+      "section": "Checklists",
+      "calls": [
+        "link_checklist_nodes"
       ]
     },
     {
@@ -484,6 +645,20 @@
       ]
     },
     {
+      "operation": "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
+      "section": "Checklists",
+      "calls": [
+        "unlink_checklist_node"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
+      "section": "Checklists",
+      "calls": [
+        "update_checklist_node_link"
+      ]
+    },
+    {
       "operation": "PUT /project/{projectId}/graph/checklist/set_assignee/",
       "section": "Checklists",
       "calls": [
@@ -495,6 +670,27 @@
       "section": "Checklists",
       "calls": [
         "unassign_checklist_items"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/custom",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_project_graph_rows"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/custom/direct",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_project_graph_rows_direct"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/custom/parse",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "parse_project_graph_rows"
       ]
     },
     {
@@ -583,6 +779,48 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/graph/issues/{issueId}/assets/",
+      "section": "Issues",
+      "calls": [
+        "get_issue_assets"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues/{issueId}/assets/",
+      "section": "Issues",
+      "calls": [
+        "create_issue_assets"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "section": "Issues",
+      "calls": [
+        "delete_issue_asset"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "section": "Issues",
+      "calls": [
+        "get_issue_asset"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "section": "Issues",
+      "calls": [
+        "update_issue_asset"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
+      "section": "Issues",
+      "calls": [
+        "delete_issue_component_value"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
       "section": "Issues",
       "calls": [
@@ -590,10 +828,234 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/graph/issues_id_list",
+      "section": "Issues",
+      "calls": [
+        "get_issue_ids"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues_uuid_list",
+      "section": "Issues",
+      "calls": [
+        "get_issue_uuids"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_nodes"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "attach_checklists_to_graph_search"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "tag_graph_search_matches"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_search_matches"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/credentials/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_credentials"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/credentials/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_credentials"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/credentials/custom/parse",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "parse_graph_credentials"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/get-multiple/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_nodes"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/hostname/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_hostnames"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_hostname_ip_links"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/info",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_node_counts"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/ip/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_ips"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/port/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_ports"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/tag/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_node_tags"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/uuid/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_node_by_uuid"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_node_neighbors"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/nodes/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_node"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/nodes/{nodeId}",
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_project_page_metadata"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/nodes/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "update_graph_node"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/paginated/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_hosts"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/relationships",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_relationships"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/relationships/{nodeId}",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_relationship"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/search/paginated/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "search_graph_hosts"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/snapshots/",
+      "section": "Snapshots",
+      "calls": [
+        "get_project_snapshots"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/snapshots/",
+      "section": "Snapshots",
+      "calls": [
+        "create_project_snapshot"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/snapshots/compare/",
+      "section": "Snapshots",
+      "calls": [
+        "compare_project_snapshots"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "section": "Snapshots",
+      "calls": [
+        "delete_project_snapshot"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "section": "Snapshots",
+      "calls": [
+        "get_project_snapshot"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/",
+      "section": "Snapshots",
+      "calls": [
+        "update_project_snapshot"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/",
+      "section": "Snapshots",
+      "calls": [
+        "restore_project_snapshot"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/tag/{tagUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_tag"
       ]
     },
     {
@@ -716,6 +1178,104 @@
       ]
     },
     {
+      "operation": "GET /service/info/",
+      "section": "Server & administration",
+      "calls": [
+        "get_service_info"
+      ]
+    },
+    {
+      "operation": "DELETE /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "delete_ldap_settings"
+      ]
+    },
+    {
+      "operation": "GET /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "get_ldap_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "update_ldap_settings"
+      ]
+    },
+    {
+      "operation": "POST /service/ldap/",
+      "section": "Server & administration",
+      "calls": [
+        "create_ldap_settings"
+      ]
+    },
+    {
+      "operation": "POST /service/ldap/test/",
+      "section": "Server & administration",
+      "calls": [
+        "test_ldap_connection"
+      ]
+    },
+    {
+      "operation": "GET /service/oidc/",
+      "section": "Server & administration",
+      "calls": [
+        "get_oidc_configs"
+      ]
+    },
+    {
+      "operation": "POST /service/oidc/",
+      "section": "Server & administration",
+      "calls": [
+        "create_oidc_config"
+      ]
+    },
+    {
+      "operation": "DELETE /service/oidc/{configID}/",
+      "section": "Server & administration",
+      "calls": [
+        "delete_oidc_config"
+      ]
+    },
+    {
+      "operation": "GET /service/oidc/{configID}/",
+      "section": "Server & administration",
+      "calls": [
+        "get_oidc_config"
+      ]
+    },
+    {
+      "operation": "PATCH /service/oidc/{configID}/",
+      "section": "Server & administration",
+      "calls": [
+        "update_oidc_config"
+      ]
+    },
+    {
+      "operation": "GET /service/oidc/{provider}/defaults/",
+      "section": "Server & administration",
+      "calls": [
+        "get_oidc_defaults"
+      ]
+    },
+    {
+      "operation": "POST /service/oidc/{provider}/test_connect/",
+      "section": "Server & administration",
+      "calls": [
+        "test_oidc_connection"
+      ]
+    },
+    {
+      "operation": "GET /service/user_roles/",
+      "section": "Server & administration",
+      "calls": [
+        "get_user_roles"
+      ]
+    },
+    {
       "operation": "DELETE /session",
       "section": "Session & login",
       "calls": [
@@ -807,6 +1367,27 @@
       ]
     },
     {
+      "operation": "POST /settings/components/{componentSettingsId}/file/",
+      "section": "Components",
+      "calls": [
+        "upload_component_file"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/{componentSettingsId}/file/{fileId}/",
+      "section": "Components",
+      "calls": [
+        "get_component_file"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
+      "section": "Components",
+      "calls": [
+        "link_component_file_to_value"
+      ]
+    },
+    {
       "operation": "POST /settings/components/{componentSettingsId}/import_value/",
       "section": "Components",
       "calls": [
@@ -881,6 +1462,20 @@
       "section": "Issue settings & templates",
       "calls": [
         "update_status"
+      ]
+    },
+    {
+      "operation": "GET /settings/system/",
+      "section": "Server & administration",
+      "calls": [
+        "get_system_settings"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/system/",
+      "section": "Server & administration",
+      "calls": [
+        "update_system_settings"
       ]
     },
     {
@@ -1053,6 +1648,13 @@
       ]
     },
     {
+      "operation": "GET /transport-protocols/",
+      "section": "Server & administration",
+      "calls": [
+        "get_transport_protocols"
+      ]
+    },
+    {
       "operation": "GET /user/",
       "section": "Users & groups",
       "calls": [
@@ -1130,6 +1732,27 @@
       ]
     },
     {
+      "operation": "DELETE /user/{userId}/mfa/",
+      "section": "Users & groups",
+      "calls": [
+        "remove_user_mfa"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/mfa/",
+      "section": "Users & groups",
+      "calls": [
+        "enroll_user_mfa"
+      ]
+    },
+    {
+      "operation": "POST /user/{userId}/mfa/confirm/",
+      "section": "Users & groups",
+      "calls": [
+        "confirm_user_mfa"
+      ]
+    },
+    {
       "operation": "GET /user/{userId}/projects/",
       "section": "Users & groups",
       "calls": [
@@ -1165,113 +1788,7 @@
       ]
     }
   ],
-  "notCovered": {
-    "Checklists": [
-      "POST /project/{projectId}/graph/checklist/connections/",
-      "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
-      "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}"
-    ],
-    "Users & groups": [
-      "DELETE /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/",
-      "POST /user/{userId}/mfa/confirm/"
-    ],
-    "Components": [
-      "POST /settings/components/{componentSettingsId}/file/",
-      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
-      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/"
-    ],
-    "Issues": [
-      "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
-      "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
-      "POST /project/{projectId}/graph/assets/filter/",
-      "GET /project/{projectId}/graph/issues/{issueId}/assets/",
-      "POST /project/{projectId}/graph/issues/{issueId}/assets/",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/"
-    ],
-    "Project templates & schemas": [
-      "POST /project/templates/",
-      "DELETE /project/templates/{projectTemplateID}/",
-      "PATCH /project/templates/{projectTemplateID}/"
-    ],
-    "Files": [
-      "GET /files/{fileId}/"
-    ],
-    "Graph (hosts, services, apps)": [
-      "DELETE /project/{projectId}/graph",
-      "POST /project/{projectId}/graph",
-      "POST /project/{projectId}/graph/api",
-      "GET /project/{projectId}/graph/apps",
-      "GET /project/{projectId}/graph/apps/{appId}/requests",
-      "POST /project/{projectId}/graph/apps/{appId}/uris",
-      "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests",
-      "POST /project/{projectId}/graph/custom",
-      "POST /project/{projectId}/graph/custom/direct",
-      "POST /project/{projectId}/graph/custom/parse",
-      "POST /project/{projectId}/graph/nodes",
-      "POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/",
-      "POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/",
-      "DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/",
-      "GET /project/{projectId}/graph/nodes/credentials/",
-      "POST /project/{projectId}/graph/nodes/credentials/",
-      "POST /project/{projectId}/graph/nodes/credentials/custom/parse",
-      "POST /project/{projectId}/graph/nodes/get-multiple/",
-      "DELETE /project/{projectId}/graph/nodes/hostname/",
-      "DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/",
-      "GET /project/{projectId}/graph/nodes/info",
-      "DELETE /project/{projectId}/graph/nodes/ip/",
-      "DELETE /project/{projectId}/graph/nodes/port/",
-      "POST /project/{projectId}/graph/nodes/tag/",
-      "GET /project/{projectId}/graph/nodes/uuid/{nodeId}",
-      "GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/",
-      "DELETE /project/{projectId}/graph/nodes/{nodeId}",
-      "PATCH /project/{projectId}/graph/nodes/{nodeId}",
-      "GET /project/{projectId}/graph/paginated/",
-      "POST /project/{projectId}/graph/relationships",
-      "DELETE /project/{projectId}/graph/relationships/{nodeId}",
-      "POST /project/{projectId}/graph/search/paginated/",
-      "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
-    ],
-    "Server & administration": [
-      "POST /cvss",
-      "GET /health/",
-      "DELETE /license/",
-      "GET /license/",
-      "POST /license/",
-      "GET /license/counter/",
-      "GET /license/counter/expired/",
-      "GET /ping",
-      "GET /service/info/",
-      "DELETE /service/ldap/",
-      "GET /service/ldap/",
-      "PATCH /service/ldap/",
-      "POST /service/ldap/",
-      "POST /service/ldap/test/",
-      "GET /service/oidc/",
-      "POST /service/oidc/",
-      "DELETE /service/oidc/{configID}/",
-      "GET /service/oidc/{configID}/",
-      "PATCH /service/oidc/{configID}/",
-      "GET /service/oidc/{provider}/defaults/",
-      "POST /service/oidc/{provider}/test_connect/",
-      "GET /service/user_roles/",
-      "GET /settings/system/",
-      "PATCH /settings/system/",
-      "GET /transport-protocols/"
-    ],
-    "Snapshots": [
-      "GET /project/{projectId}/graph/snapshots/",
-      "POST /project/{projectId}/graph/snapshots/",
-      "GET /project/{projectId}/graph/snapshots/compare/",
-      "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/",
-      "GET /project/{projectId}/graph/snapshots/{snapshotId}/",
-      "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/",
-      "GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/"
-    ]
-  },
+  "notCovered": {},
   "notCounted": {
     "POST /ai/help/": "web UI helper: the editor's AI text assistant (ChatGPT)",
     "GET /application_connects/": "internal: Hive-to-Hive sync (Hawser)",
@@ -1313,8 +1830,6 @@
     "POST /project/{projectId}/graph/issues/{issueId}/messages": "internal: Hive-to-Hive sync (Hawser)",
     "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/": "internal: Hive-to-Hive sync (Hawser)",
     "POST /project/{projectId}/graph/issues/{issueId}/send": "internal: Hive-to-Hive sync (Hawser)",
-    "GET /project/{projectId}/graph/issues_id_list": "duplicate: the ids of the issues of get_issues",
-    "GET /project/{projectId}/graph/issues_uuid_list": "duplicate: the uuids of the issues of get_issues",
     "POST /project/{projectId}/graph/search": "deprecated in the spec",
     "GET /project/{projectId}/graph/search/quick": "web UI helper: values for input autocomplete",
     "GET /project/{projectId}/issues_filter": "web UI helper: values for the project's issue filter",

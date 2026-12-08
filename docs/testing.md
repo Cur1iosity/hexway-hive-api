@@ -140,7 +140,7 @@ The Hive product version is used instead.
 | `.hive/` (whole directory) | ❌ (`.gitignore`) | everything local to Hive lives here: `installers/`, `specs/`, and the local dev stand (`devstack/`, `stack/`) |
 | `tests/fixtures/hive-<version>/` | ✅ | recorded answers on fictional seed data, normalized |
 | `api_coverage_info/` | ✅ | public coverage report: counts and `METHOD /path` only |
-| `coverage.svg` | branch `coverage-assets` | rendered by the release workflow, never committed to `dev`/`main` |
+| `coverage.svg` | workflow artifact or local preview | rendered on demand from `history.json` |
 | `hivecontract/`, `tests/` | ✅ | dev tooling; not part of the published wheel (`packages.find` includes only `hexway_hive_api*`) |
 
 The trimmed contract is still derived from Hexway's spec. If publishing even
@@ -204,8 +204,9 @@ request that kept the old `projectName`. Such bugs need behavior tests
 
 ## Recorded answers (snapshot fixtures)
 
-`tests/fixtures/hive-<version>/` holds what a real Hive answered to every library
-call. CI replays it, so the library is tested against real answers without a server.
+`tests/fixtures/hive-<version>/` holds the recorded responses of a local Hive.
+CI replays them for both clients. License upload and deletion use separate
+synthetic exchanges in `tests/test_snapshot.py` to preserve the installed license.
 
 ### Where they come from
 
@@ -218,7 +219,7 @@ call. CI replays it, so the library is tested against real answers without a ser
    and an attached evidence file, a few graph nodes. All names start with `hc-seed`;
    `python -m hivecontract unseed` removes them. The data is fictional, so the
    fixtures can be published.
-2. **Record** - every public client method runs once or more (`CASES` in
+2. **Record** - each live scenario runs once (`CASES` in
    `hivecontract/snapshot.py`: pagination, archived project, project without schema,
    updates...) through `AsyncRestClient` (the implementation behind both clients),
    with `AsyncHTTPClient.exchange` tapped to record each request and answer.
@@ -268,21 +269,16 @@ with the library methods that call them and the not-covered operations
 (`METHOD /path` only); `coverage.json`; and `history.json`, the coverage of every
 library version. It has no descriptions or schemas from the spec.
 
-The chart is not stored in the repository. Like the demo GIF of gitlab-harvester,
-`.github/workflows/coverage-chart.yml` renders it on every published release (or by
-hand: *Actions → coverage chart → Run workflow*) with `python -m hivecontract.chart`
-(standard library only) from `history.json` (the last 10 library versions,
-`CHART_VERSIONS` in `hivecontract/chart.py`; `history.json` keeps them all), and
-force-pushes it as the only commit of the `coverage-assets` branch. `COVERAGE.md` and the root `README.md` embed
-`https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg`.
-The branch appears after the first run of the workflow (it must be on the default
-branch to be run by hand).
+The README badge links to `COVERAGE.md`, where `history.json` lists coverage by
+library version. The optional chart renders the latest 10 versions from that
+history. Run *Actions → coverage chart → Run workflow* to download the SVG as
+a workflow artifact.
 
 ```bash
 python -m hivecontract coverage                     # local report with spec summaries: .hive/specs/<v>/coverage.md
 python -m hivecontract coverage --public            # update api_coverage_info/ (needs the full spec)
 python -m hivecontract coverage --public --backfill # also rebuild history.json from the git tags
-python -m hivecontract.chart api_coverage_info/history.json out.svg   # render the chart (what CI runs)
+python -m hivecontract.chart api_coverage_info/history.json out.svg   # render the chart on demand
 ```
 
 `coverage --public` also writes a local chart preview to `.hive/specs/<version>/coverage.svg`.

@@ -1,0 +1,33 @@
+{
+  "call": "delete_graph_ports",
+  "cases": [
+    {
+      "case": "one-port",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          "00000000-0000-4000-8000-000000000115"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/port/",
+            "json": [
+              "00000000-0000-4000-8000-000000000115"
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              443
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

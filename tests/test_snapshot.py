@@ -1,4 +1,4 @@
-"""Replay real Hive answers (tests/fixtures/hive-<newest>/) to both clients. No server needed.
+"""Replay live Hive answers and the synthetic license cases to both clients.
 
 The fixtures come from `python -m hivecontract snapshot` against a local Hive
 seeded with hivecontract/seed_data.py; see docs/testing.md. Set
@@ -21,6 +21,7 @@ import pytest
 from hexway_hive_api import AsyncRestClient, Issue, Project, RestClient
 from hivecontract import recorder, schema_check, seed_data, spec as spec_mod
 from hivecontract.__main__ import CONTRACT, CONTRACTS_DIR
+from hivecontract.normalize import Normalizer
 from hexway_hive_api.clients.rest_client import _async_client_of
 from hexway_hive_api.rest.exceptions import HiveRestError
 from hivecontract.replay import AsyncReplaySession, Script, load_fixtures, newest_fixtures_dir, response_body
@@ -37,8 +38,33 @@ SEED = FIXTURES['index']['seed']
 API_URL = 'https://hive.invalid:443/api'
 REGENERATE = 'regenerate with `python -m hivecontract snapshot` on a local Hive (see docs/testing.md)'
 
+# The two license mutations use synthetic replay so the stand keeps its installed license.
+OFFLINE_CALLS = {
+    'upload_license': [{
+        'case': 'synthetic-license-upload',
+        'args': ['fixture.license', {'$bytes': 'Zml4dHVyZQ=='}],
+        'kwargs': {},
+        'exchanges': [{
+            'request': {'method': 'POST', 'path': '/license/', 'form': {
+                'license': {'filename': 'fixture.license', 'contentType': 'application/octet-stream',
+                            'base64': 'Zml4dHVyZQ=='},
+            }},
+            'response': {'status': 200, 'contentType': 'text/plain', 'text': 'OK'},
+        }],
+    }],
+    'delete_license': [{
+        'case': 'synthetic-license-deletion',
+        'args': [],
+        'kwargs': {},
+        'exchanges': [{
+            'request': {'method': 'DELETE', 'path': '/license/'},
+            'response': {'status': 200, 'contentType': 'text/plain', 'text': 'OK'},
+        }],
+    }],
+}
+REPLAY_CALLS = FIXTURES['calls'] | OFFLINE_CALLS
 CASES = [(client, call, case) for client in ('sync', 'async')
-         for call, cases in sorted(FIXTURES['calls'].items())
+         for call, cases in sorted(REPLAY_CALLS.items())
          for case in cases
          if hasattr(RestClient if client == 'sync' else AsyncRestClient, call)]
 
@@ -92,7 +118,8 @@ def test_replay(param):
     if answer['status'] >= 400:  # a recorded error answer: both clients raise it
         with pytest.raises(HiveRestError) as error:
             run()
-        assert error.value.status_code == answer['status'] and error.value.body == response_body(answer)
+        expected_error = answer.get('json', answer.get('text') or None)
+        assert error.value.status_code == answer['status'] and error.value.body == expected_error
     else:
         result = run()
 
@@ -107,7 +134,7 @@ def test_replay(param):
 
 def test_every_client_call_has_fixtures():
     expected = set(recorder.SCENARIOS) | {'connect', 'disconnect'}
-    missing = expected - set(FIXTURES['calls'])
+    missing = expected - set(REPLAY_CALLS)
     assert not missing, f'no recorded answers for {sorted(missing)}; add a Case to hivecontract/snapshot.py and {REGENERATE}'
 
 
@@ -186,6 +213,8 @@ def test_no_match_is_an_empty_answer():
     ('get_project_template', 'not-found', "ProjectTemplate with '{id}' was not found."),
     ('delete_project', 'not-found', 'A Project with the specified ID was not found.'),
     ('get_issues', 'unknown-project', 'A Project with the specified ID was not found.'),
+    ('get_issue_uuids', 'unknown-project', 'No project with such id found'),
+    ('get_issue_ids', 'unknown-project', 'No project with such id found'),
     ('get_issue_schema', 'not-found', 'No customization with such id found'),
     ('delete_issue_schema', 'not-found', 'No customization with such id found'),
     ('create_issues', 'unknown-project', 'No project with such id found'),
@@ -246,6 +275,137 @@ def test_issue_by_uuid_not_by_graph_id():
     assert 'checkmarks' in by_uuid  # the detail has the checkmarks, the list only their count
     refused = _cases('get_issue')['by-graph-id']['exchanges'][-1]['response']
     assert refused['status'] == 404 and refused['json']['detail'] == 'A issue with the specified ID was not found.'
+
+
+def test_issue_uuids_are_those_of_the_issues():
+    uuids = _answer('get_issue_uuids', 'three-issues')
+    assert sorted(uuids) == sorted(i['uuid'] for i in _answer('get_issues', 'three-issues')['items'])
+    assert _answer('get_issue_uuids', 'no-issues') == []
+
+
+def test_issue_ids_are_those_of_the_issues():
+    ids = _answer('get_issue_ids', 'three-issues')
+    assert sorted(ids) == sorted(i['id'] for i in _answer('get_issues', 'three-issues')['items'])
+    assert _answer('get_issue_ids', 'no-issues') == []
+
+
+def test_graph_fixture_relationships_reference_normalized_nodes():
+    graph = _answer('get_graph_node_neighbors', 'host-with-neighbors')
+    node_ids = {node['id'] for node in graph['nodes']}
+    assert graph['relationships']
+    assert all({rel['start'], rel['end']} <= node_ids for rel in graph['relationships'])
+
+
+def test_graph_node_lookup_by_uuid_matches_lookup_by_id():
+    assert _answer('get_graph_node_by_uuid', 'issue') == _answer('get_project_page_metadata', 'issue-node')
+
+
+def test_graph_node_counts_keep_the_ip_node_id():
+    hosts = _answer('get_graph_hosts', 'ip-and-hostname')['items']
+    ip = next(host for host in hosts if host['ip'])
+    assert _answer('get_graph_node_counts', 'ips-with-node-ids') == [
+        {'label': ip['ip'], 'count': 1, 'id': ip['id']},
+    ]
+    assert _answer('get_graph_node_counts', 'ports') == [{'label': 443, 'count': 1}]
+    assert _answer('get_graph_node_counts', 'no-closed-ports') == []
+
+
+def test_project_template_patch_keeps_the_other_fields_and_delete_removes_it():
+    created = _answer('create_project_template', 'draft')
+    updated = _answer('update_project_template', 'edit-description')
+    assert updated == dict(created, description='Updated description')
+    assert _answer('get_project_template', 'updated-draft') == updated
+    assert _cases('get_project_template')['deleted-draft']['exchanges'][-1]['response']['status'] == 404
+
+
+def test_project_snapshot_detail_and_comparisons_use_the_saved_states():
+    assert _answer('get_project_snapshots', 'empty') == []
+    listed = _answer('get_project_snapshots', 'saved-snapshots')
+    baseline = _answer('get_project_snapshot', 'baseline')
+    metadata = next(snapshot for snapshot in listed if snapshot['id'] == baseline['id'])
+    assert {key: value for key, value in baseline.items() if key != 'snapshotData'} == metadata
+    ips = baseline['snapshotData']['ips']
+    assert ips and all(key == f'{node["ip"]}_{node["id"]}' for key, node in ips.items())
+
+    saved = _answer('compare_project_snapshots', 'saved-states')
+    assert saved == _answer('compare_project_snapshots', 'current-graph')
+    changes = {row['ip']: row['compareState'] for row in saved['ips']}
+    assert changes == {'192.168.56.20': 'unchanged', seed_data.SNAPSHOT_ADDED_IP: 'added'}
+
+
+def test_project_snapshot_lifecycle_restores_the_graph_and_preserves_other_snapshots():
+    baseline = _answer('create_project_snapshot', 'baseline')
+    updated = _answer('update_project_snapshot', 'edit-description')
+    assert updated == dict(baseline, description='Reviewed baseline')
+    assert _answer('restore_project_snapshot', 'baseline')['taskId']
+    assert _answer('compare_project_snapshots', 'after-restore')['compareState'] == 'unchanged'
+    assert _answer('delete_project_snapshot', 'retest') == _answer('create_project_snapshot', 'retest')
+    assert _answer('get_project_snapshots', 'after-delete') == [updated]
+
+
+def test_server_metadata_reports_supported_protocols_and_readiness():
+    assert _answer('ping', 'server') == 'pong'
+    assert _answer('get_server_health', 'server')['graphStorageReady'] is True
+    assert 'tcp' in _answer('get_transport_protocols', 'server')
+    assert _answer('calculate_cvss', 'v3.1')['cvssScore'] == 5.3
+
+
+def test_asset_update_replaces_omitted_fields():
+    created = _answer('create_issue_assets', 'stored-hostname')[0]
+    assert _answer('get_issue_asset', 'stored-hostname') == created
+    updated = _answer('update_issue_asset', 'replace-fields')
+    assert updated['uuid'] == created['uuid'] and updated['path'] == '/index' and updated['hostname'] is None
+    assert _answer('delete_issue_asset', 'stored-hostname') == updated
+
+
+def test_component_file_keeps_its_id_and_bytes_when_linked():
+    uploaded = _answer('upload_component_file', 'binary')
+    linked = _answer('link_component_file_to_value', 'attach')
+    assert linked['id'] == uploaded['id'] and linked['componentSettingsValueId']
+    assert _answer('get_component_file', 'binary') == seed_data.RAW_FILE
+
+
+def test_moved_issue_keeps_its_uuid_and_leaves_the_origin():
+    assert _answer('check_issue_move', 'compatible-projects') == ['Create the issue schema']
+    assert _answer('move_issues', 'one-issue')['taskId']
+    assert _answer('get_issue', 'moved-issue')['uuid'] == _answer('create_issue', 'for-project-move')[0]['uuid']
+    assert _cases('get_issue')['moved-from-project']['exchanges'][-1]['response']['status'] == 404
+
+
+def test_graph_checklist_link_tracks_completion_until_unlinked():
+    updated = _answer('update_checklist_node_link', 'complete')
+    link, = updated['connectedIps']
+    assert link['connectionDone'] == 'done' and link['connectionResolution'] == 'Reviewed'
+    assert _answer('unlink_checklist_node', 'host')['connectedIps'] == []
+
+
+def test_graph_inventory_is_imported_and_cleared_on_the_seed_project():
+    hosts = _answer('get_graph_hosts', 'imported-inventory')['items']
+    assert {host['ip'] for host in hosts} == {'192.0.2.71', '192.0.2.72', '192.0.2.73', '192.0.2.74'}
+    assert _answer('get_graph_hosts', 'after-clear')['items'] == []
+    assert _answer('update_graph_node', 'edit-note')['text'] == 'Reviewed note'
+    assert _answer('get_file_by_id', 'file-node-by-uuid') == seed_data.GRAPH_FILE
+
+
+def test_credential_import_preview_keeps_the_stored_records():
+    assert _answer('get_graph_credentials', 'empty') == []
+    created, = _answer('create_graph_credentials', 'stored-artifact')
+    preview, = _answer('parse_graph_credentials', 'preview')
+    listed, = _answer('get_graph_credentials', 'after-preview')
+    assert listed['uuid'] == created['uuid']
+    assert listed['value'] == created['value'] == seed_data.GRAPH_CREDENTIAL['value']
+    assert preview['login'] == 'draft-account' and preview['value'] == 'fixture-placeholder'
+
+
+def test_new_graph_id_is_stable_when_hive_recycles_an_old_integer():
+    def import_ids(datasource_id):
+        norm = Normalizer()
+        norm.int_id(21)
+        norm.new_int_id(datasource_id)
+        norm.new_int_id(23)
+        return [norm.int_id(value) for value in (datasource_id, 23, 24)]
+
+    assert import_ids(21) == import_ids(22) == [1002, 1003, 1004]
 
 
 def test_issues_of_all_projects():

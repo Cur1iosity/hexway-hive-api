@@ -1,0 +1,30 @@
+{
+  "call": "delete_graph_tag",
+  "cases": [
+    {
+      "case": "inventory-tag",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        "00000000-0000-4000-8000-000000000119"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/tag/00000000-0000-4000-8000-000000000119/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "id": 1066,
+              "name": "Reviewed",
+              "uuid": "00000000-0000-4000-8000-000000000119"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

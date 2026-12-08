@@ -1,0 +1,40 @@
+{
+  "call": "import_project_graph",
+  "cases": [
+    {
+      "case": "inventory-file",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        "inventory.xml",
+        {
+          "$bytes": "PD94bWwgdmVyc2lvbj0iMS4wIj8+PG5tYXBydW4+PGhvc3Q+PHN0YXR1cyBzdGF0ZT0idXAiLz48YWRkcmVzcyBhZGRyPSIxOTIuMC4yLjc0IiBhZGRydHlwZT0iaXB2NCIvPjxwb3J0cy8+PC9ob3N0Pjwvbm1hcHJ1bj4="
+        },
+        "nmap"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph",
+            "form": {
+              "file": {
+                "base64": "PD94bWwgdmVyc2lvbj0iMS4wIj8+PG5tYXBydW4+PGhvc3Q+PHN0YXR1cyBzdGF0ZT0idXAiLz48YWRkcmVzcyBhZGRyPSIxOTIuMC4yLjc0IiBhZGRydHlwZT0iaXB2NCIvPjxwb3J0cy8+PC9ob3N0Pjwvbm1hcHJ1bj4=",
+                "contentType": "application/octet-stream",
+                "filename": "inventory.xml"
+              },
+              "importType": "nmap"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000127"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

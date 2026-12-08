@@ -1,0 +1,25 @@
+{
+  "call": "get_file_by_id",
+  "cases": [
+    {
+      "case": "file-node-by-uuid",
+      "args": [
+        "00000000-0000-4000-8000-000000000077"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/files/00000000-0000-4000-8000-000000000077/"
+          },
+          "response": {
+            "base64": "eyJub3RlIjogIkZpY3Rpb25hbCBwcm9qZWN0IGV2aWRlbmNlIn0K",
+            "contentType": "application/json",
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

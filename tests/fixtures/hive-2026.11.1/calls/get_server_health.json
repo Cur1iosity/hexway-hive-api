@@ -1,0 +1,31 @@
+{
+  "call": "get_server_health",
+  "cases": [
+    {
+      "case": "server",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/health/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "conveyServiceReady": true,
+              "dataStorageReady": true,
+              "graphStorageReady": true,
+              "pendingTasksCount": 0,
+              "progressTasksCount": 0,
+              "redisStorageReady": true,
+              "reportgenServiceReady": true
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

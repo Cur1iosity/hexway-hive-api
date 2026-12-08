@@ -44,7 +44,7 @@
                       "path": null,
                       "port": 443,
                       "protocol": "tcp",
-                      "uuid": "00000000-0000-4000-8000-000000000016"
+                      "uuid": "00000000-0000-4000-8000-000000000017"
                     }
                   ],
                   "checkmarkCount": 0,
@@ -111,7 +111,7 @@
                   "status": "fix_confirmed",
                   "syncStatus": "new",
                   "totalScore": 1,
-                  "uuid": "00000000-0000-4000-8000-000000000017",
+                  "uuid": "00000000-0000-4000-8000-000000000018",
                   "weaknessType": null
                 },
                 {
@@ -134,7 +134,7 @@
                       "path": "/search",
                       "port": null,
                       "protocol": null,
-                      "uuid": "00000000-0000-4000-8000-000000000014"
+                      "uuid": "00000000-0000-4000-8000-000000000015"
                     }
                   ],
                   "checkmarkCount": 0,
@@ -201,7 +201,7 @@
                   "status": "draft",
                   "syncStatus": "new",
                   "totalScore": 3,
-                  "uuid": "00000000-0000-4000-8000-000000000015",
+                  "uuid": "00000000-0000-4000-8000-000000000016",
                   "weaknessType": "CWE-79"
                 },
                 {
@@ -224,7 +224,7 @@
                       "path": null,
                       "port": 445,
                       "protocol": "tcp",
-                      "uuid": "00000000-0000-4000-8000-000000000018"
+                      "uuid": "00000000-0000-4000-8000-000000000019"
                     }
                   ],
                   "checkmarkCount": 0,
@@ -282,7 +282,7 @@
                   "status": "retest_required",
                   "syncStatus": "new",
                   "totalScore": 3,
-                  "uuid": "00000000-0000-4000-8000-000000000019",
+                  "uuid": "00000000-0000-4000-8000-000000000020",
                   "weaknessType": null
                 },
                 {
@@ -305,7 +305,7 @@
                       "path": "/login",
                       "port": 443,
                       "protocol": "tcp",
-                      "uuid": "00000000-0000-4000-8000-000000000010"
+                      "uuid": "00000000-0000-4000-8000-000000000011"
                     },
                     {
                       "hostname": "app.example.test",
@@ -315,7 +315,7 @@
                       "path": "/login",
                       "port": null,
                       "protocol": null,
-                      "uuid": "00000000-0000-4000-8000-000000000011"
+                      "uuid": "00000000-0000-4000-8000-000000000012"
                     }
                   ],
                   "checkmarkCount": 0,
@@ -382,7 +382,7 @@
                   "status": "verified",
                   "syncStatus": "new",
                   "totalScore": 4,
-                  "uuid": "00000000-0000-4000-8000-000000000013",
+                  "uuid": "00000000-0000-4000-8000-000000000014",
                   "weaknessType": "CWE-89"
                 }
               ],
@@ -441,7 +441,7 @@
                       "path": "/login",
                       "port": 443,
                       "protocol": "tcp",
-                      "uuid": "00000000-0000-4000-8000-000000000010"
+                      "uuid": "00000000-0000-4000-8000-000000000011"
                     },
                     {
                       "hostname": "app.example.test",
@@ -451,7 +451,7 @@
                       "path": "/login",
                       "port": null,
                       "protocol": null,
-                      "uuid": "00000000-0000-4000-8000-000000000011"
+                      "uuid": "00000000-0000-4000-8000-000000000012"
                     }
                   ],
                   "checkmarkCount": 0,
@@ -518,7 +518,7 @@
                   "status": "verified",
                   "syncStatus": "new",
                   "totalScore": 4,
-                  "uuid": "00000000-0000-4000-8000-000000000013",
+                  "uuid": "00000000-0000-4000-8000-000000000014",
                   "weaknessType": "CWE-89"
                 }
               ],
@@ -578,7 +578,7 @@
                       "path": null,
                       "port": 443,
                       "protocol": "tcp",
-                      "uuid": "00000000-0000-4000-8000-000000000016"
+                      "uuid": "00000000-0000-4000-8000-000000000017"
                     }
                   ],
                   "checkmarkCount": 0,
@@ -645,7 +645,7 @@
                   "status": "fix_confirmed",
                   "syncStatus": "new",
                   "totalScore": 1,
-                  "uuid": "00000000-0000-4000-8000-000000000017",
+                  "uuid": "00000000-0000-4000-8000-000000000018",
                   "weaknessType": null
                 },
                 {
@@ -668,7 +668,7 @@
                       "path": "/search",
                       "port": null,
                       "protocol": null,
-                      "uuid": "00000000-0000-4000-8000-000000000014"
+                      "uuid": "00000000-0000-4000-8000-000000000015"
                     }
                   ],
                   "checkmarkCount": 0,
@@ -735,7 +735,7 @@
                   "status": "draft",
                   "syncStatus": "new",
                   "totalScore": 3,
-                  "uuid": "00000000-0000-4000-8000-000000000015",
+                  "uuid": "00000000-0000-4000-8000-000000000016",
                   "weaknessType": "CWE-79"
                 }
               ],

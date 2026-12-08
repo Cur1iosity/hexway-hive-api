@@ -1,0 +1,53 @@
+{
+  "call": "update_graph_node",
+  "cases": [
+    {
+      "case": "edit-note",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        1063,
+        {
+          "text": "Reviewed note"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/1063",
+            "json": {
+              "text": "Reviewed note"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "_id": 1063,
+              "_type": "Node",
+              "baseNodeId": 1058,
+              "checkmarks": [],
+              "createTime": "2026-01-01T00:00:00.000000Z",
+              "creatorUuid": "00000000-0000-4000-8000-000000000001",
+              "deleteTime": null,
+              "havefile": [],
+              "havenote": null,
+              "id": 1063,
+              "labels": [
+                "Note"
+              ],
+              "parentId": 1058,
+              "parentLabels": [
+                "Ip"
+              ],
+              "tags": [],
+              "text": "Reviewed note",
+              "uuid": "00000000-0000-4000-8000-000000000116"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

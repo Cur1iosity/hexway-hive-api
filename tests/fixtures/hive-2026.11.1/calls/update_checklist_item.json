@@ -5,7 +5,7 @@
       "case": "custom-status",
       "args": [
         "00000000-0000-4000-8000-000000000006",
-        1017,
+        1031,
         {
           "status": "hc-seed_review"
         }
@@ -15,7 +15,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/items/1017",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/items/1031",
             "json": {
               "status": "hc-seed_review"
             }
@@ -32,7 +32,7 @@
               "description": "Synthetic",
               "done": "not_done",
               "editorUuid": "00000000-0000-4000-8000-000000000001",
-              "id": 1017,
+              "id": 1031,
               "labels": [
                 "Checkmark"
               ],
@@ -42,7 +42,7 @@
               "resolution": "",
               "status": "hc-seed_review",
               "synchronizable": false,
-              "uuid": "00000000-0000-4000-8000-000000000030"
+              "uuid": "00000000-0000-4000-8000-000000000041"
             },
             "status": 200
           }
@@ -53,7 +53,7 @@
       "case": "complete",
       "args": [
         "00000000-0000-4000-8000-000000000006",
-        1017,
+        1031,
         {
           "done": "done",
           "status": "done"
@@ -64,7 +64,7 @@
         {
           "request": {
             "method": "PATCH",
-            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/items/1017",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/items/1031",
             "json": {
               "done": "done",
               "status": "done"
@@ -82,7 +82,7 @@
               "description": "Synthetic",
               "done": "done",
               "editorUuid": "00000000-0000-4000-8000-000000000001",
-              "id": 1017,
+              "id": 1031,
               "labels": [
                 "Checkmark"
               ],
@@ -92,7 +92,7 @@
               "resolution": "",
               "status": "done",
               "synchronizable": false,
-              "uuid": "00000000-0000-4000-8000-000000000030"
+              "uuid": "00000000-0000-4000-8000-000000000041"
             },
             "status": 200
           }

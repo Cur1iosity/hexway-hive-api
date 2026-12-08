@@ -49,6 +49,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`update_component_settings`](#update_component_settings) | `PATCH /settings/components/{componentSettingsId}/` | ✅ | ✅ |
 | [`delete_component_settings`](#delete_component_settings) | `DELETE /settings/components/{componentSettingsId}/` | ✅ | ✅ |
 | [`get_component_values`](#get_component_values) | `GET /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
+| [`upload_component_file`](#upload_component_file) | `POST /settings/components/{componentSettingsId}/file/` | ✅ | ✅ |
+| [`get_component_file`](#get_component_file) | `GET /settings/components/{componentSettingsId}/file/{fileId}/` | ✅ | ✅ |
+| [`link_component_file_to_value`](#link_component_file_to_value) | `PATCH /settings/components/{componentSettingsId}/file/{fileId}/` | ✅ | ✅ |
 | [`create_component_value`](#create_component_value) | `POST /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
 | [`update_component_value`](#update_component_value) | `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
 | [`delete_component_value`](#delete_component_value) | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
@@ -81,9 +84,26 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`add_users_to_projects`](#add_users_to_projects) | `POST /users/add-permission/projects/` | ✅ | ✅ |
 | [`get_project_templates`](#get_project_templates) | `GET /project/templates/` | ✅ | ✅ |
 | [`get_project_template`](#get_project_template) | `GET /project/templates/{projectTemplateID}/` | ✅ | ✅ |
+| [`create_project_template`](#create_project_template) | `POST /project/templates/` | ✅ | ✅ |
+| [`update_project_template`](#update_project_template) | `PATCH /project/templates/{projectTemplateID}/` | ✅ | ✅ |
+| [`delete_project_template`](#delete_project_template) | `DELETE /project/templates/{projectTemplateID}/` | ✅ | ✅ |
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
 | [`get_issues`](#get_issues) | `POST /project/{projectId}/graph/issue_list` | ✅ | ✅ |
 | [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`filter_project_assets`](#filter_project_assets) | `POST /project/{projectId}/graph/assets/filter/` | ✅ | ✅ |
+| [`check_issue_move`](#check_issue_move) | `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/` | ✅ | ✅ |
+| [`move_issues`](#move_issues) | `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/` | ✅ | ✅ |
+| [`get_issue_assets`](#get_issue_assets) | `GET /project/{projectId}/graph/issues/{issueId}/assets/` | ✅ | ✅ |
+| [`create_issue_assets`](#create_issue_assets) | `POST /project/{projectId}/graph/issues/{issueId}/assets/` | ✅ | ✅ |
+| [`get_issue_asset`](#get_issue_asset) | `GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}` | ✅ | ✅ |
+| [`update_issue_asset`](#update_issue_asset) | `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}` | ✅ | ✅ |
+| [`delete_issue_asset`](#delete_issue_asset) | `DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}` | ✅ | ✅ |
+| [`delete_issue_component_value`](#delete_issue_component_value) | `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/` | ✅ | ✅ |
+| [`link_checklist_nodes`](#link_checklist_nodes) | `POST /project/{projectId}/graph/checklist/connections/` | ✅ | ✅ |
+| [`update_checklist_node_link`](#update_checklist_node_link) | `PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}` | ✅ | ✅ |
+| [`unlink_checklist_node`](#unlink_checklist_node) | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}` | ✅ | ✅ |
+| [`get_issue_uuids`](#get_issue_uuids) | `GET /project/{projectId}/graph/issues_uuid_list` | ✅ | ✅ |
+| [`get_issue_ids`](#get_issue_ids) | `GET /project/{projectId}/graph/issues_id_list` | ✅ | ✅ |
 | [`get_all_issues`](#get_all_issues) | `POST /issues_list/` | ✅ | ✅ |
 | [`update_issue`](#update_issue) | `PATCH /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
 | [`update_issues`](#update_issues) | `PATCH /project/{projectId}/graph/issues` | ✅ | ✅ |
@@ -93,6 +113,7 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_issues`](#delete_issues) | `POST /project/{projectId}/graph/issues/mass_delete/` | ✅ | ✅ |
 | [`get_issue_status_changes`](#get_issue_status_changes) | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | ✅ | ✅ |
 | [`get_issue_history`](#get_issue_history) | `GET /project/{projectId}/issues/{issueId}/history/` | ✅ | ✅ |
+| [`get_file_by_id`](#get_file_by_id) | `GET /files/{fileId}/` | ✅ | ✅ |
 | [`get_file`](#get_file) | `GET /project/{projectId}/graph/file/{fileId}` | ✅ | ✅ |
 | [`get_project_attachment`](#get_project_attachment) | `GET /project/{projectId}/attachment/{attachmentId}/` | ✅ | ✅ |
 | [`upload_file`](#upload_file) | `POST /project/{projectId}/graph/file` | ✅ | ✅ |
@@ -151,8 +172,76 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`delete_saved_filter`](#delete_saved_filter) | `DELETE /filters/{filterId}` | ✅ | ✅ |
 | [`get_project_pages_metadata`](#get_project_pages_metadata) | `GET /project/{projectId}/description` | ✅ | ✅ |
 | [`get_project_pages`](#get_project_pages) | `POST /project/{projectId}/description/list/` | ✅ | ✅ |
+| [`ping`](#ping) | `GET /ping` | ✅ | ✅ |
+| [`get_server_health`](#get_server_health) | `GET /health/` | ✅ | ✅ |
+| [`get_service_info`](#get_service_info) | `GET /service/info/` | ✅ | ✅ |
+| [`get_user_roles`](#get_user_roles) | `GET /service/user_roles/` | ✅ | ✅ |
+| [`get_transport_protocols`](#get_transport_protocols) | `GET /transport-protocols/` | ✅ | ✅ |
+| [`get_system_settings`](#get_system_settings) | `GET /settings/system/` | ✅ | ✅ |
+| [`get_license_info`](#get_license_info) | `GET /license/` | ✅ | ✅ |
+| [`get_license_counters`](#get_license_counters) | `GET /license/counter/` | ✅ | ✅ |
+| [`upload_license`](#upload_license) | `POST /license/` | ✅ | ✅ |
+| [`delete_license`](#delete_license) | `DELETE /license/` | ✅ | ✅ |
+| [`get_expired_license_counters`](#get_expired_license_counters) | `GET /license/counter/expired/` | ✅ | ✅ |
+| [`get_ldap_settings`](#get_ldap_settings) | `GET /service/ldap/` | ✅ | ✅ |
+| [`create_ldap_settings`](#create_ldap_settings) | `POST /service/ldap/` | ✅ | ✅ |
+| [`update_ldap_settings`](#update_ldap_settings) | `PATCH /service/ldap/` | ✅ | ✅ |
+| [`delete_ldap_settings`](#delete_ldap_settings) | `DELETE /service/ldap/` | ✅ | ✅ |
+| [`test_ldap_connection`](#test_ldap_connection) | `POST /service/ldap/test/` | ✅ | ✅ |
+| [`get_oidc_configs`](#get_oidc_configs) | `GET /service/oidc/` | ✅ | ✅ |
+| [`create_oidc_config`](#create_oidc_config) | `POST /service/oidc/` | ✅ | ✅ |
+| [`get_oidc_config`](#get_oidc_config) | `GET /service/oidc/{configID}/` | ✅ | ✅ |
+| [`update_oidc_config`](#update_oidc_config) | `PATCH /service/oidc/{configID}/` | ✅ | ✅ |
+| [`delete_oidc_config`](#delete_oidc_config) | `DELETE /service/oidc/{configID}/` | ✅ | ✅ |
+| [`get_oidc_defaults`](#get_oidc_defaults) | `GET /service/oidc/{provider}/defaults/` | ✅ | ✅ |
+| [`test_oidc_connection`](#test_oidc_connection) | `POST /service/oidc/{provider}/test_connect/` | ✅ | ✅ |
+| [`update_system_settings`](#update_system_settings) | `PATCH /settings/system/` | ✅ | ✅ |
+| [`enroll_user_mfa`](#enroll_user_mfa) | `POST /user/{userId}/mfa/` | ✅ | ✅ |
+| [`confirm_user_mfa`](#confirm_user_mfa) | `POST /user/{userId}/mfa/confirm/` | ✅ | ✅ |
+| [`remove_user_mfa`](#remove_user_mfa) | `DELETE /user/{userId}/mfa/` | ✅ | ✅ |
+| [`calculate_cvss`](#calculate_cvss) | `POST /cvss` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
+| [`get_graph_hosts`](#get_graph_hosts) | `GET /project/{projectId}/graph/paginated/` | ✅ | ✅ |
+| [`search_graph_hosts`](#search_graph_hosts) | `POST /project/{projectId}/graph/search/paginated/` | ✅ | ✅ |
+| [`get_graph_nodes`](#get_graph_nodes) | `POST /project/{projectId}/graph/nodes/get-multiple/` | ✅ | ✅ |
+| [`get_graph_node_by_uuid`](#get_graph_node_by_uuid) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}` | ✅ | ✅ |
+| [`get_graph_node_neighbors`](#get_graph_node_neighbors) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | ✅ | ✅ |
+| [`get_graph_node_counts`](#get_graph_node_counts) | `GET /project/{projectId}/graph/nodes/info` | ✅ | ✅ |
+| [`get_graph_credentials`](#get_graph_credentials) | `GET /project/{projectId}/graph/nodes/credentials/` | ✅ | ✅ |
+| [`create_graph_credentials`](#create_graph_credentials) | `POST /project/{projectId}/graph/nodes/credentials/` | ✅ | ✅ |
+| [`parse_graph_credentials`](#parse_graph_credentials) | `POST /project/{projectId}/graph/nodes/credentials/custom/parse` | ✅ | ✅ |
+| [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps` | ✅ | ✅ |
+| [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
+| [`create_graph_app_uris`](#create_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appId}/uris` | ✅ | ✅ |
+| [`get_graph_app_uri_requests`](#get_graph_app_uri_requests) | `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests` | ✅ | ✅ |
+| [`create_graph_nodes`](#create_graph_nodes) | `POST /project/{projectId}/graph/nodes` | ✅ | ✅ |
+| [`update_graph_node`](#update_graph_node) | `PATCH /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
+| [`delete_graph_node`](#delete_graph_node) | `DELETE /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
+| [`create_graph_relationships`](#create_graph_relationships) | `POST /project/{projectId}/graph/relationships` | ✅ | ✅ |
+| [`delete_graph_relationship`](#delete_graph_relationship) | `DELETE /project/{projectId}/graph/relationships/{nodeId}` | ✅ | ✅ |
+| [`delete_graph_hostnames`](#delete_graph_hostnames) | `DELETE /project/{projectId}/graph/nodes/hostname/` | ✅ | ✅ |
+| [`delete_graph_hostname_ip_links`](#delete_graph_hostname_ip_links) | `DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/` | ✅ | ✅ |
+| [`delete_graph_ips`](#delete_graph_ips) | `DELETE /project/{projectId}/graph/nodes/ip/` | ✅ | ✅ |
+| [`delete_graph_ports`](#delete_graph_ports) | `DELETE /project/{projectId}/graph/nodes/port/` | ✅ | ✅ |
+| [`create_graph_node_tags`](#create_graph_node_tags) | `POST /project/{projectId}/graph/nodes/tag/` | ✅ | ✅ |
+| [`delete_graph_tag`](#delete_graph_tag) | `DELETE /project/{projectId}/graph/tag/{tagUuid}/` | ✅ | ✅ |
+| [`attach_checklists_to_graph_search`](#attach_checklists_to_graph_search) | `POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/` | ✅ | ✅ |
+| [`tag_graph_search_matches`](#tag_graph_search_matches) | `POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/` | ✅ | ✅ |
+| [`delete_graph_search_matches`](#delete_graph_search_matches) | `DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/` | ✅ | ✅ |
+| [`clear_project_graph`](#clear_project_graph) | `DELETE /project/{projectId}/graph` | ✅ | ✅ |
+| [`import_project_graph`](#import_project_graph) | `POST /project/{projectId}/graph` | ✅ | ✅ |
+| [`import_parsed_project_graph`](#import_parsed_project_graph) | `POST /project/{projectId}/graph/api` | ✅ | ✅ |
+| [`import_project_graph_rows`](#import_project_graph_rows) | `POST /project/{projectId}/graph/custom` | ✅ | ✅ |
+| [`import_project_graph_rows_direct`](#import_project_graph_rows_direct) | `POST /project/{projectId}/graph/custom/direct` | ✅ | ✅ |
+| [`parse_project_graph_rows`](#parse_project_graph_rows) | `POST /project/{projectId}/graph/custom/parse` | ✅ | ✅ |
+| [`get_project_snapshots`](#get_project_snapshots) | `GET /project/{projectId}/graph/snapshots/` | ✅ | ✅ |
+| [`get_project_snapshot`](#get_project_snapshot) | `GET /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
+| [`create_project_snapshot`](#create_project_snapshot) | `POST /project/{projectId}/graph/snapshots/` | ✅ | ✅ |
+| [`update_project_snapshot`](#update_project_snapshot) | `PATCH /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
+| [`delete_project_snapshot`](#delete_project_snapshot) | `DELETE /project/{projectId}/graph/snapshots/{snapshotId}/` | ✅ | ✅ |
+| [`restore_project_snapshot`](#restore_project_snapshot) | `GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/` | ✅ | ✅ |
+| [`compare_project_snapshots`](#compare_project_snapshots) | `GET /project/{projectId}/graph/snapshots/compare/` | ✅ | ✅ |
 | [`get_report_templates`](#get_report_templates) | `GET /templates/report` | ✅ | ✅ |
 | [`get_report_template`](#get_report_template) | `GET /templates/report/{templateName}` | ✅ | ✅ |
 | [`upload_report_template`](#upload_report_template) | `POST /templates/report` | ✅ | ✅ |
@@ -632,6 +721,7 @@ client.get_project_template(template_id) -> dict
 [`get_project_templates`](#get_project_templates) plus `projectSchema` (`null` for a
 template without one), `checklists` (`[{"name", "description", "children"}]`) and
 `wikiPages` (`{"name", "pageText", "children"}`), which new projects start with.
+Hive can return `checklists: null` for a template with no checklist.
 
 `projectSchema`: `id`, `version`, `created`, `updated`, `fieldsOrder` (field names),
 `predefinedFieldsSettings` and `additionalFieldsSettings`: field definitions
@@ -641,6 +731,37 @@ template without one), `checklists` (`[{"name", "description", "children"}]`) an
 
 An unknown id raises `HiveRestError` with `status_code` 404 ("ProjectTemplate with
 '<id>' was not found.").
+
+### `create_project_template`
+
+```python
+client.create_project_template({'name': 'Project template', 'description': 'For new projects'}) -> dict
+```
+
+`POST /project/templates/` takes Hive's template fields as JSON and returns the
+saved template, including its UUID in `id`. A template created with a name and
+description has `projectSchema: null` and `isDefault: false`. The edition limit
+returns HTTP 461.
+
+### `update_project_template`
+
+```python
+client.update_project_template(template_id, {'description': 'Updated description'}) -> dict
+```
+
+`PATCH /project/templates/{projectTemplateID}/` takes the fields to change and
+returns the updated template. For example, a description-only patch keeps the
+template's name and UUID. Pass `projectSchema` to change the definitions for
+future projects made from the template. An unknown UUID returns HTTP 404.
+
+### `delete_project_template`
+
+```python
+client.delete_project_template(template_id) -> None
+```
+
+`DELETE /project/templates/{projectTemplateID}/` deletes the template by UUID.
+Hive returns HTTP 404 for an unknown template and HTTP 400 for its default template.
 
 ### `get_project_fields`
 
@@ -709,6 +830,118 @@ client.get_issue(project_id, issue_id) -> dict
 project. The fields of [`get_issues`](#get_issues), with `checkmarks` (the linked
 checklist items) and `nodeCreator` instead of `checkmarkCount`, `creatorUuid` and the
 message counts.
+### `check_issue_move`
+
+`GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+checks the projects for an issue move. Hive 2026.11.1 returns a list of messages.
+
+### `move_issues`
+
+`POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+takes a JSON array of issue UUIDs. The response has `taskId`. Once the move
+completes, look up each issue by its original UUID in the destination project.
+
+### `filter_project_assets`
+
+```python
+client.filter_project_assets(project_id, filters) -> dict
+```
+
+`POST /project/{projectId}/graph/assets/filter/`. Returns available asset field values for the filters,
+including `ips`, `hostnames`, `ports`, `protocols` and `paths`.
+
+
+### `get_issue_assets`
+
+```python
+client.get_issue_assets(project_id, issue_id) -> list
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}/assets/`. Lists asset records for an issue UUID. Each
+asset has a `uuid` for detail, changes and deletion.
+
+
+### `create_issue_assets`
+
+```python
+client.create_issue_assets(project_id, issue_id, assets) -> list
+```
+
+`POST /project/{projectId}/graph/issues/{issueId}/assets/`. Sends a list of asset records and returns
+the newly created records.
+
+
+### `get_issue_asset`
+
+```python
+client.get_issue_asset(project_id, issue_id, asset_id) -> dict
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Pass the asset's `uuid`. An unknown
+asset returns HTTP 404.
+
+
+### `update_issue_asset`
+
+```python
+client.update_issue_asset(project_id, issue_id, asset_id, asset) -> dict
+```
+
+`PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Returns the updated record. Hive
+2026.11.1 clears omitted asset fields, so include all values that should be kept.
+
+
+### `delete_issue_asset`
+
+```python
+client.delete_issue_asset(project_id, issue_id, asset_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Deletes the issue asset by UUID
+and returns its last saved fields.
+
+
+### `delete_issue_component_value`
+
+```python
+client.delete_issue_component_value(project_id, issue_id, value_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`. Uses the UUID
+of the component value attached to the issue. Hive 2026.11.1 returned HTTP 500 for an unknown value on
+an existing issue.
+
+
+### `get_issue_uuids`
+
+```python
+client.get_issue_uuids(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/issues_uuid_list`: the `uuid` of every issue of the
+project, a list of strings in no particular order (it takes no filter and no `order`).
+It gives the same UUIDs as the `items` of [`get_issues`](#get_issues) with `limit=-1`,
+in a far smaller answer: use it when only the UUIDs are needed, e.g. to walk the
+issues one by one with [`get_issue`](#get_issue). A project without issues gives `[]`;
+an unknown project is a 404 ("No project with such id found").
+
+```python
+for uuid in client.get_issue_uuids(project_id):
+    print(client.get_issue(project_id, uuid)["name"])
+```
+
+### `get_issue_ids`
+
+```python
+client.get_issue_ids(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/issues_id_list`: the graph id (`id`, an integer) of
+every issue of the project, a list of integers in no particular order (it takes no
+filter and no `order`). The ids are those of the `items` of [`get_issues`](#get_issues).
+[`get_issue`](#get_issue) needs the UUID instead; a graph id goes into
+[`get_project_page_metadata`](#get_project_page_metadata). A project without issues
+gives `[]`; an unknown project is a 404 ("No project with such id found").
 
 ### `get_all_issues`
 
@@ -872,6 +1105,15 @@ only those without).
   "No project with such id found").
 
 ## Files and attachments
+
+### `get_file_by_id`
+
+```python
+client.get_file_by_id(file_id) -> bytes
+```
+
+`GET /files/{fileId}/`.
+Download a stored file by UUID without supplying its project ID.
 
 ### `get_file`
 
@@ -1744,6 +1986,412 @@ The response has `items`, `offset`, `totalCount`, `hasNext` and
 and `nextValue`. On creation, `previousValue` can be `null`.
 An unknown wiki page is a 404.
 
+## Project graph
+
+### `get_graph_hosts`
+
+```python
+client.get_graph_hosts(project_id, start=0, number=20) -> dict
+```
+
+`GET /project/{projectId}/graph/paginated/` pages through hosts stored in the
+project. The response has `items`, `totalCount`, `offset` and `hasNext`.
+Use `start` as the zero-based offset and `number` as the page size (1–200).
+An IP row includes its `hostnames`, `ports`, `tags`, `notes`, `files` and
+`issueCount`. A hostname without an IP appears as a row with `ip: ""`.
+
+### `search_graph_hosts`
+
+```python
+client.search_graph_hosts(project_id, 'port == 443', start=0, number=20) -> dict
+```
+
+`POST /project/{projectId}/graph/search/paginated/` filters stored hosts by a Hive
+expression sent as `searchString`. The pagination query and response fields are
+the same as for [`get_graph_hosts`](#get_graph_hosts), with additional
+`ipTotalCount`, `portTotalCount` and `hostnameTotalCount` fields. A search with
+no matches has empty `items`. A syntax error returns HTTP 400.
+
+### `get_graph_nodes`
+
+```python
+client.get_graph_nodes(project_id, node_ids) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/get-multiple/` accepts a JSON array of
+integer graph IDs and returns the raw node objects. Fields vary by type, as in
+[`get_project_page_metadata`](#get_project_page_metadata). An empty ID list
+returns HTTP 400. An unknown ID returns HTTP 404.
+
+### `get_graph_node_by_uuid`
+
+```python
+client.get_graph_node_by_uuid(project_id, node_uuid) -> dict
+```
+
+`GET /project/{projectId}/graph/nodes/uuid/{nodeId}` reads a graph node by its
+`uuid`. The response has the same type-specific fields as an integer-ID lookup
+with [`get_project_page_metadata`](#get_project_page_metadata). An unknown UUID
+returns HTTP 404.
+
+### `get_graph_node_neighbors`
+
+```python
+client.get_graph_node_neighbors(project_id, node_uuid, depth=1) -> dict
+```
+
+`GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` takes a node UUID.
+The optional `depth` query parameter controls how many relationships Hive follows.
+Use `0` for the node alone. The result has `nodes` (`id`, `label`, `properties`)
+and `relationships` (`id`, `start`, `end`, `type`, `properties`). `start` and
+`end` are integer node IDs. Looking up the neighbors of an application node
+returns HTTP 404.
+
+### `get_graph_node_counts`
+
+```python
+client.get_graph_node_counts(project_id, label='port') -> list
+```
+
+`GET /project/{projectId}/graph/nodes/info` returns counts grouped by the supplied
+`label` query parameter. Each row has a `label` value and an integer `count`.
+For `port`, for example, a row can be `{"label": 443, "count": 1}`. Rows for `ip`
+and `hostname` also include the integer graph `id` of the node. Use `service`,
+`protocol`, `openPort`, `closedPort`, `product` or `tag` for other inventory groups.
+An empty group returns `[]`, and an unsupported label returns HTTP 400.
+
+### `get_graph_credentials`
+
+```python
+client.get_graph_credentials(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/nodes/credentials/` lists the stored credential
+records. The response includes each record's `uuid`, `type`, `login`, `value`
+and linked `assets`. A project with no credential records returns `[]`.
+
+### `create_graph_credentials`
+
+```python
+client.create_graph_credentials(project_id, credentials) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/credentials/` accepts a JSON array and
+returns the created records. Send Hive's `type` and `value` for each record,
+with optional `login`, `description` and integer `assetIds`.
+
+### `parse_graph_credentials`
+
+```python
+client.parse_graph_credentials(project_id, settings) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/credentials/custom/parse` accepts
+`columns`, `rowSep`, `columnSep`, `data` and `type`, plus optional
+`excludeHeaders` and `description`. Hive 2026.11.1 returns a list of parsed
+records. The call previews the import and leaves stored records unchanged.
+
+### `get_graph_apps`
+
+```python
+client.get_graph_apps(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/apps` lists saved applications. Each application
+has an integer `id`, a `uuid`, a `name`, an `appType`, and information about its
+parent port in `parentId` and `parentPort`. A project with no apps returns `[]`.
+
+### `get_graph_app_requests`
+
+```python
+client.get_graph_app_requests(project_id, app_id) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appId}/requests` lists stored request
+metadata for an application. Pass the integer `id` from
+[`get_graph_apps`](#get_graph_apps). Each saved request has a `uri`, a `method`,
+a `responseCode`, a `requestId` and a `hasNotes` flag. A URI without saved
+requests appears with `hasRequests: false`.
+
+### `create_graph_app_uris`
+
+```python
+client.create_graph_app_uris(project_id, app_id, uris) -> list
+```
+
+`POST /project/{projectId}/graph/apps/{appId}/uris`.
+Add URI records to the application identified by its integer graph ID.
+
+### `get_graph_app_uri_requests`
+
+```python
+client.get_graph_app_uri_requests(project_id, app_id, uri_id) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests`.
+List stored request summaries for one URI. Use the integer application and URI IDs.
+
+### `create_graph_nodes`
+
+```python
+client.create_graph_nodes(project_id, nodes) -> list
+```
+
+`POST /project/{projectId}/graph/nodes`.
+Create stored graph nodes from a list of Hive records. The fields depend on the node type.
+
+### `update_graph_node`
+
+```python
+client.update_graph_node(project_id, node_id, changes) -> dict
+```
+
+`PATCH /project/{projectId}/graph/nodes/{nodeId}`.
+Edit a node by its integer graph ID. The response and accepted fields depend on the node type.
+
+### `delete_graph_node`
+
+```python
+client.delete_graph_node(project_id, node_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/nodes/{nodeId}`.
+Delete a node by integer graph ID. Hive marks this route deprecated and still uses it for notes and
+other node types.
+
+### `create_graph_relationships`
+
+```python
+client.create_graph_relationships(project_id, relationships) -> list
+```
+
+`POST /project/{projectId}/graph/relationships`.
+Create relationships between existing graph nodes, identified by integer IDs in the request records.
+
+### `delete_graph_relationship`
+
+```python
+client.delete_graph_relationship(project_id, node_id, related_node_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/relationships/{nodeId}`.
+Remove a relationship between two integer node IDs and return the updated base node.
+
+### `delete_graph_hostnames`
+
+```python
+client.delete_graph_hostnames(project_id, hostname_uuids) -> list
+```
+
+`DELETE /project/{projectId}/graph/nodes/hostname/`.
+Delete the supplied hostname UUIDs and return the IDs reported by Hive.
+
+### `delete_graph_hostname_ip_links`
+
+```python
+client.delete_graph_hostname_ip_links(project_id, hostname_uuids, ip_uuids) -> None
+```
+
+`DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/`.
+Remove host-to-IP relationships between the supplied hostname and IP UUIDs.
+
+### `delete_graph_ips`
+
+```python
+client.delete_graph_ips(project_id, ip_uuids) -> list
+```
+
+`DELETE /project/{projectId}/graph/nodes/ip/`.
+Delete the supplied IP node UUIDs and return the IDs reported by Hive.
+
+### `delete_graph_ports`
+
+```python
+client.delete_graph_ports(project_id, port_uuids) -> list
+```
+
+`DELETE /project/{projectId}/graph/nodes/port/`.
+Delete the supplied port UUIDs and return the IDs reported by Hive.
+
+### `create_graph_node_tags`
+
+```python
+client.create_graph_node_tags(project_id, tags) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/tag/`.
+Attach tags to existing nodes. Pass `parentNodeUuid` and `tag` in each record.
+
+### `delete_graph_tag`
+
+```python
+client.delete_graph_tag(project_id, tag_uuid) -> dict
+```
+
+`DELETE /project/{projectId}/graph/tag/{tagUuid}/`.
+Delete a tag by UUID and remove its graph relationships.
+
+### `attach_checklists_to_graph_search`
+
+```python
+client.attach_checklists_to_graph_search(project_id, node_type, search, checklist_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/`.
+Start attaching existing checklist items to stored nodes matching a graph search. Returns `taskId`.
+
+### `tag_graph_search_matches`
+
+```python
+client.tag_graph_search_matches(project_id, node_type, search, tags) -> dict
+```
+
+`POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/`.
+Start tagging stored nodes matching a graph search. Returns `taskId`.
+
+### `delete_graph_search_matches`
+
+```python
+client.delete_graph_search_matches(project_id, node_type, search, deletion_type) -> dict
+```
+
+`DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/`.
+Start deleting stored nodes or their relationships by search. Select `completely` or `relationship`
+explicitly.
+
+### `clear_project_graph`
+
+```python
+client.clear_project_graph(project_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph`.
+Delete a project's graph. Hive returns change and progress metadata.
+
+### `import_project_graph`
+
+```python
+client.import_project_graph(project_id, filename, content, import_type, options=None) -> dict
+```
+
+`POST /project/{projectId}/graph`.
+Import a saved inventory file and return `taskId`. Use Hive's wire names for optional multipart fields.
+
+### `import_parsed_project_graph`
+
+```python
+client.import_parsed_project_graph(project_id, rows, import_type=None, source_type=None) -> dict
+```
+
+`POST /project/{projectId}/graph/api`.
+Start importing already parsed inventory records and return `taskId`.
+Hive 2026.11.1 expects the `ipv6` key in each row even for IPv4 inventory. Pass
+`ipv6: null` for a row with no IPv6 address.
+
+### `import_project_graph_rows`
+
+```python
+client.import_project_graph_rows(project_id, payload, source_type=None) -> dict
+```
+
+`POST /project/{projectId}/graph/custom`.
+Start importing custom inventory rows and return `taskId`. Optional `source_type` labels the data
+source.
+
+### `import_project_graph_rows_direct`
+
+```python
+client.import_project_graph_rows_direct(project_id, payload) -> dict
+```
+
+`POST /project/{projectId}/graph/custom/direct`.
+Import inventory rows through Hive's direct route and return import metadata.
+
+### `parse_project_graph_rows`
+
+```python
+client.parse_project_graph_rows(project_id, settings) -> list
+```
+
+`POST /project/{projectId}/graph/custom/parse`.
+Parse inventory text using Hive's `columns`, `rowSep`, `columnSep` and `data` fields.
+
+## Project snapshots
+
+### `get_project_snapshots`
+
+```python
+client.get_project_snapshots(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/snapshots/` lists saved graph snapshots, with the
+snapshot `id` (UUID), `name`, `description`, `timestamp`, `checksum`, `filesize`
+and `mimetype`. Hive 2026.11.1 sends `filesize` as a floating-point number in
+both the list and the detail. A project with no snapshots returns `[]`.
+
+### `get_project_snapshot`
+
+```python
+client.get_project_snapshot(project_id, snapshot_id) -> dict
+```
+
+`GET /project/{projectId}/graph/snapshots/{snapshotId}/` returns the metadata and
+`snapshotData`, a JSON object with `hash` and an `ips` mapping for the saved graph.
+The mapping keys combine the IP address and its integer graph ID as `address_id`.
+Pass the `id` from [`get_project_snapshots`](#get_project_snapshots). An unknown
+snapshot returns HTTP 404.
+
+### `create_project_snapshot`
+
+```python
+client.create_project_snapshot(project_id, name='Baseline', description='Initial inventory') -> dict
+```
+
+`POST /project/{projectId}/graph/snapshots/` saves the current graph and returns
+the new snapshot metadata, including its UUID in `id`.
+
+### `update_project_snapshot`
+
+```python
+client.update_project_snapshot(project_id, snapshot_id, {'description': 'Reviewed'}) -> dict
+```
+
+`PATCH /project/{projectId}/graph/snapshots/{snapshotId}/` applies a partial
+update of `name` or `description` and returns the metadata.
+
+### `delete_project_snapshot`
+
+```python
+client.delete_project_snapshot(project_id, snapshot_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/snapshots/{snapshotId}/` deletes the snapshot
+and returns its metadata. An unknown snapshot returns HTTP 404.
+
+### `restore_project_snapshot`
+
+```python
+client.restore_project_snapshot(project_id, snapshot_id) -> dict
+```
+
+`GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/` starts a task
+that changes the project's current graph to the saved state. The response has
+`taskId`. Check [`get_project_task`](#get_project_task) for completion. Hive can
+take a moment to register the task, and can queue a restore for an unknown
+snapshot UUID.
+
+### `compare_project_snapshots`
+
+```python
+client.compare_project_snapshots(project_id, base_snapshot_id, compared_snapshot_id=None) -> dict
+```
+
+`GET /project/{projectId}/graph/snapshots/compare/` accepts `baseSnapshotId` and
+optionally `comparedSnapshotId`. When omitted, Hive compares the saved baseline
+with the current graph. The result has an overall `compareState` and an `ips`
+list with states such as `added`, `deleted` and `unchanged`. Hive returns HTTP 404
+for an unknown baseline.
+
 ## Checklists
 
 Checklist tree nodes have an integer graph `id` and a `uuid`.
@@ -1885,6 +2533,36 @@ Takes integer checklist IDs and a user UUID. Returns the updated items.
 `PUT /project/{projectId}/graph/checklist/unset_assignee/`. Clear the assignee of the specified checklist items.
 
 Takes integer checklist IDs and returns the updated items.
+### `link_checklist_nodes`
+
+```python
+client.link_checklist_nodes(project_id, item_uuids, node_uuids) -> None
+```
+
+`POST /project/{projectId}/graph/checklist/connections/`. Links the supplied checklist item UUIDs and
+graph node UUIDs. Hive 2026.11.1 returns an empty response.
+
+
+### `update_checklist_node_link`
+
+```python
+client.update_checklist_node_link(project_id, item_uuid, node_uuid, done, resolution=None) -> dict
+```
+
+`PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`. Sets the link state
+(`done`, `not_done` or `inapplicable`) and the optional resolution. Pass two UUIDs. Hive returns the
+updated checklist item.
+
+
+### `unlink_checklist_node`
+
+```python
+client.unlink_checklist_node(project_id, item_uuid, node_uuid) -> dict
+```
+
+`DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`. Removes the link
+identified by the item and node UUIDs. Hive returns the checklist item.
+
 
 ### `link_checklist_issues`
 
@@ -1931,6 +2609,22 @@ fields when omitted. Returns the updated definition.
 `DELETE /settings/components/{componentSettingsId}/`. Deletes the definition
 and returns the deleted object. Hive requires its catalog of saved values to
 be empty before deleting the definition.
+
+### `upload_component_file`
+
+`POST /settings/components/{componentSettingsId}/file/` uploads the bytes as a
+multipart `file`. Use the metadata's `id` for subsequent operations.
+
+### `get_component_file`
+
+`GET /settings/components/{componentSettingsId}/file/{fileId}/` returns bytes.
+An unknown file returns HTTP 404. Hive can return HTTP 425 while storage catches up.
+
+### `link_component_file_to_value`
+
+`PATCH /settings/components/{componentSettingsId}/file/{fileId}/` sends the value
+UUID in `componentSettingsValueId` and returns the updated file metadata.
+Deleting the linked value also removes its files.
 
 ### `get_component_values`
 
@@ -2078,6 +2772,261 @@ current state and task metadata. A completed export can include its result filen
 `GET /settings/components/{componentSettingsId}/task/{taskId}/result/`
 downloads the available result as bytes. A missing task or result is a 404.
 
+## Server metadata
+
+The recorded Community Edition stand returns HTTP 461 for LDAP configuration,
+OIDC creation and MFA enrollment. License upload and deletion use synthetic
+replay tests alongside OpenAPI request validation.
+
+### `ping`
+
+```python
+client.ping() -> str
+```
+
+`GET /ping` returns `pong` on Hive 2026.11.1.
+
+### `get_server_health`
+
+```python
+client.get_server_health() -> dict
+```
+
+`GET /health/` returns server readiness flags and task counts. When a service is
+unavailable, Hive can return HTTP 503 with health details in the error body.
+
+### `get_service_info`
+
+```python
+client.get_service_info() -> dict
+```
+
+`GET /service/info/` returns the available authentication methods in
+`authenticationMethods`, for example `['PLAIN']`.
+
+### `get_user_roles`
+
+```python
+client.get_user_roles() -> list
+```
+
+`GET /service/user_roles/` lists built-in user roles with their `name`,
+`displayName` and `permissions`.
+
+### `get_transport_protocols`
+
+```python
+client.get_transport_protocols() -> list
+```
+
+`GET /transport-protocols/` lists the transport protocol names recognized by the server.
+
+### `get_system_settings`
+
+```python
+client.get_system_settings() -> dict
+```
+
+`GET /settings/system/` returns `mfaRequired`, `maintenanceMode` and `maintenanceText`.
+
+### `get_license_info`
+
+```python
+client.get_license_info() -> dict
+```
+
+`GET /license/` returns the installed license's edition, validity and plan limits.
+
+### `get_license_counters`
+
+```python
+client.get_license_counters() -> dict
+```
+
+`GET /license/counter/` returns usage and limits for licensed resources, including
+projects, users and templates, plus counters scoped to individual projects.
+
+### `calculate_cvss`
+
+```python
+client.calculate_cvss(vector) -> dict
+```
+
+`POST /cvss` sends the supplied CVSS vector as `vector` in JSON. Hive returns
+`cvssScore` and `totalScore`. An unsupported vector raises `HiveRestError`.
+
+### `upload_license`
+
+```python
+client.upload_license(filename, content) -> None
+```
+
+`POST /license/`.
+Upload a license file using Hive's multipart license field.
+
+### `delete_license`
+
+```python
+client.delete_license() -> None
+```
+
+`DELETE /license/`.
+Remove the installed license. Hive documents this operation as irreversible.
+
+### `get_expired_license_counters`
+
+```python
+client.get_expired_license_counters() -> dict
+```
+
+`GET /license/counter/expired/`.
+Read counters through Hive's expired-license route.
+
+### `get_ldap_settings`
+
+```python
+client.get_ldap_settings() -> dict
+```
+
+`GET /service/ldap/`.
+Read the current LDAP authentication settings.
+
+### `create_ldap_settings`
+
+```python
+client.create_ldap_settings(config) -> dict
+```
+
+`POST /service/ldap/`.
+Configure LDAP authentication using Hive's settings object.
+
+### `update_ldap_settings`
+
+```python
+client.update_ldap_settings(config) -> dict
+```
+
+`PATCH /service/ldap/`.
+Update LDAP settings. Include the required connection and bind fields.
+
+### `delete_ldap_settings`
+
+```python
+client.delete_ldap_settings() -> None
+```
+
+`DELETE /service/ldap/`.
+Remove the LDAP authentication configuration.
+
+### `test_ldap_connection`
+
+```python
+client.test_ldap_connection(config) -> dict
+```
+
+`POST /service/ldap/test/`.
+Ask Hive to test a supplied LDAP configuration.
+
+### `get_oidc_configs`
+
+```python
+client.get_oidc_configs() -> list
+```
+
+`GET /service/oidc/`.
+List the OpenID Connect configurations.
+
+### `create_oidc_config`
+
+```python
+client.create_oidc_config(config) -> dict
+```
+
+`POST /service/oidc/`.
+Create an OpenID Connect configuration and return it.
+
+### `get_oidc_config`
+
+```python
+client.get_oidc_config(config_id) -> dict
+```
+
+`GET /service/oidc/{configID}/`.
+Read one OpenID Connect configuration by UUID.
+
+### `update_oidc_config`
+
+```python
+client.update_oidc_config(config_id, config) -> dict
+```
+
+`PATCH /service/oidc/{configID}/`.
+Update an OpenID Connect configuration by UUID.
+
+### `delete_oidc_config`
+
+```python
+client.delete_oidc_config(config_id) -> None
+```
+
+`DELETE /service/oidc/{configID}/`.
+Remove an OpenID Connect configuration by UUID.
+
+### `get_oidc_defaults`
+
+```python
+client.get_oidc_defaults(provider, url=None, realm=None) -> dict
+```
+
+`GET /service/oidc/{provider}/defaults/`.
+Read attribute and URL defaults for an OpenID Connect provider.
+
+### `test_oidc_connection`
+
+```python
+client.test_oidc_connection(provider, config) -> dict
+```
+
+`POST /service/oidc/{provider}/test_connect/`.
+Ask Hive to check reachability of the supplied OpenID Connect provider URLs.
+
+### `update_system_settings`
+
+```python
+client.update_system_settings(settings) -> dict
+```
+
+`PATCH /settings/system/`.
+Update Hive's system-wide settings and return the resulting object.
+
+### `enroll_user_mfa`
+
+```python
+client.enroll_user_mfa(user_id) -> dict
+```
+
+`POST /user/{userId}/mfa/`.
+Start MFA enrollment for a user and return the authenticator URI and secret.
+On a later login, `connect()` raises `MfaRequiredError` if Hive requests an MFA code.
+
+### `confirm_user_mfa`
+
+```python
+client.confirm_user_mfa(user_id, mfa_token) -> None
+```
+
+`POST /user/{userId}/mfa/confirm/`.
+Confirm MFA enrollment using a code supplied by the authenticator.
+
+### `remove_user_mfa`
+
+```python
+client.remove_user_mfa(user_id) -> None
+```
+
+`DELETE /user/{userId}/mfa/`.
+Remove MFA enrollment for the user identified by UUID.
+
 ## Client properties
 
 ### `state`
@@ -2118,7 +3067,6 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `GET /groups/editable/` | the groups the user may edit | [`get_groups`](#get_groups): `permissionType` `OWNER`/`EDIT` (admins: all) |
 | `GET /project/schema/accessible/fields/` | the same fields as `GET /project/schema/fields/`, values as `possibleValues` | [`get_project_fields`](#get_project_fields) |
 | `GET /project/editable/` | the projects the user may edit | [`get_projects`](#get_projects): `projectPermission` `ADMIN`/`OWNER`/`EDIT` |
-| `GET /project/{projectId}/graph/issues_id_list`, `GET /project/{projectId}/graph/issues_uuid_list` | the `id`s or `uuid`s of the project's issues | [`get_issues`](#get_issues) with `limit=-1` |
 | `GET /project/{projectId}/graph/issues/sources/` | the number of the project's issues per `issueSourceType` | [`get_issues`](#get_issues) with `limit=-1`, count `issueSourceType` |
 | `GET /project/{projectId}/issues_filter` | the values the web UI offers in the project's issue filter | [`get_issues`](#get_issues) (the values are in the issues) |
 | `GET /issues_filter/` | the fields the web UI offers in the filter of all issues: the additional fields of all schemas and `project` | [`get_issue_fields`](#get_issue_fields), [`get_issue_schemas`](#get_issue_schemas) |

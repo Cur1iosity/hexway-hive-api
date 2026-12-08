@@ -263,6 +263,482 @@ class RestClient:
 
     get_project_feed: __get_project_feed_spec
 
+    class __ping_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> str:
+            """Return Hive's liveness reply.
+
+            ``GET /ping``.
+            """
+            ...
+
+        async def aio(self, /) -> str:
+            """Return Hive's liveness reply.
+
+            ``GET /ping``.
+            """
+            ...
+
+    ping: __ping_spec
+
+    class __get_server_health_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read readiness flags and task counts for the server.
+
+            ``GET /health/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read readiness flags and task counts for the server.
+
+            ``GET /health/``.
+            """
+            ...
+
+    get_server_health: __get_server_health_spec
+
+    class __get_service_info_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the server's available authentication methods.
+
+            ``GET /service/info/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the server's available authentication methods.
+
+            ``GET /service/info/``.
+            """
+            ...
+
+    get_service_info: __get_service_info_spec
+
+    class __get_user_roles_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the server's built-in user roles and their permissions.
+
+            ``GET /service/user_roles/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the server's built-in user roles and their permissions.
+
+            ``GET /service/user_roles/``.
+            """
+            ...
+
+    get_user_roles: __get_user_roles_spec
+
+    class __get_transport_protocols_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[str]:
+            """List the transport protocol names recognized by the server.
+
+            ``GET /transport-protocols/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[str]:
+            """List the transport protocol names recognized by the server.
+
+            ``GET /transport-protocols/``.
+            """
+            ...
+
+    get_transport_protocols: __get_transport_protocols_spec
+
+    class __get_system_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the server's system-wide settings.
+
+            ``GET /settings/system/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the server's system-wide settings.
+
+            ``GET /settings/system/``.
+            """
+            ...
+
+    get_system_settings: __get_system_settings_spec
+
+    class __get_license_info_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the installed Hive license metadata.
+
+            ``GET /license/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the installed Hive license metadata.
+
+            ``GET /license/``.
+            """
+            ...
+
+    get_license_info: __get_license_info_spec
+
+    class __get_license_counters_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the current license usage counters.
+
+            ``GET /license/counter/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the current license usage counters.
+
+            ``GET /license/counter/``.
+            """
+            ...
+
+    get_license_counters: __get_license_counters_spec
+
+    class __calculate_cvss_spec(typing_extensions.Protocol):
+        def __call__(self, /, vector: str) -> dict[str, typing.Any]:
+            """Calculate the scores for a CVSS vector.
+
+            ``POST /cvss``. Returns Hive's ``cvssScore`` and ``totalScore``.
+            """
+            ...
+
+        async def aio(self, /, vector: str) -> dict[str, typing.Any]:
+            """Calculate the scores for a CVSS vector.
+
+            ``POST /cvss``. Returns Hive's ``cvssScore`` and ``totalScore``.
+            """
+            ...
+
+    calculate_cvss: __calculate_cvss_spec
+
+    class __upload_license_spec(typing_extensions.Protocol):
+        def __call__(self, /, filename: str, content: bytes) -> None:
+            """Upload a license file using Hive's multipart license field.
+
+            ``POST /license/``.
+            """
+            ...
+
+        async def aio(self, /, filename: str, content: bytes) -> None:
+            """Upload a license file using Hive's multipart license field.
+
+            ``POST /license/``.
+            """
+            ...
+
+    upload_license: __upload_license_spec
+
+    class __delete_license_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> None:
+            """Remove the installed license. Hive documents this operation as irreversible.
+
+            ``DELETE /license/``.
+            """
+            ...
+
+        async def aio(self, /) -> None:
+            """Remove the installed license. Hive documents this operation as irreversible.
+
+            ``DELETE /license/``.
+            """
+            ...
+
+    delete_license: __delete_license_spec
+
+    class __get_expired_license_counters_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read counters through Hive's expired-license route.
+
+            ``GET /license/counter/expired/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read counters through Hive's expired-license route.
+
+            ``GET /license/counter/expired/``.
+            """
+            ...
+
+    get_expired_license_counters: __get_expired_license_counters_spec
+
+    class __get_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> dict[str, typing.Any]:
+            """Read the current LDAP authentication settings.
+
+            ``GET /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /) -> dict[str, typing.Any]:
+            """Read the current LDAP authentication settings.
+
+            ``GET /service/ldap/``.
+            """
+            ...
+
+    get_ldap_settings: __get_ldap_settings_spec
+
+    class __create_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Configure LDAP authentication using Hive's settings object.
+
+            ``POST /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Configure LDAP authentication using Hive's settings object.
+
+            ``POST /service/ldap/``.
+            """
+            ...
+
+    create_ldap_settings: __create_ldap_settings_spec
+
+    class __update_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update LDAP settings. Include the required connection and bind fields.
+
+            ``PATCH /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update LDAP settings. Include the required connection and bind fields.
+
+            ``PATCH /service/ldap/``.
+            """
+            ...
+
+    update_ldap_settings: __update_ldap_settings_spec
+
+    class __delete_ldap_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> None:
+            """Remove the LDAP authentication configuration.
+
+            ``DELETE /service/ldap/``.
+            """
+            ...
+
+        async def aio(self, /) -> None:
+            """Remove the LDAP authentication configuration.
+
+            ``DELETE /service/ldap/``.
+            """
+            ...
+
+    delete_ldap_settings: __delete_ldap_settings_spec
+
+    class __test_ldap_connection_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to test a supplied LDAP configuration.
+
+            ``POST /service/ldap/test/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to test a supplied LDAP configuration.
+
+            ``POST /service/ldap/test/``.
+            """
+            ...
+
+    test_ldap_connection: __test_ldap_connection_spec
+
+    class __get_oidc_configs_spec(typing_extensions.Protocol):
+        def __call__(self, /) -> list[dict[str, typing.Any]]:
+            """List the OpenID Connect configurations.
+
+            ``GET /service/oidc/``.
+            """
+            ...
+
+        async def aio(self, /) -> list[dict[str, typing.Any]]:
+            """List the OpenID Connect configurations.
+
+            ``GET /service/oidc/``.
+            """
+            ...
+
+    get_oidc_configs: __get_oidc_configs_spec
+
+    class __create_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an OpenID Connect configuration and return it.
+
+            ``POST /service/oidc/``.
+            """
+            ...
+
+        async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create an OpenID Connect configuration and return it.
+
+            ``POST /service/oidc/``.
+            """
+            ...
+
+    create_oidc_config: __create_oidc_config_spec
+
+    class __get_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read one OpenID Connect configuration by UUID.
+
+            ``GET /service/oidc/{configID}/``.
+            """
+            ...
+
+        async def aio(self, /, config_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read one OpenID Connect configuration by UUID.
+
+            ``GET /service/oidc/{configID}/``.
+            """
+            ...
+
+    get_oidc_config: __get_oidc_config_spec
+
+    class __update_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config_id: typing.Union[str, uuid.UUID], config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update an OpenID Connect configuration by UUID.
+
+            ``PATCH /service/oidc/{configID}/``.
+            """
+            ...
+
+        async def aio(self, /, config_id: typing.Union[str, uuid.UUID], config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update an OpenID Connect configuration by UUID.
+
+            ``PATCH /service/oidc/{configID}/``.
+            """
+            ...
+
+    update_oidc_config: __update_oidc_config_spec
+
+    class __delete_oidc_config_spec(typing_extensions.Protocol):
+        def __call__(self, /, config_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove an OpenID Connect configuration by UUID.
+
+            ``DELETE /service/oidc/{configID}/``.
+            """
+            ...
+
+        async def aio(self, /, config_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove an OpenID Connect configuration by UUID.
+
+            ``DELETE /service/oidc/{configID}/``.
+            """
+            ...
+
+    delete_oidc_config: __delete_oidc_config_spec
+
+    class __get_oidc_defaults_spec(typing_extensions.Protocol):
+        def __call__(self, /, provider: str, url: typing.Optional[str] = None, realm: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Read attribute and URL defaults for an OpenID Connect provider.
+
+            ``GET /service/oidc/{provider}/defaults/``.
+            """
+            ...
+
+        async def aio(self, /, provider: str, url: typing.Optional[str] = None, realm: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Read attribute and URL defaults for an OpenID Connect provider.
+
+            ``GET /service/oidc/{provider}/defaults/``.
+            """
+            ...
+
+    get_oidc_defaults: __get_oidc_defaults_spec
+
+    class __test_oidc_connection_spec(typing_extensions.Protocol):
+        def __call__(self, /, provider: str, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to check reachability of the supplied OpenID Connect provider URLs.
+
+            ``POST /service/oidc/{provider}/test_connect/``.
+            """
+            ...
+
+        async def aio(self, /, provider: str, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Ask Hive to check reachability of the supplied OpenID Connect provider URLs.
+
+            ``POST /service/oidc/{provider}/test_connect/``.
+            """
+            ...
+
+    test_oidc_connection: __test_oidc_connection_spec
+
+    class __update_system_settings_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update Hive's system-wide settings and return the resulting object.
+
+            ``PATCH /settings/system/``.
+            """
+            ...
+
+        async def aio(self, /, settings: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Update Hive's system-wide settings and return the resulting object.
+
+            ``PATCH /settings/system/``.
+            """
+            ...
+
+    update_system_settings: __update_system_settings_spec
+
+    class __enroll_user_mfa_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start MFA enrollment for a user and return enrollment details.
+
+            ``POST /user/{userId}/mfa/``.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start MFA enrollment for a user and return enrollment details.
+
+            ``POST /user/{userId}/mfa/``.
+            """
+            ...
+
+    enroll_user_mfa: __enroll_user_mfa_spec
+
+    class __confirm_user_mfa_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID], mfa_token: str) -> None:
+            """Confirm MFA enrollment using a code supplied by the authenticator.
+
+            ``POST /user/{userId}/mfa/confirm/``.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID], mfa_token: str) -> None:
+            """Confirm MFA enrollment using a code supplied by the authenticator.
+
+            ``POST /user/{userId}/mfa/confirm/``.
+            """
+            ...
+
+    confirm_user_mfa: __confirm_user_mfa_spec
+
+    class __remove_user_mfa_spec(typing_extensions.Protocol):
+        def __call__(self, /, user_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove MFA enrollment for the user identified by UUID.
+
+            ``DELETE /user/{userId}/mfa/``.
+            """
+            ...
+
+        async def aio(self, /, user_id: typing.Union[str, uuid.UUID]) -> None:
+            """Remove MFA enrollment for the user identified by UUID.
+
+            ``DELETE /user/{userId}/mfa/``.
+            """
+            ...
+
+    remove_user_mfa: __remove_user_mfa_spec
+
     class __get_project_tasks_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
             """List saved tasks in a project.
@@ -416,6 +892,812 @@ class RestClient:
 
     get_project_page_metadata: __get_project_page_metadata_spec
 
+    class __get_graph_hosts_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph.
+
+            ``GET /project/{projectId}/graph/paginated/``. The answer is ``{"items",
+            "totalCount", "offset", "hasNext"}``. Each item is a host: an IP with its
+            ``hostnames``, ``ports``, ``tags``, ``notes``, ``files`` and ``issueCount``,
+            or a hostname that has no IP (``ip`` is ``""``).
+
+            Args:
+                project_id: Project UUID.
+                **params: Query parameters: ``start`` (the zero-based offset) and
+                    ``number`` (the page size, 1..200).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph.
+
+            ``GET /project/{projectId}/graph/paginated/``. The answer is ``{"items",
+            "totalCount", "offset", "hasNext"}``. Each item is a host: an IP with its
+            ``hostnames``, ``ports``, ``tags``, ``notes``, ``files`` and ``issueCount``,
+            or a hostname that has no IP (``ip`` is ``""``).
+
+            Args:
+                project_id: Project UUID.
+                **params: Query parameters: ``start`` (the zero-based offset) and
+                    ``number`` (the page size, 1..200).
+            """
+            ...
+
+    get_graph_hosts: __get_graph_hosts_spec
+
+    class __search_graph_hosts_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], search: str, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph that match a search expression.
+
+            ``POST /project/{projectId}/graph/search/paginated/``. The answer is that of
+            ``get_graph_hosts()`` plus ``ipTotalCount``, ``portTotalCount`` and
+            ``hostnameTotalCount``.
+
+            Args:
+                project_id: Project UUID.
+                search: Hive's search expression, e.g. ``ip == 10.0.0.0/24 and port ==
+                    443``: ``field == value`` (also ``!=``, ``<``, ``in [..]``) joined
+                    by ``and``, ``or`` and ``not``; ``%`` is a wildcard inside quotes.
+                    The fields are ``ip``, ``hostname``, ``port``, ``service``,
+                    ``protocol``, ``tag``, ``note`` and ``addrtype``. Plain text, a
+                    syntax error and an unknown field are a 403, a 400 and a 403.
+                **params: Query parameters: ``start`` and ``number``, as in
+                    ``get_graph_hosts()``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], search: str, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph that match a search expression.
+
+            ``POST /project/{projectId}/graph/search/paginated/``. The answer is that of
+            ``get_graph_hosts()`` plus ``ipTotalCount``, ``portTotalCount`` and
+            ``hostnameTotalCount``.
+
+            Args:
+                project_id: Project UUID.
+                search: Hive's search expression, e.g. ``ip == 10.0.0.0/24 and port ==
+                    443``: ``field == value`` (also ``!=``, ``<``, ``in [..]``) joined
+                    by ``and``, ``or`` and ``not``; ``%`` is a wildcard inside quotes.
+                    The fields are ``ip``, ``hostname``, ``port``, ``service``,
+                    ``protocol``, ``tag``, ``note`` and ``addrtype``. Plain text, a
+                    syntax error and an unknown field are a 403, a 400 and a 403.
+                **params: Query parameters: ``start`` and ``number``, as in
+                    ``get_graph_hosts()``.
+            """
+            ...
+
+    search_graph_hosts: __search_graph_hosts_spec
+
+    class __get_graph_nodes_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_ids: list[int]) -> list[dict[str, typing.Any]]:
+            """Return several graph nodes of a project in one request.
+
+            ``POST /project/{projectId}/graph/nodes/get-multiple/``. The same nodes as
+            ``get_project_page_metadata()``, in the order of ``node_ids``.
+
+            Args:
+                project_id: Project UUID.
+                node_ids: Graph node ids. An empty list is a 400, an unknown id a 404.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_ids: list[int]) -> list[dict[str, typing.Any]]:
+            """Return several graph nodes of a project in one request.
+
+            ``POST /project/{projectId}/graph/nodes/get-multiple/``. The same nodes as
+            ``get_project_page_metadata()``, in the order of ``node_ids``.
+
+            Args:
+                project_id: Project UUID.
+                node_ids: Graph node ids. An empty list is a 400, an unknown id a 404.
+            """
+            ...
+
+    get_graph_nodes: __get_graph_nodes_spec
+
+    class __get_graph_node_by_uuid_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return a stored graph node by UUID, with fields specific to its type.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}``. Use the node's
+            ``uuid``, for example from ``get_graph_hosts()`` or ``get_graph_apps()``.
+            An unknown UUID raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return a stored graph node by UUID, with fields specific to its type.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}``. Use the node's
+            ``uuid``, for example from ``get_graph_hosts()`` or ``get_graph_apps()``.
+            An unknown UUID raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+    get_graph_node_by_uuid: __get_graph_node_by_uuid_spec
+
+    class __get_graph_node_neighbors_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return the nodes and the relationships around a graph node.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/``. The answer is
+            ``{"nodes", "relationships"}``: a node has ``id``, ``label`` and ``properties``,
+            a relationship ``id``, ``start``, ``end`` (node ids), ``type`` and
+            ``properties``. Works for hosts, hostnames, ports and issues; an application
+            or URI node is refused (404).
+
+            Args:
+                project_id: Project UUID.
+                node_uuid: UUID of the node, e.g. ``uuid`` of a host in ``get_graph_hosts()``.
+                **params: Query parameters: ``depth`` (hops to follow; without it Hive
+                    uses 2, ``0`` gives the node alone).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return the nodes and the relationships around a graph node.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/``. The answer is
+            ``{"nodes", "relationships"}``: a node has ``id``, ``label`` and ``properties``,
+            a relationship ``id``, ``start``, ``end`` (node ids), ``type`` and
+            ``properties``. Works for hosts, hostnames, ports and issues; an application
+            or URI node is refused (404).
+
+            Args:
+                project_id: Project UUID.
+                node_uuid: UUID of the node, e.g. ``uuid`` of a host in ``get_graph_hosts()``.
+                **params: Query parameters: ``depth`` (hops to follow; without it Hive
+                    uses 2, ``0`` gives the node alone).
+            """
+            ...
+
+    get_graph_node_neighbors: __get_graph_node_neighbors_spec
+
+    class __get_graph_node_counts_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], label: str) -> list[dict[str, typing.Any]]:
+            """Return the project's graph counts grouped by the requested attribute.
+
+            ``GET /project/{projectId}/graph/nodes/info``. Each row has a ``label``
+            value and its ``count``. IP and hostname rows also include a graph ``id``.
+
+            Args:
+                project_id: Project UUID.
+                label: Grouping attribute such as ``ip``, ``hostname``, ``service`` or ``port``.
+                    Hive returns HTTP 400 for an unsupported attribute.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], label: str) -> list[dict[str, typing.Any]]:
+            """Return the project's graph counts grouped by the requested attribute.
+
+            ``GET /project/{projectId}/graph/nodes/info``. Each row has a ``label``
+            value and its ``count``. IP and hostname rows also include a graph ``id``.
+
+            Args:
+                project_id: Project UUID.
+                label: Grouping attribute such as ``ip``, ``hostname``, ``service`` or ``port``.
+                    Hive returns HTTP 400 for an unsupported attribute.
+            """
+            ...
+
+    get_graph_node_counts: __get_graph_node_counts_spec
+
+    class __get_graph_credentials_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the project's stored credential records.
+
+            ``GET /project/{projectId}/graph/nodes/credentials/``. Hive includes the
+            stored ``value`` in each record.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the project's stored credential records.
+
+            ``GET /project/{projectId}/graph/nodes/credentials/``. Hive includes the
+            stored ``value`` in each record.
+            """
+            ...
+
+    get_graph_credentials: __get_graph_credentials_spec
+
+    class __create_graph_credentials_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], credentials: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Store credential records in the project graph and return the created records.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/``. Each record uses
+            Hive's fields, including ``type`` and ``value``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], credentials: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Store credential records in the project graph and return the created records.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/``. Each record uses
+            Hive's fields, including ``type`` and ``value``.
+            """
+            ...
+
+    create_graph_credentials: __create_graph_credentials_spec
+
+    class __parse_graph_credentials_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> list[dict[str, typing.Any]]:
+            """Parse text into credential records for a project import preview.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/custom/parse``. Pass
+            Hive's ``columns``, ``rowSep``, ``columnSep``, ``data`` and ``type`` fields.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> list[dict[str, typing.Any]]:
+            """Parse text into credential records for a project import preview.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/custom/parse``. Pass
+            Hive's ``columns``, ``rowSep``, ``columnSep``, ``data`` and ``type`` fields.
+            """
+            ...
+
+    parse_graph_credentials: __parse_graph_credentials_spec
+
+    class __get_graph_apps_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the applications of a project's graph.
+
+            ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+            ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
+            ``hostnames`` and ``notes``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the applications of a project's graph.
+
+            ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+            ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
+            ``hostnames`` and ``notes``.
+            """
+            ...
+
+    get_graph_apps: __get_graph_apps_spec
+
+    class __get_graph_app_requests_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int) -> list[dict[str, typing.Any]]:
+            """Return the URIs of an application with their requests.
+
+            ``GET /project/{projectId}/graph/apps/{appId}/requests``. One item per request
+            (``uri``, ``method``, ``responseCode``, ``requestId``, ``hasNotes``), and one
+            item with ``hasRequests`` false for a URI that has none.
+
+            Args:
+                project_id: Project UUID.
+                app_id: Graph id of the application (``id`` in ``get_graph_apps()``).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int) -> list[dict[str, typing.Any]]:
+            """Return the URIs of an application with their requests.
+
+            ``GET /project/{projectId}/graph/apps/{appId}/requests``. One item per request
+            (``uri``, ``method``, ``responseCode``, ``requestId``, ``hasNotes``), and one
+            item with ``hasRequests`` false for a URI that has none.
+
+            Args:
+                project_id: Project UUID.
+                app_id: Graph id of the application (``id`` in ``get_graph_apps()``).
+            """
+            ...
+
+    get_graph_app_requests: __get_graph_app_requests_spec
+
+    class __create_graph_app_uris_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int, uris: typing.Iterable[str]) -> list[dict[str, typing.Any]]:
+            """Add URI records to the application identified by its integer graph ID.
+
+            ``POST /project/{projectId}/graph/apps/{appId}/uris``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int, uris: typing.Iterable[str]) -> list[dict[str, typing.Any]]:
+            """Add URI records to the application identified by its integer graph ID.
+
+            ``POST /project/{projectId}/graph/apps/{appId}/uris``.
+            """
+            ...
+
+    create_graph_app_uris: __create_graph_app_uris_spec
+
+    class __get_graph_app_uri_requests_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int, uri_id: int) -> list[dict[str, typing.Any]]:
+            """List stored request summaries for one URI. Use the integer application and URI IDs.
+
+            ``GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int, uri_id: int) -> list[dict[str, typing.Any]]:
+            """List stored request summaries for one URI. Use the integer application and URI IDs.
+
+            ``GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests``.
+            """
+            ...
+
+    get_graph_app_uri_requests: __get_graph_app_uri_requests_spec
+
+    class __create_graph_nodes_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], nodes: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Create stored graph nodes from a list of Hive records. The fields depend on the node type.
+
+            ``POST /project/{projectId}/graph/nodes``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], nodes: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Create stored graph nodes from a list of Hive records. The fields depend on the node type.
+
+            ``POST /project/{projectId}/graph/nodes``.
+            """
+            ...
+
+    create_graph_nodes: __create_graph_nodes_spec
+
+    class __update_graph_node_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Edit a node by its integer graph ID. The response and accepted fields depend on the node type.
+
+            ``PATCH /project/{projectId}/graph/nodes/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int, changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Edit a node by its integer graph ID. The response and accepted fields depend on the node type.
+
+            ``PATCH /project/{projectId}/graph/nodes/{nodeId}``.
+            """
+            ...
+
+    update_graph_node: __update_graph_node_spec
+
+    class __delete_graph_node_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int) -> dict[str, typing.Any]:
+            """Delete a node by integer graph ID. Hive marks this route deprecated and still uses it for notes and
+            other node types.
+
+            ``DELETE /project/{projectId}/graph/nodes/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int) -> dict[str, typing.Any]:
+            """Delete a node by integer graph ID. Hive marks this route deprecated and still uses it for notes and
+            other node types.
+
+            ``DELETE /project/{projectId}/graph/nodes/{nodeId}``.
+            """
+            ...
+
+    delete_graph_node: __delete_graph_node_spec
+
+    class __create_graph_relationships_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], relationships: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Create relationships between existing graph nodes, identified by integer IDs in the request records.
+
+            ``POST /project/{projectId}/graph/relationships``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], relationships: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Create relationships between existing graph nodes, identified by integer IDs in the request records.
+
+            ``POST /project/{projectId}/graph/relationships``.
+            """
+            ...
+
+    create_graph_relationships: __create_graph_relationships_spec
+
+    class __delete_graph_relationship_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int, related_node_id: int) -> dict[str, typing.Any]:
+            """Remove a relationship between two integer node IDs and return the updated base node.
+
+            ``DELETE /project/{projectId}/graph/relationships/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_id: int, related_node_id: int) -> dict[str, typing.Any]:
+            """Remove a relationship between two integer node IDs and return the updated base node.
+
+            ``DELETE /project/{projectId}/graph/relationships/{nodeId}``.
+            """
+            ...
+
+    delete_graph_relationship: __delete_graph_relationship_spec
+
+    class __delete_graph_hostnames_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], hostname_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[str]:
+            """Delete the supplied hostname UUIDs and return the IDs reported by Hive.
+
+            ``DELETE /project/{projectId}/graph/nodes/hostname/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], hostname_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[str]:
+            """Delete the supplied hostname UUIDs and return the IDs reported by Hive.
+
+            ``DELETE /project/{projectId}/graph/nodes/hostname/``.
+            """
+            ...
+
+    delete_graph_hostnames: __delete_graph_hostnames_spec
+
+    class __delete_graph_hostname_ip_links_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], hostname_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], ip_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Remove host-to-IP relationships between the supplied hostname and IP UUIDs.
+
+            ``DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], hostname_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], ip_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Remove host-to-IP relationships between the supplied hostname and IP UUIDs.
+
+            ``DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/``.
+            """
+            ...
+
+    delete_graph_hostname_ip_links: __delete_graph_hostname_ip_links_spec
+
+    class __delete_graph_ips_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], ip_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[str]:
+            """Delete the supplied IP node UUIDs and return the IDs reported by Hive.
+
+            ``DELETE /project/{projectId}/graph/nodes/ip/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], ip_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[str]:
+            """Delete the supplied IP node UUIDs and return the IDs reported by Hive.
+
+            ``DELETE /project/{projectId}/graph/nodes/ip/``.
+            """
+            ...
+
+    delete_graph_ips: __delete_graph_ips_spec
+
+    class __delete_graph_ports_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], port_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[str]:
+            """Delete the supplied port UUIDs and return the IDs reported by Hive.
+
+            ``DELETE /project/{projectId}/graph/nodes/port/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], port_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[str]:
+            """Delete the supplied port UUIDs and return the IDs reported by Hive.
+
+            ``DELETE /project/{projectId}/graph/nodes/port/``.
+            """
+            ...
+
+    delete_graph_ports: __delete_graph_ports_spec
+
+    class __create_graph_node_tags_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], tags: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Attach tags to existing nodes. Pass ``parentNodeUuid`` and ``tag`` in each record.
+
+            ``POST /project/{projectId}/graph/nodes/tag/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], tags: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Attach tags to existing nodes. Pass ``parentNodeUuid`` and ``tag`` in each record.
+
+            ``POST /project/{projectId}/graph/nodes/tag/``.
+            """
+            ...
+
+    create_graph_node_tags: __create_graph_node_tags_spec
+
+    class __delete_graph_tag_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], tag_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a tag by UUID and remove its graph relationships.
+
+            ``DELETE /project/{projectId}/graph/tag/{tagUuid}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], tag_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a tag by UUID and remove its graph relationships.
+
+            ``DELETE /project/{projectId}/graph/tag/{tagUuid}/``.
+            """
+            ...
+
+    delete_graph_tag: __delete_graph_tag_spec
+
+    class __attach_checklists_to_graph_search_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_type: str, search: str, checklist_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start attaching existing checklist items to stored nodes matching a graph search. Returns ``taskId``.
+
+            ``POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_type: str, search: str, checklist_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start attaching existing checklist items to stored nodes matching a graph search. Returns ``taskId``.
+
+            ``POST /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/``.
+            """
+            ...
+
+    attach_checklists_to_graph_search: __attach_checklists_to_graph_search_spec
+
+    class __tag_graph_search_matches_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_type: str, search: str, tags: typing.Iterable[str]) -> dict[str, typing.Any]:
+            """Start tagging stored nodes matching a graph search. Returns ``taskId``.
+
+            ``POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_type: str, search: str, tags: typing.Iterable[str]) -> dict[str, typing.Any]:
+            """Start tagging stored nodes matching a graph search. Returns ``taskId``.
+
+            ``POST /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/``.
+            """
+            ...
+
+    tag_graph_search_matches: __tag_graph_search_matches_spec
+
+    class __delete_graph_search_matches_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_type: str, search: str, deletion_type: str) -> dict[str, typing.Any]:
+            """Start deleting stored nodes or their relationships by search. Select ``completely`` or
+            ``relationship`` explicitly.
+
+            ``DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_type: str, search: str, deletion_type: str) -> dict[str, typing.Any]:
+            """Start deleting stored nodes or their relationships by search. Select ``completely`` or
+            ``relationship`` explicitly.
+
+            ``DELETE /project/{projectId}/graph/nodes/bulk/{nodeType}/search/``.
+            """
+            ...
+
+    delete_graph_search_matches: __delete_graph_search_matches_spec
+
+    class __clear_project_graph_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a project's graph. Hive returns change and progress metadata.
+
+            ``DELETE /project/{projectId}/graph``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a project's graph. Hive returns change and progress metadata.
+
+            ``DELETE /project/{projectId}/graph``.
+            """
+            ...
+
+    clear_project_graph: __clear_project_graph_spec
+
+    class __import_project_graph_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, import_type: str, options: typing.Optional[dict[str, str]] = None) -> dict[str, typing.Any]:
+            """Import a saved inventory file and return ``taskId``. Use Hive's wire names for optional multipart
+            fields.
+
+            ``POST /project/{projectId}/graph``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, import_type: str, options: typing.Optional[dict[str, str]] = None) -> dict[str, typing.Any]:
+            """Import a saved inventory file and return ``taskId``. Use Hive's wire names for optional multipart
+            fields.
+
+            ``POST /project/{projectId}/graph``.
+            """
+            ...
+
+    import_project_graph: __import_project_graph_spec
+
+    class __import_parsed_project_graph_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], rows: list[dict[str, typing.Any]], import_type: typing.Optional[str] = None, source_type: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Start importing already parsed inventory records and return ``taskId``.
+
+            ``POST /project/{projectId}/graph/api``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], rows: list[dict[str, typing.Any]], import_type: typing.Optional[str] = None, source_type: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Start importing already parsed inventory records and return ``taskId``.
+
+            ``POST /project/{projectId}/graph/api``.
+            """
+            ...
+
+    import_parsed_project_graph: __import_parsed_project_graph_spec
+
+    class __import_project_graph_rows_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], payload: dict[str, typing.Any], source_type: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Start importing custom inventory rows and return ``taskId``. Optional ``source_type`` labels the data
+            source.
+
+            ``POST /project/{projectId}/graph/custom``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], payload: dict[str, typing.Any], source_type: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Start importing custom inventory rows and return ``taskId``. Optional ``source_type`` labels the data
+            source.
+
+            ``POST /project/{projectId}/graph/custom``.
+            """
+            ...
+
+    import_project_graph_rows: __import_project_graph_rows_spec
+
+    class __import_project_graph_rows_direct_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], payload: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Import inventory rows through Hive's direct route and return import metadata.
+
+            ``POST /project/{projectId}/graph/custom/direct``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], payload: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Import inventory rows through Hive's direct route and return import metadata.
+
+            ``POST /project/{projectId}/graph/custom/direct``.
+            """
+            ...
+
+    import_project_graph_rows_direct: __import_project_graph_rows_direct_spec
+
+    class __parse_project_graph_rows_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> list[dict[str, typing.Any]]:
+            """Parse inventory text using Hive's ``columns``, ``rowSep``, ``columnSep`` and ``data`` fields.
+
+            ``POST /project/{projectId}/graph/custom/parse``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> list[dict[str, typing.Any]]:
+            """Parse inventory text using Hive's ``columns``, ``rowSep``, ``columnSep`` and ``data`` fields.
+
+            ``POST /project/{projectId}/graph/custom/parse``.
+            """
+            ...
+
+    parse_project_graph_rows: __parse_project_graph_rows_spec
+
+    class __get_project_snapshots_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List saved graph snapshots and their metadata.
+
+            ``GET /project/{projectId}/graph/snapshots/``. Use each item's ``id``
+            to read its saved data or compare it with another graph state.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List saved graph snapshots and their metadata.
+
+            ``GET /project/{projectId}/graph/snapshots/``. Use each item's ``id``
+            to read its saved data or compare it with another graph state.
+            """
+            ...
+
+    get_project_snapshots: __get_project_snapshots_spec
+
+    class __get_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read a saved graph snapshot by UUID, including its ``snapshotData``.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read a saved graph snapshot by UUID, including its ``snapshotData``.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+    get_project_snapshot: __get_project_snapshot_spec
+
+    class __create_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], name: str, description: str) -> dict[str, typing.Any]:
+            """Save the project's current graph state and return the snapshot metadata.
+
+            ``POST /project/{projectId}/graph/snapshots/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], name: str, description: str) -> dict[str, typing.Any]:
+            """Save the project's current graph state and return the snapshot metadata.
+
+            ``POST /project/{projectId}/graph/snapshots/``.
+            """
+            ...
+
+    create_project_snapshot: __create_project_snapshot_spec
+
+    class __update_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to the name or description of a saved snapshot.
+
+            ``PATCH /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to the name or description of a saved snapshot.
+
+            ``PATCH /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+    update_project_snapshot: __update_project_snapshot_spec
+
+    class __delete_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved snapshot by UUID and return its metadata.
+
+            ``DELETE /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved snapshot by UUID and return its metadata.
+
+            ``DELETE /project/{projectId}/graph/snapshots/{snapshotId}/``.
+            """
+            ...
+
+    delete_project_snapshot: __delete_project_snapshot_spec
+
+    class __restore_project_snapshot_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start restoring the project's graph from a snapshot and return the task ID payload.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/``. This
+            operation changes the saved graph when Hive runs the returned task.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], snapshot_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Start restoring the project's graph from a snapshot and return the task ID payload.
+
+            ``GET /project/{projectId}/graph/snapshots/{snapshotId}/restore/``. This
+            operation changes the saved graph when Hive runs the returned task.
+            """
+            ...
+
+    restore_project_snapshot: __restore_project_snapshot_spec
+
+    class __compare_project_snapshots_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], base_snapshot_id: typing.Union[str, uuid.UUID], compared_snapshot_id: typing.Union[str, uuid.UUID, None] = None) -> dict[str, typing.Any]:
+            """Compare a saved graph snapshot with another snapshot or the current graph.
+
+            ``GET /project/{projectId}/graph/snapshots/compare/``. Omit
+            ``compared_snapshot_id`` to compare the base snapshot with the current
+            graph. Hive returns ``compareState`` and the comparison of the ``ips``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], base_snapshot_id: typing.Union[str, uuid.UUID], compared_snapshot_id: typing.Union[str, uuid.UUID, None] = None) -> dict[str, typing.Any]:
+            """Compare a saved graph snapshot with another snapshot or the current graph.
+
+            ``GET /project/{projectId}/graph/snapshots/compare/``. Omit
+            ``compared_snapshot_id`` to compare the base snapshot with the current
+            graph. Hive returns ``compareState`` and the comparison of the ``ips``.
+            """
+            ...
+
+    compare_project_snapshots: __compare_project_snapshots_spec
+
     class __get_wiki_page_history_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], wiki_page_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
             """Return a page of the change history of a wiki page, newest first.
@@ -533,6 +1815,63 @@ class RestClient:
             ...
 
     get_project_template: __get_project_template_spec
+
+    class __create_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a project template from Hive's JSON fields and return the saved template.
+
+            ``POST /project/templates/``. A name and description can be supplied on
+            their own. An edition limit raises ``HiveRestError`` with status 461.
+            """
+            ...
+
+        async def aio(self, /, template: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Create a project template from Hive's JSON fields and return the saved template.
+
+            ``POST /project/templates/``. A name and description can be supplied on
+            their own. An edition limit raises ``HiveRestError`` with status 461.
+            """
+            ...
+
+    create_project_template: __create_project_template_spec
+
+    class __update_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a project template and return the updated template.
+
+            ``PATCH /project/templates/{projectTemplateID}/``. Send the Hive fields
+            you want to change, for example ``description`` or ``projectSchema``.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Apply partial changes to a project template and return the updated template.
+
+            ``PATCH /project/templates/{projectTemplateID}/``. Send the Hive fields
+            you want to change, for example ``description`` or ``projectSchema``.
+            """
+            ...
+
+    update_project_template: __update_project_template_spec
+
+    class __delete_project_template_spec(typing_extensions.Protocol):
+        def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> None:
+            """Delete a project template by UUID.
+
+            ``DELETE /project/templates/{projectTemplateID}/``. An unknown template
+            raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+        async def aio(self, /, template_id: typing.Union[str, uuid.UUID]) -> None:
+            """Delete a project template by UUID.
+
+            ``DELETE /project/templates/{projectTemplateID}/``. An unknown template
+            raises ``HiveRestError`` with status 404.
+            """
+            ...
+
+    delete_project_template: __delete_project_template_spec
 
     class __export_project_template_spec(typing_extensions.Protocol):
         def __call__(self, /, template_id: typing.Union[str, uuid.UUID]) -> bytes:
@@ -654,6 +1993,23 @@ class RestClient:
             ...
 
     get_project_fields: __get_project_fields_spec
+
+    class __get_file_by_id_spec(typing_extensions.Protocol):
+        def __call__(self, /, file_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download a stored file by UUID without supplying its project ID.
+
+            ``GET /files/{fileId}/``.
+            """
+            ...
+
+        async def aio(self, /, file_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download a stored file by UUID without supplying its project ID.
+
+            ``GET /files/{fileId}/``.
+            """
+            ...
+
+    get_file_by_id: __get_file_by_id_spec
 
     class __get_file_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
@@ -810,6 +2166,219 @@ class RestClient:
             ...
 
     get_issue: __get_issue_spec
+
+    class __check_issue_move_spec(typing_extensions.Protocol):
+        def __call__(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Check whether issues can be moved between the two projects.
+
+            ``GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            """
+            ...
+
+        async def aio(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Check whether issues can be moved between the two projects.
+
+            ``GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            """
+            ...
+
+    check_issue_move: __check_issue_move_spec
+
+    class __move_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start moving issues to another project and return the task ID payload.
+
+            ``POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            The request uses issue UUIDs.
+            """
+            ...
+
+        async def aio(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start moving issues to another project and return the task ID payload.
+
+            ``POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            The request uses issue UUIDs.
+            """
+            ...
+
+    move_issues: __move_issues_spec
+
+    class __filter_project_assets_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], filters: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """List available asset field values for the supplied graph filters.
+
+            ``POST /project/{projectId}/graph/assets/filter/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], filters: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """List available asset field values for the supplied graph filters.
+
+            ``POST /project/{projectId}/graph/assets/filter/``.
+            """
+            ...
+
+    filter_project_assets: __filter_project_assets_spec
+
+    class __get_issue_assets_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the stored assets of an issue by issue UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the stored assets of an issue by issue UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+    get_issue_assets: __get_issue_assets_spec
+
+    class __create_issue_assets_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], assets: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Add asset records to an issue and return the new records.
+
+            ``POST /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], assets: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Add asset records to an issue and return the new records.
+
+            ``POST /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+    create_issue_assets: __create_issue_assets_spec
+
+    class __get_issue_asset_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read an issue's asset by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read an issue's asset by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+    get_issue_asset: __get_issue_asset_spec
+
+    class __update_issue_asset_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID], asset: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Replace an issue asset's fields and return the updated record.
+
+            ``PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            Include the fields you want to keep. Hive 2026.11.1 clears omitted fields.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID], asset: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Replace an issue asset's fields and return the updated record.
+
+            ``PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            Include the fields you want to keep. Hive 2026.11.1 clears omitted fields.
+            """
+            ...
+
+    update_issue_asset: __update_issue_asset_spec
+
+    class __delete_issue_asset_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue asset by UUID and return the deleted record.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue asset by UUID and return the deleted record.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+    delete_issue_asset: __delete_issue_asset_spec
+
+    class __delete_issue_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to an issue.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to an issue.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/``.
+            """
+            ...
+
+    delete_issue_component_value: __delete_issue_component_value_spec
+
+    class __get_issue_uuids_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Return the UUIDs of all issues of a project.
+
+            ``GET /project/{projectId}/graph/issues_uuid_list``. The same ``uuid`` of
+            every issue as ``get_issues()`` with ``limit=-1`` returns, without the
+            issues themselves.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Return the UUIDs of all issues of a project.
+
+            ``GET /project/{projectId}/graph/issues_uuid_list``. The same ``uuid`` of
+            every issue as ``get_issues()`` with ``limit=-1`` returns, without the
+            issues themselves.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+    get_issue_uuids: __get_issue_uuids_spec
+
+    class __get_issue_ids_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[int]:
+            """Return the graph ids of all issues of a project.
+
+            ``GET /project/{projectId}/graph/issues_id_list``. The graph id (``id``, an
+            integer, the ``node_id`` of ``get_project_page_metadata()``) of every issue,
+            the same as ``get_issues()`` with ``limit=-1`` returns, without the issues
+            themselves.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[int]:
+            """Return the graph ids of all issues of a project.
+
+            ``GET /project/{projectId}/graph/issues_id_list``. The graph id (``id``, an
+            integer, the ``node_id`` of ``get_project_page_metadata()``) of every issue,
+            the same as ``get_issues()`` with ``limit=-1`` returns, without the issues
+            themselves.
+
+            Args:
+                project_id: Project UUID.
+            """
+            ...
+
+    get_issue_ids: __get_issue_ids_spec
 
     class __get_all_issues_spec(typing_extensions.Protocol):
         def __call__(self, /, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
@@ -3529,6 +5098,57 @@ class RestClient:
 
     unassign_checklist_items: __unassign_checklist_items_spec
 
+    class __link_checklist_nodes_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], node_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Link checklist items to existing graph nodes using their UUIDs.
+
+            ``POST /project/{projectId}/graph/checklist/connections/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], node_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Link checklist items to existing graph nodes using their UUIDs.
+
+            ``POST /project/{projectId}/graph/checklist/connections/``.
+            """
+            ...
+
+    link_checklist_nodes: __link_checklist_nodes_spec
+
+    class __update_checklist_node_link_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], done: str, resolution: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Set the completion state and optional resolution of a checklist link.
+
+            ``PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], done: str, resolution: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Set the completion state and optional resolution of a checklist link.
+
+            ``PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+    update_checklist_node_link: __update_checklist_node_link_spec
+
+    class __unlink_checklist_node_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a checklist item's link to a graph node and return the item.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a checklist item's link to a graph node and return the item.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+    unlink_checklist_node: __unlink_checklist_node_spec
+
     class __link_checklist_issues_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
             """Link checklist items to existing issues using their UUIDs.
@@ -3636,6 +5256,59 @@ class RestClient:
             ...
 
     delete_component_settings: __delete_component_settings_spec
+
+    class __upload_component_file_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, content_type: str = 'application/octet-stream') -> dict[str, typing.Any]:
+            """Upload a file for a component definition and return its metadata.
+
+            ``POST /settings/components/{componentSettingsId}/file/``. Use the
+            returned ``id`` to download the file or link it to a value.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, content_type: str = 'application/octet-stream') -> dict[str, typing.Any]:
+            """Upload a file for a component definition and return its metadata.
+
+            ``POST /settings/components/{componentSettingsId}/file/``. Use the
+            returned ``id`` to download the file or link it to a value.
+            """
+            ...
+
+    upload_component_file: __upload_component_file_spec
+
+    class __get_component_file_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download a component file as bytes.
+
+            ``GET /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download a component file as bytes.
+
+            ``GET /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+    get_component_file: __get_component_file_spec
+
+    class __link_component_file_to_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Attach an uploaded component file to a saved component value.
+
+            ``PATCH /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Attach an uploaded component file to a saved component value.
+
+            ``PATCH /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+    link_component_file_to_value: __link_component_file_to_value_spec
 
     class __get_component_values_spec(typing_extensions.Protocol):
         def __call__(self, /, settings_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:

@@ -4,14 +4,14 @@
     {
       "case": "with-template",
       "args": [
-        "00000000-0000-4000-8000-000000000050"
+        "00000000-0000-4000-8000-000000000061"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000061/info"
           },
           "response": {
             "contentType": "application/json",
@@ -19,7 +19,7 @@
               "author": "",
               "description": "",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000050",
+              "id": "00000000-0000-4000-8000-000000000061",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "unk",
               "name": "hc-seed Web application findings",
@@ -35,14 +35,14 @@
     {
       "case": "name-taken",
       "args": [
-        "00000000-0000-4000-8000-000000000051"
+        "00000000-0000-4000-8000-000000000062"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000051/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000062/info"
           },
           "response": {
             "contentType": "application/json",
@@ -50,7 +50,7 @@
               "author": "",
               "description": "",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000051",
+              "id": "00000000-0000-4000-8000-000000000062",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "unk",
               "name": "hc-seed Web findings1",
@@ -66,14 +66,14 @@
     {
       "case": "with-details",
       "args": [
-        "00000000-0000-4000-8000-000000000052"
+        "00000000-0000-4000-8000-000000000063"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000052/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000063/info"
           },
           "response": {
             "contentType": "application/json",
@@ -81,7 +81,7 @@
               "author": "Blue Team",
               "description": "Internal network tests",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000052",
+              "id": "00000000-0000-4000-8000-000000000063",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "en",
               "name": "hc-seed Network findings",
@@ -97,14 +97,14 @@
     {
       "case": "default",
       "args": [
-        "00000000-0000-4000-8000-000000000048"
+        "00000000-0000-4000-8000-000000000059"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000048/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000059/info"
           },
           "response": {
             "contentType": "application/json",
@@ -147,14 +147,14 @@
     {
       "case": "artifact-pack",
       "args": [
-        "00000000-0000-4000-8000-000000000075"
+        "00000000-0000-4000-8000-000000000086"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000075/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000086/info"
           },
           "response": {
             "contentType": "application/json",
@@ -162,7 +162,7 @@
               "author": "",
               "description": "",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000075",
+              "id": "00000000-0000-4000-8000-000000000086",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "unk",
               "name": "hc-seed Archive examples",

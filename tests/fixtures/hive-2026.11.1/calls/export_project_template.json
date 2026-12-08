@@ -4,14 +4,14 @@
     {
       "case": "seed-template",
       "args": [
-        "00000000-0000-4000-8000-000000000023"
+        "00000000-0000-4000-8000-000000000024"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/project/templates/00000000-0000-4000-8000-000000000023/export/"
+            "path": "/project/templates/00000000-0000-4000-8000-000000000024/export/"
           },
           "response": {
             "base64": "UEsDBBQAAAAIAAAAIQBNgWtHWwIAANUHAAAVAAAAcHJvamVjdF90ZW1wbGF0ZS5qc29upZXbbhoxEIbv+xTW5jat1Nvc5bBEqCmg7Laq1FSVY8/CFK+99SEUId69Y8PCQikh4tJjzz+f//FhkUmoeFD+ERpjfQl1o7iH7IrpoNQlyxprfoHoTiwyMQExVei8o+H3OEYlLeh/Rz9IQYITFhuPJoayjEKa11EpK8KzNDVHzUCHGixPi5aX7E0qIwJnTnDKPLCyr9EjV8yCMFpzdI5rAd38xzjT5iYz+s4FKGibNd86safbOsJm6CeMs7VRBBLTWGUs8xNgDkAyyT3vVpyI9yk+Au3BeeZbd7eGb6ovMi4lxqpc9RCUdAV4j3q8Np8rZWYgv3IVwG3cQkeC88G63m1w3pC/UX+CUiZbK64cUADdA7WyE6jB80RMxZcdatFRsfA7oAXZSfPzJi0r82/lqoenoN0EOQZ/HtjzRuMIVn9Q5vf54+lkfU29NA2cx4a6aEWOwN0Mhw/59eB0uE8opqaqzmObbkWOsN1dl/l/wBYtVgqlu2iNDCLdEZJ4acPNNpyU9tMKz8d0pHdy3Dq2PLD9XL+gNbqm+3OeBbAr9Mqx/ll8ub/PizK/O71TA0NX/DxI3Uq8hvf5DVxFaOKLTw6zCtVriN6GY4RuI9ZrtY6w9voP+aqtVXrQhlbSq0KYO0/M9lZ37lDnyO61bmPSPkus8wLWrd7tjxF7hlMc8TEc/L/aPd0a7bnwSbOhxSX8iU5kFxesnXrST7oAESz6OT3ivGZGM0Huf1htb/PDBAJhpqJvbkxKLfKOKjuwKOqX9EHEJs1QSzO7Ys/BoQbn2MQE62Kh5d4G3/0FUEsBAhQAFAAAAAgAAAAhAE2Ba0dbAgAA1QcAABUAAAAAAAAAAAAAAIABAAAAAHByb2plY3RfdGVtcGxhdGUuanNvblBLBQYAAAAAAQABAEMAAACOAgAAAAA=",

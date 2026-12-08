@@ -1,9 +1,9 @@
-"""Record what a real Hive answers to every library call, as test fixtures.
+"""Record live Hive answers as test fixtures.
 
 ``python -m hivecontract snapshot`` (local Hive only):
 
 1. ``unseed`` + ``seed`` (:mod:`hivecontract.seed`) - known data;
-2. every public client method is called (:data:`CASES`) through the library's client
+2. the live scenarios (:data:`CASES`) run through the library's client
    (``AsyncRestClient``, the implementation behind both interfaces), with its HTTP
    client tapped to record each request and response;
 3. the whole recording is normalized (:mod:`hivecontract.normalize`) and written to
@@ -41,7 +41,8 @@ JSON_ARTIFACTS = frozenset({'export_component_settings', 'import_component_setti
 BYTE_RESPONSES = ZIP_ARTIFACTS - {
     'import_project_template', 'import_issues', 'import_issue_template_pack', 'import_checklist_items',
     'import_component_values',
-} | {'get_file', 'get_project_attachment', 'get_report_template', 'export_issues_csv', 'export_component_settings'}
+} | {'get_file', 'get_project_attachment', 'get_report_template', 'export_issues_csv', 'export_component_settings',
+     'get_component_file', 'get_file_by_id'}
 
 
 class DirtyStandError(RuntimeError):
@@ -80,6 +81,16 @@ CASES: List[Case] = [
     Case('get_project', 'with-schema-and-data', lambda s: ([s.projects['web']], {})),
     Case('get_project', 'archived', lambda s: ([s.projects['archived']], {})),
     Case('get_project', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('ping', 'server', lambda s: ([], {})),
+    Case('get_server_health', 'server', lambda s: ([], {})),
+    Case('get_service_info', 'server', lambda s: ([], {})),
+    Case('get_user_roles', 'server', lambda s: ([], {})),
+    Case('get_transport_protocols', 'server', lambda s: ([], {})),
+    Case('get_system_settings', 'server', lambda s: ([], {})),
+    Case('get_license_info', 'server', lambda s: ([], {})),
+    Case('get_license_counters', 'server', lambda s: ([], {})),
+    Case('calculate_cvss', 'v3.1', lambda s: (['CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N'], {})),
+    Case('calculate_cvss', 'invalid-vector', lambda s: (['not a CVSS vector'], {}), fails=True),
     Case('get_issues', 'three-issues', lambda s: ([s.projects['web']], {})),
     Case('get_issues', 'page-of-1', lambda s: ([s.projects['web']], {'offset': 1, 'limit': 1})),
     Case('get_issues', 'project-without-schema', lambda s: ([s.projects['internal']], {})),
@@ -93,6 +104,12 @@ CASES: List[Case] = [
     Case('get_issues', 'unknown-project', lambda s: ([MISSING_ID], {}), fails=True),
     Case('get_issue', 'by-uuid', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
     Case('get_issue', 'by-graph-id', lambda s: ([s.projects['web'], s.issues['sqli']['id']], {}), fails=True),
+    Case('get_issue_uuids', 'three-issues', lambda s: ([s.projects['web']], {})),
+    Case('get_issue_uuids', 'no-issues', lambda s: ([s.projects['archived']], {})),
+    Case('get_issue_uuids', 'unknown-project', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_issue_ids', 'three-issues', lambda s: ([s.projects['web']], {})),
+    Case('get_issue_ids', 'no-issues', lambda s: ([s.projects['archived']], {})),
+    Case('get_issue_ids', 'unknown-project', lambda s: ([MISSING_ID], {}), fails=True),
     Case('get_issue_schemas', 'default-and-seed', lambda s: ([], {})),
     Case('get_issue_schema', 'seed', lambda s: ([s.issue_schema], {})),
     Case('get_issue_schema', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
@@ -131,6 +148,35 @@ CASES: List[Case] = [
     Case('get_file', 'issue-evidence', lambda s: ([s.projects['web'], s.files['sqli']], {})),
     Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {})),
     Case('get_project_page_metadata', 'issue-node', lambda s: ([s.projects['web'], s.issues['sqli']['id']], {})),
+    Case('get_graph_hosts', 'ip-and-hostname', lambda s: ([s.projects['web']], {'start': 0, 'number': 20})),
+    Case('get_graph_hosts', 'first-host', lambda s: ([s.projects['web']], {'start': 0, 'number': 1})),
+    Case('get_graph_hosts', 'empty-project', lambda s: ([s.projects['archived']], {})),
+    Case('search_graph_hosts', 'network-and-port',
+         lambda s: ([s.projects['web'], 'ip == 10.20.0.0/24 and port == 443'], {'start': 0, 'number': 10})),
+    Case('search_graph_hosts', 'no-match', lambda s: ([s.projects['web'], 'port == 8443'], {})),
+    Case('search_graph_hosts', 'invalid-syntax', lambda s: ([s.projects['web'], 'port =='], {}), fails=True),
+    Case('get_graph_nodes', 'mixed-node-types',
+         lambda s: ([s.projects['web'], [s.graph['app']['id'], s.nodes['web'][1]['id'],
+                                         s.graph['port']['id'], s.nodes['web'][0]['id']]], {})),
+    Case('get_graph_nodes', 'empty-list', lambda s: ([s.projects['web'], []], {}), fails=True),
+    Case('get_graph_nodes', 'unknown-node', lambda s: ([s.projects['web'], [2147483647]], {}), fails=True),
+    Case('get_graph_node_neighbors', 'host-with-neighbors',
+         lambda s: ([s.projects['web'], s.nodes['web'][0]['uuid']], {'depth': 1})),
+    Case('get_graph_node_neighbors', 'host-only',
+         lambda s: ([s.projects['web'], s.nodes['web'][0]['uuid']], {'depth': 0})),
+    Case('get_graph_node_neighbors', 'unsupported-app-node',
+         lambda s: ([s.projects['web'], s.graph['app']['uuid']], {'depth': 1}), fails=True),
+    Case('get_graph_apps', 'one-app', lambda s: ([s.projects['web']], {})),
+    Case('get_graph_apps', 'no-apps', lambda s: ([s.projects['internal']], {})),
+    Case('get_graph_app_requests', 'uri-with-and-without-requests',
+         lambda s: ([s.projects['web'], s.graph['app']['id']], {})),
+    Case('get_graph_node_by_uuid', 'issue', lambda s: ([s.projects['web'], s.issues['sqli']['uuid']], {})),
+    Case('get_graph_node_by_uuid', 'application', lambda s: ([s.projects['web'], s.graph['app']['uuid']], {})),
+    Case('get_graph_node_by_uuid', 'unknown-node', lambda s: ([s.projects['web'], MISSING_ID], {}), fails=True),
+    Case('get_graph_node_counts', 'ports', lambda s: ([s.projects['web'], 'port'], {})),
+    Case('get_graph_node_counts', 'ips-with-node-ids', lambda s: ([s.projects['web'], 'ip'], {})),
+    Case('get_graph_node_counts', 'no-closed-ports', lambda s: ([s.projects['web'], 'closedPort'], {})),
+    Case('get_graph_node_counts', 'unknown-label', lambda s: ([s.projects['web'], 'unknown'], {}), fails=True),
     Case('get_checklist_templates', 'empty', lambda s: ([], {})),
     Case('create_checklist_template', 'with-children', lambda s: ([D.CHECKLIST_TEMPLATE], {}),
          keep=lambda result: {'checklist_template': result['id']}),
@@ -673,8 +719,219 @@ CASES: List[Case] = [
     Case('import_component_settings', 'round-trip',
          lambda s: (['definitions.json', s.artifacts['component_settings']], {})),
     Case('export_project_template', 'seed-template', lambda s: ([s.template], {}), store_artifact='project_template'),
-    Case('import_project_template', 'round-trip',
-         lambda s: (['template.zip', s.artifacts['project_template']], {}), prepare=seed_mod.remove_seed_template),
+    Case('create_project_template', 'draft', lambda s: ([D.PROJECT_TEMPLATE_DRAFT], {}),
+         keep=lambda result: {'draft_template': result['id']}, prepare=seed_mod.remove_seed_template),
+    Case('update_project_template', 'edit-description',
+         lambda s: ([s.created['draft_template'], {'description': 'Updated description'}], {})),
+    Case('get_project_template', 'updated-draft', lambda s: ([s.created['draft_template']], {})),
+    Case('delete_project_template', 'draft', lambda s: ([s.created['draft_template']], {})),
+    Case('get_project_template', 'deleted-draft', lambda s: ([s.created['draft_template']], {}), fails=True),
+    Case('update_project_template', 'unknown-template',
+         lambda s: ([MISSING_ID, {'description': 'Updated description'}], {}), fails=True),
+    Case('delete_project_template', 'unknown-template', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('import_project_template', 'round-trip', lambda s: (['template.zip', s.artifacts['project_template']], {})),
+    Case('get_project_snapshots', 'empty', lambda s: ([s.projects['internal']], {})),
+    Case('create_project_snapshot', 'baseline', lambda s: ([s.projects['internal']], D.GRAPH_SNAPSHOTS['baseline']),
+         keep=lambda result: {'baseline_snapshot': result['id']}),
+    Case('create_project_snapshot', 'retest', lambda s: ([s.projects['internal']], D.GRAPH_SNAPSHOTS['retest']),
+         prepare=seed_mod.add_snapshot_host, keep=lambda result: {'retest_snapshot': result['id']}),
+    Case('get_project_snapshots', 'saved-snapshots', lambda s: ([s.projects['internal']], {})),
+    Case('get_project_snapshot', 'baseline',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {})),
+    Case('get_project_snapshot', 'unknown-snapshot', lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
+    Case('compare_project_snapshots', 'saved-states',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot'], s.created['retest_snapshot']], {})),
+    Case('compare_project_snapshots', 'current-graph',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {})),
+    Case('compare_project_snapshots', 'unknown-baseline',
+         lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
+    Case('update_project_snapshot', 'edit-description',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot'], {'description': 'Reviewed baseline'}], {})),
+    Case('restore_project_snapshot', 'baseline',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {}),
+         keep=lambda result: {'snapshot_restore_task': result['taskId']}),
+    Case('compare_project_snapshots', 'after-restore',
+         lambda s: ([s.projects['internal'], s.created['baseline_snapshot']], {}),
+         prepare=lambda c, s: seed_mod.wait_for_task(
+             lambda: c.get_project_task(s.projects['internal'], s.created['snapshot_restore_task']),
+             retry_not_found=True)),
+    Case('delete_project_snapshot', 'retest', lambda s: ([s.projects['internal'], s.created['retest_snapshot']], {})),
+    Case('delete_project_snapshot', 'unknown-snapshot', lambda s: ([s.projects['internal'], MISSING_ID], {}), fails=True),
+    Case('get_project_snapshots', 'after-delete', lambda s: ([s.projects['internal']], {})),
+    Case('filter_project_assets', 'asset-facets', lambda s: ([s.projects['web'], {'ip': '10.20.0.10'}], {})),
+    Case('create_issue', 'for-asset-lifecycle',
+         lambda s: ([s.projects['web'], {'name': f'{D.PREFIX} Asset inventory',
+                                       'assets': [{'ip': '192.0.2.28'}]}], {}),
+         keep=lambda result: {'asset_issue': result['uuid']}),
+    Case('get_issue_assets', 'existing', lambda s: ([s.projects['web'], s.created['asset_issue']], {})),
+    Case('create_issue_assets', 'stored-hostname',
+         lambda s: ([s.projects['web'], s.created['asset_issue'], [{'hostname': 'inventory.example.test',
+                                                                 'path': '/docs'}]], {}),
+         keep=lambda result: {'new_issue_asset': result[0]['uuid']}),
+    Case('get_issue_asset', 'stored-hostname',
+         lambda s: ([s.projects['web'], s.created['asset_issue'], s.created['new_issue_asset']], {})),
+    Case('update_issue_asset', 'replace-fields',
+         lambda s: ([s.projects['web'], s.created['asset_issue'], s.created['new_issue_asset'],
+                     {'path': '/index'}], {})),
+    Case('delete_issue_asset', 'stored-hostname',
+         lambda s: ([s.projects['web'], s.created['asset_issue'], s.created['new_issue_asset']], {})),
+    Case('get_issue_asset', 'deleted',
+         lambda s: ([s.projects['web'], s.created['asset_issue'], s.created['new_issue_asset']], {}), fails=True),
+    Case('delete_issue_component_value', 'missing-value',
+         lambda s: ([s.projects['web'], s.created['asset_issue'], MISSING_ID], {}), fails=True),
+    Case('create_checklist_items', 'for-graph-connection',
+         lambda s: ([s.projects['web'], [D.CHECKLIST_ITEMS[0]]], {}),
+         keep=lambda result: {'graph_checklist_item': result[0]['uuid']}),
+    Case('link_checklist_nodes', 'host',
+         lambda s: ([s.projects['web'], [s.created['graph_checklist_item']], [s.nodes['web'][0]['uuid']]], {})),
+    Case('update_checklist_node_link', 'complete',
+         lambda s: ([s.projects['web'], s.created['graph_checklist_item'], s.nodes['web'][0]['uuid'], 'done'],
+                    {'resolution': 'Reviewed'})),
+    Case('unlink_checklist_node', 'host',
+         lambda s: ([s.projects['web'], s.created['graph_checklist_item'], s.nodes['web'][0]['uuid']], {})),
+    Case('create_component_settings', 'file-owner',
+         lambda s: ([dict(D.COMPONENT_SETTINGS, name=f'{D.PREFIX} File inventory',
+                          technicalName='hc_seed_file_inventory')], {}),
+         keep=lambda result: {'file_component': result['id']}),
+    Case('create_component_value', 'file-owner',
+         lambda s: ([s.created['file_component'], D.COMPONENT_VALUE], {}),
+         keep=lambda result: {'file_component_value': result['id']}),
+    Case('upload_component_file', 'binary',
+         lambda s: ([s.created['file_component'], 'inventory.bin', D.RAW_FILE], {}),
+         keep=lambda result: {'uploaded_component_file': result['id']}),
+    Case('link_component_file_to_value', 'attach',
+         lambda s: ([s.created['file_component'], s.created['uploaded_component_file'],
+                     s.created['file_component_value']], {})),
+    Case('get_component_file', 'binary',
+         lambda s: ([s.created['file_component'], s.created['uploaded_component_file']], {})),
+    Case('delete_component_value', 'file-owner',
+         lambda s: ([s.created['file_component'], s.created['file_component_value']], {})),
+    Case('get_component_file', 'deleted-with-value',
+         lambda s: ([s.created['file_component'], s.created['uploaded_component_file']], {}), fails=True),
+    Case('delete_component_settings', 'file-owner', lambda s: ([s.created['file_component']], {})),
+    Case('create_issue', 'for-project-move',
+         lambda s: ([s.projects['internal'], {'name': f'{D.PREFIX} Issue to move'}], {}),
+         keep=lambda result: {'issue_to_move': result['uuid']}),
+    Case('check_issue_move', 'compatible-projects', lambda s: ([s.projects['internal'], s.created['move_target']], {}),
+         prepare=seed_mod.prepare_issue_move),
+    Case('move_issues', 'one-issue',
+         lambda s: ([s.projects['internal'], s.created['move_target'], [s.created['issue_to_move']]], {})),
+    Case('get_issue', 'moved-issue', lambda s: ([s.created['move_target'], s.created['issue_to_move']], {}),
+         prepare=seed_mod.wait_for_issue_move),
+    Case('get_issue', 'moved-from-project',
+         lambda s: ([s.projects['internal'], s.created['issue_to_move']], {}), fails=True),
+    Case('get_file_by_id', 'file-node-by-uuid', lambda s: ([s.created['graph_file']], {})),
+    Case('create_graph_app_uris', 'saved-uri',
+         lambda s: ([s.projects['web'], s.graph['app']['id'], ['/inventory']], {}),
+         keep=lambda result: {'graph_created_uri': str(result[0]['id'])}),
+    Case('get_graph_app_uri_requests', 'uri-without-requests',
+         lambda s: ([s.projects['web'], s.graph['app']['id'], int(s.created['graph_created_uri'])], {})),
+    Case('create_graph_nodes', 'inventory',
+         lambda s: ([s.created['move_target'], [{'ip': '192.0.2.61'}, {'hostname': 'inventory.example.test'},
+                                               {'ip': '192.0.2.62'}]], {}),
+         keep=lambda result: {'inventory_ip_id': str(result[0]['id']), 'inventory_ip_uuid': result[0]['uuid'],
+                              'inventory_host_id': str(result[1]['id']), 'inventory_host_uuid': result[1]['uuid']}),
+    Case('create_graph_nodes', 'inventory-port',
+         lambda s: ([s.created['move_target'], [{'port': 443, 'parentId': int(s.created['inventory_ip_id']),
+                                               'state': 'open', 'protocol': 'tcp',
+                                               'service': {'name': 'https', 'cpelist': '',
+                                                           'product': '', 'version': ''}}]], {}),
+         keep=lambda result: {'inventory_port_uuid': result[0]['uuid']}),
+    Case('create_graph_nodes', 'inventory-note',
+         lambda s: ([s.created['move_target'], [{'text': 'Original note',
+                                               'nodeId': int(s.created['inventory_ip_id'])}]], {}),
+         keep=lambda result: {'inventory_note_id': str(result[0]['id'])}),
+    Case('update_graph_node', 'edit-note',
+         lambda s: ([s.created['move_target'], int(s.created['inventory_note_id']), {'text': 'Reviewed note'}], {})),
+    Case('delete_graph_node', 'remove-note',
+         lambda s: ([s.created['move_target'], int(s.created['inventory_note_id'])], {})),
+    Case('create_graph_relationships', 'hostname-to-ip',
+         lambda s: ([s.created['move_target'], [{'hostnameId': int(s.created['inventory_host_id']),
+                                               'ipId': int(s.created['inventory_ip_id'])}]], {})),
+    Case('delete_graph_relationship', 'hostname-to-ip',
+         lambda s: ([s.created['move_target'], int(s.created['inventory_host_id']),
+                     int(s.created['inventory_ip_id'])], {})),
+    Case('create_graph_relationships', 'relink-hostname-to-ip',
+         lambda s: ([s.created['move_target'], [{'hostnameId': int(s.created['inventory_host_id']),
+                                               'ipId': int(s.created['inventory_ip_id'])}]], {})),
+    Case('delete_graph_hostname_ip_links', 'hostname-to-ip',
+         lambda s: ([s.created['move_target'], [s.created['inventory_host_uuid']],
+                     [s.created['inventory_ip_uuid']]], {})),
+    Case('create_graph_node_tags', 'inventory-tag',
+         lambda s: ([s.created['move_target'], [{'parentNodeUuid': s.created['inventory_ip_uuid'],
+                                               'tag': 'Reviewed'}]], {}),
+         keep=lambda result: {'inventory_tag_uuid': result[0]['uuid']}),
+    Case('delete_graph_tag', 'inventory-tag',
+         lambda s: ([s.created['move_target'], s.created['inventory_tag_uuid']], {})),
+    Case('create_checklist_items', 'for-bulk-inventory',
+         lambda s: ([s.created['move_target'], [D.CHECKLIST_ITEMS[0]]], {}),
+         keep=lambda result: {'inventory_checklist': result[0]['uuid']}),
+    Case('attach_checklists_to_graph_search', 'match-one-ip',
+         lambda s: ([s.created['move_target'], 'ip', 'ip == 192.0.2.61', [s.created['inventory_checklist']]], {}),
+         keep=lambda result: {'inventory_checklist_task': result['taskId']}),
+    Case('tag_graph_search_matches', 'match-one-ip',
+         lambda s: ([s.created['move_target'], 'ip', 'ip == 192.0.2.61', ['Reviewed']], {}),
+         prepare=lambda c, s: seed_mod.wait_for_inventory_task(c, s, 'inventory_checklist_task'),
+         keep=lambda result: {'inventory_tag_task': result['taskId']}),
+    Case('delete_graph_search_matches', 'delete-second-ip',
+         lambda s: ([s.created['move_target'], 'ip', 'ip == 192.0.2.62', 'completely'], {}),
+         prepare=lambda c, s: seed_mod.wait_for_inventory_task(c, s, 'inventory_tag_task'),
+         keep=lambda result: {'inventory_delete_task': result['taskId']}),
+    Case('delete_graph_ports', 'one-port',
+         lambda s: ([s.created['move_target'], [s.created['inventory_port_uuid']]], {}),
+         prepare=lambda c, s: seed_mod.wait_for_inventory_task(c, s, 'inventory_delete_task')),
+    Case('delete_graph_hostnames', 'one-hostname',
+         lambda s: ([s.created['move_target'], [s.created['inventory_host_uuid']]], {})),
+    Case('delete_graph_ips', 'one-ip',
+         lambda s: ([s.created['move_target'], [s.created['inventory_ip_uuid']]], {})),
+    Case('parse_project_graph_rows', 'csv-inventory',
+         lambda s: ([s.created['move_target'], {'columns': ['ip', 'hostname'], 'rowSep': '\n', 'columnSep': ',',
+                                               'data': '192.0.2.70,inventory.example.test'}], {})),
+    Case('import_project_graph_rows_direct', 'one-ip',
+         lambda s: ([s.created['move_target'], {'rows': [{'ip': '192.0.2.71'}]}], {})),
+    Case('import_project_graph_rows', 'one-ip',
+         lambda s: ([s.created['move_target'], {'rows': [{'ip': '192.0.2.72'}]}], {}),
+         keep=lambda result: {'inventory_rows_task': result['taskId']}),
+    Case('import_parsed_project_graph', 'one-ip',
+         lambda s: ([s.created['move_target'], [{'ipv4': '192.0.2.73', 'ipv6': None, 'hostnames': [], 'ports': [],
+                                               'records': [], 'notes': [], 'tags': []}]], {}),
+         prepare=lambda c, s: seed_mod.wait_for_inventory_task(c, s, 'inventory_rows_task'),
+         keep=lambda result: {'inventory_parsed_task': result['taskId']}),
+    Case('import_project_graph', 'inventory-file',
+         lambda s: ([s.created['move_target'], 'inventory.xml', D.GRAPH_INVENTORY_XML, 'nmap'], {}),
+         prepare=lambda c, s: seed_mod.wait_for_inventory_task(c, s, 'inventory_parsed_task'),
+         keep=lambda result: {'inventory_file_task': result['taskId']}),
+    Case('get_graph_hosts', 'imported-inventory', lambda s: ([s.created['move_target']], {}),
+         prepare=lambda c, s: seed_mod.wait_for_inventory_task(c, s, 'inventory_file_task')),
+    Case('clear_project_graph', 'inventory', lambda s: ([s.created['move_target']], {})),
+    Case('get_graph_hosts', 'after-clear', lambda s: ([s.created['move_target']], {})),
+    Case('get_graph_credentials', 'empty', lambda s: ([s.created['move_target']], {})),
+    Case('create_graph_credentials', 'stored-artifact',
+         lambda s: ([s.created['move_target'], [D.GRAPH_CREDENTIAL]], {})),
+    Case('parse_graph_credentials', 'preview', lambda s: ([s.created['move_target'], D.GRAPH_CREDENTIAL_IMPORT], {})),
+    Case('get_graph_credentials', 'after-preview', lambda s: ([s.created['move_target']], {})),
+    Case('get_expired_license_counters', 'community', lambda s: ([], {})),
+    Case('update_system_settings', 'reapply-defaults',
+         lambda s: ([{'mfaRequired': False, 'maintenanceMode': False}], {}),
+         prepare=seed_mod.require_default_system_settings),
+    Case('get_ldap_settings', 'unconfigured', lambda s: ([], {}), fails=True),
+    Case('create_ldap_settings', 'license-required', lambda s: ([D.LDAP_TEST_CONFIG], {}), fails=True),
+    Case('update_ldap_settings', 'license-required', lambda s: ([D.LDAP_TEST_CONFIG], {}), fails=True),
+    Case('test_ldap_connection', 'license-required', lambda s: ([D.LDAP_TEST_CONFIG], {}), fails=True),
+    Case('delete_ldap_settings', 'unconfigured', lambda s: ([], {}), fails=True),
+    Case('get_oidc_configs', 'unconfigured', lambda s: ([], {})),
+    Case('get_oidc_defaults', 'keycloak',
+         lambda s: (['keycloak'], {'url': D.OIDC_TEST_CONFIG['url'], 'realm': D.OIDC_TEST_CONFIG['realm']})),
+    Case('test_oidc_connection', 'loopback-unavailable',
+         lambda s: (['keycloak', {'url': D.OIDC_TEST_CONFIG['url'], 'realm': D.OIDC_TEST_CONFIG['realm']}], {})),
+    Case('create_oidc_config', 'license-required', lambda s: ([D.OIDC_TEST_CONFIG], {}), fails=True),
+    Case('get_oidc_config', 'unknown-config', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('update_oidc_config', 'unknown-config', lambda s: ([MISSING_ID, D.OIDC_TEST_CONFIG], {}), fails=True),
+    Case('delete_oidc_config', 'unknown-config', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('enroll_user_mfa', 'license-required', lambda s: ([s.users['analyst']], {}),
+         prepare=seed_mod.switch_to_seed_analyst, fails=True),
+    Case('confirm_user_mfa', 'not-enrolled', lambda s: ([s.users['analyst']], {'mfa_token': '000000'}), fails=True),
+    Case('remove_user_mfa', 'not-enrolled', lambda s: ([s.users['analyst']], {})),
     Case('disconnect', 'logout', lambda s: ([], {})),
 ]
 
@@ -802,12 +1059,25 @@ def _keep_values() -> List[str]:
 # recorded answer is sorted by this key before the ids are numbered.
 UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName', 'get_project_users': 'userName',
                      'get_issue_templates': 'name', 'get_pack_issue_templates': 'name',
-                     'get_issue_template_packs': 'name'}
+                     'get_issue_template_packs': 'name', 'get_user_roles': 'name'}
+
+# The answer is a bare list of graph ids, which the normalizer knows only by their key.
+ID_LIST_ANSWERS = frozenset({'get_issue_ids'})
+GRAPH_SNAPSHOT_ANSWERS = frozenset({
+    'get_project_snapshots', 'get_project_snapshot', 'compare_project_snapshots',
+    'create_project_snapshot', 'update_project_snapshot', 'delete_project_snapshot',
+})
 
 
 def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:
     key = UNORDERED_ANSWERS.get(call)
     items = response.get('json')
+    if call == 'get_graph_nodes' and isinstance(items, list):
+        # Preserve the requested node order. The issue links inside each node have no stable order.
+        return dict(response, json=[
+            dict(node, connectedIssues=sorted(node['connectedIssues'], key=lambda link: link['connectedNode']['name']))
+            if node.get('connectedIssues') else node for node in items
+        ])
     if key is None or not isinstance(items, list) or not all(isinstance(i, dict) and key in i for i in items):
         return response
     return dict(response, json=sorted(items, key=lambda i: str(i[key])))
@@ -851,16 +1121,37 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             request['path'] = norm.path(request['path'])
             for key in ('query', 'json', 'form'):
                 if key in request:
-                    request[key] = norm.value(request[key])
+                    # The multi-node lookup sends a bare array of integer graph IDs.
+                    request[key] = norm.value(request[key], 'idList' if key == 'json' and call == 'get_graph_nodes'
+                                              else '')
             if 'body' in request:
                 request['body'] = dict(request['body'])
             for part in (request.get('body'), *request.get('form', {}).values()):
                 if isinstance(part, dict) and 'base64' in part:
                     part['base64'] = _encoded_artifact(norm, call, base64.b64decode(part['base64']))
             response = _sorted_answer(call, exchange['response'])
+            if call in ID_LIST_ANSWERS and isinstance(response.get('json'), list):
+                response = dict(response, json=[norm.int_id(i) for i in response['json']])
+            if call in GRAPH_SNAPSHOT_ANSWERS and 'json' in response:
+                response = dict(response, json=norm.graph_snapshot(response['json']))
+            if call == 'enroll_user_mfa' and isinstance(response.get('json'), dict):
+                # Both the enrollment URI and the base32 seed contain the same secret.
+                response = dict(response, json={k: '<redacted>' if k in ('base32', 'otpauthUrl') else v
+                                                for k, v in response['json'].items()})
             if 'base64' in response:
                 response = dict(response, base64=_encoded_artifact(norm, call, base64.b64decode(response['base64'])))
-            exchanges.append({'request': request, 'response': norm.value(response)})
+            if call == 'import_project_graph_rows_direct' and isinstance(response.get('json'), dict):
+                # The receipt refers to new graph nodes and carries no datasource UUID.
+                for key in ('datasourceId', 'fileId'):
+                    node_id = response['json'].get(key)
+                    if type(node_id) is int:
+                        norm.new_int_id(node_id)
+            response = norm.value(response)
+            if call in ('get_license_counters', 'get_expired_license_counters') and isinstance(response.get('json'), dict):
+                projects = response['json'].get('projects')
+                if isinstance(projects, list):
+                    projects.sort(key=lambda project: project['projectId'])
+            exchanges.append({'request': request, 'response': response})
         args = [_normalized_arg(norm, call, a) for a in item['args']]
         cases.setdefault(call, []).append({
             'case': item['case'], 'args': args, 'kwargs': norm.value(item['kwargs']), 'exchanges': exchanges})

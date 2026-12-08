@@ -4,14 +4,14 @@
     {
       "case": "with-schema",
       "args": [
-        "00000000-0000-4000-8000-000000000023"
+        "00000000-0000-4000-8000-000000000024"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/project/templates/00000000-0000-4000-8000-000000000023/"
+            "path": "/project/templates/00000000-0000-4000-8000-000000000024/"
           },
           "response": {
             "contentType": "application/json",
@@ -37,7 +37,7 @@
               "defaultIssueSchemaID": null,
               "defaultReportTemplateName": "",
               "description": "Template with a project schema for the seed data",
-              "id": "00000000-0000-4000-8000-000000000023",
+              "id": "00000000-0000-4000-8000-000000000024",
               "isDefault": false,
               "name": "hc-seed Pentest template",
               "projectSchema": {
@@ -160,6 +160,61 @@
             "contentType": "application/json",
             "json": {
               "detail": "ProjectTemplate with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "updated-draft",
+      "args": [
+        "00000000-0000-4000-8000-000000000095"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/00000000-0000-4000-8000-000000000095/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checklists": null,
+              "defaultIssueSchemaID": null,
+              "defaultReportTemplateName": "",
+              "description": "Updated description",
+              "id": "00000000-0000-4000-8000-000000000095",
+              "isDefault": false,
+              "name": "hc-seed Draft project template",
+              "projectSchema": null,
+              "wikiPages": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "deleted-draft",
+      "args": [
+        "00000000-0000-4000-8000-000000000095"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/templates/00000000-0000-4000-8000-000000000095/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ProjectTemplate with '00000000-0000-4000-8000-000000000095' was not found.",
               "status": 404,
               "title": "Not Found",
               "type": "about:blank"

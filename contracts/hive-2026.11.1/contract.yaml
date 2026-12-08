@@ -22,7 +22,459 @@ tags:
   description: Operations about history of objects
 - name: user
   description: Operations about user
+- name: server
+  description: Operations about server
+- name: license
+  description: Operations related to license management
+- name: settings
+  description: Operations related to user settings
 paths:
+  /ping:
+    get:
+      tags:
+      - server
+      summary: Returns simple response. Can be accessed without login
+      operationId: ping_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: string
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /cvss:
+    post:
+      tags:
+      - server
+      summary: Returns CVSS score from vector
+      operationId: cvss_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CvssScoreRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CvssScoreResponse'
+        '400':
+          description: Not found CVSS vector in request.
+        '403':
+          description: Bad CVSS vector.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /transport-protocols/:
+    get:
+      tags:
+      - server
+      summary: Returns list of transport protocols
+      operationId: get_transport_protocols
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                example:
+                - tcp
+                - udp
+                items:
+                  type: string
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /health/:
+    get:
+      tags:
+      - server
+      summary: Returns simple response. Can be accessed without login
+      operationId: health_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          description: At least one server not responding
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/info/:
+    get:
+      tags:
+      - server
+      summary: Get various server-related info for client
+      operationId: service_info
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceInfoSchema'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/ldap/:
+    get:
+      tags:
+      - server
+      summary: Get existing LDAP authentication config
+      operationId: ldap_config_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LDAPAuthenticationConfigSchemaResponse'
+        '400':
+          description: LDAP authentication is not configured.
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    post:
+      tags:
+      - server
+      summary: Create new LDAP authentication config
+      operationId: ldap_config_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LDAPAuthenticationConfigSchemaResponse'
+        '400':
+          description: Invalid request body
+        '461':
+          description: '"Not accessible by license"
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotAccessibleByLicenseSchema'
+              examples:
+                community example:
+                  value:
+                    detail: LDAP integration is not accessible by license
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+                expired license example:
+                  value:
+                    detail: LDAP integration is not accessible by license  (Your current license is expired)
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    delete:
+      tags:
+      - server
+      summary: Delete LDAP authentication config
+      operationId: ldap_config_delete
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: LDAP authentication is not configured.
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    patch:
+      tags:
+      - server
+      summary: Update LDAP authentication config
+      operationId: ldap_config_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LDAPAuthenticationConfigSchemaResponse'
+        '400':
+          description: Invalid request body
+        '461':
+          description: '"Not accessible by license"
+
+            '
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotAccessibleByLicenseSchema'
+              examples:
+                community example:
+                  value:
+                    detail: LDAP integration is not accessible by license
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+                expired license example:
+                  value:
+                    detail: LDAP integration is not accessible by license  (Your current license is expired)
+                    status: 461
+                    title: Not Accessible By License
+                    type: about:blank
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/ldap/test/:
+    post:
+      tags:
+      - server
+      summary: Test LDAP authentication config without creation
+      operationId: ldap_config_test
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200'
+        '400':
+          description: Invalid request body
+        '503':
+          description: Internal service communication problem
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/user_roles/:
+    get:
+      tags:
+      - server
+      operationId: get_user_roles
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserRoleSchema'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/:
+    get:
+      tags:
+      - server
+      summary: Get existing OpenID connect configs
+      operationId: oidc_config_list
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OIDCConfigSchema'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    post:
+      tags:
+      - server
+      summary: Create new OpenID connect config
+      operationId: oidc_config_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OIDCConfigSchema'
+            example:
+              provider: keycloak
+              url: http://keyclaok.local
+              realm: test_realm
+              scope: openid email profile
+              callbackURL: http://hive.local/oidc/keycloak/callback/
+              clientID: client_id
+              clientName: client_name
+              clientSecret: client_secret
+              groupsAttribute: user_groups
+              emailAttribute: email
+              loginAttribute: preferred_username
+              firstNameAttribute: given_name
+              lastNameAttribute: family_name
+              mappedGroups:
+                ADMIN:
+                - /admin
+              blockedGroups:
+              - /blocked
+              authorizeURL: http://keyclaok.local/auth
+              accessTokenURL: http://keyclaok.local/access_token
+              userInfoURL: http://keyclaok.local/user_info
+              serverMetadataURL: http://keyclaok.local/server_metadata
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCConfigSchema'
+        '400':
+          description: Invalid request body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/{configID}/:
+    get:
+      tags:
+      - server
+      summary: Get existing OpenID connect configs
+      operationId: oidc_config_get
+      parameters:
+      - name: configID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCConfigSchema'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    delete:
+      tags:
+      - server
+      summary: Delete existing OpenID connect config
+      operationId: oidc_config_delete
+      parameters:
+      - name: configID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '500':
+          description: Unexpected error occurred
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+    patch:
+      tags:
+      - server
+      summary: Patch existing OpenID connect config
+      operationId: oidc_config_patch
+      parameters:
+      - name: configID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OIDCConfigSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCConfigSchema'
+        '400':
+          description: Invalid request body
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/{provider}/defaults/:
+    get:
+      tags:
+      - server
+      summary: Get default value for OIDC provider attributes
+      description: Get default value for OIDC provider attributes
+      operationId: oidc_config_defaults
+      parameters:
+      - name: provider
+        in: path
+        description: OIDC provider type
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/OIDCProviderSchema'
+      - name: url
+        in: query
+        description: OIDC provider URL
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          example: http://keycloak.local
+      - name: realm
+        in: query
+        description: OIDC provider realm
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+          example: test_realm
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCDefaultsSchema'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
+  /service/oidc/{provider}/test_connect/:
+    post:
+      tags:
+      - server
+      summary: Test connection to OIDC provider server
+      description: Test connection to OIDC provider server
+      operationId: oidc_test_connect
+      parameters:
+      - name: provider
+        in: path
+        description: OIDC provider type
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/OIDCProviderSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OIDCTestConnectRequestSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OIDCTestConnectResponseSchema'
+      x-openapi-router-controller: swagger_server.controllers.server_controller
   /session:
     post:
       tags:
@@ -66,6 +518,76 @@ paths:
 
             '
       x-openapi-router-controller: swagger_server.controllers.session_controller
+  /license/:
+    get:
+      tags:
+      - license
+      summary: Get current license information
+      operationId: license_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseInfo'
+      x-openapi-router-controller: swagger_server.controllers.license_controller
+    post:
+      tags:
+      - license
+      summary: Post new license
+      operationId: license_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/body'
+      responses:
+        '200':
+          description: '"OK"
+
+            '
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.license_controller
+    delete:
+      tags:
+      - license
+      summary: Delete current license. This action can not be reversed
+      operationId: license_delete
+      responses:
+        '200':
+          description: '"OK"
+
+            '
+      x-openapi-router-controller: swagger_server.controllers.license_controller
+  /license/counter/:
+    get:
+      tags:
+      - license
+      summary: Get current license counters
+      operationId: license_counter_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseCounter'
+      x-openapi-router-controller: swagger_server.controllers.license_controller
+  /license/counter/expired/:
+    get:
+      tags:
+      - license
+      summary: Get license counters in case license is expired
+      operationId: license_counter_expired_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LicenseCounter'
+      x-openapi-router-controller: swagger_server.controllers.license_controller
   /templates/issues:
     get:
       tags:
@@ -281,6 +803,39 @@ paths:
                 $ref: '#/components/schemas/IssueStatus'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /settings/system/:
+    get:
+      tags:
+      - settings
+      summary: Get system settings.
+      operationId: system_settings_get
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemWideSettingsSchema'
+      x-openapi-router-controller: swagger_server.controllers.settings_controller
+    patch:
+      tags:
+      - settings
+      summary: Patch system settings.
+      operationId: system_settings_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SystemWideSettingsSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemWideSettingsSchema'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.settings_controller
   /settings/issues/statuses/{statusName}:
     delete:
       tags:
@@ -2122,6 +2677,223 @@ paths:
                 $ref: '#/components/schemas/DescriptionTree'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/api:
+    post:
+      tags:
+      - project
+      summary: Upload graph data without parsing
+      operationId: project_project_id_graph_upload_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: importType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: sourceType
+        in: query
+        description: info to put into datasource type field
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      requestBody:
+        description: List of hosts to upload to server
+        content:
+          application/json:
+            schema:
+              type: array
+              example:
+                ipv4: 1.1.1.1
+                hostnames:
+                - hostname: example-1.com
+                  notes:
+                  - note: test hostname note
+                    tags:
+                    - note tag 1
+                    - note tag 2
+                - hostname: example-2.com
+                  records:
+                  - name: Record hostname string
+                    record_type: string
+                    value: string record
+                    tool_name: nmap
+                ports:
+                - port: 80
+                  state: open
+                  protocol: tcp
+                  service:
+                    name: https
+                    product: Apache httpd
+                    version: 1.1.0
+                    cpelist: '[cpe:/o:microsoft:windows]'
+                  records:
+                  - name: Record data list
+                    record_type: list
+                    value:
+                    - simple record 1
+                    - simple record 2
+                    - simple record 3
+                    tool_name: nmap
+                  - name: Record string
+                    record_type: string
+                    value: string record
+                    tool_name: nmap
+                  - name: Record complex list
+                    record_type: nested
+                    tool_name: nmap
+                    value:
+                    - name: Record child string 1
+                      record_type: string
+                      value: string record
+                      tool_name: nmap
+                    - name: Record child string 2
+                      record_type: string
+                      value: string record
+                      tool_name: nmap
+                tags:
+                - tag1
+                - tag2
+                notes:
+                - note: test ip note 1
+                  tags:
+                  - note tag 1
+                  - note tag 2
+                - note: test ip note 2
+                  tags:
+                  - note tag 3
+                  - note tag 4
+                records:
+                - name: Record string
+                  record_type: string
+                  value: string record
+                  tool_name: nmap
+              items:
+                $ref: '#/components/schemas/ParsedImport'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph:
+    post:
+      tags:
+      - project
+      summary: Import file to create graph on project
+      operationId: project_project_id_graph_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: File to upload to server
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportFileFromToolsSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '400':
+          description: Uploaded xml-file is not valid nmap scan.
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: Delete graph of a project
+      operationId: project_project_id_graph_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to delete graph from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/paginated/:
+    get:
+      tags:
+      - project
+      summary: Show graph of a project
+      operationId: project_project_id_graph_get_paginated
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show full graph.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: First ip of a graph to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+      - name: number
+        in: query
+        description: Ammount of ips to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          maximum: 200
+          minimum: 1
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectDataPaginatedListSchema'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/dashboard/:
     get:
       tags:
@@ -2581,6 +3353,43 @@ paths:
         '404':
           description: A Project with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/connections/:
+    post:
+      tags:
+      - project
+      summary: post connection between array of nodes and array of checkmarks
+      operationId: project_checklist_item_connections_post
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckmarkConnection'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/checklist/items/{itemId}:
     delete:
       tags:
@@ -2646,6 +3455,103 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CheckmarkInfoPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}:
+    delete:
+      tags:
+      - project
+      summary: delete connection between checkmark and another node
+      operationId: project_checklist_item_connections_node_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        description: checkmark id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: non-checkmark node id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: change status of a connection between checkmark and a different node
+      operationId: project_checklist_item_connections_node_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        description: checkmark id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: non-checkmark node id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckmarkConnectionPatch'
         required: true
       responses:
         '200':
@@ -2907,6 +3813,343 @@ paths:
         '404':
           description: Project or checklist status not found
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/custom:
+    post:
+      tags:
+      - project
+      summary: Import json to create graph on project
+      operationId: project_project_id_graph_custom_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: sourceType
+        in: query
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      requestBody:
+        description: data to upload to server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomImportArray'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/custom/direct:
+    post:
+      tags:
+      - project
+      summary: Import json to create graph on project
+      operationId: project_project_id_graph_custom_direct_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: data to upload to server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CustomImportArray'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskMeta'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/custom/parse:
+    post:
+      tags:
+      - project
+      summary: Import file to create graph on project
+      operationId: project_project_id_graph_custom_parse_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload graph to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: data to upload to server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImportSettings'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomImportArray'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/assets/filter/:
+    post:
+      tags:
+      - project
+      summary: filter assets by ip, hostname, port, protocol
+      operationId: project_project_id_graph_assets_filter_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Asset filter request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetBasicInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFiltersSchema'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/{issueId}/assets/:
+    get:
+      tags:
+      - project
+      summary: get assets by issue UUID
+      operationId: project_project_id_graph_issues_issue_id_assets_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssetFullInfo'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: create assets
+      operationId: project_project_id_graph_issues_issue_id_assets_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Create assets request
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/AssetBasicInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssetFullInfo'
+                x-content-type: application/json
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/{issueId}/assets/{assetId}:
+    get:
+      tags:
+      - project
+      summary: get asset by uuid
+      operationId: project_project_id_graph_issues_issue_id_assets_asset_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: assetId
+        in: path
+        description: UUID of asset
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFullInfo'
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: delete asset by uuid
+      operationId: project_project_id_graph_issues_issue_id_assets_asset_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: assetId
+        in: path
+        description: UUID of asset
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFullInfo'
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: patch asset by uuid
+      operationId: project_project_id_graph_issues_issue_id_assets_asset_id_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: assetId
+        in: path
+        description: UUID of asset
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Change asset request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetBasicInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFullInfo'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /templates/report:
     get:
       tags:
@@ -3097,6 +4340,462 @@ paths:
         '425':
           description: A file with the specified ID was not found on a disk. Try again later
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /files/{fileId}/:
+    get:
+      tags:
+      - project
+      summary: get file without project reference
+      operationId: files_file_id_get
+      parameters:
+      - name: fileId
+        in: path
+        description: UUID of a file to download.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+                x-content-type: application/octet-stream
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/:
+    get:
+      tags:
+      - project
+      summary: Get list of snapshots from a project
+      operationId: project_project_id_graph_snapshots_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get list of snapshots from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SnapshotInfo'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: Create snapshot from current state of project graph
+      operationId: project_project_id_graph_snapshots_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to create snapshot on
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnapshotInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfo'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/compare/:
+    get:
+      tags:
+      - project
+      summary: Compare two snapshots, id of a base one must be provided, if second id is not provided,
+        current state of the graph will be used instead
+      operationId: project_project_id_graph_snapshots_compare_get
+      parameters:
+      - name: projectId
+        in: path
+        description: Compare snapshots from this project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: baseSnapshotId
+        in: query
+        description: uuid of a base snapshot to compare another one with
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+      - name: comparedSnapshotId
+        in: query
+        description: uuid of a second snapshot. Can be skipped
+        required: false
+        style: form
+        explode: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: dictionary containing various fields, see example
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotComparison'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/{snapshotId}/:
+    get:
+      tags:
+      - project
+      summary: Get snapshot data of specified id
+      operationId: project_project_id_graph_snapshots_snapshot_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of project to delete get from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: snapshotId
+        in: path
+        description: UUID of get to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfoExt'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: Delete snapshot of specified id
+      operationId: project_project_id_graph_snapshots_snapshot_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of project to delete snapshot from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: snapshotId
+        in: path
+        description: UUID of snapshot to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfo'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: Update snapshot of specified id
+      operationId: project_project_id_graph_snapshots_snapshot_id_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of project to patch snapshot in
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: snapshotId
+        in: path
+        description: UUID of snapshot to patch
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SnapshotInfoPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SnapshotInfo'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/snapshots/{snapshotId}/restore/:
+    get:
+      tags:
+      - project
+      summary: Restore the project data by snapshot uuid
+      operationId: project_project_id_graph_snapshots_restore_get
+      parameters:
+      - name: projectId
+        in: path
+        description: Project UUID
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: snapshotId
+        in: path
+        description: uuid of a snapshot to restore
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '404':
+          description: A Project or a snapshot with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/tag/{tagUuid}/:
+    delete:
+      tags:
+      - project
+      summary: Remove all relationships to the tag and the tag itself
+      operationId: delete_tag
+      parameters:
+      - name: projectId
+        in: path
+        description: Project UUID which contains the Tag
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: tagUuid
+        in: path
+        description: Tag UUID which need to Remove
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: Tag successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Tag was not found
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/apps:
+    get:
+      tags:
+      - project
+      summary: Show apps of a project
+      operationId: project_project_id_graph_apps_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get apps from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppInfo'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/apps/{appId}/requests:
+    get:
+      tags:
+      - project
+      summary: Show requests of an application
+      operationId: project_project_id_graph_apps_requests_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get apps from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: appId
+        in: path
+        description: id of application get requests from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UriRequest'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests:
+    get:
+      tags:
+      - project
+      summary: Show requests of a single
+      operationId: project_project_id_graph_apps_uris_requests_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get apps from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: appId
+        in: path
+        description: id of application get requests from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      - name: uriId
+        in: path
+        description: id of uri get requests from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UriRequest'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/apps/{appId}/uris:
+    post:
+      tags:
+      - project
+      summary: Post a uri to an application
+      operationId: project_project_id_graph_apps_app_id_uris_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of project to get apps from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: appId
+        in: path
+        description: id of application to attach uri to
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/UriStringPost'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UriInfo'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issue_list:
     post:
       tags:
@@ -3161,6 +4860,62 @@ paths:
         '404':
           description: A Project with the specified ID was not found.
       x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues_id_list:
+    get:
+      tags:
+      - project
+      summary: Show all issues id of a project
+      operationId: project_project_id_graph_issues_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues id from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues_uuid_list:
+    get:
+      tags:
+      - project
+      summary: Show all issues uuid of a project
+      operationId: project_project_id_graph_issues_uuid_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get issues uuid from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UUIDSchema'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issues:
     post:
@@ -3419,6 +5174,47 @@ paths:
         '404':
           description: Issue with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/:
+    delete:
+      tags:
+      - project
+      summary: Delete a component value in the Issue of Project
+      operationId: project_issue_delete_component_value
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: issueComponentValueId
+        in: path
+        description: Issue's UUID component value of field
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueInfoPost'
+        '404':
+          description: A Project, issue, field of value with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issues/export_items/:
     post:
       tags:
@@ -3487,6 +5283,436 @@ paths:
           description: Unexpected error
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/:
+    get:
+      tags:
+      - issue
+      summary: Check if it can be moved issues between projects
+      operationId: check_moving_issues_between_projects
+      parameters:
+      - name: originProjectId
+        in: path
+        description: Original project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: targetProjectId
+        in: path
+        description: Target Project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: Issue can be moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '400':
+          description: One of the moving conditions is not correct
+        '401':
+          description: User not authorized
+        '403':
+          description: Impossible to moving issues
+        '404':
+          description: Projects was not found
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Moving issues between projects
+      operationId: moving_issues_between_projects
+      parameters:
+      - name: originProjectId
+        in: path
+        description: Original project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: targetProjectId
+        in: path
+        description: Target Project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArrayOfUUIDsSchema'
+      responses:
+        '200':
+          description: Moving Issues task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '400':
+          description: One of the moving conditions is not correct
+        '401':
+          description: User not authorized
+        '403':
+          description: Impossible to moving issues
+        '404':
+          description: Projects or issues was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+  /project/{projectId}/graph/search/paginated/:
+    post:
+      tags:
+      - project
+      summary: Get project's graph's specific node
+      operationId: project_project_id_graph_search_post_paginated
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: First ip of a graph to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+      - name: number
+        in: query
+        description: Ammount of ips to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          maximum: 200
+          minimum: 1
+          type: integer
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchString'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectDataForSearchPaginatedListSchema'
+                x-content-type: application/json
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes:
+    post:
+      tags:
+      - project
+      summary: Create new node in project. If such node already exists, it wont be recreated
+      operationId: project_project_id_graph_nodes_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload new node to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/NodePost'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NodePostAnswer'
+                x-content-type: application/json
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/credentials/:
+    get:
+      tags:
+      - project
+      summary: Get credential list
+      operationId: project_project_id_graph_nodes_credentials_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload new node to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CredentialPost'
+                x-content-type: application/json
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: Create new cred in project
+      operationId: project_project_id_graph_nodes_credentials_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload new node to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/CredentialPost'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CredentialPost'
+                x-content-type: application/json
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/credentials/custom/parse:
+    post:
+      tags:
+      - project
+      summary: Parse data for custom credential import
+      operationId: project_project_id_graph_nodes_credentials_custom_parse_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to post credentials to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: data to upload to server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredImportSettings'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomImportArray'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/relationships:
+    post:
+      tags:
+      - project
+      summary: Create new relationship in a project
+      operationId: project_project_id_graph_relationships_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload new node to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/RelPost'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NodePostAnswer'
+                x-content-type: application/json
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/relationships/{nodeId}:
+    delete:
+      tags:
+      - project
+      summary: Create new node in project. If such node already exists, it wont be recreated
+      operationId: project_project_id_graph_relationships_node_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload new node to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: Id of a base node for relationship to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      - name: relatedNode
+        in: query
+        description: Related node to delete relationship with
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodePostAnswer'
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/uuid/{nodeId}:
+    get:
+      tags:
+      - project
+      summary: Get project's graph's specific node
+      operationId: project_project_id_graph_nodes_uuid_node_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: Id of a node to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/inline_response_200_6'
+        '403':
+          description: Impossible to show this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/get-multiple/:
+    post:
+      tags:
+      - project
+      summary: Get project's graph's nodes list
+      operationId: project_project_id_graph_nodes_get_multiple_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get nodes from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node id list
+        content:
+          application/json:
+            schema:
+              minItems: 1
+              type: array
+              items:
+                type: integer
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NodeInfo'
+                x-content-type: application/json
+        '403':
+          description: Impossible to show this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/nodes/{nodeId}:
     get:
       tags:
@@ -3521,6 +5747,463 @@ paths:
           description: Impossible to show this node
         '404':
           description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: Delete project's graph's specific node
+      operationId: project_project_id_graph_nodes_node_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to delete node OR relationship from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: Id of a node to delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Successfully deleted node
+        '403':
+          description: Impossible to delete this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      deprecated: true
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: Edit project's graph's specific node
+      operationId: project_project_id_graph_nodes_node_id_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project's node to edit.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: Id of a node to edit.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/body_5'
+        required: true
+      responses:
+        '200':
+          description: Edited node sucessfully
+        '403':
+          description: Impossible to edit this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/hostname/relationship/ip/:
+    delete:
+      tags:
+      - project
+      summary: Bulk delete relationship Hostnames with IPs of project by UUIDs
+      operationId: project_bulk_delete_hostnames_relationships_with_ips
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to delete a node
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HostnameIpBulkDeleteRelationshipsSchema'
+      responses:
+        '200':
+          description: Deleted hostnames with ips relationships successfully
+        '403':
+          description: Impossible to delete this hostname relationships
+        '404':
+          description: Project or node not found
+        '500':
+          description: Unexpected error
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/:
+    get:
+      tags:
+      - project
+      summary: Get project's graph's node neighbors
+      operationId: project_project_id_graph_nodes_node_id_neighbors_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: Id of a node to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: depth
+        in: query
+        description: Depth of graph to search nodes to
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodesAndRels'
+        '403':
+          description: Impossible to show this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/info:
+    get:
+      tags:
+      - project
+      summary: Get project's graph's specific node
+      operationId: project_project_id_graph_nodes_info_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: label
+        in: query
+        required: true
+        style: form
+        explode: true
+        schema:
+          type: string
+          enum:
+          - tag
+          - service
+          - protocol
+          - port
+          - openPort
+          - closedPort
+          - product
+          - ip
+          - hostname
+          - credType
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LabelInfo'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/ip/:
+    delete:
+      tags:
+      - project
+      summary: Bulk delete Ip nodes
+      operationId: project_ip_bulk_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project for bulk delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodeBulkDeleteRequestSchema'
+      responses:
+        '200':
+          description: Ip nodes successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeBulkDeleteResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Ip node not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/bulk/{nodeType}/search/:
+    delete:
+      tags:
+      - project
+      summary: Bulk delete Ip, port or hostname nodes by search string
+      operationId: project_bulk_delete_nodes_by_search
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project for bulk delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: nodeType
+        in: path
+        description: Node type by Deleting
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - ip
+          - port
+          - hostname
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkDeletingNodesBySearchSchema'
+      responses:
+        '200':
+          description: Deleting nodes task successfully accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Ip node not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/bulk/tag/{nodeType}/search/:
+    post:
+      tags:
+      - project
+      summary: Bulk to add tags to Ip, port or hostname nodes by search string
+      operationId: project_bulk_add_tags_to_nodes_by_search
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project for bulk delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: nodeType
+        in: path
+        description: Node type by Deleting
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - ip
+          - port
+          - hostname
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkAddTagsToNodesBySearchSchema'
+      responses:
+        '200':
+          description: Tags adding to nodes task successfully accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Ip node not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/bulk/checklist/{nodeType}/search/:
+    post:
+      tags:
+      - project
+      summary: Bulk to add checklists to Ip, port or hostname nodes by search string
+      operationId: project_bulk_add_checklist_to_nodes_by_search
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project for bulk delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: nodeType
+        in: path
+        description: Node type by Deleting
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+          enum:
+          - ip
+          - port
+          - hostname
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BulkAddChecklistToNodesBySearchSchema'
+      responses:
+        '200':
+          description: Checklist adding to nodes task successfully accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Ip node not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/hostname/:
+    delete:
+      tags:
+      - project
+      summary: Bulk delete Hostname nodes
+      operationId: project_hostname_bulk_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project for bulk delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodeBulkDeleteRequestSchema'
+      responses:
+        '200':
+          description: Hostname nodes successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeBulkDeleteResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Ip node not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/port/:
+    delete:
+      tags:
+      - project
+      summary: Bulk delete port nodes
+      operationId: project_port_bulk_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project for bulk delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NodeBulkDeleteRequestSchema'
+      responses:
+        '200':
+          description: Port nodes successfully deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodeBulkDeleteResponseSchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Ip node not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/tag/:
+    post:
+      tags:
+      - project
+      summary: Bulk add tags to nodes
+      operationId: project_tag_bulk_add
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project for bulk delete
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TagBulkAddRequestSchema'
+      responses:
+        '200':
+          description: Tags nodes successfully added
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagInfo'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: Project or Ip node not found.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/users/{userId}:
     delete:
@@ -3640,6 +6323,31 @@ paths:
               schema:
                 $ref: '#/components/schemas/inline_response_200_8'
       x-openapi-router-controller: swagger_server.controllers.project_template_controller
+    post:
+      tags:
+      - project_template
+      summary: Create Project Template
+      operationId: project_template_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectTemplatePostBody'
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTemplateInstance'
+        '400':
+          description: Validation error.
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '461':
+          description: Limit exceeded for ProjectTemplate for the current edition.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
   /project/schema/fields/:
     get:
       tags:
@@ -3684,6 +6392,64 @@ paths:
           description: You lack sufficient rights to access this endpoint.
         '404':
           description: Not found
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
+    delete:
+      tags:
+      - project_template
+      summary: Delete Project Template
+      operationId: project_template_delete
+      parameters:
+      - name: projectTemplateID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+        '400':
+          description: NotAllowedError, Deleting 'is_default' ProjectTemplate is not allowed!
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: No found
+      x-openapi-router-controller: swagger_server.controllers.project_template_controller
+    patch:
+      tags:
+      - project_template
+      summary: Patch Project Template
+      operationId: project_template_patch
+      parameters:
+      - name: projectTemplateID
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectTemplatePatchBody'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectTemplateInstance'
+        '400':
+          description: Validation error
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+        '404':
+          description: No found
+        '461':
+          description: Limit exceeded for checklists for the current edition.
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_template_controller
   /project/templates/{projectTemplateID}/export/:
     get:
@@ -4273,6 +7039,79 @@ paths:
           description: Conflict. User with this email already exists.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/{userId}/mfa/:
+    post:
+      tags:
+      - user
+      operationId: users_mfa_post
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to create mfa on
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserMFASchema'
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+    delete:
+      tags:
+      - user
+      operationId: users_mfa_delete
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to delete mfa from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-openapi-router-controller: swagger_server.controllers.user_controller
+  /user/{userId}/mfa/confirm/:
+    post:
+      tags:
+      - user
+      operationId: users_mfa_confirm_post
+      parameters:
+      - name: userId
+        in: path
+        description: UUID of a user to create mfa on
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Create new project
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MfaConfirmation'
+        required: true
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Mfa token is incorrect, try again.
+        '403':
+          description: You lack sufficient rights to access this endpoint.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.user_controller
   /user/{userId}/confirm:
     put:
       tags:
@@ -4800,6 +7639,113 @@ paths:
           description: Component settings or component value was not found
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/file/:
+    post:
+      tags:
+      - component
+      summary: Upload a file to component settings before creating the component settings value
+      operationId: upload_file_to_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadFileToComponentSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfo'
+        '404':
+          description: Component settings with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/file/{fileId}/:
+    get:
+      tags:
+      - component
+      summary: Get a file to component settings
+      operationId: get_file_of_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: fileId
+        in: path
+        description: UUID of a file to download.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+                x-content-type: application/octet-stream
+        '404':
+          description: Component settings of File with the specified ID was not found
+        '425':
+          description: A file with the specified ID was not found on a disk. Try again later
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    patch:
+      tags:
+      - component
+      summary: Link a file to specified component settings value
+      operationId: link_file_to_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: fileId
+        in: path
+        description: UUID of a file to download.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkFileToCompenentSettingsValueSchema'
+        required: true
+      responses:
+        '200':
+          description: File is linked to component settings value successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfo'
+        '404':
+          description: Component settings of File with the specified ID was not found
+        '425':
+          description: A file with the specified ID was not found on a disk. Try again later
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
   /settings/components/export_items/:
     post:
       tags:
@@ -4992,6 +7938,235 @@ components:
       pattern: ^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$
       type: string
       format: uuid
+    LicenseSingleCounter:
+      properties:
+        currentCount:
+          type: integer
+          description: current number of created entities
+        maxCount:
+          type: integer
+          description: maximum number of created entities
+          nullable: true
+        isAvailable:
+          type: boolean
+          description: true if it is possible to create new titular entity
+      example:
+        isAvailable: true
+        currentCount: 0
+        maxCount: 6
+    PerProjectCounter:
+      properties:
+        projectId:
+          type: string
+          description: id of a described project
+        checklistCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        applicationCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        snapshotCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        credentialsCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+      example:
+        projectId: projectId
+    LicenseCounter:
+      properties:
+        projectsCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        userCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        projectTemplatesCounter:
+          $ref: '#/components/schemas/LicenseSingleCounter'
+        projects:
+          type: array
+          description: list of projects and its specific counters
+          items:
+            $ref: '#/components/schemas/PerProjectCounter'
+      example:
+        projects:
+        - projectId: projectId
+        - projectId: projectId
+        projectsCounter:
+          isAvailable: true
+          currentCount: 0
+          maxCount: 6
+    LicensePlan:
+      properties:
+        applicationCount:
+          type: integer
+          description: maximum amount of applications per project. If null, there is no limits
+          nullable: true
+        credentialsCount:
+          type: integer
+          description: maximum amount of credentials per project. If null, there is no limits
+          nullable: true
+        checklistCount:
+          type: integer
+          description: maximum amount of checklists per project. If null, there is no limits
+          nullable: true
+        projectCount:
+          type: integer
+          description: maximum amount of projects. If null, there is no limits
+          nullable: true
+        snapshotCount:
+          type: integer
+          description: maximum amount of snapshots per project. If null, there is no limits
+          nullable: true
+        userCount:
+          type: integer
+          description: maximum amount of users. If null, there is no limits
+          nullable: true
+        projectTemplateCount:
+          type: integer
+          description: maximum amount of project templates. If null, there is no limits
+          nullable: true
+        licenseType:
+          type: string
+          description: type of the license
+        applicationConnect:
+          type: boolean
+      example:
+        applicationCount: 0
+        licenseType: licenseType
+        projectCount: 5
+        userCount: 2
+        credentialsCount: 6
+        snapshotCount: 5
+        projectTemplateCount: 7
+        applicationConnect: true
+        checklistCount: 1
+    LicenseInfo:
+      properties:
+        customerName:
+          type: string
+          description: name of a current customer
+        endDate:
+          type: string
+          description: license end date
+          format: date
+          nullable: true
+        id:
+          type: string
+          description: license id
+        isNotExpired:
+          type: boolean
+          description: is license expired
+        isValid:
+          type: boolean
+          description: is license valid
+        licenseType:
+          type: string
+          description: type of license
+        plan:
+          $ref: '#/components/schemas/LicensePlan'
+        productName:
+          type: string
+          description: license product name
+        startDate:
+          type: string
+          description: license start date
+          format: date
+        userCount:
+          type: integer
+          description: maximum allowed users
+        projectCount:
+          type: integer
+          description: maximum allowed projects
+        version:
+          type: integer
+          description: license version
+      example:
+        isNotExpired: true
+        licenseType: licenseType
+        projectCount: 3
+        userCount: 9
+        endDate: 2000-01-23
+        isValid: true
+        id: id
+        plan:
+          applicationCount: 0
+          licenseType: licenseType
+          projectCount: 5
+          userCount: 2
+          credentialsCount: 6
+          snapshotCount: 5
+          projectTemplateCount: 7
+          applicationConnect: true
+          checklistCount: 1
+        version: 2
+        customerName: customerName
+        productName: productName
+        startDate: 2000-01-23
+    HealthResponse:
+      properties:
+        dataStorageReady:
+          type: boolean
+          description: Status of postgres server.
+          example: true
+        graphStorageReady:
+          type: boolean
+          description: Status of neo4j server.
+          example: false
+        redisStorageReady:
+          type: boolean
+          description: Status of redis server.
+          example: false
+        conveyServiceReady:
+          type: boolean
+          description: Status of convey server.
+          example: false
+        vaultServiceReady:
+          type: boolean
+          description: Status of vault server.
+          nullable: true
+          example: false
+        reportgenServiceReady:
+          type: boolean
+          description: Status of report generator.
+          example: false
+        eventProcessorReady:
+          type: boolean
+          description: Status of event processor.
+          example: false
+        pendingTasksCount:
+          type: integer
+          description: Number of tasks with pending state.
+          nullable: true
+          example: 0
+        progressTasksCount:
+          type: integer
+          description: Number of tasks with progress state.
+          nullable: true
+          example: 0
+      example:
+        pendingTasksCount: 0
+        conveyServiceReady: false
+        reportgenServiceReady: false
+        redisStorageReady: false
+        progressTasksCount: 0
+        graphStorageReady: false
+        eventProcessorReady: false
+        dataStorageReady: true
+        vaultServiceReady: false
+    CvssScoreRequest:
+      properties:
+        vector:
+          type: string
+          description: CVSS vector.
+          example: CVSS:3.0/AV:L/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H
+    CvssScoreResponse:
+      properties:
+        cvssScore:
+          type: number
+          description: CVSS score.
+          example: 8.1
+        totalScore:
+          type: number
+          description: Total score.
+          example: 3
+      example:
+        cvssScore: 8.1
+        totalScore: 3
     Archived:
       required:
       - archived
@@ -5028,6 +8203,30 @@ components:
         - haveDesc
         - haveDesc
         order: 2
+    DescriptionInfoPost:
+      required:
+      - name
+      - nodeId
+      - pageText
+      properties:
+        name:
+          type: string
+          description: Name of description page
+          example: main page
+        pageText:
+          type: string
+          description: Text of a description
+          example: I am a description
+        nodeId:
+          type: integer
+          description: Id of a node to attach note to. If left as null, attaches to a root
+          nullable: true
+          example: 444
+        order:
+          type: integer
+          description: Position of description in node's tree
+          nullable: true
+          example: 2
     DescriptionFilterParamsSchema:
       type: object
       properties:
@@ -5093,6 +8292,25 @@ components:
           description: Id of a node
           nullable: true
           example: 444
+        order:
+          type: integer
+          description: Position of description in node's tree
+          nullable: true
+          example: 2
+    DescriptionInfoPatch:
+      properties:
+        name:
+          type: string
+          description: name of a description page
+        pageText:
+          type: string
+          description: text to show on description page
+          example: Some page data
+        parentId:
+          type: integer
+          description: id of another wiki page in the same project
+          nullable: true
+          example: 22
         order:
           type: integer
           description: Position of description in node's tree
@@ -5848,6 +9066,103 @@ components:
             format: date-time
             readOnly: true
             example: 2018-02-09 13:55:11+00:00
+    BaseNodeInfo:
+      properties:
+        id:
+          type: integer
+          description: inner id of a node
+          example: 112
+        label:
+          type: string
+          description: label of graph node
+          example: Port
+        properties:
+          type: object
+          description: fields of a node
+          example:
+            name: 80
+            state: open
+            protocol: tcp
+      example:
+        id: 112
+        label: Port
+        properties:
+          name: 80
+          state: open
+          protocol: tcp
+    BaseRelationshipInfo:
+      properties:
+        id:
+          type: integer
+          description: inner id of a relationship itself
+          example: 333
+        start:
+          type: integer
+          description: inner id of a starting node of relationship
+          example: 113
+        end:
+          type: integer
+          description: inner id of a ending node of relationship
+          example: 112
+        type:
+          type: string
+          description: type of a relationship
+          example: HavePort
+        properties:
+          type: object
+          description: inner properties of relationship
+          example:
+            createTime: 2021-07-02 12:10:38.824618+00:00
+            creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+      example:
+        start: 113
+        end: 112
+        id: 333
+        type: HavePort
+        properties:
+          createTime: 2021-07-02 12:10:38.824618+00:00
+          creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+    NodesAndRels:
+      properties:
+        nodes:
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/BaseNodeInfo'
+        relationships:
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/BaseRelationshipInfo'
+      example:
+        relationships:
+        - start: 113
+          end: 112
+          id: 333
+          type: HavePort
+          properties:
+            createTime: 2021-07-02 12:10:38.824618+00:00
+            creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+        - start: 113
+          end: 112
+          id: 333
+          type: HavePort
+          properties:
+            createTime: 2021-07-02 12:10:38.824618+00:00
+            creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+        nodes:
+        - id: 112
+          label: Port
+          properties:
+            name: 80
+            state: open
+            protocol: tcp
+        - id: 112
+          label: Port
+          properties:
+            name: 80
+            state: open
+            protocol: tcp
     IssueDateSchema:
       properties:
         date:
@@ -6336,6 +9651,83 @@ components:
           example: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
       example:
         taskId: ea20f31b-1b5c-4c51-abeb-fb113c50adbe
+    RelPost:
+      oneOf:
+      - $ref: '#/components/schemas/HostnameAppPost'
+      - $ref: '#/components/schemas/FeatureUriPost'
+      - $ref: '#/components/schemas/HostnameIpPost'
+    NodeBulkDeleteRequestSchema:
+      type: array
+      items:
+        $ref: '#/components/schemas/UUIDSchema'
+    HostnameIpBulkDeleteRelationshipsSchema:
+      required:
+      - hostnameUuids
+      - ipUuids
+      properties:
+        hostnameUuids:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUIDSchema'
+        ipUuids:
+          type: array
+          items:
+            $ref: '#/components/schemas/UUIDSchema'
+    NodeBulkDeleteResponseSchema:
+      type: array
+      items:
+        type: string
+    TagBulkAddRequestSchema:
+      required:
+      - parentNodeUuid
+      - tag
+      type: array
+      properties:
+        tag:
+          type: string
+          description: Tag Data
+          example: Warning
+        parentNodeUuid:
+          type: string
+          format: uuid
+    NodePost:
+      oneOf:
+      - $ref: '#/components/schemas/IpInfoPost'
+      - $ref: '#/components/schemas/PortInfoPost'
+      - $ref: '#/components/schemas/HostnameInfoPost'
+      - $ref: '#/components/schemas/NoteInfoPost'
+      - $ref: '#/components/schemas/TagInfoPost'
+      - $ref: '#/components/schemas/FileInfoPost'
+      - $ref: '#/components/schemas/DescriptionInfoPost'
+      - $ref: '#/components/schemas/AppInfoPost'
+      - $ref: '#/components/schemas/FeatureInfoPost'
+      - $ref: '#/components/schemas/RequestInfoPost'
+    NodePostAnswer:
+      oneOf:
+      - $ref: '#/components/schemas/IpInfo'
+      - $ref: '#/components/schemas/PortInfo'
+      - $ref: '#/components/schemas/HostnameInfo'
+      - $ref: '#/components/schemas/NoteInfo'
+      - $ref: '#/components/schemas/TagInfo'
+      - $ref: '#/components/schemas/FileNodeInfo'
+      - $ref: '#/components/schemas/DescriptionInfo'
+      - $ref: '#/components/schemas/AppInfo'
+      - $ref: '#/components/schemas/IssueInfoPost'
+      - $ref: '#/components/schemas/FeatureInfo'
+      - $ref: '#/components/schemas/RequestInfo'
+    LabelInfo:
+      properties:
+        label:
+          type: string
+          description: label of nodes
+          example: udp
+        count:
+          type: integer
+          description: count of elements with this name
+          example: 48
+      example:
+        count: 48
+        label: udp
     FilterPost:
       required:
       - filterName
@@ -6419,6 +9811,84 @@ components:
             type: string
             description: asset node uuid
             example: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a874
+    AssetFullInfo:
+      allOf:
+      - $ref: '#/components/schemas/AssetInfo'
+      - type: object
+        properties:
+          parentUuid:
+            type: string
+            description: asset parent node uuid
+            example: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a875
+    AssetFiltersSchema:
+      properties:
+        ips:
+          type: array
+          description: list of ip addresses
+          example:
+          - 1.1.1.1
+          - 2.2.2.2
+          items:
+            type: string
+        hostnames:
+          type: array
+          description: list of hostnames
+          example:
+          - test1.com
+          - test2.com
+          items:
+            type: string
+        ports:
+          type: array
+          description: list of ports
+          example:
+          - 80
+          - 443
+          items:
+            type: integer
+        protocols:
+          type: array
+          description: list of protocols
+          example:
+          - tcp
+          - udp
+          items:
+            type: string
+        paths:
+          type: array
+          description: list of paths
+          example:
+          - /test/test1.php
+          - /test/test2.php
+          items:
+            type: string
+        optionals:
+          type: array
+          description: list of optional strings
+          example:
+          - Android
+          - iOS
+          items:
+            type: string
+      example:
+        paths:
+        - /test/test1.php
+        - /test/test2.php
+        hostnames:
+        - test1.com
+        - test2.com
+        ports:
+        - 80
+        - 443
+        protocols:
+        - tcp
+        - udp
+        optionals:
+        - Android
+        - iOS
+        ips:
+        - 1.1.1.1
+        - 2.2.2.2
     CredentialPost:
       required:
       - type
@@ -6500,6 +9970,46 @@ components:
           id: 506
           uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 505
+    NodeInfo:
+      oneOf:
+      - $ref: '#/components/schemas/IpInfo'
+      - $ref: '#/components/schemas/PortInfo'
+      - $ref: '#/components/schemas/HostnameInfo'
+      - $ref: '#/components/schemas/NoteInfo'
+      - $ref: '#/components/schemas/TagInfo'
+      - $ref: '#/components/schemas/FileNodeInfo'
+      - $ref: '#/components/schemas/DescriptionInfo'
+      - $ref: '#/components/schemas/AppInfo'
+      - $ref: '#/components/schemas/IssueInfoPost'
+      - $ref: '#/components/schemas/FeatureInfo'
+      - $ref: '#/components/schemas/UriInfo'
+      - $ref: '#/components/schemas/QueryInfo'
+      - $ref: '#/components/schemas/RequestInfo'
+      - $ref: '#/components/schemas/DatasourceInfo'
+      - $ref: '#/components/schemas/RecordInfo'
+      - $ref: '#/components/schemas/CredentialPost'
+    CredentialInfoPatch:
+      properties:
+        assetIds:
+          type: array
+          description: list of asset ids to connect credential to
+          example:
+          - 7
+          - 33
+          items:
+            type: integer
+        type:
+          type: string
+          description: type of credential
+        login:
+          type: string
+          description: login of credential
+        value:
+          type: string
+          description: value of credential
+        description:
+          type: string
+          description: description of credential
     TemplateInfo:
       required:
       - name
@@ -6886,6 +10396,609 @@ components:
           messageCountFrigate: 5
           criticalityScore: 1
           status: draft
+    ProjectDataPaginatedListSchema:
+      properties:
+        hasNext:
+          type: boolean
+          description: Is set in true if next paginated page of issues is exist
+          example: true
+        offset:
+          type: integer
+          description: offset for pagination
+          example: 0
+        totalCount:
+          type: integer
+          description: number of issues connected to a project
+        items:
+          $ref: '#/components/schemas/IpInfo'
+      example:
+        offset: 0
+        hasNext: true
+        totalCount: 0
+        items:
+          notes:
+          - null
+          - null
+          sources:
+          - null
+          - null
+          records:
+          - null
+          - null
+          ip: 127.0.0.1
+          checkmarks:
+          - null
+          - null
+          hostnames:
+          - hostname: google.com
+            hasCreds: false
+            count: 1
+            checkmarks:
+            - null
+            - null
+            id: 451
+          - hostname: google.com
+            hasCreds: false
+            count: 1
+            checkmarks:
+            - null
+            - null
+            id: 451
+          ports:
+          - protocol: tcp
+            notes:
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            sources:
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            records:
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            port: 80
+            ip: 127.0.0.1
+            checkmarks:
+            - null
+            - null
+            id: 222
+            state: filtered
+            tags:
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+          - protocol: tcp
+            notes:
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            sources:
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            records:
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            port: 80
+            ip: 127.0.0.1
+            checkmarks:
+            - null
+            - null
+            id: 222
+            state: filtered
+            tags:
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+          version: 0
+          uuid: uuid
+          issueCount: 5
+          tags:
+          - null
+          - null
+          hasCreds: false
+          id: 462
+    ProjectDataForSearchPaginatedListSchema:
+      allOf:
+      - $ref: '#/components/schemas/ProjectDataPaginatedListSchema'
+      - type: object
+        properties:
+          ipTotalCount:
+            type: integer
+            description: IP total count are founded by search
+          portTotalCount:
+            type: integer
+            description: Port total count are founded by search
+          hostnameTotalCount:
+            type: integer
+            description: Hostname total count are founded by search
     CrossProjectIssuePaginatedListSchema:
       allOf:
       - $ref: '#/components/schemas/IssuePaginatedListSchema'
@@ -7301,6 +11414,250 @@ components:
         - filterName: filterName
           filterText: filterText
           filterUuid: filterUuid
+    SnapshotInfo:
+      required:
+      - description
+      - name
+      type: object
+      properties:
+        description:
+          type: string
+          description: Short info about a snapshot
+          example: This is snapshot after first nmap upload
+        name:
+          type: string
+          description: Name of a snapshot
+          example: After nmap import
+        id:
+          type: string
+          description: uuid of a snapshot
+          readOnly: true
+          example: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        filesize:
+          type: integer
+          description: size of a file in bytes
+          readOnly: true
+          example: 1003
+        checksum:
+          type: string
+          description: control sum of a file
+          readOnly: true
+          example: 9bff601cec084432a684668c641ea05b
+        mimetype:
+          type: string
+          description: mime type of a file
+          readOnly: true
+          example: text/plain
+        userId:
+          type: string
+          description: uuid of a user who created snapshot
+          readOnly: true
+          example: f93937f4-3894-4d35-958c-aad45df21d11
+        projectId:
+          type: string
+          description: uuid of a project of snapshot
+          readOnly: true
+          example: 97640745-4bcd-437b-bd46-f51c105d8eda
+      example:
+        name: After nmap import
+        checksum: 9bff601cec084432a684668c641ea05b
+        description: This is snapshot after first nmap upload
+        mimetype: text/plain
+        id: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        filesize: 1003
+        userId: f93937f4-3894-4d35-958c-aad45df21d11
+        projectId: 97640745-4bcd-437b-bd46-f51c105d8eda
+    SnapshotInfoPatch:
+      type: object
+      properties:
+        description:
+          type: string
+          description: Short info about a snapshot
+          example: This is snapshot after first nmap upload
+        name:
+          type: string
+          description: Name of a snapshot
+          example: After nmap import
+    SnapshotInfoExt:
+      allOf:
+      - $ref: '#/components/schemas/SnapshotInfo'
+      - type: object
+        properties:
+          snapshotData:
+            type: object
+            description: full snapshot data
+    SnapshotComparison:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        ips:
+          type: array
+          description: array of ips
+          items:
+            $ref: '#/components/schemas/SnapshotIp'
+      example:
+        compareState: edited
+        ips:
+        - compareState: edited
+          ip: ip
+          ipBinary: ipBinary
+          hostnames:
+          - hostname: hostname
+            compareState: edited
+          - hostname: hostname
+            compareState: edited
+          ports:
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+        - compareState: edited
+          ip: ip
+          ipBinary: ipBinary
+          hostnames:
+          - hostname: hostname
+            compareState: edited
+          - hostname: hostname
+            compareState: edited
+          ports:
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+          - product: product
+            protocol: protocol
+            port: port
+            service: service
+            compareState: edited
+            state: state
+            version: version
+            cpelist: cpelist
+    SnapshotIp:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        ip:
+          type: string
+        ipBinary:
+          type: string
+        hostnames:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotHostname'
+        ports:
+          type: array
+          items:
+            $ref: '#/components/schemas/SnapshotPort'
+      example:
+        compareState: edited
+        ip: ip
+        ipBinary: ipBinary
+        hostnames:
+        - hostname: hostname
+          compareState: edited
+        - hostname: hostname
+          compareState: edited
+        ports:
+        - product: product
+          protocol: protocol
+          port: port
+          service: service
+          compareState: edited
+          state: state
+          version: version
+          cpelist: cpelist
+        - product: product
+          protocol: protocol
+          port: port
+          service: service
+          compareState: edited
+          state: state
+          version: version
+          cpelist: cpelist
+    SnapshotHostname:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        hostname:
+          type: string
+      example:
+        hostname: hostname
+        compareState: edited
+    SnapshotPort:
+      properties:
+        compareState:
+          type: string
+          description: state of data change
+          example: edited
+          enum:
+          - edited
+          - edited_children
+          - unchanged
+          - deleted
+          - added
+        cpelist:
+          type: string
+        port:
+          type: string
+        product:
+          type: string
+        protocol:
+          type: string
+        service:
+          type: string
+        state:
+          type: string
+        version:
+          type: string
+      example:
+        product: product
+        protocol: protocol
+        port: port
+        service: service
+        compareState: edited
+        state: state
+        version: version
+        cpelist: cpelist
     FileInfo:
       properties:
         uuid:
@@ -7334,6 +11691,44 @@ components:
         mimetype: image/png
         filesize: 1003
         uuid: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+    FileInfoPost:
+      required:
+      - controlSum
+      - filename
+      - filesize
+      - mimetype
+      - nodeId
+      - uuid
+      properties:
+        nodeId:
+          type: integer
+          description: numerical id of node to attach file node to
+          nullable: true
+        uuid:
+          type: string
+          description: uuid of a file
+          example: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
+        filesize:
+          type: integer
+          description: size of a file in bytes
+          example: 1003
+        controlSum:
+          type: string
+          description: control sum of a file
+          example: 9bff601cec084432a684668c641ea05b
+        mimetype:
+          type: string
+          description: mime type of a file
+          example: image/png
+        filename:
+          type: string
+          description: mime type of a file
+          example: image/png
+        caption:
+          type: string
+          description: mime type of a file
+          nullable: true
+          example: image/png
     FileNodeInfo:
       properties:
         uuid:
@@ -7368,6 +11763,309 @@ components:
         parentId:
           type: integer
           example: 200
+    ImportSettings:
+      required:
+      - columnSep
+      - columns
+      - data
+      - rowSep
+      properties:
+        columns:
+          type: array
+          description: array of column names. Add 'dummy' as a column name to skip it
+          items:
+            type: string
+        rowSep:
+          type: string
+          description: separators between rows of data
+        columnSep:
+          type: string
+          description: separators between columns of data
+        excludeHeaders:
+          type: boolean
+          description: if this is True, first row will be ignored
+          default: false
+        data:
+          type: string
+          description: String with a data to parse according to rules
+    CredImportSettings:
+      allOf:
+      - $ref: '#/components/schemas/ImportSettings'
+      - required:
+        - type
+        type: object
+        properties:
+          description:
+            type: string
+            description: Description to add to all credentials after parsing
+            example: I am description
+          type:
+            type: string
+    CustomImportArray:
+      required:
+      - rows
+      properties:
+        rows:
+          type: array
+          description: List of host ports
+          items:
+            $ref: '#/components/schemas/CustomImport'
+        ipTags:
+          type: array
+          description: Tags to be added to each Ip node
+          items:
+            type: string
+          default: []
+      example:
+        rows:
+        - note: i am very important note
+          product: nginx
+          ip: 127.0.0.1
+          description: i am credential
+          type: hash
+          login: admin
+          version: 14.55.6
+          hostname: www.google.com
+          protocol: udp
+          port: '80'
+          service: http
+          state: open
+          tag: todo
+          value: 8817ca339f7f902ad3fb456150a1bb9b4cb5dde9
+          cpelist: '[''cpe:/iis:10.0'']'
+        - note: i am very important note
+          product: nginx
+          ip: 127.0.0.1
+          description: i am credential
+          type: hash
+          login: admin
+          version: 14.55.6
+          hostname: www.google.com
+          protocol: udp
+          port: '80'
+          service: http
+          state: open
+          tag: todo
+          value: 8817ca339f7f902ad3fb456150a1bb9b4cb5dde9
+          cpelist: '[''cpe:/iis:10.0'']'
+        ipTags:
+        - ipTags
+        - ipTags
+    CustomImport:
+      properties:
+        ip:
+          type: string
+          description: Ipv4 of a host
+          example: 127.0.0.1
+        hostname:
+          type: string
+          description: Hostname
+          example: www.google.com
+        port:
+          type: string
+          description: Port
+          example: '80'
+        protocol:
+          type: string
+          description: Protocol of a port
+          example: udp
+        state:
+          type: string
+          description: State of a port
+          example: open
+        service:
+          type: string
+          description: Service of a port
+          example: http
+        cpelist:
+          type: string
+          description: CPE list of a service
+          example: '[''cpe:/iis:10.0'']'
+        product:
+          type: string
+          description: Product of a service
+          example: nginx
+        version:
+          type: string
+          description: Version of a service
+          example: 14.55.6
+        type:
+          type: string
+          description: type of credential to attach to port, hostname and ip nodes
+          example: hash
+        value:
+          type: string
+          description: value of credential to attach to port, hostname and ip nodes
+          example: 8817ca339f7f902ad3fb456150a1bb9b4cb5dde9
+        login:
+          type: string
+          description: login of credential to attach to port, hostname and ip nodes
+          example: admin
+        description:
+          type: string
+          description: description of credential to attach to port, hostname and ip nodes
+          example: i am credential
+        tag:
+          type: string
+          description: tag to attach to one of nodes
+          example: todo
+        note:
+          type: string
+          description: note to attach to one of nodes
+          example: i am very important note
+      example:
+        note: i am very important note
+        product: nginx
+        ip: 127.0.0.1
+        description: i am credential
+        type: hash
+        login: admin
+        version: 14.55.6
+        hostname: www.google.com
+        protocol: udp
+        port: '80'
+        service: http
+        state: open
+        tag: todo
+        value: 8817ca339f7f902ad3fb456150a1bb9b4cb5dde9
+        cpelist: '[''cpe:/iis:10.0'']'
+    ImportBase:
+      properties:
+        records:
+          minItems: 0
+          type: array
+          description: array of ImportRecord objects
+          items:
+            type: object
+        notes:
+          minItems: 0
+          type: array
+          description: array of notes
+          items:
+            $ref: '#/components/schemas/ImportNote'
+        tags:
+          minItems: 0
+          type: array
+          description: array of tags to attach to an object
+          example:
+          - tag1
+          - tag2
+          - tag3
+          items:
+            type: string
+    ParsedImport:
+      allOf:
+      - $ref: '#/components/schemas/ImportBase'
+      - required:
+        - hostnames
+        - ipv4
+        - ports
+        type: object
+        properties:
+          ipv4:
+            type: string
+            description: ip of a host. If null, only hostnames will be uploaded
+            nullable: true
+            example: 1.1.1.1
+          hostnames:
+            minItems: 0
+            type: array
+            description: list of hostname objects to attach to an ip(if it is not null)
+            items:
+              $ref: '#/components/schemas/ImportHostnames'
+          ports:
+            minItems: 0
+            type: array
+            description: list of port objects to attach to an ip(if it is not null)
+            items:
+              $ref: '#/components/schemas/ImportPort'
+    ImportHostnames:
+      allOf:
+      - $ref: '#/components/schemas/ImportBase'
+      - type: object
+        properties:
+          hostname:
+            type: string
+            description: hostname
+            example: example.com
+    ImportPort:
+      allOf:
+      - $ref: '#/components/schemas/ImportBase'
+      - required:
+        - port
+        - protocol
+        - service
+        - state
+        type: object
+        properties:
+          port:
+            type: integer
+            description: number of a port
+            example: 20
+          protocol:
+            type: string
+            description: protocol of a port
+            example: tcp
+          state:
+            type: string
+            description: state of a port
+            nullable: true
+            example: open
+            enum:
+            - open
+            - closed
+            - unknown
+          service:
+            $ref: '#/components/schemas/ImportService'
+    ImportService:
+      required:
+      - name
+      properties:
+        name:
+          type: string
+          description: If this field is null service will not be created
+          nullable: true
+          example: https
+        product:
+          type: string
+          example: Apache httpd
+        version:
+          type: string
+          example: 1.1.0
+        cpelist:
+          type: string
+          example: '[cpe:/o:microsoft:windows]'
+    ImportNote:
+      required:
+      - note
+      properties:
+        note:
+          type: string
+          description: text of a note
+          example: this is note
+        tags:
+          minItems: 0
+          type: array
+          description: tags to attach to a note
+          example:
+          - tag1
+          - tag2
+          - tag3
+          items:
+            type: string
+    SeverityEnum:
+      type: string
+      enum:
+      - info
+      - low
+      - medium
+      - high
+      - critical
+      - medium_suspect
+      - high_suspect
+      - minimal
+      - serious
+      - urgent
     ChecklistGet:
       oneOf:
       - $ref: '#/components/schemas/CheckListWithConnectedIssues'
@@ -7422,6 +12120,19 @@ components:
           items:
             type: string
             format: uuid
+    CheckmarkConnectionPatch:
+      required:
+      - done
+      properties:
+        done:
+          type: string
+          description: done checkmark
+          enum:
+          - done
+          - not_done
+          - inapplicable
+        resolution:
+          type: string
     ChecklistItem:
       required:
       - children
@@ -8661,6 +13372,49 @@ components:
           description: Issues, related to a node
           items:
             $ref: '#/components/schemas/BaseConnectedNode'
+    IpInfoPost:
+      required:
+      - ip
+      properties:
+        ip:
+          type: string
+          description: Ipv4 of a host
+          example: 127.0.0.1
+    HostnameIpPost:
+      required:
+      - hostnameId
+      - ipId
+      properties:
+        ipId:
+          type: integer
+          description: Id of ip node
+          example: 11
+        hostnameId:
+          type: integer
+          description: Id of hostname node
+          example: 3543
+    HostnameAppPost:
+      required:
+      - appId
+      - hostnameId
+      properties:
+        appId:
+          type: integer
+          description: Id of app node
+          example: 11
+        hostnameId:
+          type: integer
+          description: Id of hostname node
+          example: 3543
+    IpInfoPatch:
+      required:
+      - ip
+      type: object
+      properties:
+        ip:
+          type: string
+          description: Ipv4 of a host
+          example: 127.0.0.1
     PortInfo:
       properties:
         records:
@@ -8985,6 +13739,72 @@ components:
           id: 506
           uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 505
+    PortInfoPost:
+      required:
+      - parentId
+      - port
+      - protocol
+      - state
+      properties:
+        port:
+          type: integer
+          description: Port number
+          example: 80
+        parentId:
+          type: integer
+          description: Inner id of ip or hostname node to connect this port to. If its hostname, unknown
+            ip will be created and attached to it
+          example: 222
+        state:
+          type: string
+          description: State of a port
+          example: filtered
+        protocol:
+          type: string
+          description: Protocol of a port
+          example: tcp
+        service:
+          $ref: '#/components/schemas/ServicePatch'
+    PortInfoPatch:
+      type: object
+      properties:
+        port:
+          type: integer
+          description: Port number
+          example: 433
+        state:
+          type: string
+          description: State of a port
+          example: filtered
+        protocol:
+          type: string
+          description: Protocol of a port
+          example: tcp
+        service:
+          $ref: '#/components/schemas/ServicePatch'
+    ServicePatch:
+      required:
+      - cpelist
+      - name
+      - product
+      - version
+      properties:
+        name:
+          type: string
+          description: Service name
+          example: http
+        cpelist:
+          type: string
+          description: Cpe list of a service
+          example: '[''cpe:/iis:10.0'']'
+        product:
+          type: string
+          description: Service product
+          example: nginx
+        version:
+          type: string
+          description: Version of a service
+          example: 10.0.0
     HostnameInfo:
       properties:
         hostname:
@@ -9075,6 +13895,23 @@ components:
         - null
         - null
         id: 451
+    HostnameInfoPost:
+      required:
+      - hostname
+      properties:
+        hostname:
+          type: string
+          description: Hostname
+          example: google.com
+    HostnameInfoPatch:
+      required:
+      - hostname
+      type: object
+      properties:
+        hostname:
+          type: string
+          description: Hostname
+          example: google.com
     NoteInfo:
       type: object
       properties:
@@ -9220,6 +14057,70 @@ components:
         havenote:
         - {}
         - {}
+    NoteInfoPost:
+      required:
+      - nodeId
+      - text
+      type: object
+      properties:
+        text:
+          type: string
+          description: Text of a note itself
+          example: I am a note to other node
+        nodeId:
+          type: integer
+          description: Id of a node to attach note to
+          example: 444
+    NoteInfoPatch:
+      required:
+      - text
+      type: object
+      properties:
+        text:
+          type: string
+          description: Text of a note itself
+          example: I am a note to other node
+    AppInfoPost:
+      required:
+      - appType
+      - name
+      - nodeId
+      type: object
+      properties:
+        name:
+          type: string
+          description: name of the application
+          example: Application 1.0
+        appType:
+          type: string
+          description: Type of application
+          example: web
+        nodeId:
+          type: integer
+          description: Id of a port to attach application to
+          example: 444
+    AppInfoPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          description: name of the application
+          example: Application 1.0
+        appType:
+          type: string
+          description: Type of application
+          example: web
+    FileInfoPatch:
+      type: object
+      properties:
+        parentId:
+          type: integer
+          description: Id of a new node to attach file node to
+          example: 222
+        caption:
+          type: string
+          description: updated file description
+          example: This is picture of cat
     AppUriInfo:
       type: object
       properties:
@@ -9557,6 +14458,18 @@ components:
             parentId: 505
         name: Application 1.0
         parentId: 505
+    UriStringPost:
+      required:
+      - uri
+      type: object
+      properties:
+        uri:
+          type: string
+    UriInfoPatch:
+      type: object
+      properties:
+        uri:
+          type: string
     UriInfo:
       type: object
       properties:
@@ -9831,6 +14744,23 @@ components:
           readOnly: true
           items:
             type: object
+    RequestInfoPost:
+      required:
+      - nodeId
+      - request
+      - response
+      type: object
+      properties:
+        response:
+          type: string
+          description: full text of response
+        request:
+          type: string
+          description: full text of request
+        nodeId:
+          type: integer
+          description: Id of a uri for request node
+          example: 200
     RequestInfo:
       type: object
       properties:
@@ -9868,6 +14798,35 @@ components:
         id: 200
         uuid: 3f8cd341-8af2-40c9-b97c-2ed5dab8f92d
         parentId: 200
+    RequestInfoPatch:
+      type: object
+      properties:
+        response:
+          type: string
+          description: full text of response
+        request:
+          type: string
+          description: full text of request
+    FeatureInfoPost:
+      required:
+      - featureName
+      - nodeId
+      type: object
+      properties:
+        featureName:
+          type: string
+        nodeId:
+          type: integer
+          description: Id of an application for feature node
+        featureId:
+          type: integer
+          description: Id of a parent feature. If null, root feature
+          nullable: true
+    FeatureInfoPatch:
+      type: object
+      properties:
+        featureName:
+          type: string
     FeatureInfo:
       type: object
       properties:
@@ -9897,6 +14856,59 @@ components:
           description: Array of uris, related to a feature
           items:
             type: object
+    FeatureUriPost:
+      required:
+      - featureId
+      - uriId
+      type: object
+      properties:
+        uriId:
+          type: integer
+          description: Id of uri node
+          example: 11
+        featureId:
+          type: integer
+          description: Id of a feature node
+          example: 3543
+    UriRequest:
+      properties:
+        uri:
+          type: string
+          description: full uri path of request
+          example: /product/test
+        uriId:
+          type: integer
+          description: id of uri of request
+          example: 22
+        requestId:
+          type: integer
+          description: id of request itself, may be null for uri without request
+          nullable: true
+          example: 33
+        hasRequests:
+          type: boolean
+          description: True if uri has 1 or more requests
+          example: true
+        hasNotes:
+          type: boolean
+          description: True if uri has 1 or more notes
+          example: false
+        responseCode:
+          type: integer
+          description: response code
+          example: 204
+        method:
+          type: string
+          description: method of request
+          example: PUT
+      example:
+        uriId: 22
+        hasNotes: false
+        method: PUT
+        requestId: 33
+        hasRequests: true
+        uri: /product/test
+        responseCode: 204
     TagInfo:
       type: object
       properties:
@@ -9920,6 +14932,20 @@ components:
         id: 506
         uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         parentId: 505
+    TagInfoPost:
+      required:
+      - nodeId
+      - tag
+      type: object
+      properties:
+        tag:
+          type: string
+          description: Tag
+          example: Warning
+        nodeId:
+          type: integer
+          description: Id of a node to attach tag to
+          example: 325
     Confirmed:
       required:
       - confirmed
@@ -10125,6 +15151,26 @@ components:
           type: string
           description: url to save base32 key
           example: otpauth://totp/Hive?secret=ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+    SystemWideSettingsSchema:
+      properties:
+        mfaRequired:
+          type: boolean
+          description: 'If this is set to true, all users without set mfa will lose their session. When
+            this happens users will be unable to login without setting up mfa.
+
+            '
+          default: false
+        maintenanceMode:
+          type: boolean
+          description: Turn on the maintenance mode, that response 503 all users except root user
+          default: false
+        maintenanceText:
+          type: string
+          default: 'null'
+      example:
+        maintenanceText: 'null'
+        mfaRequired: false
+        maintenanceMode: false
     UserPermissions:
       required:
       - permissionType
@@ -10199,6 +15245,69 @@ components:
           description: Mfa token for login
           nullable: true
           example: '352403'
+    MfaConfirmation:
+      required:
+      - mfaToken
+      properties:
+        mfaToken:
+          type: string
+          description: Mfa token for login
+          nullable: true
+          example: '352403'
+    UserMFASchema:
+      properties:
+        base32:
+          type: string
+          description: base32 mfa key to be used to generate tokens for future use
+          example: ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+        otpauthUrl:
+          type: string
+          description: url to save base32 key
+          example: otpauth://totp/Hive?secret=ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+      example:
+        base32: ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+        otpauthUrl: otpauth://totp/Hive?secret=ZJLFQZW4S2QR3EGYGSH2NTEMKSLQ3AVQ
+    SearchString:
+      required:
+      - searchString
+      properties:
+        searchString:
+          type: string
+    BulkDeletingNodesBySearchSchema:
+      allOf:
+      - $ref: '#/components/schemas/SearchString'
+      - type: object
+        properties:
+          typeDeleting:
+            type: string
+            description: Used only to Hostnames deleting
+            enum:
+            - relationship
+            - completely
+    BulkAddTagsToNodesBySearchSchema:
+      allOf:
+      - $ref: '#/components/schemas/SearchString'
+      - required:
+        - tags
+        type: object
+        properties:
+          tags:
+            type: array
+            items:
+              type: string
+              description: Tag Data
+              example: Warning
+    BulkAddChecklistToNodesBySearchSchema:
+      allOf:
+      - $ref: '#/components/schemas/SearchString'
+      - required:
+        - checklists
+        type: object
+        properties:
+          checklists:
+            type: array
+            items:
+              $ref: '#/components/schemas/UUIDSchema'
     UserNotificationSettingsSchema:
       properties:
         enabled:
@@ -10282,6 +15391,151 @@ components:
         author: example@dot.com
         oldValue: new_issue
         source: local
+    ServiceInfoSchema:
+      properties:
+        authenticationMethods:
+          type: array
+          description: returns auth methods without requiring authentication
+          example:
+          - PLAIN
+          - KEYCLOAK
+          items:
+            type: string
+            enum:
+            - PLAIN
+            - LDAP
+            - KEYCLOAK
+      example:
+        authenticationMethods:
+        - PLAIN
+        - KEYCLOAK
+    LDAPAuthenticationConfigSchema:
+      required:
+      - adminLogin
+      - adminPassword
+      - baseDN
+      - host
+      properties:
+        protocol:
+          type: string
+          example: ldap
+          enum:
+          - ldap
+          - ldaps
+        host:
+          type: string
+          example: ldap.example.com
+        port:
+          type: integer
+          example: 389
+        baseDN:
+          type: string
+          example: CN=users,DC=example,DC=com
+        adminLogin:
+          type: string
+          example: admin@example.com
+        adminPassword:
+          type: string
+          example: str0ng_p@s$w0rD
+        adminGroupDN:
+          type: string
+          nullable: true
+          example: CN=Admins,CN=users,DC=example,DC=com
+        editorGroupDN:
+          type: string
+          nullable: true
+          example: CN=Editors,CN=users,DC=example,DC=com
+        readonlyGroupDN:
+          type: string
+          nullable: true
+          example: CN=Readonly,CN=users,DC=example,DC=com
+        blockedGroupDN:
+          type: string
+          example: CN=Blocks,CN=users,DC=example,DC=com
+        customGroupDNSettings:
+          type: array
+          nullable: true
+          example:
+          - role: ADMIN_READONLY
+            dn: CN=AdminReadOnly,CN=users,DC=example,DC=com
+          - role: ENGINEER
+            dn: CN=Engineer,CN=users,DC=example,DC=com
+          items:
+            $ref: '#/components/schemas/LDAPAuthenticationConfigSchema_customGroupDNSettings'
+        userFilter:
+          type: string
+          example: (objectClass=User)
+        objectClass:
+          type: string
+          example: user
+        loginAttribute:
+          type: string
+          example: sAMAccountName
+        emailAttribute:
+          type: string
+          example: userPrincipalName
+        firstNameAttribute:
+          type: string
+          example: givenName
+        lastNameAttribute:
+          type: string
+          example: sn
+        enabled:
+          type: boolean
+          example: true
+    LDAPAuthenticationConfigSchemaResponse:
+      allOf:
+      - $ref: '#/components/schemas/LDAPAuthenticationConfigSchema'
+      - type: object
+        properties:
+          adminPassword:
+            type: string
+            nullable: true
+            example: engine=kv-v1,mount_point=kv1-mount_point,path=my_secret,key=ldap_pass
+    LDAPUserSchema:
+      properties:
+        login:
+          type: string
+          example: user
+        email:
+          type: string
+          example: user@us.er
+        dn:
+          type: string
+          example: cn=user,ou=users,dc=example,dc=org
+        firstName:
+          type: string
+          example: John
+        lastName:
+          type: string
+          example: Doe
+        groups:
+          type: array
+          example:
+          - cn=blocked,ou=users,dc=example,dc=org
+          items:
+            type: string
+        isAdmin:
+          type: boolean
+          example: false
+        isBlocked:
+          type: boolean
+          example: true
+        userRole:
+          type: string
+          nullable: true
+          example: EDITOR
+      example:
+        firstName: John
+        lastName: Doe
+        isBlocked: true
+        groups:
+        - cn=blocked,ou=users,dc=example,dc=org
+        dn: cn=user,ou=users,dc=example,dc=org
+        isAdmin: false
+        login: user
+        userRole: EDITOR
+        email: user@us.er
     FieldBaseSchema:
       required:
       - displayName
@@ -10430,6 +15684,73 @@ components:
             $ref: '#/components/schemas/WikiPagesSchema'
           projectSchema:
             $ref: '#/components/schemas/ProjectSchema'
+    ProjectTemplatePostBody:
+      example:
+        name: My custom template
+        description: '...'
+      allOf:
+      - $ref: '#/components/schemas/ProjectTemplateInstance'
+    ProjectTemplatePatchBody:
+      example:
+        name: My custom template
+        description: '...'
+        checklists:
+        - name: Checklist 1
+          description: '...'
+          children:
+          - name: Checklist 1.a
+            description: '...'
+            children: []
+          - name: Checklist 1.b
+            description: '...'
+            children: []
+        - name: Checklist 2
+          description: '...'
+          children: []
+        wikiPages:
+        - name: Wiki page 1
+          pageText: '# Main page'
+          children:
+          - name: Wiki page 1.1
+            pageText: '## 1.1'
+          - name: Wiki page 1.2
+            pageText: '## 1.2'
+        projectSchema:
+          fieldsOrder:
+          - companyName
+          - starsNumber
+          predefinedFieldsSettings: []
+          additionalFieldsSettings:
+          - name: companyName
+            type: TEXT_SUGGESTED
+            required: true
+            hidden: false
+            displayName: Company name
+            isList: false
+            allowedValues: []
+            metadata:
+              placeholder: Official client compony name
+          - name: starsNumber
+            type: INTEGER
+            required: false
+            hidden: false
+            displayName: Project rate in stars
+            isList: false
+            allowedValues:
+            - value: 1
+              displayValue: Disgusting
+            - value: 2
+              displayValue: Bad
+            - value: 3
+              displayValue: Medium
+            - value: 4
+              displayValue: Good
+            - value: 5
+              displayValue: Perfectly
+            metadata:
+              placeholder: Rate project from 1 to 5
+      allOf:
+      - $ref: '#/components/schemas/ProjectTemplateInstance'
     WikiPagesSchema:
       properties:
         name:
@@ -10443,6 +15764,20 @@ components:
           type: array
           items:
             type: object
+    NotAccessibleByLicenseSchema:
+      properties:
+        detail:
+          type: string
+          example: You already generated 15 reports out of 15 accessible by license
+        status:
+          type: integer
+          example: 461
+        title:
+          type: string
+          example: Not Accessible By License
+        type:
+          type: string
+          example: about:blank
     ApplicationConnectBaseSchema:
       required:
       - type
@@ -10519,6 +15854,24 @@ components:
     RemoveChecklistsSchema:
       oneOf:
       - $ref: '#/components/schemas/RemoveAssigneeUserToChecklistSchema'
+    UserRoleSchema:
+      properties:
+        name:
+          type: string
+          example: ADMIN
+        displayName:
+          type: string
+          example: Admin
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserRolePermissionEnum'
+      example:
+        displayName: Admin
+        permissions:
+        - ALL
+        - ALL
+        name: ADMIN
     UserRolePermissionEnum:
       type: string
       enum:
@@ -10728,6 +16081,388 @@ components:
             - OWNER
             - EDIT
             - READONLY
+    TagSchema:
+      properties:
+        id:
+          type: integer
+        uuid:
+          type: string
+          format: Uuid
+        name:
+          type: string
+      example:
+        name: name
+        id: 0
+        uuid: uuid
+    ImportFileFromToolsSchema:
+      required:
+      - file
+      - importType
+      type: object
+      properties:
+        importType:
+          type: string
+          enum:
+          - nmap
+          - nessus
+          - metasploit
+          - cobaltstrike
+          - nuclei
+          - amass
+          - burp_pro
+          - openvas
+          - zap
+          - maxpatrol
+          - acunetix
+          - qualys
+        filename:
+          type: string
+        amassTag:
+          type: boolean
+          description: Auto add tag to host by amass tag.
+          default: false
+        autoTag:
+          type: boolean
+          description: Auto add tag by nuclei severity.
+          default: false
+        importNucleiTags:
+          type: boolean
+          description: Import nuclei tags.
+          default: false
+        severityLevels:
+          type: array
+          description: Nuclei parameter. Import nuclei results by specified severity levels (string separated
+            by ,)
+          example:
+          - medium
+          - high
+          - critical
+          items:
+            $ref: '#/components/schemas/SeverityEnum'
+        openOnly:
+          type: boolean
+          description: Nmap parameter. Skip closed/filtered ports
+          default: false
+        skipEmpty:
+          type: boolean
+          description: Nmap parameter. Skip hosts without ports
+          default: false
+        createIssues:
+          type: boolean
+          description: Nessus/Metasploit parameter. Create issues from scan results
+          default: false
+        issueLevels:
+          type: array
+          description: Parser parameter. Create issues from scan results of specified level
+          example:
+          - low
+          - high
+          - info
+          items:
+            $ref: '#/components/schemas/SeverityEnum'
+        createTags:
+          type: boolean
+          description: Nessus parameter. Create severity tags for affected assets
+          default: false
+        mergeIssues:
+          type: boolean
+          description: Nessus parameter. Merge issues with same name
+          default: true
+        tagLevels:
+          type: array
+          description: Parser parameter. Create severity tags for affected assets from scan results of
+            specified level
+          example:
+          - low
+          - high
+          - info
+          items:
+            $ref: '#/components/schemas/SeverityEnum'
+        sourceType:
+          type: string
+          description: Type of a datasource. If none, will be 'manual'
+        issueStatus:
+          type: string
+          description: Status that will be applied to all issues. If none, will be 'draft'
+        file:
+          type: string
+          format: binary
+        setIssueStatus:
+          type: boolean
+          default: false
+        createIssuesFromInfo:
+          type: boolean
+          default: false
+        ipTags:
+          type: array
+          description: Tags to be added to each Ip node
+          items:
+            type: string
+        addProjectTags:
+          type: boolean
+          default: false
+    OIDCProviderSchema:
+      type: string
+      description: OIDC provider type
+      example: keycloak
+      enum:
+      - keycloak
+    OIDCConfigSchema:
+      properties:
+        id:
+          type: string
+          description: UUID of OIDC config
+          format: uuid
+          readOnly: true
+        enabled:
+          type: boolean
+          example: true
+          default: true
+        provider:
+          $ref: '#/components/schemas/OIDCProviderSchema'
+        url:
+          type: string
+          description: OIDC provider URL
+          example: https://keycloak.com
+        realm:
+          type: string
+          description: OIDC provider realm
+          example: test_realm
+        scope:
+          type: string
+          description: OIDC provider scope
+          example: openid email profile
+          default: openid email profile
+        clientID:
+          type: string
+          description: OIDC client ID
+          example: keycloak_client_id
+        clientName:
+          type: string
+          description: OIDC client name
+          example: keycloak_client_name
+        clientSecret:
+          type: string
+          description: OIDC client secret
+          example: keycloak_client_secret
+        emailAttribute:
+          type: string
+          description: user email attribute name in userInfo
+          example: email
+          default: email
+        loginAttribute:
+          type: string
+          description: user login attribute name in userInfo
+          example: preferred_username
+          default: preferred_username
+        firstNameAttribute:
+          type: string
+          description: user first name attribute name in userInfo
+          example: given_name
+          default: given_name
+        lastNameAttribute:
+          type: string
+          description: user last name attribute name in userInfo
+          example: family_name
+          default: family_name
+        groupsAttribute:
+          type: string
+          description: user groups attribute name in userInfo
+          example: user_groups
+        mappedGroups:
+          type: object
+          description: Map list of OIDC groups to user role
+          example:
+            ADMIN:
+            - /admin
+        blockedGroups:
+          type: array
+          description: list of OIDC blocked groups
+          example:
+          - /block
+          items:
+            type: string
+        adminGroups:
+          type: array
+          description: list of OIDC admin groups
+          readOnly: true
+          example:
+          - /admin
+          items:
+            type: string
+        editorGroups:
+          type: array
+          description: list of OIDC editor groups
+          readOnly: true
+          example:
+          - /editor
+          items:
+            type: string
+        readonlyGroups:
+          type: array
+          description: list of OIDC readonly groups
+          readOnly: true
+          example:
+          - /readonly
+          items:
+            type: string
+        callbackURL:
+          type: string
+          description: Hive callback URL
+          example: https://hive.local/api/oidc/keycloak/callback/
+        authorizeURL:
+          type: string
+          description: OIDC provider authorize URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        accessTokenURL:
+          type: string
+          description: OIDC provider access token URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        userInfoURL:
+          type: string
+          description: OIDC provider user info URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        serverMetadataURL:
+          type: string
+          description: OIDC server metadata URL, if not set - will be make automatically
+          example: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+      example:
+        userInfoURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        firstNameAttribute: given_name
+        mappedGroups:
+          ADMIN:
+          - /admin
+        clientID: keycloak_client_id
+        loginAttribute: preferred_username
+        authorizeURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        clientName: keycloak_client_name
+        adminGroups:
+        - /admin
+        serverMetadataURL: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+        blockedGroups:
+        - /block
+        enabled: true
+        url: https://keycloak.com
+        provider: keycloak
+        lastNameAttribute: family_name
+        scope: openid email profile
+        accessTokenURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        editorGroups:
+        - /editor
+        readonlyGroups:
+        - /readonly
+        groupsAttribute: user_groups
+        realm: test_realm
+        clientSecret: keycloak_client_secret
+        callbackURL: https://hive.local/api/oidc/keycloak/callback/
+        id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+        emailAttribute: email
+    OIDCDefaultsSchema:
+      properties:
+        scope:
+          type: string
+          description: OIDC provider scope
+          example: openid email profile
+        emailAttribute:
+          type: string
+          description: user email attribute name in userInfo
+          example: email
+        loginAttribute:
+          type: string
+          description: user login attribute name in userInfo
+          example: preferred_username
+        firstNameAttribute:
+          type: string
+          description: user first name attribute name in userInfo
+          example: given_name
+        lastNameAttribute:
+          type: string
+          description: user last name attribute name in userInfo
+          example: family_name
+        authorizeURL:
+          type: string
+          description: OIDC provider authorize URL
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        accessTokenURL:
+          type: string
+          description: OIDC provider access token URL
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        userInfoURL:
+          type: string
+          description: OIDC provider user info URL
+          example: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        serverMetadataURL:
+          type: string
+          description: OIDC server metadata URL
+          example: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+        callbackURL:
+          type: string
+          description: Hive callback URL
+          example: https://hive.local/api/oidc/keycloak/callback/
+      example:
+        userInfoURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/userinfo
+        firstNameAttribute: given_name
+        loginAttribute: preferred_username
+        authorizeURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/auth
+        lastNameAttribute: family_name
+        scope: openid email profile
+        accessTokenURL: https://keycloak.com/realms/test_realm/protocol/openid-connect/token
+        serverMetadataURL: https://keycloak.com/realms/test_realm/.well-known/openid-configuration
+        callbackURL: https://hive.local/api/oidc/keycloak/callback/
+        emailAttribute: email
+    OIDCTestConnectURLSchema:
+      properties:
+        available:
+          type: boolean
+          description: Available OIDC server URL or not
+          example: true
+        message:
+          type: string
+          description: Test connection message
+          example: 'Successfully connect to OIDC keycloak URL: http://keycloak.local/test'
+      example:
+        available: true
+        message: 'Successfully connect to OIDC keycloak URL: http://keycloak.local/test'
+    OIDCTestConnectRequestSchema:
+      properties:
+        url:
+          type: string
+          description: OIDC server URL
+          example: http://keycloak.local
+        realm:
+          type: string
+          description: OIDC realm
+          example: realm
+        authorizeURL:
+          type: string
+          description: OIDC server authorize URL
+          example: http://keycloak.local/authorize
+        accessTokenURL:
+          type: string
+          description: OIDC server access token URL
+          example: http://keycloak.local/access
+        userInfoURL:
+          type: string
+          description: OIDC server user info URL
+          example: http://keycloak.local/user
+        serverMetadataURL:
+          type: string
+          description: OIDC server metadata URL
+          example: http://keycloak.local/metadata
+    OIDCTestConnectResponseSchema:
+      properties:
+        authorizeURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+        accessTokenURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+        userInfoURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+        serverMetadataURL:
+          $ref: '#/components/schemas/OIDCTestConnectURLSchema'
+      example:
+        authorizeURL:
+          available: true
+          message: 'Successfully connect to OIDC keycloak URL: http://keycloak.local/test'
     ExportCSVMetaInfoResponse:
       properties:
         supportedEncodings:
@@ -10914,14 +16649,65 @@ components:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         fieldsValue: {}
         updated: updated
+    UploadFileToComponentSettingsSchema:
+      required:
+      - file
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+    LinkFileToCompenentSettingsValueSchema:
+      properties:
+        componentSettingsValueId:
+          $ref: '#/components/schemas/UUIDSchema'
     ArrayOfUUIDsSchema:
       type: array
       items:
         $ref: '#/components/schemas/UUIDSchema'
+    inline_response_200:
+      properties:
+        totalCount:
+          type: integer
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/LDAPUserSchema'
+      example:
+        totalCount: 0
+        items:
+        - firstName: John
+          lastName: Doe
+          isBlocked: true
+          groups:
+          - cn=blocked,ou=users,dc=example,dc=org
+          dn: cn=user,ou=users,dc=example,dc=org
+          isAdmin: false
+          login: user
+          userRole: EDITOR
+          email: user@us.er
+        - firstName: John
+          lastName: Doe
+          isBlocked: true
+          groups:
+          - cn=blocked,ou=users,dc=example,dc=org
+          dn: cn=user,ou=users,dc=example,dc=org
+          isAdmin: false
+          login: user
+          userRole: EDITOR
+          email: user@us.er
     inline_response_200_1:
       oneOf:
       - $ref: '#/components/schemas/UserOutput'
       - $ref: '#/components/schemas/UserMFAOutput'
+    body:
+      required:
+      - license
+      type: object
+      properties:
+        license:
+          type: string
+          format: binary
     body_1:
       type: object
       properties:
@@ -11103,6 +16889,23 @@ components:
           description: File description
           nullable: true
           example: i am a picture of vulnerability
+    inline_response_200_6:
+      oneOf:
+      - $ref: '#/components/schemas/IpInfo'
+      - $ref: '#/components/schemas/PortInfo'
+      - $ref: '#/components/schemas/HostnameInfo'
+      - $ref: '#/components/schemas/NoteInfo'
+      - $ref: '#/components/schemas/TagInfo'
+      - $ref: '#/components/schemas/FileNodeInfo'
+      - $ref: '#/components/schemas/DescriptionInfo'
+      - $ref: '#/components/schemas/AppInfo'
+      - $ref: '#/components/schemas/IssueInfoPost'
+      - $ref: '#/components/schemas/FeatureInfo'
+      - $ref: '#/components/schemas/UriInfo'
+      - $ref: '#/components/schemas/QueryInfo'
+      - $ref: '#/components/schemas/RequestInfo'
+      - $ref: '#/components/schemas/DatasourceInfo'
+      - $ref: '#/components/schemas/CredentialPost'
     inline_response_200_7:
       oneOf:
       - $ref: '#/components/schemas/IpInfoDetails'
@@ -11121,6 +16924,19 @@ components:
       - $ref: '#/components/schemas/DatasourceInfo'
       - $ref: '#/components/schemas/RecordInfo'
       - $ref: '#/components/schemas/CredentialPost'
+    body_5:
+      anyOf:
+      - $ref: '#/components/schemas/IpInfoPatch'
+      - $ref: '#/components/schemas/PortInfoPatch'
+      - $ref: '#/components/schemas/HostnameInfoPatch'
+      - $ref: '#/components/schemas/NoteInfoPatch'
+      - $ref: '#/components/schemas/DescriptionInfoPatch'
+      - $ref: '#/components/schemas/AppInfoPatch'
+      - $ref: '#/components/schemas/FeatureInfoPatch'
+      - $ref: '#/components/schemas/UriInfoPatch'
+      - $ref: '#/components/schemas/FileInfoPatch'
+      - $ref: '#/components/schemas/RequestInfoPatch'
+      - $ref: '#/components/schemas/CredentialInfoPatch'
     inline_response_200_8:
       type: object
       properties:
@@ -11229,6 +17045,14 @@ components:
         _type: Tag
         name: Todo
         _id: 22
+    LDAPAuthenticationConfigSchema_customGroupDNSettings:
+      properties:
+        role:
+          type: string
+          example: ADMIN_READONLY
+        dn:
+          type: string
+          example: CN=AdminReadOnly,CN=users,DC=example,DC=com
     FieldMinimizedSchema_allowedValues:
       properties:
         value:

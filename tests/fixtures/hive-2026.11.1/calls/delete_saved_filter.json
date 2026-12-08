@@ -4,14 +4,14 @@
     {
       "case": "user",
       "args": [
-        "00000000-0000-4000-8000-000000000045"
+        "00000000-0000-4000-8000-000000000056"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/filters/00000000-0000-4000-8000-000000000045"
+            "path": "/filters/00000000-0000-4000-8000-000000000056"
           },
           "response": {
             "contentType": "application/json",
@@ -24,14 +24,14 @@
     {
       "case": "library",
       "args": [
-        "00000000-0000-4000-8000-000000000046"
+        "00000000-0000-4000-8000-000000000057"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/filters/00000000-0000-4000-8000-000000000046"
+            "path": "/filters/00000000-0000-4000-8000-000000000057"
           },
           "response": {
             "contentType": "application/json",
@@ -44,14 +44,14 @@
     {
       "case": "project",
       "args": [
-        "00000000-0000-4000-8000-000000000047"
+        "00000000-0000-4000-8000-000000000058"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/filters/00000000-0000-4000-8000-000000000047"
+            "path": "/filters/00000000-0000-4000-8000-000000000058"
           },
           "response": {
             "contentType": "application/json",

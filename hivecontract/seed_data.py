@@ -36,6 +36,12 @@ Hive rules this data follows (found on Hive 2026.11.1):
 * a project gets a copy of the global issue statuses when it is created; later
   changes of the global statuses do not reach it. An issue's status must be one of
   its project's statuses (403 "Such status is not supported").
+* an application is a node on a port of a host (``POST /graph/nodes`` with
+  ``AppInfoPost``), its URIs go through ``POST .../graph/apps/{id}/uris``, and a
+  request is a node on a URI (``RequestInfoPost``): Hive takes the method and the
+  status code from the raw HTTP text.
+* ``POST .../graph/relationships`` (``hostnameId`` and ``appId``) answers 500, so the
+  seed application has no hostname.
 """
 
 import io
@@ -97,6 +103,22 @@ TEMPLATE = {
     ],
 }
 
+# Requests of the seed application, by URI: Hive takes the method and the status code from the raw HTTP text.
+APP_REQUESTS = {
+    '/login': [
+        {'request': 'GET /login HTTP/1.1\r\nHost: app.example.test\r\n\r\n',
+         'response': 'HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><body>Login form</body></html>'},
+    ],
+}
+
+PROJECT_TEMPLATE_DRAFT = {'name': f'{PREFIX} Draft project template', 'description': 'Initial description'}
+
+SNAPSHOT_ADDED_IP = '192.0.2.44'
+GRAPH_SNAPSHOTS = {
+    'baseline': {'name': f'{PREFIX} Baseline snapshot', 'description': 'Initial inventory'},
+    'retest': {'name': f'{PREFIX} Retest snapshot', 'description': 'Inventory after adding a test IP'},
+}
+
 PROJECTS = {
     'web': {
         'name': f'{PREFIX} Web application pentest',
@@ -108,6 +130,7 @@ PROJECTS = {
         'data': {'customer': 'Example Corp', 'budget': 12000, 'inScope': True,
                  'kickoff': '2026-01-12', 'environment': 'production', 'notes': '**Prod only** after 18:00'},
         'nodes': [{'ip': '10.20.0.10'}, {'hostname': 'app.example.test'}],
+        'app': {'name': 'Example App', 'port': 443, 'uris': ['/login', '/search']},  # on a port of the first node
     },
     'internal': {
         'name': f'{PREFIX} Internal network',
@@ -210,12 +233,32 @@ COMPONENT_SETTINGS = {
 COMPONENT_VALUE = {'name': f'{PREFIX} Sample inventory', 'fieldsValue': {'count': 12, 'enabled': True}}
 
 RAW_FILE = b'\x00\x01Hive fixture\xff\n'
+GRAPH_INVENTORY_XML = (
+    b'<?xml version="1.0"?><nmaprun><host><status state="up"/>'
+    b'<address addr="192.0.2.74" addrtype="ipv4"/><ports/></host></nmaprun>'
+)
+GRAPH_CREDENTIAL = {
+    'type': 'password', 'login': 'fixture-account', 'value': 'fixture-placeholder',
+    'description': 'Synthetic project artifact',
+}
+GRAPH_CREDENTIAL_IMPORT = {
+    'columns': ['login', 'value'], 'rowSep': '\n', 'columnSep': ',',
+    'data': 'draft-account,fixture-placeholder', 'type': 'password', 'description': 'Synthetic import row',
+}
 GRAPH_FILE_NAME = 'notes.json'
 GRAPH_FILE = b'{"note": "Fictional project evidence"}\n'
 PROJECT_ATTACHMENT_NAME = 'supporting.json'
 PROJECT_ATTACHMENT = b'{"document": "Fictional project attachment"}\n'
 REPORT_TEMPLATE_NAME = f'{PREFIX} report.docx'
 DEFAULT_REPORT_TEMPLATES = frozenset({'template.docx', 'universal-template.docx'})
+LDAP_TEST_CONFIG = {
+    'protocol': 'ldap', 'host': '127.0.0.1', 'port': 1, 'baseDN': 'dc=example,dc=test',
+    'adminLogin': 'cn=fixture,dc=example,dc=test', 'adminPassword': 'fixture-placeholder', 'enabled': False,
+}
+OIDC_TEST_CONFIG = {
+    'provider': 'keycloak', 'url': 'http://127.0.0.1:1', 'realm': 'fixture', 'enabled': False,
+    'clientName': f'{PREFIX} identity fixture', 'clientID': 'hiveapi-fixture', 'clientSecret': 'fixture-placeholder',
+}
 ARTIFACT_PACK = {'name': f'{PREFIX} Archive examples', 'version': '1.0.0'}
 
 

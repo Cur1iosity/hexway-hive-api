@@ -169,7 +169,7 @@ def cmd_coverage(args: argparse.Namespace) -> None:
     target.mkdir(parents=True, exist_ok=True)
     for name, text in coverage.public_files(report, history).items():
         (target / name).write_text(text, encoding='utf-8', newline=chr(10))
-    for stale in ('README.md', 'coverage.svg'):  # earlier layout: the chart now lives in the assets branch
+    for stale in ('README.md', 'coverage.svg'):  # remove artifacts from earlier public report layouts
         if (target / stale).is_file():
             (target / stale).unlink()
     preview = work / 'coverage.svg'

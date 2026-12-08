@@ -5,14 +5,14 @@
       "case": "by-uuid",
       "args": [
         "00000000-0000-4000-8000-000000000006",
-        "00000000-0000-4000-8000-000000000013"
+        "00000000-0000-4000-8000-000000000014"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000013"
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000014"
           },
           "response": {
             "contentType": "application/json",
@@ -35,7 +35,7 @@
                   "path": "/login",
                   "port": 443,
                   "protocol": "tcp",
-                  "uuid": "00000000-0000-4000-8000-000000000010"
+                  "uuid": "00000000-0000-4000-8000-000000000011"
                 },
                 {
                   "hostname": "app.example.test",
@@ -45,7 +45,7 @@
                   "path": "/login",
                   "port": null,
                   "protocol": null,
-                  "uuid": "00000000-0000-4000-8000-000000000011"
+                  "uuid": "00000000-0000-4000-8000-000000000012"
                 }
               ],
               "checkmarks": [],
@@ -63,7 +63,7 @@
                   "mimetype": "text/plain",
                   "postTime": "2026-01-01T00:00:00.000000Z",
                   "userUuid": "00000000-0000-4000-8000-000000000001",
-                  "uuid": "00000000-0000-4000-8000-000000000012"
+                  "uuid": "00000000-0000-4000-8000-000000000013"
                 }
               ],
               "hostnames": [],
@@ -103,7 +103,7 @@
               "status": "verified",
               "syncStatus": "new",
               "totalScore": 4,
-              "uuid": "00000000-0000-4000-8000-000000000013",
+              "uuid": "00000000-0000-4000-8000-000000000014",
               "weaknessType": "CWE-89"
             },
             "status": 200
@@ -141,14 +141,14 @@
       "case": "after-failed-bulk-update",
       "args": [
         "00000000-0000-4000-8000-000000000006",
-        "00000000-0000-4000-8000-000000000015"
+        "00000000-0000-4000-8000-000000000016"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000015"
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000016"
           },
           "response": {
             "contentType": "application/json",
@@ -171,7 +171,7 @@
                   "path": "/search",
                   "port": null,
                   "protocol": null,
-                  "uuid": "00000000-0000-4000-8000-000000000014"
+                  "uuid": "00000000-0000-4000-8000-000000000015"
                 }
               ],
               "checkmarks": [],
@@ -217,10 +217,111 @@
               "status": "verified",
               "syncStatus": "new",
               "totalScore": 3,
-              "uuid": "00000000-0000-4000-8000-000000000015",
+              "uuid": "00000000-0000-4000-8000-000000000016",
               "weaknessType": "CWE-79"
             },
             "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "moved-issue",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        "00000000-0000-4000-8000-000000000107"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/issues/00000000-0000-4000-8000-000000000107"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalFields": {
+                "generalDescription": null,
+                "recommendations": null,
+                "reproduceDescription": null,
+                "risksDescription": null,
+                "technicalDescription": null
+              },
+              "assets": [],
+              "checkmarks": [],
+              "criticalityScore": null,
+              "cvssScore": null,
+              "cvssVector": null,
+              "editTime": "2026-01-01T00:00:00.000000Z",
+              "files": [],
+              "hostnames": [],
+              "id": 1056,
+              "ips": [],
+              "issueSourceType": "Manual",
+              "labels": [
+                "Issue"
+              ],
+              "name": "hc-seed Issue to move",
+              "nodeCreator": {
+                "additionalInfo": null,
+                "lastLoginDate": "2026-01-01T00:00:00.000000Z",
+                "mfaConfirmed": null,
+                "passwordChangeRequired": true,
+                "permissions": [
+                  "ALL"
+                ],
+                "role": "ADMIN",
+                "sessionRefreshDate": "2026-01-01T00:00:00.000000Z",
+                "userCreateDate": "2026-01-01T00:00:00.000000Z",
+                "userEmail": "root@ro.ot",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "userIsAdmin": true,
+                "userIsConfirmed": true,
+                "userLastConfirmed": "2026-01-01T00:00:00.000000",
+                "userLogin": "root@ro.ot",
+                "userName": "root@ro.ot",
+                "userType": "LOCAL"
+              },
+              "nodeId": null,
+              "notes": [],
+              "parentId": null,
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "probabilityScore": null,
+              "requests": [],
+              "status": "draft",
+              "syncStatus": "new",
+              "totalScore": null,
+              "uuid": "00000000-0000-4000-8000-000000000107",
+              "weaknessType": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "moved-from-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000107"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/issues/00000000-0000-4000-8000-000000000107"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A issue with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
           }
         }
       ]

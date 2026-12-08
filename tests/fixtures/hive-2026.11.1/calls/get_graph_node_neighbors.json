@@ -1,0 +1,160 @@
+{
+  "call": "get_graph_node_neighbors",
+  "cases": [
+    {
+      "case": "host-with-neighbors",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000033"
+      ],
+      "kwargs": {
+        "depth": 1
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/uuid/00000000-0000-4000-8000-000000000033/neighbors/",
+            "query": {
+              "depth": [
+                "1"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "nodes": [
+                {
+                  "id": 1019,
+                  "label": "Ip",
+                  "properties": {
+                    "createTime": "2026-01-01T00:00:00.000000Z",
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "name": "10.20.0.10",
+                    "subnet": "00001010000101000000000000001010",
+                    "uuid": "00000000-0000-4000-8000-000000000033",
+                    "version": 4
+                  }
+                },
+                {
+                  "id": 1020,
+                  "label": "Port",
+                  "properties": {
+                    "createTime": "2026-01-01T00:00:00.000000Z",
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "name": 443,
+                    "state": "open",
+                    "uuid": "00000000-0000-4000-8000-000000000032"
+                  }
+                },
+                {
+                  "id": 1029,
+                  "label": "Hostname",
+                  "properties": {
+                    "name": "",
+                    "uuid": "00000000-0000-4000-8000-000000000039"
+                  }
+                }
+              ],
+              "relationships": [
+                {
+                  "end": 1020,
+                  "id": 1001,
+                  "properties": {},
+                  "start": 1019,
+                  "type": "HavePort"
+                },
+                {
+                  "end": 1019,
+                  "id": 1002,
+                  "properties": {},
+                  "start": 1029,
+                  "type": "HaveIp"
+                }
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "host-only",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000033"
+      ],
+      "kwargs": {
+        "depth": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/uuid/00000000-0000-4000-8000-000000000033/neighbors/",
+            "query": {
+              "depth": [
+                "0"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "nodes": [
+                {
+                  "id": 1019,
+                  "label": "Ip",
+                  "properties": {
+                    "createTime": "2026-01-01T00:00:00.000000Z",
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "name": "10.20.0.10",
+                    "subnet": "00001010000101000000000000001010",
+                    "uuid": "00000000-0000-4000-8000-000000000033",
+                    "version": 4
+                  }
+                }
+              ],
+              "relationships": []
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unsupported-app-node",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000036"
+      ],
+      "kwargs": {
+        "depth": 1
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/uuid/00000000-0000-4000-8000-000000000036/neighbors/",
+            "query": {
+              "depth": [
+                "1"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, Can't search for nodes related to Application ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

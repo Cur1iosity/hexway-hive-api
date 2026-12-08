@@ -1,0 +1,36 @@
+{
+  "call": "update_system_settings",
+  "cases": [
+    {
+      "case": "reapply-defaults",
+      "args": [
+        {
+          "maintenanceMode": false,
+          "mfaRequired": false
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/settings/system/",
+            "json": {
+              "maintenanceMode": false,
+              "mfaRequired": false
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "maintenanceMode": false,
+              "maintenanceText": null,
+              "mfaRequired": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

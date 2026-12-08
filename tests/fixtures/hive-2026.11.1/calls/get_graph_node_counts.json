@@ -1,0 +1,125 @@
+{
+  "call": "get_graph_node_counts",
+  "cases": [
+    {
+      "case": "ports",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "port"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/info",
+            "query": {
+              "label": [
+                "port"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "count": 1,
+                "label": 443
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "ips-with-node-ids",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "ip"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/info",
+            "query": {
+              "label": [
+                "ip"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "count": 1,
+                "id": 1019,
+                "label": "10.20.0.10"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-closed-ports",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "closedPort"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/info",
+            "query": {
+              "label": [
+                "closedPort"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-label",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "unknown"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/info",
+            "query": {
+              "label": [
+                "unknown"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'unknown' is not one of ['tag', 'service', 'protocol', 'port', 'openPort', 'closedPort', 'product', 'ip', 'hostname', 'credType']\n\nFailed validating 'enum' in schema:\n    {'type': 'string',\n     'enum': ['tag',\n              'service',\n              'protocol',\n              'port',\n              'openPort',\n              'closedPort',\n              'product',\n              'ip',\n              'hostname',\n              'credType']}\n\nOn instance:\n    'unknown'",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

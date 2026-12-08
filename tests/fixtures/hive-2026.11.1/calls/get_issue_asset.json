@@ -1,0 +1,67 @@
+{
+  "call": "get_issue_asset",
+  "cases": [
+    {
+      "case": "stored-hostname",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000101",
+        "00000000-0000-4000-8000-000000000102"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000101/assets/00000000-0000-4000-8000-000000000102"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hostname": "inventory.example.test",
+              "id": 1054,
+              "ip": null,
+              "labels": [
+                "Asset"
+              ],
+              "optional": null,
+              "parentUuid": "00000000-0000-4000-8000-000000000101",
+              "path": "/docs",
+              "port": null,
+              "protocol": null,
+              "uuid": "00000000-0000-4000-8000-000000000102"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "deleted",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000101",
+        "00000000-0000-4000-8000-000000000102"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000101/assets/00000000-0000-4000-8000-000000000102"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No asset found with uuid: 00000000-0000-4000-8000-000000000102 and parent uuid: 00000000-0000-4000-8000-000000000101 ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

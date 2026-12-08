@@ -1,0 +1,33 @@
+{
+  "call": "delete_graph_hostnames",
+  "cases": [
+    {
+      "case": "one-hostname",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          "00000000-0000-4000-8000-000000000113"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/hostname/",
+            "json": [
+              "00000000-0000-4000-8000-000000000113"
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              "inventory.example.test"
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

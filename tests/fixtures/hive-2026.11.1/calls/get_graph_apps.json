@@ -1,0 +1,58 @@
+{
+  "call": "get_graph_apps",
+  "cases": [
+    {
+      "case": "one-app",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "appType": "web",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "hostnames": [],
+                "id": 1021,
+                "name": "Example App",
+                "notes": [],
+                "parentId": 1020,
+                "parentPort": 443,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "uuid": "00000000-0000-4000-8000-000000000036"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-apps",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/apps"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "call": "create_issue_assets",
+  "cases": [
+    {
+      "case": "stored-hostname",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000101",
+        [
+          {
+            "hostname": "inventory.example.test",
+            "path": "/docs"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues/00000000-0000-4000-8000-000000000101/assets/",
+            "json": [
+              {
+                "hostname": "inventory.example.test",
+                "path": "/docs"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "hostname": "inventory.example.test",
+                "id": 1054,
+                "ip": null,
+                "labels": [
+                  "Asset"
+                ],
+                "optional": null,
+                "parentUuid": "00000000-0000-4000-8000-000000000101",
+                "path": "/docs",
+                "port": null,
+                "protocol": null,
+                "uuid": "00000000-0000-4000-8000-000000000102"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,14 +4,14 @@
     {
       "case": "created",
       "args": [
-        "00000000-0000-4000-8000-000000000058"
+        "00000000-0000-4000-8000-000000000069"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000058/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000069/"
           },
           "response": {
             "contentType": "application/json",
@@ -40,7 +40,7 @@
                   "type": "BOOLEAN"
                 }
               ],
-              "id": "00000000-0000-4000-8000-000000000058",
+              "id": "00000000-0000-4000-8000-000000000069",
               "name": "hc-seed Inventory",
               "order": [
                 "count",
@@ -57,14 +57,14 @@
     {
       "case": "before-definition-import",
       "args": [
-        "00000000-0000-4000-8000-000000000067"
+        "00000000-0000-4000-8000-000000000078"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000067/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000078/"
           },
           "response": {
             "contentType": "application/json",
@@ -93,13 +93,66 @@
                   "type": "BOOLEAN"
                 }
               ],
-              "id": "00000000-0000-4000-8000-000000000067",
+              "id": "00000000-0000-4000-8000-000000000078",
               "name": "hc-seed Inventory",
               "order": [
                 "count",
                 "enabled"
               ],
               "technicalName": "hc_seed_inventory",
+              "updated": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "file-owner",
+      "args": [
+        "00000000-0000-4000-8000-000000000104"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000104/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "created": "2026-01-01T00:00:00.000000Z",
+              "description": "Inventory recorded for a fictional project",
+              "fieldsSettings": [
+                {
+                  "allowedValues": [],
+                  "displayName": "Count",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "count",
+                  "required": false,
+                  "type": "INTEGER"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Enabled",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "enabled",
+                  "required": false,
+                  "type": "BOOLEAN"
+                }
+              ],
+              "id": "00000000-0000-4000-8000-000000000104",
+              "name": "hc-seed File inventory",
+              "order": [
+                "count",
+                "enabled"
+              ],
+              "technicalName": "hc_seed_file_inventory",
               "updated": null
             },
             "status": 200

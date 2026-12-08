@@ -47,6 +47,34 @@
       "expected": "array"
     }
   ],
+  "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/nodes/port/ 200": [
+    {
+      "at": "*",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/relationships/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
   "DELETE /project/{projectId}/settings/issues/statuses/{statusName} 200": [
     {
       "at": "syncing",
@@ -142,6 +170,13 @@
       "expected": "string"
     }
   ],
+  "GET /license/ 200": [
+    {
+      "at": "startDate",
+      "rule": "format",
+      "expected": "date"
+    }
+  ],
   "GET /project/templates/ 200": [
     {
       "at": "items/*/defaultIssueSchemaID",
@@ -155,6 +190,11 @@
     }
   ],
   "GET /project/templates/{projectTemplateID}/ 200": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
     {
       "at": "defaultIssueSchemaID",
       "rule": "type",
@@ -257,11 +297,42 @@
       "expected": "string"
     }
   ],
+  "GET /project/{projectId}/graph/apps/{appId}/requests 200": [
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/responseCode",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests 200": [
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/responseCode",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
   "GET /project/{projectId}/graph/checklist 200": [
     {
       "at": "*",
       "rule": "oneOf",
       "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/graph/issues/{issueId} 200": [
+    {
+      "at": "totalScore",
+      "rule": "type",
+      "expected": "integer"
     }
   ],
   "GET /project/{projectId}/graph/issues/{issueId}/status_changes 200": [
@@ -271,11 +342,46 @@
       "expected": "string"
     }
   ],
+  "GET /project/{projectId}/graph/nodes/info 200": [
+    {
+      "at": "*/label",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/graph/nodes/uuid/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
   "GET /project/{projectId}/graph/nodes/{nodeId} 200": [
     {
       "at": "<value>",
       "rule": "oneOf",
       "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/graph/paginated/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "GET /project/{projectId}/graph/snapshots/ 200": [
+    {
+      "at": "*/filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
     }
   ],
   "GET /project/{projectId}/settings/issues/statuses/ 200": [
@@ -311,6 +417,13 @@
       "at": "<value>",
       "rule": "type",
       "expected": "object"
+    }
+  ],
+  "GET /settings/system/ 200": [
+    {
+      "at": "maintenanceText",
+      "rule": "type",
+      "expected": "string"
     }
   ],
   "GET /templates/checklists/{templateId} 200": [
@@ -390,11 +503,42 @@
       "expected": "array"
     }
   ],
+  "PATCH /project/templates/{projectTemplateID}/ 200": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    }
+  ],
   "PATCH /project/{projectId}/graph/checklist/items/{itemId} 200": [
     {
       "at": "<value>",
       "rule": "type",
       "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
     }
   ],
   "PATCH /project/{projectId}/settings/issues/statuses/{statusName} 200": [
@@ -436,6 +580,13 @@
       "at": "syncing",
       "rule": "enum",
       "expected": "list"
+    }
+  ],
+  "PATCH /settings/system/ 200": [
+    {
+      "at": "maintenanceText",
+      "rule": "type",
+      "expected": "string"
     }
   ],
   "PATCH /user/{userId}/ 200": [
@@ -509,6 +660,23 @@
       "expected": "string"
     }
   ],
+  "POST /project/templates/ 201": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    }
+  ],
   "POST /project/templates/import/ 200": [
     {
       "at": "defaultIssueSchemaID",
@@ -534,6 +702,48 @@
   "POST /project/{projectId}/graph/issues 200": [
     {
       "at": "*/totalScore",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes/get-multiple/ 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes/tag/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "object"
+    }
+  ],
+  "POST /project/{projectId}/graph/relationships 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/search/paginated/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "POST /project/{projectId}/graph/snapshots/ 200": [
+    {
+      "at": "filesize",
       "rule": "type",
       "expected": "integer"
     }

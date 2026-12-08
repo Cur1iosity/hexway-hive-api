@@ -1,0 +1,143 @@
+{
+  "call": "search_graph_hosts",
+  "cases": [
+    {
+      "case": "network-and-port",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "ip == 10.20.0.0/24 and port == 443"
+      ],
+      "kwargs": {
+        "number": 10,
+        "start": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/search/paginated/",
+            "query": {
+              "number": [
+                "10"
+              ],
+              "start": [
+                "0"
+              ]
+            },
+            "json": {
+              "searchString": "ip == 10.20.0.0/24 and port == 443"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "hostnameTotalCount": 1,
+              "ipTotalCount": 1,
+              "items": [
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [],
+                  "id": 1019,
+                  "ip": "10.20.0.10",
+                  "ipBinary": "00001010000101000000000000001010",
+                  "issueCount": null,
+                  "notes": [],
+                  "ports": [
+                    {
+                      "checkmarks": [],
+                      "files": [],
+                      "id": 1020,
+                      "notes": [],
+                      "port": 443,
+                      "protocol": "tcp",
+                      "service": {
+                        "cpelist": "",
+                        "name": "https",
+                        "product": "",
+                        "version": ""
+                      },
+                      "state": "open",
+                      "tags": [],
+                      "uuid": "00000000-0000-4000-8000-000000000032"
+                    }
+                  ],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000033",
+                  "version": 4
+                }
+              ],
+              "offset": 0,
+              "portTotalCount": 1,
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "port == 8443"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/search/paginated/",
+            "json": {
+              "searchString": "port == 8443"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "hostnameTotalCount": 0,
+              "ipTotalCount": 0,
+              "items": [],
+              "offset": 0,
+              "portTotalCount": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "invalid-syntax",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "port =="
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/search/paginated/",
+            "json": {
+              "searchString": "port =="
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Expected end of text, found '='  (at char 5), (line:1, col:6)",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "call": "delete_graph_hostname_ip_links",
+  "cases": [
+    {
+      "case": "hostname-to-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          "00000000-0000-4000-8000-000000000113"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000111"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/hostname/relationship/ip/",
+            "json": {
+              "hostnameUuids": [
+                "00000000-0000-4000-8000-000000000113"
+              ],
+              "ipUuids": [
+                "00000000-0000-4000-8000-000000000111"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": "OK",
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

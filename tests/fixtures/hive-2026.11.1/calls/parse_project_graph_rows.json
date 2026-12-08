@@ -1,0 +1,48 @@
+{
+  "call": "parse_project_graph_rows",
+  "cases": [
+    {
+      "case": "csv-inventory",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        {
+          "columnSep": ",",
+          "columns": [
+            "ip",
+            "hostname"
+          ],
+          "data": "192.0.2.70,inventory.example.test",
+          "rowSep": "\n"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/custom/parse",
+            "json": {
+              "columnSep": ",",
+              "columns": [
+                "ip",
+                "hostname"
+              ],
+              "data": "192.0.2.70,inventory.example.test",
+              "rowSep": "\n"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "hostname": "inventory.example.test",
+                "ip": "192.0.2.70"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

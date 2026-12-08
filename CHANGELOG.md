@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [1.0.0] - 2026-12-09
+
+### Added
+
+- Read the UUIDs of all issues of a project (`get_issue_uuids`) without fetching the issues
+  themselves.
+- Read the graph ids of a project's issues the same way (`get_issue_ids`).
+- Browse and filter stored project graph hosts, read multiple nodes and their neighbors, and list
+  applications and their saved request metadata.
+- Read a stored graph node by UUID (`get_graph_node_by_uuid`) and get grouped counts for graph
+  attributes such as ports and services (`get_graph_node_counts`).
+- List and read saved project graph snapshots, and compare them with another snapshot or the current graph.
+- Create, edit and delete project templates by UUID.
+- Create, edit, delete and explicitly restore project graph snapshots.
+- Read server readiness, service and license metadata, system settings, roles and transport protocols.
+- Calculate CVSS scores from vectors.
+- List, filter and manage issue asset records, and delete issue component values.
+- Check whether issues can be moved between projects and start the move.
+- Link checklist items to graph nodes, edit link completion and remove links.
+- Upload and download component files and link them to saved values.
+- Manage saved graph nodes, application URIs, relationships, tags and checklist links in bulk.
+- Parse and import saved graph inventory, clear the project graph, and download files by UUID.
+- Manage LDAP and OpenID Connect configurations, system settings, MFA enrollment and server licenses.
+- List and create project credential records and preview credential imports, completing coverage of
+  the 245 counted Hive 2026.11.1 REST operations.
+
 ## [0.10.1] - 2026-12-08
 
 ### Fixed
@@ -347,6 +373,7 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
+[1.0.0]: https://pypi.org/project/hexway-hive-api/1.0.0/
 [0.10.1]: https://pypi.org/project/hexway-hive-api/0.10.1/
 [0.10.0]: https://pypi.org/project/hexway-hive-api/0.10.0/
 [0.9.0]: https://pypi.org/project/hexway-hive-api/0.9.0/

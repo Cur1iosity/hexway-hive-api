@@ -1,0 +1,388 @@
+{
+  "call": "get_graph_nodes",
+  "cases": [
+    {
+      "case": "mixed-node-types",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          1021,
+          1017,
+          1020,
+          1019
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/get-multiple/",
+            "json": [
+              1021,
+              1017,
+              1020,
+              1019
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "appType": "web",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "featureTree": [],
+                "hostnameId": null,
+                "hostnames": [],
+                "id": 1021,
+                "labels": [
+                  "Application"
+                ],
+                "name": "Example App",
+                "notes": [],
+                "parentId": 1020,
+                "parentPort": 443,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "uriList": [
+                  {
+                    "fullPath": "/login",
+                    "id": 1022,
+                    "tags": [],
+                    "uri": "/login",
+                    "uris": [],
+                    "uuid": "00000000-0000-4000-8000-000000000034"
+                  },
+                  {
+                    "fullPath": "/search",
+                    "id": 1023,
+                    "tags": [],
+                    "uri": "/search",
+                    "uris": [],
+                    "uuid": "00000000-0000-4000-8000-000000000035"
+                  }
+                ],
+                "uris": [
+                  {
+                    "_id": 1022,
+                    "_type": "Uri",
+                    "fullPath": "/login",
+                    "haveuri._id": 1024,
+                    "haveuri.postTime": "2026-01-01T00:00:00.000000Z",
+                    "haveuri.userUuid": "00000000-0000-4000-8000-000000000001",
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "relevant": true,
+                    "uri": "/login",
+                    "userUuid": "00000000-0000-4000-8000-000000000001",
+                    "uuid": "00000000-0000-4000-8000-000000000034"
+                  },
+                  {
+                    "_id": 1023,
+                    "_type": "Uri",
+                    "fullPath": "/search",
+                    "haveuri._id": 1025,
+                    "haveuri.postTime": "2026-01-01T00:00:00.000000Z",
+                    "haveuri.userUuid": "00000000-0000-4000-8000-000000000001",
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "relevant": true,
+                    "uri": "/search",
+                    "userUuid": "00000000-0000-4000-8000-000000000001",
+                    "uuid": "00000000-0000-4000-8000-000000000035"
+                  }
+                ],
+                "uuid": "00000000-0000-4000-8000-000000000036"
+              },
+              {
+                "applications": [],
+                "checkmarks": [],
+                "connectedIssues": [
+                  {
+                    "connectedId": 1006,
+                    "connectedLabels": [
+                      "Issue"
+                    ],
+                    "connectedNode": {
+                      "criticalityScore": 2,
+                      "editTime": "2026-01-01T00:00:00.000000Z",
+                      "hostnames": [],
+                      "ips": [],
+                      "issueSourceType": "Manual",
+                      "name": "Reflected XSS in search",
+                      "postTime": "2026-01-01T00:00:00.000000Z",
+                      "probabilityScore": 3,
+                      "status": "draft",
+                      "syncStatus": "new",
+                      "totalScore": 3,
+                      "userUuid": "00000000-0000-4000-8000-000000000001",
+                      "uuid": "00000000-0000-4000-8000-000000000016",
+                      "weaknessType": "CWE-79"
+                    }
+                  },
+                  {
+                    "connectedId": 1004,
+                    "connectedLabels": [
+                      "Issue"
+                    ],
+                    "connectedNode": {
+                      "criticalityScore": 4,
+                      "editTime": "2026-01-01T00:00:00.000000Z",
+                      "effort": 6,
+                      "environment": "production",
+                      "hostnames": [],
+                      "ips": [],
+                      "issueSourceType": "Manual",
+                      "name": "SQL injection in login form",
+                      "postTime": "2026-01-01T00:00:00.000000Z",
+                      "probabilityScore": 3,
+                      "status": "verified",
+                      "syncStatus": "new",
+                      "totalScore": 4,
+                      "userUuid": "00000000-0000-4000-8000-000000000001",
+                      "uuid": "00000000-0000-4000-8000-000000000014",
+                      "weaknessType": "CWE-89"
+                    }
+                  }
+                ],
+                "count": 1,
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "credentials": [],
+                "files": [],
+                "hostname": "app.example.test",
+                "id": 1017,
+                "ips": [
+                  {
+                    "id": 1018,
+                    "ip": "",
+                    "ports": null,
+                    "tags": null,
+                    "uuid": "00000000-0000-4000-8000-000000000031"
+                  }
+                ],
+                "labels": [
+                  "Hostname"
+                ],
+                "notes": null,
+                "records": {},
+                "sources": [
+                  {
+                    "comment": null,
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "filename": null,
+                    "id": 1026,
+                    "importStatus": "Success",
+                    "labels": [
+                      "Datasource"
+                    ],
+                    "name": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "type": "Manual",
+                    "uuid": "00000000-0000-4000-8000-000000000037"
+                  }
+                ],
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000030"
+              },
+              {
+                "baseNodeId": 1019,
+                "checkmarks": [],
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "files": [],
+                "id": 1020,
+                "ip": "10.20.0.10",
+                "labels": [
+                  "Port"
+                ],
+                "notes": null,
+                "port": 443,
+                "protocol": "tcp",
+                "records": {},
+                "service": {
+                  "cpelist": "",
+                  "name": "https",
+                  "product": "",
+                  "version": ""
+                },
+                "sources": [
+                  {
+                    "comment": null,
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "filename": null,
+                    "id": 1027,
+                    "importStatus": "Success",
+                    "labels": [
+                      "Datasource"
+                    ],
+                    "name": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "type": "Manual",
+                    "uuid": "00000000-0000-4000-8000-000000000038"
+                  }
+                ],
+                "state": "open",
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000032"
+              },
+              {
+                "checkmarks": [],
+                "connectedIssues": [
+                  {
+                    "connectedId": 1008,
+                    "connectedLabels": [
+                      "Issue"
+                    ],
+                    "connectedNode": {
+                      "criticalityScore": 1,
+                      "editTime": "2026-01-01T00:00:00.000000Z",
+                      "hostnames": [],
+                      "ips": [],
+                      "issueSourceType": "Manual",
+                      "name": "Outdated TLS configuration",
+                      "postTime": "2026-01-01T00:00:00.000000Z",
+                      "probabilityScore": 1,
+                      "status": "fix_confirmed",
+                      "syncStatus": "new",
+                      "totalScore": 1,
+                      "userUuid": "00000000-0000-4000-8000-000000000001",
+                      "uuid": "00000000-0000-4000-8000-000000000018"
+                    }
+                  },
+                  {
+                    "connectedId": 1004,
+                    "connectedLabels": [
+                      "Issue"
+                    ],
+                    "connectedNode": {
+                      "criticalityScore": 4,
+                      "editTime": "2026-01-01T00:00:00.000000Z",
+                      "effort": 6,
+                      "environment": "production",
+                      "hostnames": [],
+                      "ips": [],
+                      "issueSourceType": "Manual",
+                      "name": "SQL injection in login form",
+                      "postTime": "2026-01-01T00:00:00.000000Z",
+                      "probabilityScore": 3,
+                      "status": "verified",
+                      "syncStatus": "new",
+                      "totalScore": 4,
+                      "userUuid": "00000000-0000-4000-8000-000000000001",
+                      "uuid": "00000000-0000-4000-8000-000000000014",
+                      "weaknessType": "CWE-89"
+                    }
+                  }
+                ],
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "credentials": [],
+                "files": [],
+                "hostnames": [],
+                "id": 1019,
+                "ip": "10.20.0.10",
+                "ipBinary": "00001010000101000000000000001010",
+                "labels": [
+                  "Ip"
+                ],
+                "notes": null,
+                "ports": [
+                  {
+                    "id": 1020,
+                    "port": 443,
+                    "protocol": "tcp",
+                    "service": {
+                      "cpelist": "",
+                      "name": "https",
+                      "product": "",
+                      "version": ""
+                    },
+                    "state": "open",
+                    "tags": null
+                  }
+                ],
+                "records": {},
+                "sources": [
+                  {
+                    "comment": null,
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "filename": null,
+                    "id": 1026,
+                    "importStatus": "Success",
+                    "labels": [
+                      "Datasource"
+                    ],
+                    "name": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "type": "Manual",
+                    "uuid": "00000000-0000-4000-8000-000000000037"
+                  }
+                ],
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000033",
+                "version": 4
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "empty-list",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        []
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/get-multiple/",
+            "json": []
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "[] should be non-empty",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-node",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        [
+          1028
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/nodes/get-multiple/",
+            "json": [
+              1028
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No node found with 1028 id ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

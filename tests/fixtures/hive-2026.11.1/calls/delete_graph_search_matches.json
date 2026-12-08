@@ -1,0 +1,34 @@
+{
+  "call": "delete_graph_search_matches",
+  "cases": [
+    {
+      "case": "delete-second-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        "ip",
+        "ip == 192.0.2.62",
+        "completely"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/bulk/ip/search/",
+            "json": {
+              "searchString": "ip == 192.0.2.62",
+              "typeDeleting": "completely"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000123"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

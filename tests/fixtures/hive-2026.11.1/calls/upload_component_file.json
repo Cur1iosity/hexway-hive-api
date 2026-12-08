@@ -1,0 +1,46 @@
+{
+  "call": "upload_component_file",
+  "cases": [
+    {
+      "case": "binary",
+      "args": [
+        "00000000-0000-4000-8000-000000000104",
+        "inventory.bin",
+        {
+          "$bytes": "AAFIaXZlIGZpeHR1cmX/Cg=="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000104/file/",
+            "form": {
+              "file": {
+                "base64": "AAFIaXZlIGZpeHR1cmX/Cg==",
+                "contentType": "application/octet-stream",
+                "filename": "inventory.bin"
+              }
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checksum": "sha256:98a5acaa51122534934a8415cfaba7f832b570e73fa13ff00d33583d11f8720d",
+              "componentSettingsId": "00000000-0000-4000-8000-000000000104",
+              "componentSettingsValueId": null,
+              "created": "2026-01-01T00:00:00.000000Z",
+              "filename": "inventory.bin",
+              "filesize": 16,
+              "id": "00000000-0000-4000-8000-000000000106",
+              "mimetype": "application/octet-stream",
+              "properties": {}
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}
