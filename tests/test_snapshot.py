@@ -187,6 +187,7 @@ def test_no_match_is_an_empty_answer():
     ('delete_project', 'not-found', 'A Project with the specified ID was not found.'),
     ('get_issues', 'unknown-project', 'A Project with the specified ID was not found.'),
     ('get_issue_uuids', 'unknown-project', 'No project with such id found'),
+    ('get_issue_ids', 'unknown-project', 'No project with such id found'),
     ('get_issue_schema', 'not-found', 'No customization with such id found'),
     ('delete_issue_schema', 'not-found', 'No customization with such id found'),
     ('create_issues', 'unknown-project', 'No project with such id found'),
@@ -253,6 +254,12 @@ def test_issue_uuids_are_those_of_the_issues():
     uuids = _answer('get_issue_uuids', 'three-issues')
     assert sorted(uuids) == sorted(i['uuid'] for i in _answer('get_issues', 'three-issues')['items'])
     assert _answer('get_issue_uuids', 'no-issues') == []
+
+
+def test_issue_ids_are_those_of_the_issues():
+    ids = _answer('get_issue_ids', 'three-issues')
+    assert sorted(ids) == sorted(i['id'] for i in _answer('get_issues', 'three-issues')['items'])
+    assert _answer('get_issue_ids', 'no-issues') == []
 
 
 def test_issues_of_all_projects():

@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**157 of 244 operations (64.3%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**158 of 245 operations (64.5%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -16,7 +16,7 @@
 | Checklists | 28 | 31 | 90.3 |
 | Users & groups | 27 | 30 | 90.0 |
 | Projects | 17 | 17 | 100.0 |
-| Issues | 15 | 24 | 62.5 |
+| Issues | 16 | 25 | 64.0 |
 | Components | 15 | 18 | 83.3 |
 | Project templates & schemas | 5 | 8 | 62.5 |
 | Saved filters | 5 | 5 | 100.0 |
@@ -139,6 +139,7 @@
 | Issues | `GET /issues/export/csv/meta/` | `get_issues_csv_metadata` |
 | Issues | `GET /project/{projectId}/graph/issues/{issueId}` | `get_issue` |
 | Issues | `GET /project/{projectId}/graph/issues/{issueId}/status_changes` | `get_issue_status_changes` |
+| Issues | `GET /project/{projectId}/graph/issues_id_list` | `get_issue_ids` |
 | Issues | `GET /project/{projectId}/graph/issues_uuid_list` | `get_issue_uuids` |
 | Issues | `GET /project/{projectId}/issues/{issueId}/history/` | `get_issue_history` |
 | Issues | `PATCH /project/{projectId}/graph/issues` | `update_issues` |
@@ -332,7 +333,7 @@
 - **Covered**: the library sends a request that matches the operation. The current version is measured by running every client method against a fake transport (`hivecontract.recorder`), the same requests the contract tests check; released versions in the chart by scanning the client code of their git tag.
 - **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags are not consistent, so they are not used.
 
-<details><summary>Not counted (53)</summary>
+<details><summary>Not counted (52)</summary>
 
 | Operation | Why |
 |---|---|
@@ -376,7 +377,6 @@
 | `POST /project/{projectId}/graph/issues/{issueId}/messages` | internal: Hive-to-Hive sync (Hawser) |
 | `DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/` | internal: Hive-to-Hive sync (Hawser) |
 | `POST /project/{projectId}/graph/issues/{issueId}/send` | internal: Hive-to-Hive sync (Hawser) |
-| `GET /project/{projectId}/graph/issues_id_list` | duplicate: the ids of the issues of get_issues |
 | `POST /project/{projectId}/graph/search` | deprecated in the spec |
 | `GET /project/{projectId}/graph/search/quick` | web UI helper: values for input autocomplete |
 | `GET /project/{projectId}/issues_filter` | web UI helper: values for the project's issue filter |

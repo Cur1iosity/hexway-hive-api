@@ -86,6 +86,7 @@
     "GET /project/{projectId}/graph/issues/{issueId}",
     "PATCH /project/{projectId}/graph/issues/{issueId}",
     "GET /project/{projectId}/graph/issues/{issueId}/status_changes",
+    "GET /project/{projectId}/graph/issues_id_list",
     "GET /project/{projectId}/graph/issues_uuid_list",
     "GET /project/{projectId}/graph/nodes/{nodeId}",
     "POST /project/{projectId}/issues/export/csv/",

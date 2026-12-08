@@ -1,9 +1,9 @@
 {
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
-  "total": 244,
-  "covered": 157,
-  "percent": 64.3,
+  "total": 245,
+  "covered": 158,
+  "percent": 64.5,
   "bySection": {
     "Issue settings & templates": {
       "covered": 31,
@@ -22,8 +22,8 @@
       "total": 17
     },
     "Issues": {
-      "covered": 15,
-      "total": 24
+      "covered": 16,
+      "total": 25
     },
     "Components": {
       "covered": 15,
@@ -587,6 +587,13 @@
       "section": "Issues",
       "calls": [
         "get_issue_status_changes"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues_id_list",
+      "section": "Issues",
+      "calls": [
+        "get_issue_ids"
       ]
     },
     {
@@ -1320,7 +1327,6 @@
     "POST /project/{projectId}/graph/issues/{issueId}/messages": "internal: Hive-to-Hive sync (Hawser)",
     "DELETE /project/{projectId}/graph/issues/{issueId}/messages/{messageId}/": "internal: Hive-to-Hive sync (Hawser)",
     "POST /project/{projectId}/graph/issues/{issueId}/send": "internal: Hive-to-Hive sync (Hawser)",
-    "GET /project/{projectId}/graph/issues_id_list": "duplicate: the ids of the issues of get_issues",
     "POST /project/{projectId}/graph/search": "deprecated in the spec",
     "GET /project/{projectId}/graph/search/quick": "web UI helper: values for input autocomplete",
     "GET /project/{projectId}/issues_filter": "web UI helper: values for the project's issue filter",

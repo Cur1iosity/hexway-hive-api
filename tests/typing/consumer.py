@@ -39,6 +39,7 @@ def blocking() -> None:
         assert_type(connected.get_issues('p', filters={'status': ['verified']}, order='name'), dict[str, Any])
         assert_type(connected.get_issue('p', 'i'), dict[str, Any])
         assert_type(connected.get_issue_uuids('p'), list[str])
+        assert_type(connected.get_issue_ids('p'), list[int])
         assert_type(connected.get_issue_schemas(), list[dict[str, Any]])
         assert_type(connected.update_issue_schema('s', {'name': 'n'}), dict[str, Any])
         assert_type(connected.set_project_issue_schema('p', 's'), dict[str, Any])

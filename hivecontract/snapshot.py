@@ -96,6 +96,9 @@ CASES: List[Case] = [
     Case('get_issue_uuids', 'three-issues', lambda s: ([s.projects['web']], {})),
     Case('get_issue_uuids', 'no-issues', lambda s: ([s.projects['archived']], {})),
     Case('get_issue_uuids', 'unknown-project', lambda s: ([MISSING_ID], {}), fails=True),
+    Case('get_issue_ids', 'three-issues', lambda s: ([s.projects['web']], {})),
+    Case('get_issue_ids', 'no-issues', lambda s: ([s.projects['archived']], {})),
+    Case('get_issue_ids', 'unknown-project', lambda s: ([MISSING_ID], {}), fails=True),
     Case('get_issue_schemas', 'default-and-seed', lambda s: ([], {})),
     Case('get_issue_schema', 'seed', lambda s: ([s.issue_schema], {})),
     Case('get_issue_schema', 'not-found', lambda s: ([MISSING_ID], {}), fails=True),
@@ -807,6 +810,9 @@ UNORDERED_ANSWERS = {'get_issue_schemas': 'name', 'get_group_users': 'userName',
                      'get_issue_templates': 'name', 'get_pack_issue_templates': 'name',
                      'get_issue_template_packs': 'name'}
 
+# The answer is a bare list of graph ids, which the normalizer knows only by their key.
+ID_LIST_ANSWERS = frozenset({'get_issue_ids'})
+
 
 def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:
     key = UNORDERED_ANSWERS.get(call)
@@ -861,6 +867,8 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
                 if isinstance(part, dict) and 'base64' in part:
                     part['base64'] = _encoded_artifact(norm, call, base64.b64decode(part['base64']))
             response = _sorted_answer(call, exchange['response'])
+            if call in ID_LIST_ANSWERS and isinstance(response.get('json'), list):
+                response = dict(response, json=[norm.int_id(i) for i in response['json']])
             if 'base64' in response:
                 response = dict(response, base64=_encoded_artifact(norm, call, base64.b64decode(response['base64'])))
             exchanges.append({'request': request, 'response': norm.value(response)})

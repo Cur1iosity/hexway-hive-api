@@ -534,6 +534,19 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues_uuid_list')
 
+    async def get_issue_ids(self, project_id: Union[str, UUID]) -> list[int]:
+        """Return the graph ids of all issues of a project.
+
+        ``GET /project/{projectId}/graph/issues_id_list``. The graph id (``id``, an
+        integer, the ``node_id`` of ``get_project_page_metadata()``) of every issue,
+        the same as ``get_issues()`` with ``limit=-1`` returns, without the issues
+        themselves.
+
+        Args:
+            project_id: Project UUID.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues_id_list')
+
     async def get_all_issues(self, filters: Optional[dict[str, Any]] = None, **params: Any) -> dict[str, Any]:
         """Return a page of the issues of all projects the user can see.
 

@@ -111,6 +111,7 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
                                    'order': ['status', 'name']}),
     'get_issue': ((PROJECT_ID, ISSUE_ID), {}),
     'get_issue_uuids': ((PROJECT_ID,), {}),
+    'get_issue_ids': ((PROJECT_ID,), {}),
     'get_issue_schemas': ((), {}),
     'get_issue_schema': ((SCHEMA_ID,), {}),
     'create_issue_schema': (({'name': 'New schema', 'description': '', 'order': ['effort'],

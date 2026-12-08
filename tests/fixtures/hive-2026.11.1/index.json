@@ -82,6 +82,11 @@
       "no-issues",
       "unknown-project"
     ],
+    "get_issue_ids": [
+      "three-issues",
+      "no-issues",
+      "unknown-project"
+    ],
     "get_issue_schemas": [
       "default-and-seed"
     ],

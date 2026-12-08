@@ -69,6 +69,7 @@ METHODS = {
                          ('filters', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
     'get_issue': _ID + [('issue_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
     'get_issue_uuids': _ID,
+    'get_issue_ids': _ID,
     'get_all_issues': [('filters', P.POSITIONAL_OR_KEYWORD, None), ('params', P.VAR_KEYWORD, P.empty)],
     'get_issue_schemas': [],
     'get_issue_schema': [('schema_id', P.POSITIONAL_OR_KEYWORD, P.empty)],
