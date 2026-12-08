@@ -2,8 +2,8 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 158,
-  "percent": 64.5,
+  "covered": 164,
+  "percent": 66.9,
   "bySection": {
     "Issue settings & templates": {
       "covered": 31,
@@ -29,6 +29,10 @@
       "covered": 15,
       "total": 18
     },
+    "Graph (hosts, services, apps)": {
+      "covered": 7,
+      "total": 34
+    },
     "Project templates & schemas": {
       "covered": 5,
       "total": 8
@@ -52,10 +56,6 @@
     "Session & login": {
       "covered": 2,
       "total": 2
-    },
-    "Graph (hosts, services, apps)": {
-      "covered": 1,
-      "total": 34
     },
     "Server & administration": {
       "covered": 0,
@@ -407,6 +407,20 @@
       ]
     },
     {
+      "operation": "GET /project/{projectId}/graph/apps",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_apps"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appId}/requests",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_requests"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/checklist",
       "section": "Checklists",
       "calls": [
@@ -604,10 +618,38 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/graph/nodes/get-multiple/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_nodes"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_node_neighbors"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/nodes/{nodeId}",
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_project_page_metadata"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/paginated/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_hosts"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/search/paginated/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "search_graph_hosts"
       ]
     },
     {
@@ -1206,20 +1248,10 @@
       "GET /settings/components/{componentSettingsId}/file/{fileId}/",
       "PATCH /settings/components/{componentSettingsId}/file/{fileId}/"
     ],
-    "Project templates & schemas": [
-      "POST /project/templates/",
-      "DELETE /project/templates/{projectTemplateID}/",
-      "PATCH /project/templates/{projectTemplateID}/"
-    ],
-    "Files": [
-      "GET /files/{fileId}/"
-    ],
     "Graph (hosts, services, apps)": [
       "DELETE /project/{projectId}/graph",
       "POST /project/{projectId}/graph",
       "POST /project/{projectId}/graph/api",
-      "GET /project/{projectId}/graph/apps",
-      "GET /project/{projectId}/graph/apps/{appId}/requests",
       "POST /project/{projectId}/graph/apps/{appId}/uris",
       "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests",
       "POST /project/{projectId}/graph/custom",
@@ -1232,7 +1264,6 @@
       "GET /project/{projectId}/graph/nodes/credentials/",
       "POST /project/{projectId}/graph/nodes/credentials/",
       "POST /project/{projectId}/graph/nodes/credentials/custom/parse",
-      "POST /project/{projectId}/graph/nodes/get-multiple/",
       "DELETE /project/{projectId}/graph/nodes/hostname/",
       "DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/",
       "GET /project/{projectId}/graph/nodes/info",
@@ -1240,14 +1271,19 @@
       "DELETE /project/{projectId}/graph/nodes/port/",
       "POST /project/{projectId}/graph/nodes/tag/",
       "GET /project/{projectId}/graph/nodes/uuid/{nodeId}",
-      "GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/",
       "DELETE /project/{projectId}/graph/nodes/{nodeId}",
       "PATCH /project/{projectId}/graph/nodes/{nodeId}",
-      "GET /project/{projectId}/graph/paginated/",
       "POST /project/{projectId}/graph/relationships",
       "DELETE /project/{projectId}/graph/relationships/{nodeId}",
-      "POST /project/{projectId}/graph/search/paginated/",
       "DELETE /project/{projectId}/graph/tag/{tagUuid}/"
+    ],
+    "Project templates & schemas": [
+      "POST /project/templates/",
+      "DELETE /project/templates/{projectTemplateID}/",
+      "PATCH /project/templates/{projectTemplateID}/"
+    ],
+    "Files": [
+      "GET /files/{fileId}/"
     ],
     "Server & administration": [
       "POST /cvss",

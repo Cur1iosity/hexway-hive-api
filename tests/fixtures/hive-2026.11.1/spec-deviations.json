@@ -257,6 +257,18 @@
       "expected": "string"
     }
   ],
+  "GET /project/{projectId}/graph/apps/{appId}/requests 200": [
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/responseCode",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
   "GET /project/{projectId}/graph/checklist 200": [
     {
       "at": "*",
@@ -276,6 +288,13 @@
       "at": "<value>",
       "rule": "oneOf",
       "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/graph/paginated/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
     }
   ],
   "GET /project/{projectId}/settings/issues/statuses/ 200": [
@@ -536,6 +555,20 @@
       "at": "*/totalScore",
       "rule": "type",
       "expected": "integer"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes/get-multiple/ 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/search/paginated/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
     }
   ],
   "POST /project/{projectId}/settings/issues/statuses/ 200": [

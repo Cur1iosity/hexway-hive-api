@@ -4,14 +4,14 @@
     {
       "case": "created",
       "args": [
-        "00000000-0000-4000-8000-000000000050"
+        "00000000-0000-4000-8000-000000000060"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000050/info"
+            "path": "/templates/issues/packs/00000000-0000-4000-8000-000000000060/info"
           },
           "response": {
             "contentType": "application/json",
@@ -19,7 +19,7 @@
               "author": "",
               "description": "",
               "format": 2,
-              "id": "00000000-0000-4000-8000-000000000050",
+              "id": "00000000-0000-4000-8000-000000000060",
               "last_update": "2026-01-01T00:00:00Z",
               "locale": "unk",
               "name": "hc-seed Web findings",

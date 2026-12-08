@@ -32,22 +32,22 @@
             "contentType": "application/json",
             "json": {
               "edited": false,
-              "id": "00000000-0000-4000-8000-000000000054",
+              "id": "00000000-0000-4000-8000-000000000064",
               "keyWords": null,
               "name": "hc-seed Missing security headers",
               "pack": {
                 "author": "system",
                 "description": "default pack for user",
                 "format": 1,
-                "id": "00000000-0000-4000-8000-000000000048",
+                "id": "00000000-0000-4000-8000-000000000058",
                 "last_update": "2026-01-01T00:00:00Z",
                 "locale": "UTF-8",
                 "name": "default",
                 "packType": "SYSTEM_WIDE",
-                "userId": "00000000-0000-4000-8000-000000000049",
+                "userId": "00000000-0000-4000-8000-000000000059",
                 "version": "0.0.0"
               },
-              "packId": "00000000-0000-4000-8000-000000000048",
+              "packId": "00000000-0000-4000-8000-000000000058",
               "templateFields": {
                 "name": "Missing security headers",
                 "weaknessType": "CWE-693"

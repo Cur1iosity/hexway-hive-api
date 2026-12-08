@@ -137,6 +137,28 @@ CASES: List[Case] = [
     Case('get_file', 'issue-evidence', lambda s: ([s.projects['web'], s.files['sqli']], {})),
     Case('get_project_pages_metadata', 'template-wiki', lambda s: ([s.projects['web']], {})),
     Case('get_project_page_metadata', 'issue-node', lambda s: ([s.projects['web'], s.issues['sqli']['id']], {})),
+    Case('get_graph_hosts', 'ip-and-hostname', lambda s: ([s.projects['web']], {'start': 0, 'number': 20})),
+    Case('get_graph_hosts', 'first-host', lambda s: ([s.projects['web']], {'start': 0, 'number': 1})),
+    Case('get_graph_hosts', 'empty-project', lambda s: ([s.projects['archived']], {})),
+    Case('search_graph_hosts', 'network-and-port',
+         lambda s: ([s.projects['web'], 'ip == 10.20.0.0/24 and port == 443'], {'start': 0, 'number': 10})),
+    Case('search_graph_hosts', 'no-match', lambda s: ([s.projects['web'], 'port == 8443'], {})),
+    Case('search_graph_hosts', 'invalid-syntax', lambda s: ([s.projects['web'], 'port =='], {}), fails=True),
+    Case('get_graph_nodes', 'mixed-node-types',
+         lambda s: ([s.projects['web'], [s.graph['app']['id'], s.nodes['web'][1]['id'],
+                                         s.graph['port']['id'], s.nodes['web'][0]['id']]], {})),
+    Case('get_graph_nodes', 'empty-list', lambda s: ([s.projects['web'], []], {}), fails=True),
+    Case('get_graph_nodes', 'unknown-node', lambda s: ([s.projects['web'], [2147483647]], {}), fails=True),
+    Case('get_graph_node_neighbors', 'host-with-neighbors',
+         lambda s: ([s.projects['web'], s.nodes['web'][0]['uuid']], {'depth': 1})),
+    Case('get_graph_node_neighbors', 'host-only',
+         lambda s: ([s.projects['web'], s.nodes['web'][0]['uuid']], {'depth': 0})),
+    Case('get_graph_node_neighbors', 'unsupported-app-node',
+         lambda s: ([s.projects['web'], s.graph['app']['uuid']], {'depth': 1}), fails=True),
+    Case('get_graph_apps', 'one-app', lambda s: ([s.projects['web']], {})),
+    Case('get_graph_apps', 'no-apps', lambda s: ([s.projects['internal']], {})),
+    Case('get_graph_app_requests', 'uri-with-and-without-requests',
+         lambda s: ([s.projects['web'], s.graph['app']['id']], {})),
     Case('get_checklist_templates', 'empty', lambda s: ([], {})),
     Case('create_checklist_template', 'with-children', lambda s: ([D.CHECKLIST_TEMPLATE], {}),
          keep=lambda result: {'checklist_template': result['id']}),
@@ -817,6 +839,12 @@ ID_LIST_ANSWERS = frozenset({'get_issue_ids'})
 def _sorted_answer(call: str, response: Dict[str, Any]) -> Dict[str, Any]:
     key = UNORDERED_ANSWERS.get(call)
     items = response.get('json')
+    if call == 'get_graph_nodes' and isinstance(items, list):
+        # Preserve the requested node order. The issue links inside each node have no stable order.
+        return dict(response, json=[
+            dict(node, connectedIssues=sorted(node['connectedIssues'], key=lambda link: link['connectedNode']['name']))
+            if node.get('connectedIssues') else node for node in items
+        ])
     if key is None or not isinstance(items, list) or not all(isinstance(i, dict) and key in i for i in items):
         return response
     return dict(response, json=sorted(items, key=lambda i: str(i[key])))
@@ -860,7 +888,9 @@ def build_fixtures(recording: List[Dict[str, Any]], seeded: seed_mod.Seeded, con
             request['path'] = norm.path(request['path'])
             for key in ('query', 'json', 'form'):
                 if key in request:
-                    request[key] = norm.value(request[key])
+                    # The multi-node lookup sends a bare array of integer graph IDs.
+                    request[key] = norm.value(request[key], 'idList' if key == 'json' and call == 'get_graph_nodes'
+                                              else '')
             if 'body' in request:
                 request['body'] = dict(request['body'])
             for part in (request.get('body'), *request.get('form', {}).values()):

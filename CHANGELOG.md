@@ -13,6 +13,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Read the UUIDs of all issues of a project (`get_issue_uuids`) without fetching the issues
   themselves.
 - Read the graph ids of a project's issues the same way (`get_issue_ids`).
+- Browse and filter stored project graph hosts, read multiple nodes and their neighbors, and list
+  applications and their saved request metadata.
 
 ## [0.10.1] - 2026-12-08
 

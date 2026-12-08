@@ -155,6 +155,12 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_pages`](#get_project_pages) | `POST /project/{projectId}/description/list/` | ✅ | ✅ |
 | [`get_project_page_metadata`](#get_project_page_metadata) | `GET /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`get_wiki_page_history`](#get_wiki_page_history) | `GET /project/{projectId}/wiki_pages/{wikiPageId}/history/` | ✅ | ✅ |
+| [`get_graph_hosts`](#get_graph_hosts) | `GET /project/{projectId}/graph/paginated/` | ✅ | ✅ |
+| [`search_graph_hosts`](#search_graph_hosts) | `POST /project/{projectId}/graph/search/paginated/` | ✅ | ✅ |
+| [`get_graph_nodes`](#get_graph_nodes) | `POST /project/{projectId}/graph/nodes/get-multiple/` | ✅ | ✅ |
+| [`get_graph_node_neighbors`](#get_graph_node_neighbors) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | ✅ | ✅ |
+| [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps` | ✅ | ✅ |
+| [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
 | [`get_report_templates`](#get_report_templates) | `GET /templates/report` | ✅ | ✅ |
 | [`get_report_template`](#get_report_template) | `GET /templates/report/{templateName}` | ✅ | ✅ |
 | [`upload_report_template`](#upload_report_template) | `POST /templates/report` | ✅ | ✅ |
@@ -1770,6 +1776,78 @@ client.get_wiki_page_history(project_id, wiki_page_id, **params) -> dict
 page's `uuid`. Pass `offset`, `limit`, `actionType` (`"CREATE"` or `"EDIT"`)
 and `withTrackableChanges` as query parameters. `True` selects entries with
 tracked field changes and `False` selects entries without them.
+
+## Project graph
+
+### `get_graph_hosts`
+
+```python
+client.get_graph_hosts(project_id, start=0, number=20) -> dict
+```
+
+`GET /project/{projectId}/graph/paginated/` pages through hosts stored in the
+project. The response has `items`, `totalCount`, `offset` and `hasNext`.
+Use `start` as the zero-based offset and `number` as the page size (1–200).
+An IP row includes its `hostnames`, `ports`, `tags`, `notes`, `files` and
+`issueCount`. A hostname without an IP appears as a row with `ip: ""`.
+
+### `search_graph_hosts`
+
+```python
+client.search_graph_hosts(project_id, 'port == 443', start=0, number=20) -> dict
+```
+
+`POST /project/{projectId}/graph/search/paginated/` filters stored hosts by a Hive
+expression sent as `searchString`. The pagination query and response fields are
+the same as for [`get_graph_hosts`](#get_graph_hosts), with additional
+`ipTotalCount`, `portTotalCount` and `hostnameTotalCount` fields. A search with
+no matches has empty `items`. A syntax error returns HTTP 400.
+
+### `get_graph_nodes`
+
+```python
+client.get_graph_nodes(project_id, node_ids) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/get-multiple/` accepts a JSON array of
+integer graph IDs and returns the raw node objects. Fields vary by type, as in
+[`get_project_page_metadata`](#get_project_page_metadata). An empty ID list
+returns HTTP 400. An unknown ID returns HTTP 404.
+
+### `get_graph_node_neighbors`
+
+```python
+client.get_graph_node_neighbors(project_id, node_uuid, depth=1) -> dict
+```
+
+`GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` takes a node UUID.
+The optional `depth` query parameter controls how many relationships Hive follows.
+Use `0` for the node alone. The result has `nodes` (`id`, `label`, `properties`)
+and `relationships` (`id`, `start`, `end`, `type`, `properties`). `start` and
+`end` are integer node IDs. Looking up the neighbors of an application node
+returns HTTP 404.
+
+### `get_graph_apps`
+
+```python
+client.get_graph_apps(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/apps` lists saved applications. Each application
+has an integer `id`, a `uuid`, a `name`, an `appType`, and information about its
+parent port in `parentId` and `parentPort`. A project with no apps returns `[]`.
+
+### `get_graph_app_requests`
+
+```python
+client.get_graph_app_requests(project_id, app_id) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appId}/requests` lists stored request
+metadata for an application. Pass the integer `id` from
+[`get_graph_apps`](#get_graph_apps). Each saved request has a `uri`, a `method`,
+a `responseCode`, a `requestId` and a `hasNotes` flag. A URI without saved
+requests appears with `hasRequests: false`.
 
 The response has `items`, `offset`, `totalCount`, `hasNext` and
 `countForTheHighestLicense`. Entries are newest first and include `actionType`,

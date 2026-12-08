@@ -1,0 +1,191 @@
+{
+  "call": "get_graph_hosts",
+  "cases": [
+    {
+      "case": "ip-and-hostname",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "number": 20,
+        "start": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/paginated/",
+            "query": {
+              "number": [
+                "20"
+              ],
+              "start": [
+                "0"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [
+                    {
+                      "checkmarks": [],
+                      "count": 1,
+                      "files": [],
+                      "hasCreds": false,
+                      "hostname": "app.example.test",
+                      "id": 1017,
+                      "notes": [],
+                      "tags": [],
+                      "uuid": "00000000-0000-4000-8000-000000000029"
+                    }
+                  ],
+                  "id": 1018,
+                  "ip": "",
+                  "ipBinary": null,
+                  "issueCount": 2,
+                  "notes": [],
+                  "ports": [],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000030",
+                  "version": null
+                },
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [],
+                  "id": 1019,
+                  "ip": "10.20.0.10",
+                  "ipBinary": "00001010000101000000000000001010",
+                  "issueCount": 2,
+                  "notes": [],
+                  "ports": [
+                    {
+                      "checkmarks": [],
+                      "files": [],
+                      "id": 1020,
+                      "notes": [],
+                      "port": 443,
+                      "protocol": "tcp",
+                      "service": {
+                        "cpelist": "",
+                        "name": "https",
+                        "product": "",
+                        "version": ""
+                      },
+                      "state": "open",
+                      "tags": [],
+                      "uuid": "00000000-0000-4000-8000-000000000031"
+                    }
+                  ],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000032",
+                  "version": 4
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "first-host",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "number": 1,
+        "start": 0
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/paginated/",
+            "query": {
+              "number": [
+                "1"
+              ],
+              "start": [
+                "0"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": true,
+              "items": [
+                {
+                  "checkmarks": [],
+                  "files": [],
+                  "hasCreds": false,
+                  "hostnames": [
+                    {
+                      "checkmarks": [],
+                      "count": 1,
+                      "files": [],
+                      "hasCreds": false,
+                      "hostname": "app.example.test",
+                      "id": 1017,
+                      "notes": [],
+                      "tags": [],
+                      "uuid": "00000000-0000-4000-8000-000000000029"
+                    }
+                  ],
+                  "id": 1018,
+                  "ip": "",
+                  "ipBinary": null,
+                  "issueCount": 2,
+                  "notes": [],
+                  "ports": [],
+                  "tags": [],
+                  "uuid": "00000000-0000-4000-8000-000000000030",
+                  "version": null
+                }
+              ],
+              "offset": 0,
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "empty-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000003"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000003/graph/paginated/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "offset": 0,
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

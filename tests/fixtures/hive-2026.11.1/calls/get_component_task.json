@@ -4,20 +4,20 @@
     {
       "case": "value-export",
       "args": [
-        "00000000-0000-4000-8000-000000000067",
-        "00000000-0000-4000-8000-000000000069"
+        "00000000-0000-4000-8000-000000000077",
+        "00000000-0000-4000-8000-000000000079"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000067/task/00000000-0000-4000-8000-000000000069/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000077/task/00000000-0000-4000-8000-000000000079/"
           },
           "response": {
             "contentType": "application/json",
             "json": {
-              "componentSettingsId": "00000000-0000-4000-8000-000000000067",
+              "componentSettingsId": "00000000-0000-4000-8000-000000000077",
               "content_type": "applicaiton/zip",
               "filename": "hc-seed Inventory_values-2026-01-01-00-00-00.zip",
               "state": "SUCCESS",

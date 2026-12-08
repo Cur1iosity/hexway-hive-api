@@ -4,21 +4,21 @@
     {
       "case": "user",
       "args": [
-        "00000000-0000-4000-8000-000000000045"
+        "00000000-0000-4000-8000-000000000055"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/filters/00000000-0000-4000-8000-000000000045"
+            "path": "/filters/00000000-0000-4000-8000-000000000055"
           },
           "response": {
             "contentType": "application/json",
             "json": {
               "filterName": "hc-seed Web server",
               "filterText": "ip == \"10.20.0.10\"",
-              "filterUuid": "00000000-0000-4000-8000-000000000045"
+              "filterUuid": "00000000-0000-4000-8000-000000000055"
             },
             "status": 200
           }
@@ -28,21 +28,21 @@
     {
       "case": "project",
       "args": [
-        "00000000-0000-4000-8000-000000000047"
+        "00000000-0000-4000-8000-000000000057"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "GET",
-            "path": "/filters/00000000-0000-4000-8000-000000000047"
+            "path": "/filters/00000000-0000-4000-8000-000000000057"
           },
           "response": {
             "contentType": "application/json",
             "json": {
               "filterName": "hc-seed HTTPS",
               "filterText": "port == 443",
-              "filterUuid": "00000000-0000-4000-8000-000000000047"
+              "filterUuid": "00000000-0000-4000-8000-000000000057"
             },
             "status": 200
           }

@@ -176,6 +176,33 @@
       "issue-node",
       "wiki-page"
     ],
+    "get_graph_hosts": [
+      "ip-and-hostname",
+      "first-host",
+      "empty-project"
+    ],
+    "search_graph_hosts": [
+      "network-and-port",
+      "no-match",
+      "invalid-syntax"
+    ],
+    "get_graph_nodes": [
+      "mixed-node-types",
+      "empty-list",
+      "unknown-node"
+    ],
+    "get_graph_node_neighbors": [
+      "host-with-neighbors",
+      "host-only",
+      "unsupported-app-node"
+    ],
+    "get_graph_apps": [
+      "one-app",
+      "no-apps"
+    ],
+    "get_graph_app_requests": [
+      "uri-with-and-without-requests"
+    ],
     "get_checklist_templates": [
       "empty",
       "one-template"

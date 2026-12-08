@@ -1,6 +1,6 @@
 # Hive API coverage
 
-**158 of 245 operations (64.5%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
+**164 of 245 operations (66.9%)** of the Hive 2026.11.1 REST API are wrapped by hexway-hive-api 0.11.0.
 
 ![Coverage by library version](https://raw.githubusercontent.com/Cur1iosity/hexway-hive-api/coverage-assets/coverage.svg)
 
@@ -18,13 +18,13 @@
 | Projects | 17 | 17 | 100.0 |
 | Issues | 16 | 25 | 64.0 |
 | Components | 15 | 18 | 83.3 |
+| Graph (hosts, services, apps) | 7 | 34 | 20.6 |
 | Project templates & schemas | 5 | 8 | 62.5 |
 | Saved filters | 5 | 5 | 100.0 |
 | Files | 4 | 5 | 80.0 |
 | Reports | 4 | 4 | 100.0 |
 | Wiki & description | 3 | 3 | 100.0 |
 | Session & login | 2 | 2 | 100.0 |
-| Graph (hosts, services, apps) | 1 | 34 | 2.9 |
 | Server & administration | 0 | 25 | 0.0 |
 | Snapshots | 0 | 7 | 0.0 |
 
@@ -166,6 +166,13 @@
 | Components | `POST /settings/components/{componentSettingsId}/export_value/` | `export_component_values` |
 | Components | `POST /settings/components/{componentSettingsId}/import_value/` | `import_component_values` |
 | Components | `POST /settings/components/{componentSettingsId}/values/` | `create_component_value` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps` | `get_graph_apps` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/apps/{appId}/requests` | `get_graph_app_requests` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | `get_graph_node_neighbors` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
+| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/paginated/` | `get_graph_hosts` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/nodes/get-multiple/` | `get_graph_nodes` |
+| Graph (hosts, services, apps) | `POST /project/{projectId}/graph/search/paginated/` | `search_graph_hosts` |
 | Project templates & schemas | `GET /project/schema/fields/` | `get_project_fields` |
 | Project templates & schemas | `GET /project/templates/` | `get_project_templates` |
 | Project templates & schemas | `GET /project/templates/{projectTemplateID}/` | `get_project_template` |
@@ -189,7 +196,6 @@
 | Wiki & description | `POST /project/{projectId}/description/list/` | `get_project_pages` |
 | Session & login | `DELETE /session` | `disconnect` |
 | Session & login | `POST /session` | `connect` |
-| Graph (hosts, services, apps) | `GET /project/{projectId}/graph/nodes/{nodeId}` | `get_project_page_metadata` |
 
 ## Not covered yet
 
@@ -231,27 +237,11 @@
 
 </details>
 
-<details><summary>Project templates &amp; schemas (3)</summary>
-
-- `POST /project/templates/`
-- `DELETE /project/templates/{projectTemplateID}/`
-- `PATCH /project/templates/{projectTemplateID}/`
-
-</details>
-
-<details><summary>Files (1)</summary>
-
-- `GET /files/{fileId}/`
-
-</details>
-
-<details><summary>Graph (hosts, services, apps) (33)</summary>
+<details><summary>Graph (hosts, services, apps) (27)</summary>
 
 - `DELETE /project/{projectId}/graph`
 - `POST /project/{projectId}/graph`
 - `POST /project/{projectId}/graph/api`
-- `GET /project/{projectId}/graph/apps`
-- `GET /project/{projectId}/graph/apps/{appId}/requests`
 - `POST /project/{projectId}/graph/apps/{appId}/uris`
 - `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests`
 - `POST /project/{projectId}/graph/custom`
@@ -264,7 +254,6 @@
 - `GET /project/{projectId}/graph/nodes/credentials/`
 - `POST /project/{projectId}/graph/nodes/credentials/`
 - `POST /project/{projectId}/graph/nodes/credentials/custom/parse`
-- `POST /project/{projectId}/graph/nodes/get-multiple/`
 - `DELETE /project/{projectId}/graph/nodes/hostname/`
 - `DELETE /project/{projectId}/graph/nodes/hostname/relationship/ip/`
 - `GET /project/{projectId}/graph/nodes/info`
@@ -272,14 +261,25 @@
 - `DELETE /project/{projectId}/graph/nodes/port/`
 - `POST /project/{projectId}/graph/nodes/tag/`
 - `GET /project/{projectId}/graph/nodes/uuid/{nodeId}`
-- `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/`
 - `DELETE /project/{projectId}/graph/nodes/{nodeId}`
 - `PATCH /project/{projectId}/graph/nodes/{nodeId}`
-- `GET /project/{projectId}/graph/paginated/`
 - `POST /project/{projectId}/graph/relationships`
 - `DELETE /project/{projectId}/graph/relationships/{nodeId}`
-- `POST /project/{projectId}/graph/search/paginated/`
 - `DELETE /project/{projectId}/graph/tag/{tagUuid}/`
+
+</details>
+
+<details><summary>Project templates &amp; schemas (3)</summary>
+
+- `POST /project/templates/`
+- `DELETE /project/templates/{projectTemplateID}/`
+- `PATCH /project/templates/{projectTemplateID}/`
+
+</details>
+
+<details><summary>Files (1)</summary>
+
+- `GET /files/{fileId}/`
 
 </details>
 

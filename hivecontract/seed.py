@@ -59,7 +59,8 @@ class Seeded:
     projects: Dict[str, str] = field(default_factory=dict)
     issues: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'uuid', 'id'}
     files: Dict[str, str] = field(default_factory=dict)  # issue handle -> file node uuid
-    nodes: Dict[str, List[int]] = field(default_factory=dict)  # project handle -> graph node ids
+    nodes: Dict[str, List[Dict[str, Any]]] = field(default_factory=dict)  # project handle -> [{'id', 'uuid'}]
+    graph: Dict[str, Dict[str, Any]] = field(default_factory=dict)  # handle -> {'id', 'uuid'} of a port or app node
     wiki_page: Dict[str, Any] = field(default_factory=dict)  # {'uuid', 'id'}
     checklist_root: Optional[str] = None
     project_task: Optional[str] = None
@@ -181,6 +182,26 @@ def _template_body() -> Dict[str, Any]:
     return body
 
 
+async def _seed_app(client: AsyncRestClient, pid: str, app: Dict[str, Any], nodes: List[Dict[str, Any]],
+                    out: Dict[str, Dict[str, Any]]) -> None:
+    """Seed a port on the first host, with an application and saved URI and request records."""
+    http = client.http_client
+    nodes_api = _api(client, f'/project/{pid}/graph/nodes')
+    port = (await http.post(nodes_api, json=[
+        {'port': app['port'], 'parentId': nodes[0]['id'], 'state': 'open', 'protocol': 'tcp',
+         'service': {'name': 'https', 'cpelist': '', 'product': '', 'version': ''}}]))[0]
+    out['port'] = {k: port[k] for k in ('id', 'uuid')}
+    application = (await http.post(nodes_api, json=[
+        {'name': app['name'], 'appType': 'web', 'nodeId': port['id']}]))[0]
+    out['app'] = {k: application[k] for k in ('id', 'uuid')}
+    for uri in app['uris']:
+        node = (await http.post(_api(client, f'/project/{pid}/graph/apps/{application["id"]}/uris'),
+                                json=[{'uri': uri}]))[0]
+        requests = [dict(request, nodeId=node['id']) for request in D.APP_REQUESTS.get(uri, [])]
+        if requests:
+            await http.post(nodes_api, json=requests)
+
+
 async def seed(client: AsyncRestClient) -> Seeded:
     """Create the seed data (removing leftovers of an earlier seed first)."""
     await unseed(client)
@@ -218,7 +239,9 @@ async def seed(client: AsyncRestClient) -> Seeded:
             await client.update_project(pid, {'data': spec['data']})
         if spec.get('nodes'):
             created = await http.post(_api(client, f'/project/{pid}/graph/nodes'), json=spec['nodes'])
-            out.nodes[key] = [node['id'] for node in created]
+            out.nodes[key] = [{k: node[k] for k in ('id', 'uuid')} for node in created]
+        if spec.get('app'):
+            await _seed_app(client, pid, spec['app'], out.nodes[key], out.graph)
 
     # Give a template page both a CREATE and an EDIT history entry.
     pid = out.projects['web']

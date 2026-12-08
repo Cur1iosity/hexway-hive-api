@@ -262,6 +262,13 @@ def test_issue_ids_are_those_of_the_issues():
     assert _answer('get_issue_ids', 'no-issues') == []
 
 
+def test_graph_fixture_relationships_reference_normalized_nodes():
+    graph = _answer('get_graph_node_neighbors', 'host-with-neighbors')
+    node_ids = {node['id'] for node in graph['nodes']}
+    assert graph['relationships']
+    assert all({rel['start'], rel['end']} <= node_ids for rel in graph['relationships'])
+
+
 def test_issues_of_all_projects():
     page = _answer('get_all_issues', 'all')
     assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',

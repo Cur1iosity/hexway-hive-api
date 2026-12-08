@@ -2122,6 +2122,53 @@ paths:
                 $ref: '#/components/schemas/DescriptionTree'
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/paginated/:
+    get:
+      tags:
+      - project
+      summary: Show graph of a project
+      operationId: project_project_id_graph_get_paginated
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to show full graph.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: First ip of a graph to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+      - name: number
+        in: query
+        description: Ammount of ips to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          maximum: 200
+          minimum: 1
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectDataPaginatedListSchema'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/dashboard/:
     get:
       tags:
@@ -3097,6 +3144,70 @@ paths:
         '425':
           description: A file with the specified ID was not found on a disk. Try again later
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/apps:
+    get:
+      tags:
+      - project
+      summary: Show apps of a project
+      operationId: project_project_id_graph_apps_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get apps from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AppInfo'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/apps/{appId}/requests:
+    get:
+      tags:
+      - project
+      summary: Show requests of an application
+      operationId: project_project_id_graph_apps_requests_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID to get apps from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: appId
+        in: path
+        description: id of application get requests from
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UriRequest'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issue_list:
     post:
       tags:
@@ -3543,6 +3654,100 @@ paths:
           description: Unexpected error
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/search/paginated/:
+    post:
+      tags:
+      - project
+      summary: Get project's graph's specific node
+      operationId: project_project_id_graph_search_post_paginated
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: start
+        in: query
+        description: First ip of a graph to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+      - name: number
+        in: query
+        description: Ammount of ips to get
+        required: false
+        style: form
+        explode: true
+        schema:
+          maximum: 200
+          minimum: 1
+          type: integer
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchString'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectDataForSearchPaginatedListSchema'
+                x-content-type: application/json
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/get-multiple/:
+    post:
+      tags:
+      - project
+      summary: Get project's graph's nodes list
+      operationId: project_project_id_graph_nodes_get_multiple_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get nodes from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node id list
+        content:
+          application/json:
+            schema:
+              minItems: 1
+              type: array
+              items:
+                type: integer
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/NodeInfo'
+                x-content-type: application/json
+        '403':
+          description: Impossible to show this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/nodes/{nodeId}:
     get:
       tags:
@@ -3573,6 +3778,50 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/inline_response_200_7'
+        '403':
+          description: Impossible to show this node
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/:
+    get:
+      tags:
+      - project
+      summary: Get project's graph's node neighbors
+      operationId: project_project_id_graph_nodes_node_id_neighbors_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: Id of a node to get.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: depth
+        in: query
+        description: Depth of graph to search nodes to
+        required: false
+        style: form
+        explode: true
+        schema:
+          minimum: 0
+          type: integer
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NodesAndRels'
         '403':
           description: Impossible to show this node
         '404':
@@ -5904,6 +6153,103 @@ components:
             format: date-time
             readOnly: true
             example: 2018-02-09 13:55:11+00:00
+    BaseNodeInfo:
+      properties:
+        id:
+          type: integer
+          description: inner id of a node
+          example: 112
+        label:
+          type: string
+          description: label of graph node
+          example: Port
+        properties:
+          type: object
+          description: fields of a node
+          example:
+            name: 80
+            state: open
+            protocol: tcp
+      example:
+        id: 112
+        label: Port
+        properties:
+          name: 80
+          state: open
+          protocol: tcp
+    BaseRelationshipInfo:
+      properties:
+        id:
+          type: integer
+          description: inner id of a relationship itself
+          example: 333
+        start:
+          type: integer
+          description: inner id of a starting node of relationship
+          example: 113
+        end:
+          type: integer
+          description: inner id of a ending node of relationship
+          example: 112
+        type:
+          type: string
+          description: type of a relationship
+          example: HavePort
+        properties:
+          type: object
+          description: inner properties of relationship
+          example:
+            createTime: 2021-07-02 12:10:38.824618+00:00
+            creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+      example:
+        start: 113
+        end: 112
+        id: 333
+        type: HavePort
+        properties:
+          createTime: 2021-07-02 12:10:38.824618+00:00
+          creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+    NodesAndRels:
+      properties:
+        nodes:
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/BaseNodeInfo'
+        relationships:
+          type: array
+          readOnly: true
+          items:
+            $ref: '#/components/schemas/BaseRelationshipInfo'
+      example:
+        relationships:
+        - start: 113
+          end: 112
+          id: 333
+          type: HavePort
+          properties:
+            createTime: 2021-07-02 12:10:38.824618+00:00
+            creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+        - start: 113
+          end: 112
+          id: 333
+          type: HavePort
+          properties:
+            createTime: 2021-07-02 12:10:38.824618+00:00
+            creatorUuid: c77d6061-c832-4d32-ad17-a5f948d32afa
+        nodes:
+        - id: 112
+          label: Port
+          properties:
+            name: 80
+            state: open
+            protocol: tcp
+        - id: 112
+          label: Port
+          properties:
+            name: 80
+            state: open
+            protocol: tcp
     IssueDateSchema:
       properties:
         date:
@@ -6556,6 +6902,24 @@ components:
           id: 506
           uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
           parentId: 505
+    NodeInfo:
+      oneOf:
+      - $ref: '#/components/schemas/IpInfo'
+      - $ref: '#/components/schemas/PortInfo'
+      - $ref: '#/components/schemas/HostnameInfo'
+      - $ref: '#/components/schemas/NoteInfo'
+      - $ref: '#/components/schemas/TagInfo'
+      - $ref: '#/components/schemas/FileNodeInfo'
+      - $ref: '#/components/schemas/DescriptionInfo'
+      - $ref: '#/components/schemas/AppInfo'
+      - $ref: '#/components/schemas/IssueInfoPost'
+      - $ref: '#/components/schemas/FeatureInfo'
+      - $ref: '#/components/schemas/UriInfo'
+      - $ref: '#/components/schemas/QueryInfo'
+      - $ref: '#/components/schemas/RequestInfo'
+      - $ref: '#/components/schemas/DatasourceInfo'
+      - $ref: '#/components/schemas/RecordInfo'
+      - $ref: '#/components/schemas/CredentialPost'
     TemplateInfo:
       required:
       - name
@@ -6942,6 +7306,609 @@ components:
           messageCountFrigate: 5
           criticalityScore: 1
           status: draft
+    ProjectDataPaginatedListSchema:
+      properties:
+        hasNext:
+          type: boolean
+          description: Is set in true if next paginated page of issues is exist
+          example: true
+        offset:
+          type: integer
+          description: offset for pagination
+          example: 0
+        totalCount:
+          type: integer
+          description: number of issues connected to a project
+        items:
+          $ref: '#/components/schemas/IpInfo'
+      example:
+        offset: 0
+        hasNext: true
+        totalCount: 0
+        items:
+          notes:
+          - null
+          - null
+          sources:
+          - null
+          - null
+          records:
+          - null
+          - null
+          ip: 127.0.0.1
+          checkmarks:
+          - null
+          - null
+          hostnames:
+          - hostname: google.com
+            hasCreds: false
+            count: 1
+            checkmarks:
+            - null
+            - null
+            id: 451
+          - hostname: google.com
+            hasCreds: false
+            count: 1
+            checkmarks:
+            - null
+            - null
+            id: 451
+          ports:
+          - protocol: tcp
+            notes:
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            sources:
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            records:
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            port: 80
+            ip: 127.0.0.1
+            checkmarks:
+            - null
+            - null
+            id: 222
+            state: filtered
+            tags:
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+          - protocol: tcp
+            notes:
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            - _type: Note
+              checkmarks:
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              - connectedIps:
+                - ''
+                - ''
+                connectedNodes:
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                - connectedNode: {}
+                  connectedUuid: connectedUuid
+                  connectedId: 5
+                  connectedLabels:
+                  - connectedLabels
+                  - connectedLabels
+                  connectionDone: true
+                  connectionResolution: connectionResolution
+                description: description
+                connectedUuids:
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                - 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                resolution: resolution
+                uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+                done: done
+                parentId: 1
+                connectionDone: true
+                children:
+                - {}
+                - {}
+                name: name
+                order: 6
+                status: status
+              text: I am a note to another node
+              _id: 444
+              nodeCreator:
+                sessionRefreshDate: 2000-01-23 04:56:07+00:00
+                passwordChangeRequired: false
+                role: role
+                userIsConfirmed: true
+                userLastConfirmed: 2018-02-09 13:55:11+00:00
+                loginDate: 2000-01-23 04:56:07+00:00
+                userIsAdmin: false
+                userName: Not Admin
+                userId: 30efd5d8-fb72-401a-b716-94fad9dbad58
+                mfaConfirmed: true
+                userLogin: not_admin
+                permissions:
+                - ALL
+                - ALL
+                userCreateDate: 2018-02-09 13:55:11+00:00
+                additionalInfo: additionalInfo
+                userEmail: notadmin@input.io
+                userType: LOCAL
+              parentId: 1
+              havetag:
+              - _type: Tag
+                name: Todo
+                _id: 22
+              - _type: Tag
+                name: Todo
+                _id: 22
+              havenote:
+              - {}
+              - {}
+            sources:
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            - importStatus: Success
+              postTime: postTime
+              filename: nmap.xml
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              name: edited source
+              comment: edited source
+              id: 1404
+              type: manual
+            records:
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            - importType: nmap
+              children:
+              - {}
+              - {}
+              createTime: 2000-01-23 04:56:07+00:00
+              creatorUuid: 10efd5d8-fb72-401a-b716-94fad9dbad58
+              recordType: string
+              name: redirect_url
+              id: 3242
+              uuid: uuid
+              value: https://172.0.0.72/
+            port: 80
+            ip: 127.0.0.1
+            checkmarks:
+            - null
+            - null
+            id: 222
+            state: filtered
+            tags:
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+            - name: Warning
+              id: 506
+              uuid: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
+              parentId: 505
+          version: 0
+          uuid: uuid
+          issueCount: 5
+          tags:
+          - null
+          - null
+          hasCreds: false
+          id: 462
+    ProjectDataForSearchPaginatedListSchema:
+      allOf:
+      - $ref: '#/components/schemas/ProjectDataPaginatedListSchema'
+      - type: object
+        properties:
+          ipTotalCount:
+            type: integer
+            description: IP total count are founded by search
+          portTotalCount:
+            type: integer
+            description: Port total count are founded by search
+          hostnameTotalCount:
+            type: integer
+            description: Hostname total count are founded by search
     CrossProjectIssuePaginatedListSchema:
       allOf:
       - $ref: '#/components/schemas/IssuePaginatedListSchema'
@@ -9953,6 +10920,45 @@ components:
           description: Array of uris, related to a feature
           items:
             type: object
+    UriRequest:
+      properties:
+        uri:
+          type: string
+          description: full uri path of request
+          example: /product/test
+        uriId:
+          type: integer
+          description: id of uri of request
+          example: 22
+        requestId:
+          type: integer
+          description: id of request itself, may be null for uri without request
+          nullable: true
+          example: 33
+        hasRequests:
+          type: boolean
+          description: True if uri has 1 or more requests
+          example: true
+        hasNotes:
+          type: boolean
+          description: True if uri has 1 or more notes
+          example: false
+        responseCode:
+          type: integer
+          description: response code
+          example: 204
+        method:
+          type: string
+          description: method of request
+          example: PUT
+      example:
+        uriId: 22
+        hasNotes: false
+        method: PUT
+        requestId: 33
+        hasRequests: true
+        uri: /product/test
+        responseCode: 204
     TagInfo:
       type: object
       properties:
@@ -10255,6 +11261,12 @@ components:
           description: Mfa token for login
           nullable: true
           example: '352403'
+    SearchString:
+      required:
+      - searchString
+      properties:
+        searchString:
+          type: string
     UserNotificationSettingsSchema:
       properties:
         enabled:

@@ -416,6 +416,196 @@ class RestClient:
 
     get_project_page_metadata: __get_project_page_metadata_spec
 
+    class __get_graph_hosts_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph.
+
+            ``GET /project/{projectId}/graph/paginated/``. The answer is ``{"items",
+            "totalCount", "offset", "hasNext"}``. Each item is a host: an IP with its
+            ``hostnames``, ``ports``, ``tags``, ``notes``, ``files`` and ``issueCount``,
+            or a hostname that has no IP (``ip`` is ``""``).
+
+            Args:
+                project_id: Project UUID.
+                **params: Query parameters: ``start`` (the zero-based offset) and
+                    ``number`` (the page size, 1..200).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph.
+
+            ``GET /project/{projectId}/graph/paginated/``. The answer is ``{"items",
+            "totalCount", "offset", "hasNext"}``. Each item is a host: an IP with its
+            ``hostnames``, ``ports``, ``tags``, ``notes``, ``files`` and ``issueCount``,
+            or a hostname that has no IP (``ip`` is ``""``).
+
+            Args:
+                project_id: Project UUID.
+                **params: Query parameters: ``start`` (the zero-based offset) and
+                    ``number`` (the page size, 1..200).
+            """
+            ...
+
+    get_graph_hosts: __get_graph_hosts_spec
+
+    class __search_graph_hosts_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], search: str, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph that match a search expression.
+
+            ``POST /project/{projectId}/graph/search/paginated/``. The answer is that of
+            ``get_graph_hosts()`` plus ``ipTotalCount``, ``portTotalCount`` and
+            ``hostnameTotalCount``.
+
+            Args:
+                project_id: Project UUID.
+                search: Hive's search expression, e.g. ``ip == 10.0.0.0/24 and port ==
+                    443``: ``field == value`` (also ``!=``, ``<``, ``in [..]``) joined
+                    by ``and``, ``or`` and ``not``; ``%`` is a wildcard inside quotes.
+                    The fields are ``ip``, ``hostname``, ``port``, ``service``,
+                    ``protocol``, ``tag``, ``note`` and ``addrtype``. Plain text, a
+                    syntax error and an unknown field are a 403, a 400 and a 403.
+                **params: Query parameters: ``start`` and ``number``, as in
+                    ``get_graph_hosts()``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], search: str, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the hosts of a project's graph that match a search expression.
+
+            ``POST /project/{projectId}/graph/search/paginated/``. The answer is that of
+            ``get_graph_hosts()`` plus ``ipTotalCount``, ``portTotalCount`` and
+            ``hostnameTotalCount``.
+
+            Args:
+                project_id: Project UUID.
+                search: Hive's search expression, e.g. ``ip == 10.0.0.0/24 and port ==
+                    443``: ``field == value`` (also ``!=``, ``<``, ``in [..]``) joined
+                    by ``and``, ``or`` and ``not``; ``%`` is a wildcard inside quotes.
+                    The fields are ``ip``, ``hostname``, ``port``, ``service``,
+                    ``protocol``, ``tag``, ``note`` and ``addrtype``. Plain text, a
+                    syntax error and an unknown field are a 403, a 400 and a 403.
+                **params: Query parameters: ``start`` and ``number``, as in
+                    ``get_graph_hosts()``.
+            """
+            ...
+
+    search_graph_hosts: __search_graph_hosts_spec
+
+    class __get_graph_nodes_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_ids: list[int]) -> list[dict[str, typing.Any]]:
+            """Return several graph nodes of a project in one request.
+
+            ``POST /project/{projectId}/graph/nodes/get-multiple/``. The same nodes as
+            ``get_project_page_metadata()``, in the order of ``node_ids``.
+
+            Args:
+                project_id: Project UUID.
+                node_ids: Graph node ids. An empty list is a 400, an unknown id a 404.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_ids: list[int]) -> list[dict[str, typing.Any]]:
+            """Return several graph nodes of a project in one request.
+
+            ``POST /project/{projectId}/graph/nodes/get-multiple/``. The same nodes as
+            ``get_project_page_metadata()``, in the order of ``node_ids``.
+
+            Args:
+                project_id: Project UUID.
+                node_ids: Graph node ids. An empty list is a 400, an unknown id a 404.
+            """
+            ...
+
+    get_graph_nodes: __get_graph_nodes_spec
+
+    class __get_graph_node_neighbors_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return the nodes and the relationships around a graph node.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/``. The answer is
+            ``{"nodes", "relationships"}``: a node has ``id``, ``label`` and ``properties``,
+            a relationship ``id``, ``start``, ``end`` (node ids), ``type`` and
+            ``properties``. Works for hosts, hostnames, ports and issues; an application
+            or URI node is refused (404).
+
+            Args:
+                project_id: Project UUID.
+                node_uuid: UUID of the node, e.g. ``uuid`` of a host in ``get_graph_hosts()``.
+                **params: Query parameters: ``depth`` (hops to follow; without it Hive
+                    uses 2, ``0`` gives the node alone).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
+            """Return the nodes and the relationships around a graph node.
+
+            ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/``. The answer is
+            ``{"nodes", "relationships"}``: a node has ``id``, ``label`` and ``properties``,
+            a relationship ``id``, ``start``, ``end`` (node ids), ``type`` and
+            ``properties``. Works for hosts, hostnames, ports and issues; an application
+            or URI node is refused (404).
+
+            Args:
+                project_id: Project UUID.
+                node_uuid: UUID of the node, e.g. ``uuid`` of a host in ``get_graph_hosts()``.
+                **params: Query parameters: ``depth`` (hops to follow; without it Hive
+                    uses 2, ``0`` gives the node alone).
+            """
+            ...
+
+    get_graph_node_neighbors: __get_graph_node_neighbors_spec
+
+    class __get_graph_apps_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the applications of a project's graph.
+
+            ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+            ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
+            ``hostnames`` and ``notes``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the applications of a project's graph.
+
+            ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+            ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
+            ``hostnames`` and ``notes``.
+            """
+            ...
+
+    get_graph_apps: __get_graph_apps_spec
+
+    class __get_graph_app_requests_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int) -> list[dict[str, typing.Any]]:
+            """Return the URIs of an application with their requests.
+
+            ``GET /project/{projectId}/graph/apps/{appId}/requests``. One item per request
+            (``uri``, ``method``, ``responseCode``, ``requestId``, ``hasNotes``), and one
+            item with ``hasRequests`` false for a URI that has none.
+
+            Args:
+                project_id: Project UUID.
+                app_id: Graph id of the application (``id`` in ``get_graph_apps()``).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_id: int) -> list[dict[str, typing.Any]]:
+            """Return the URIs of an application with their requests.
+
+            ``GET /project/{projectId}/graph/apps/{appId}/requests``. One item per request
+            (``uri``, ``method``, ``responseCode``, ``requestId``, ``hasNotes``), and one
+            item with ``hasRequests`` false for a URI that has none.
+
+            Args:
+                project_id: Project UUID.
+                app_id: Graph id of the application (``id`` in ``get_graph_apps()``).
+            """
+            ...
+
+    get_graph_app_requests: __get_graph_app_requests_spec
+
     class __get_wiki_page_history_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], wiki_page_id: typing.Union[str, uuid.UUID], **params: typing.Any) -> dict[str, typing.Any]:
             """Return a page of the change history of a wiki page, newest first.

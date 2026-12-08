@@ -36,6 +36,12 @@ Hive rules this data follows (found on Hive 2026.11.1):
 * a project gets a copy of the global issue statuses when it is created; later
   changes of the global statuses do not reach it. An issue's status must be one of
   its project's statuses (403 "Such status is not supported").
+* an application is a node on a port of a host (``POST /graph/nodes`` with
+  ``AppInfoPost``), its URIs go through ``POST .../graph/apps/{id}/uris``, and a
+  request is a node on a URI (``RequestInfoPost``): Hive takes the method and the
+  status code from the raw HTTP text.
+* ``POST .../graph/relationships`` (``hostnameId`` and ``appId``) answers 500, so the
+  seed application has no hostname.
 """
 
 import io
@@ -97,6 +103,14 @@ TEMPLATE = {
     ],
 }
 
+# Requests of the seed application, by URI: Hive takes the method and the status code from the raw HTTP text.
+APP_REQUESTS = {
+    '/login': [
+        {'request': 'GET /login HTTP/1.1\r\nHost: app.example.test\r\n\r\n',
+         'response': 'HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><body>Login form</body></html>'},
+    ],
+}
+
 PROJECTS = {
     'web': {
         'name': f'{PREFIX} Web application pentest',
@@ -108,6 +122,7 @@ PROJECTS = {
         'data': {'customer': 'Example Corp', 'budget': 12000, 'inScope': True,
                  'kickoff': '2026-01-12', 'environment': 'production', 'notes': '**Prod only** after 18:00'},
         'nodes': [{'ip': '10.20.0.10'}, {'hostname': 'app.example.test'}],
+        'app': {'name': 'Example App', 'port': 443, 'uris': ['/login', '/search']},  # on a port of the first node
     },
     'internal': {
         'name': f'{PREFIX} Internal network',

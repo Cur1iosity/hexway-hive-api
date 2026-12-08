@@ -4,14 +4,14 @@
     {
       "case": "created",
       "args": [
-        "00000000-0000-4000-8000-000000000058"
+        "00000000-0000-4000-8000-000000000068"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000058/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000068/"
           },
           "response": {
             "contentType": "application/json",
@@ -40,7 +40,7 @@
                   "type": "BOOLEAN"
                 }
               ],
-              "id": "00000000-0000-4000-8000-000000000058",
+              "id": "00000000-0000-4000-8000-000000000068",
               "name": "hc-seed Inventory",
               "order": [
                 "count",
@@ -57,14 +57,14 @@
     {
       "case": "before-definition-import",
       "args": [
-        "00000000-0000-4000-8000-000000000067"
+        "00000000-0000-4000-8000-000000000077"
       ],
       "kwargs": {},
       "exchanges": [
         {
           "request": {
             "method": "DELETE",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000067/"
+            "path": "/settings/components/00000000-0000-4000-8000-000000000077/"
           },
           "response": {
             "contentType": "application/json",
@@ -93,7 +93,7 @@
                   "type": "BOOLEAN"
                 }
               ],
-              "id": "00000000-0000-4000-8000-000000000067",
+              "id": "00000000-0000-4000-8000-000000000077",
               "name": "hc-seed Inventory",
               "order": [
                 "count",

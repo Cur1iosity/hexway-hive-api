@@ -5,6 +5,8 @@
 * integer graph ids (keys ending in ``id`` or ``idList``, integer URL path segments and
   the id in "No node found with <id> id") become 1001, 1002, ... A recycled graph
   id paired with a new UUID gets a new number.
+* graph relationship endpoints use the node ID mapping; relationship IDs have
+  their own numbering because Hive can reuse the same integer for a node and an edge.
 * timestamps become 2026-01-01T00:00:00 with the original precision and zone kept,
   except values the seed itself set (``keep``), such as project start/end dates.
 * values of secret-looking keys (token, secret, password, csrf) are redacted.
@@ -40,6 +42,7 @@ class Normalizer:
         self._next_int = 1001
         self._node_ids: Dict[tuple[int, str], int] = {}
         self._node_uuids: Dict[int, str] = {}
+        self._relationship_ids: Dict[int, int] = {}
         self.keep: Set[str] = set(keep)
 
     # -- mappings --------------------------------------------------------------
@@ -92,6 +95,10 @@ class Normalizer:
         if isinstance(value, dict):
             # The project membership timeline uses already observed user UUIDs as keys.
             items = {self.uuid(k) if UUID_RE.fullmatch(k) else k: v for k, v in value.items()}
+            if key == 'relationships':
+                # The neighbors response uses `start` and `end` for integer node references.
+                id_keys = {'id': 'relationshipId', 'start': 'nodeId', 'end': 'nodeId'}
+                return {k: self.value(items[k], id_keys.get(k, k)) for k in sorted(items)}
             uuid = items.get('uuid')
             if isinstance(uuid, str) and UUID_RE.fullmatch(uuid):
                 return {k: self.node_id(items[k], uuid) if k in ('id', '_id') and type(items[k]) is int
@@ -106,6 +113,8 @@ class Normalizer:
             return value
         if key and SECRET_KEY_RE.search(key) and isinstance(value, str) and value:
             return '<redacted>'
+        if isinstance(value, int) and key == 'relationshipId':
+            return self._relationship_ids.setdefault(value, 1001 + len(self._relationship_ids))
         if isinstance(value, int) and (key.lower().endswith(('id', 'idlist')) or key == 'checklists'):
             return self.int_id(value)
         if isinstance(value, str):

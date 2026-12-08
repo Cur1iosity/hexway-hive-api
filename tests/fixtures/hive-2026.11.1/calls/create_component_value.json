@@ -4,7 +4,7 @@
     {
       "case": "invalid-integer",
       "args": [
-        "00000000-0000-4000-8000-000000000058",
+        "00000000-0000-4000-8000-000000000068",
         {
           "fieldsValue": {
             "count": "twelve"
@@ -17,7 +17,7 @@
         {
           "request": {
             "method": "POST",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000058/values/",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000068/values/",
             "json": {
               "fieldsValue": {
                 "count": "twelve"
@@ -41,7 +41,7 @@
     {
       "case": "integer-and-boolean",
       "args": [
-        "00000000-0000-4000-8000-000000000058",
+        "00000000-0000-4000-8000-000000000068",
         {
           "fieldsValue": {
             "count": 12,
@@ -55,7 +55,7 @@
         {
           "request": {
             "method": "POST",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000058/values/",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000068/values/",
             "json": {
               "fieldsValue": {
                 "count": 12,
@@ -72,7 +72,7 @@
                 "count": 12,
                 "enabled": true
               },
-              "id": "00000000-0000-4000-8000-000000000059",
+              "id": "00000000-0000-4000-8000-000000000069",
               "name": "hc-seed Sample inventory",
               "updated": null
             },
@@ -84,7 +84,7 @@
     {
       "case": "artifact-value",
       "args": [
-        "00000000-0000-4000-8000-000000000067",
+        "00000000-0000-4000-8000-000000000077",
         {
           "fieldsValue": {
             "count": 12,
@@ -98,7 +98,7 @@
         {
           "request": {
             "method": "POST",
-            "path": "/settings/components/00000000-0000-4000-8000-000000000067/values/",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000077/values/",
             "json": {
               "fieldsValue": {
                 "count": 12,
@@ -115,7 +115,7 @@
                 "count": 12,
                 "enabled": true
               },
-              "id": "00000000-0000-4000-8000-000000000068",
+              "id": "00000000-0000-4000-8000-000000000078",
               "name": "hc-seed Sample inventory",
               "updated": null
             },

@@ -1,0 +1,47 @@
+{
+  "call": "get_graph_app_requests",
+  "cases": [
+    {
+      "case": "uri-with-and-without-requests",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        1021
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/1021/requests"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "fullPath": "/search",
+                "hasNotes": false,
+                "hasRequests": false,
+                "method": null,
+                "requestId": null,
+                "responseCode": null,
+                "uri": "/search",
+                "uriId": 1023
+              },
+              {
+                "fullPath": "/login",
+                "hasNotes": false,
+                "hasRequests": true,
+                "method": "GET",
+                "requestId": 1030,
+                "responseCode": 200,
+                "uri": "/login",
+                "uriId": 1022
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

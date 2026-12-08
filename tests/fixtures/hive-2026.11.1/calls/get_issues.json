@@ -1030,7 +1030,7 @@
                   "editTime": "2026-01-01T00:00:00.000000Z",
                   "files": [],
                   "hostnames": [],
-                  "id": 1024,
+                  "id": 1038,
                   "ips": [],
                   "issueSourceType": "Nessus",
                   "labels": [
@@ -1049,7 +1049,7 @@
                   "status": "draft",
                   "syncStatus": "new",
                   "totalScore": null,
-                  "uuid": "00000000-0000-4000-8000-000000000039",
+                  "uuid": "00000000-0000-4000-8000-000000000049",
                   "weaknessType": null
                 },
                 {
@@ -1071,7 +1071,7 @@
                   "editTime": "2026-01-01T00:00:00.000000Z",
                   "files": [],
                   "hostnames": [],
-                  "id": 1023,
+                  "id": 1037,
                   "ips": [],
                   "issueSourceType": "Manual",
                   "labels": [
@@ -1090,7 +1090,7 @@
                   "status": "draft",
                   "syncStatus": "new",
                   "totalScore": null,
-                  "uuid": "00000000-0000-4000-8000-000000000038",
+                  "uuid": "00000000-0000-4000-8000-000000000048",
                   "weaknessType": null
                 },
                 {
@@ -1114,7 +1114,7 @@
                   "hostnames": [
                     "app.example.test"
                   ],
-                  "id": 1022,
+                  "id": 1036,
                   "ips": [],
                   "issueSourceType": "Manual",
                   "labels": [
@@ -1133,7 +1133,7 @@
                   "status": "draft",
                   "syncStatus": "new",
                   "totalScore": 2,
-                  "uuid": "00000000-0000-4000-8000-000000000037",
+                  "uuid": "00000000-0000-4000-8000-000000000047",
                   "weaknessType": "CWE-601"
                 },
                 {
@@ -1317,7 +1317,7 @@
                   "editTime": "2026-01-01T00:00:00.000000Z",
                   "files": [],
                   "hostnames": [],
-                  "id": 1025,
+                  "id": 1039,
                   "ips": [],
                   "issueSourceType": "Manual",
                   "labels": [
@@ -1336,7 +1336,7 @@
                   "status": "draft",
                   "syncStatus": "new",
                   "totalScore": null,
-                  "uuid": "00000000-0000-4000-8000-000000000040",
+                  "uuid": "00000000-0000-4000-8000-000000000050",
                   "weaknessType": null
                 }
               ],
@@ -1351,7 +1351,7 @@
     {
       "case": "after-artifact-import",
       "args": [
-        "00000000-0000-4000-8000-000000000063"
+        "00000000-0000-4000-8000-000000000073"
       ],
       "kwargs": {
         "order": "name"
@@ -1360,7 +1360,7 @@
         {
           "request": {
             "method": "POST",
-            "path": "/project/00000000-0000-4000-8000-000000000063/graph/issue_list",
+            "path": "/project/00000000-0000-4000-8000-000000000073/graph/issue_list",
             "query": {
               "limit": [
                 "100"
@@ -1402,15 +1402,15 @@
                       "controlSum": "sha256:0f8e02200064fbb07558c5107468d6409696401f21eab1f3945f1743e9dac59f",
                       "filename": "sqli-request.txt",
                       "filesize": 70,
-                      "id": 1033,
+                      "id": 1047,
                       "mimetype": "text/plain",
                       "postTime": "2026-01-01T00:00:00.000000Z",
                       "userUuid": "00000000-0000-4000-8000-000000000001",
-                      "uuid": "00000000-0000-4000-8000-000000000071"
+                      "uuid": "00000000-0000-4000-8000-000000000081"
                     }
                   ],
                   "hostnames": [],
-                  "id": 1034,
+                  "id": 1048,
                   "ips": [],
                   "issueSourceType": "Manual",
                   "labels": [
@@ -1429,7 +1429,7 @@
                   "status": "draft",
                   "syncStatus": "new",
                   "totalScore": 4,
-                  "uuid": "00000000-0000-4000-8000-000000000079",
+                  "uuid": "00000000-0000-4000-8000-000000000089",
                   "weaknessType": "CWE-89"
                 }
               ],

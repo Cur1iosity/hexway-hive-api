@@ -330,6 +330,99 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/{node_id}')
 
+    async def get_graph_hosts(self, project_id: Union[str, UUID], **params: Any) -> dict[str, Any]:
+        """Return a page of the hosts of a project's graph.
+
+        ``GET /project/{projectId}/graph/paginated/``. The answer is ``{"items",
+        "totalCount", "offset", "hasNext"}``. Each item is a host: an IP with its
+        ``hostnames``, ``ports``, ``tags``, ``notes``, ``files`` and ``issueCount``,
+        or a hostname that has no IP (``ip`` is ``""``).
+
+        Args:
+            project_id: Project UUID.
+            **params: Query parameters: ``start`` (the zero-based offset) and
+                ``number`` (the page size, 1..200).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/paginated/',
+                                          params=_shared.query_params(params))
+
+    async def search_graph_hosts(self, project_id: Union[str, UUID], search: str,
+                                 **params: Any) -> dict[str, Any]:
+        """Return a page of the hosts of a project's graph that match a search expression.
+
+        ``POST /project/{projectId}/graph/search/paginated/``. The answer is that of
+        ``get_graph_hosts()`` plus ``ipTotalCount``, ``portTotalCount`` and
+        ``hostnameTotalCount``.
+
+        Args:
+            project_id: Project UUID.
+            search: Hive's search expression, e.g. ``ip == 10.0.0.0/24 and port ==
+                443``: ``field == value`` (also ``!=``, ``<``, ``in [..]``) joined
+                by ``and``, ``or`` and ``not``; ``%`` is a wildcard inside quotes.
+                The fields are ``ip``, ``hostname``, ``port``, ``service``,
+                ``protocol``, ``tag``, ``note`` and ``addrtype``. Plain text, a
+                syntax error and an unknown field are a 403, a 400 and a 403.
+            **params: Query parameters: ``start`` and ``number``, as in
+                ``get_graph_hosts()``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/search/paginated/',
+                                           params=_shared.query_params(params), json={'searchString': search})
+
+    async def get_graph_nodes(self, project_id: Union[str, UUID], node_ids: list[int]) -> list[dict[str, Any]]:
+        """Return several graph nodes of a project in one request.
+
+        ``POST /project/{projectId}/graph/nodes/get-multiple/``. The same nodes as
+        ``get_project_page_metadata()``, in the order of ``node_ids``.
+
+        Args:
+            project_id: Project UUID.
+            node_ids: Graph node ids. An empty list is a 400, an unknown id a 404.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/nodes/get-multiple/', json=list(node_ids))
+
+    async def get_graph_node_neighbors(self, project_id: Union[str, UUID], node_uuid: Union[str, UUID],
+                                       **params: Any) -> dict[str, Any]:
+        """Return the nodes and the relationships around a graph node.
+
+        ``GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/``. The answer is
+        ``{"nodes", "relationships"}``: a node has ``id``, ``label`` and ``properties``,
+        a relationship ``id``, ``start``, ``end`` (node ids), ``type`` and
+        ``properties``. Works for hosts, hostnames, ports and issues; an application
+        or URI node is refused (404).
+
+        Args:
+            project_id: Project UUID.
+            node_uuid: UUID of the node, e.g. ``uuid`` of a host in ``get_graph_hosts()``.
+            **params: Query parameters: ``depth`` (hops to follow; without it Hive
+                uses 2, ``0`` gives the node alone).
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/nodes/uuid/{node_uuid}/neighbors/',
+            params=_shared.query_params(params))
+
+    async def get_graph_apps(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the applications of a project's graph.
+
+        ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+        ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
+        ``hostnames`` and ``notes``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps')
+
+    async def get_graph_app_requests(self, project_id: Union[str, UUID], app_id: int) -> list[dict[str, Any]]:
+        """Return the URIs of an application with their requests.
+
+        ``GET /project/{projectId}/graph/apps/{appId}/requests``. One item per request
+        (``uri``, ``method``, ``responseCode``, ``requestId``, ``hasNotes``), and one
+        item with ``hasRequests`` false for a URI that has none.
+
+        Args:
+            project_id: Project UUID.
+            app_id: Graph id of the application (``id`` in ``get_graph_apps()``).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps/{app_id}/requests')
+
     async def get_wiki_page_history(self, project_id: Union[str, UUID], wiki_page_id: Union[str, UUID],
                                     **params: Any) -> dict[str, Any]:
         """Return a page of the change history of a wiki page, newest first.
