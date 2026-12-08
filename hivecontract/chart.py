@@ -7,9 +7,8 @@ Standard library only, so CI can run it without installing anything:
 
     python -m hivecontract.chart [HISTORY_JSON] [OUT_SVG]
 
-The `coverage chart` workflow runs it on every published release and force-pushes
-the SVG to the `coverage-assets` branch; COVERAGE.md and the README embed it from
-there. ``python -m hivecontract coverage --public`` writes a local preview too.
+The manual `coverage chart` workflow stores the SVG as a run artifact.
+``python -m hivecontract coverage --public`` writes a local preview too.
 """
 
 from __future__ import annotations

@@ -34,14 +34,16 @@ def test_history_has_the_current_numbers():
     assert entry is not None and entry['covered'] == report['covered'], REGENERATE
 
 
-def test_chart_is_embedded_from_the_assets_branch():
-    """The chart is not in the repo: the release workflow publishes it to the assets branch."""
-    from hivecontract.coverage import REPORT_NAME, chart_url
+def test_coverage_badge_links_to_the_report_with_history():
+    from hivecontract.coverage import REPORT_NAME
 
     assert not (REPORT / 'coverage.svg').exists() and not (REPORT / 'README.md').exists()
     readme = (REPORT.parent / 'README.md').read_text(encoding='utf-8')
-    assert chart_url() in (REPORT / REPORT_NAME).read_text(encoding='utf-8')
-    assert chart_url() in readme and f'api_coverage_info/{REPORT_NAME}' in readme
+    report = (REPORT / REPORT_NAME).read_text(encoding='utf-8')
+    badge = next(line for line in readme.splitlines() if line.startswith('[![API coverage]('))
+    assert badge.endswith(f'/api_coverage_info/{REPORT_NAME})')
+    assert '[history.json](history.json)' in report
+    assert 'coverage-assets/coverage.svg' not in readme + report
 
 
 def test_chart_shows_the_last_ten_versions():
