@@ -962,6 +962,16 @@
     "clear_project_graph": [
       "inventory"
     ],
+    "get_graph_credentials": [
+      "empty",
+      "after-preview"
+    ],
+    "create_graph_credentials": [
+      "stored-artifact"
+    ],
+    "parse_graph_credentials": [
+      "preview"
+    ],
     "get_expired_license_counters": [
       "community"
     ],

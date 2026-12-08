@@ -208,6 +208,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_graph_node_by_uuid`](#get_graph_node_by_uuid) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}` | ✅ | ✅ |
 | [`get_graph_node_neighbors`](#get_graph_node_neighbors) | `GET /project/{projectId}/graph/nodes/uuid/{nodeId}/neighbors/` | ✅ | ✅ |
 | [`get_graph_node_counts`](#get_graph_node_counts) | `GET /project/{projectId}/graph/nodes/info` | ✅ | ✅ |
+| [`get_graph_credentials`](#get_graph_credentials) | `GET /project/{projectId}/graph/nodes/credentials/` | ✅ | ✅ |
+| [`create_graph_credentials`](#create_graph_credentials) | `POST /project/{projectId}/graph/nodes/credentials/` | ✅ | ✅ |
+| [`parse_graph_credentials`](#parse_graph_credentials) | `POST /project/{projectId}/graph/nodes/credentials/custom/parse` | ✅ | ✅ |
 | [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps` | ✅ | ✅ |
 | [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
 | [`create_graph_app_uris`](#create_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appId}/uris` | ✅ | ✅ |
@@ -2056,6 +2059,37 @@ For `port`, for example, a row can be `{"label": 443, "count": 1}`. Rows for `ip
 and `hostname` also include the integer graph `id` of the node. Use `service`,
 `protocol`, `openPort`, `closedPort`, `product` or `tag` for other inventory groups.
 An empty group returns `[]`, and an unsupported label returns HTTP 400.
+
+### `get_graph_credentials`
+
+```python
+client.get_graph_credentials(project_id) -> list
+```
+
+`GET /project/{projectId}/graph/nodes/credentials/` lists the stored credential
+records. The response includes each record's `uuid`, `type`, `login`, `value`
+and linked `assets`. A project with no credential records returns `[]`.
+
+### `create_graph_credentials`
+
+```python
+client.create_graph_credentials(project_id, credentials) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/credentials/` accepts a JSON array and
+returns the created records. Send Hive's `type` and `value` for each record,
+with optional `login`, `description` and integer `assetIds`.
+
+### `parse_graph_credentials`
+
+```python
+client.parse_graph_credentials(project_id, settings) -> list
+```
+
+`POST /project/{projectId}/graph/nodes/credentials/custom/parse` accepts
+`columns`, `rowSep`, `columnSep`, `data` and `type`, plus optional
+`excludeHeaders` and `description`. Hive 2026.11.1 returns a list of parsed
+records. The call previews the import and leaves stored records unchanged.
 
 ### `get_graph_apps`
 

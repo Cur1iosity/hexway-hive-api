@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
-## [0.11.0] - 2026-12-08
+## [1.0.0] - 2026-12-09
 
 ### Added
 
@@ -29,6 +29,8 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Manage saved graph nodes, application URIs, relationships, tags and checklist links in bulk.
 - Parse and import saved graph inventory, clear the project graph, and download files by UUID.
 - Manage LDAP and OpenID Connect configurations, system settings, MFA enrollment and server licenses.
+- List and create project credential records and preview credential imports, completing coverage of
+  the 245 counted Hive 2026.11.1 REST operations.
 
 ## [0.10.1] - 2026-12-08
 
@@ -371,7 +373,7 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
-[0.11.0]: https://pypi.org/project/hexway-hive-api/0.11.0/
+[1.0.0]: https://pypi.org/project/hexway-hive-api/1.0.0/
 [0.10.1]: https://pypi.org/project/hexway-hive-api/0.10.1/
 [0.10.0]: https://pypi.org/project/hexway-hive-api/0.10.0/
 [0.9.0]: https://pypi.org/project/hexway-hive-api/0.9.0/

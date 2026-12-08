@@ -5458,6 +5458,105 @@ paths:
           description: A Project or Node with the specified ID was not found.
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/credentials/:
+    get:
+      tags:
+      - project
+      summary: Get credential list
+      operationId: project_project_id_graph_nodes_credentials_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload new node to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CredentialPost'
+                x-content-type: application/json
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: Create new cred in project
+      operationId: project_project_id_graph_nodes_credentials_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to upload new node to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Node data
+        content:
+          application/json:
+            schema:
+              minItems: 1
+              type: array
+              items:
+                $ref: '#/components/schemas/CredentialPost'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CredentialPost'
+                x-content-type: application/json
+        '404':
+          description: A Project or Node with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/nodes/credentials/custom/parse:
+    post:
+      tags:
+      - project
+      summary: Parse data for custom credential import
+      operationId: project_project_id_graph_nodes_credentials_custom_parse_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to post credentials to.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: data to upload to server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredImportSettings'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomImportArray'
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/relationships:
     post:
       tags:
@@ -11689,6 +11788,19 @@ components:
         data:
           type: string
           description: String with a data to parse according to rules
+    CredImportSettings:
+      allOf:
+      - $ref: '#/components/schemas/ImportSettings'
+      - required:
+        - type
+        type: object
+        properties:
+          description:
+            type: string
+            description: Description to add to all credentials after parsing
+            example: I am description
+          type:
+            type: string
     CustomImportArray:
       required:
       - rows

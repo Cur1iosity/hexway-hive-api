@@ -136,6 +136,10 @@ def blocking() -> None:
         assert_type(connected.get_graph_node_by_uuid('p', 'n'), dict[str, Any])
         assert_type(connected.get_graph_node_neighbors('p', 'n', depth=1), dict[str, Any])
         assert_type(connected.get_graph_node_counts('p', 'port'), list[dict[str, Any]])
+        assert_type(connected.get_graph_credentials('p'), list[dict[str, Any]])
+        assert_type(connected.create_graph_credentials('p', [{'type': 'password', 'value': 'fixture'}]),
+                    list[dict[str, Any]])
+        assert_type(connected.parse_graph_credentials('p', {'columns': ['value']}), list[dict[str, Any]])
         assert_type(connected.get_graph_apps('p'), list[dict[str, Any]])
         assert_type(connected.get_graph_app_requests('p', 42), list[dict[str, Any]])
         assert_type(connected.get_file_by_id('fixture'), bytes)

@@ -258,12 +258,12 @@
       "percent": 63.7
     },
     {
-      "library": "0.11.0",
-      "covered": 242,
+      "library": "1.0.0",
+      "covered": 245,
       "source": "current",
       "hive": "2026.11.1",
       "total": 245,
-      "percent": 98.8
+      "percent": 100.0
     }
   ]
 }

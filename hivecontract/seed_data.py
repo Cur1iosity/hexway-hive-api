@@ -237,6 +237,14 @@ GRAPH_INVENTORY_XML = (
     b'<?xml version="1.0"?><nmaprun><host><status state="up"/>'
     b'<address addr="192.0.2.74" addrtype="ipv4"/><ports/></host></nmaprun>'
 )
+GRAPH_CREDENTIAL = {
+    'type': 'password', 'login': 'fixture-account', 'value': 'fixture-placeholder',
+    'description': 'Synthetic project artifact',
+}
+GRAPH_CREDENTIAL_IMPORT = {
+    'columns': ['login', 'value'], 'rowSep': '\n', 'columnSep': ',',
+    'data': 'draft-account,fixture-placeholder', 'type': 'password', 'description': 'Synthetic import row',
+}
 GRAPH_FILE_NAME = 'notes.json'
 GRAPH_FILE = b'{"note": "Fictional project evidence"}\n'
 PROJECT_ATTACHMENT_NAME = 'supporting.json'

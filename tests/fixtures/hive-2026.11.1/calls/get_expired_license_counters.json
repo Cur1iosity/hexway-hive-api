@@ -78,7 +78,7 @@
                     "maxCount": 3
                   },
                   "credentialsCounter": {
-                    "currentCount": 0,
+                    "currentCount": 1,
                     "isAvailable": true,
                     "maxCount": 10
                   },

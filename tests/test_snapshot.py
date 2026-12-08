@@ -387,6 +387,16 @@ def test_graph_inventory_is_imported_and_cleared_on_the_seed_project():
     assert _answer('get_file_by_id', 'file-node-by-uuid') == seed_data.GRAPH_FILE
 
 
+def test_credential_import_preview_keeps_the_stored_records():
+    assert _answer('get_graph_credentials', 'empty') == []
+    created, = _answer('create_graph_credentials', 'stored-artifact')
+    preview, = _answer('parse_graph_credentials', 'preview')
+    listed, = _answer('get_graph_credentials', 'after-preview')
+    assert listed['uuid'] == created['uuid']
+    assert listed['value'] == created['value'] == seed_data.GRAPH_CREDENTIAL['value']
+    assert preview['login'] == 'draft-account' and preview['value'] == 'fixture-placeholder'
+
+
 def test_new_graph_id_is_stable_when_hive_recycles_an_old_integer():
     def import_ids(datasource_id):
         norm = Normalizer()

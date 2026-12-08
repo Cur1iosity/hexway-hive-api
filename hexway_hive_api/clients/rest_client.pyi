@@ -1082,6 +1082,63 @@ class RestClient:
 
     get_graph_node_counts: __get_graph_node_counts_spec
 
+    class __get_graph_credentials_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the project's stored credential records.
+
+            ``GET /project/{projectId}/graph/nodes/credentials/``. Hive includes the
+            stored ``value`` in each record.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the project's stored credential records.
+
+            ``GET /project/{projectId}/graph/nodes/credentials/``. Hive includes the
+            stored ``value`` in each record.
+            """
+            ...
+
+    get_graph_credentials: __get_graph_credentials_spec
+
+    class __create_graph_credentials_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], credentials: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Store credential records in the project graph and return the created records.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/``. Each record uses
+            Hive's fields, including ``type`` and ``value``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], credentials: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Store credential records in the project graph and return the created records.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/``. Each record uses
+            Hive's fields, including ``type`` and ``value``.
+            """
+            ...
+
+    create_graph_credentials: __create_graph_credentials_spec
+
+    class __parse_graph_credentials_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> list[dict[str, typing.Any]]:
+            """Parse text into credential records for a project import preview.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/custom/parse``. Pass
+            Hive's ``columns``, ``rowSep``, ``columnSep``, ``data`` and ``type`` fields.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], settings: dict[str, typing.Any]) -> list[dict[str, typing.Any]]:
+            """Parse text into credential records for a project import preview.
+
+            ``POST /project/{projectId}/graph/nodes/credentials/custom/parse``. Pass
+            Hive's ``columns``, ``rowSep``, ``columnSep``, ``data`` and ``type`` fields.
+            """
+            ...
+
+    parse_graph_credentials: __parse_graph_credentials_spec
+
     class __get_graph_apps_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
             """Return the applications of a project's graph.

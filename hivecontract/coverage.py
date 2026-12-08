@@ -189,7 +189,7 @@ HOW_COUNTED = [
     'says what to use instead.',
     '- **Covered**: the library sends a request that matches the operation. The current version is measured '
     'by running every client method against a fake transport (`hivecontract.recorder`), the same requests the '
-    'contract tests check; released versions in the chart by scanning the client code of their git tag.',
+    'contract tests check. History for released versions comes from the client code in their git tags.',
     "- **Sections**: by URL path, with the rules in `hivecontract/sections.py`. Hexway's own OpenAPI tags "
     'are not consistent, so they are not used.',
 ]
@@ -237,10 +237,11 @@ def public_files(report: Dict[str, Any], history: Dict[str, Any]) -> Dict[str, s
     md += ['', '## Covered operations', '', '| Section | Operation | Library methods |', '|---|---|---|']
     for item in sorted(data['coveredOperations'], key=lambda i: (order.index(i['section']), i['operation'])):
         md.append(f'| {item["section"]} | `{item["operation"]}` | {", ".join(f"`{c}`" for c in item["calls"])} |')
-    md += ['', '## Not covered yet', '']
-    for section, ops in data['notCovered'].items():
-        md += [f'<details><summary>{escape(section)} ({len(ops)})</summary>', '', *[f'- `{op}`' for op in ops], '',
-               '</details>', '']
+    if data['notCovered']:
+        md += ['', '## Not covered yet', '']
+        for section, ops in data['notCovered'].items():
+            md += [f'<details><summary>{escape(section)} ({len(ops)})</summary>', '', *[f'- `{op}`' for op in ops], '',
+                   '</details>', '']
     md += [''] + HOW_COUNTED
     if data['notCounted']:
         md += ['', f'<details><summary>Not counted ({len(data["notCounted"])})</summary>', '',

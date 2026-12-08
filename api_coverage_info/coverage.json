@@ -1,12 +1,12 @@
 {
   "hiveVersion": "2026.11.1",
-  "libraryVersion": "0.11.0",
+  "libraryVersion": "1.0.0",
   "total": 245,
-  "covered": 242,
-  "percent": 98.8,
+  "covered": 245,
+  "percent": 100.0,
   "bySection": {
     "Graph (hosts, services, apps)": {
-      "covered": 31,
+      "covered": 34,
       "total": 34
     },
     "Checklists": {
@@ -867,6 +867,27 @@
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "delete_graph_search_matches"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/nodes/credentials/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_credentials"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/credentials/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_credentials"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/nodes/credentials/custom/parse",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "parse_graph_credentials"
       ]
     },
     {
@@ -1767,13 +1788,7 @@
       ]
     }
   ],
-  "notCovered": {
-    "Graph (hosts, services, apps)": [
-      "GET /project/{projectId}/graph/nodes/credentials/",
-      "POST /project/{projectId}/graph/nodes/credentials/",
-      "POST /project/{projectId}/graph/nodes/credentials/custom/parse"
-    ]
-  },
+  "notCovered": {},
   "notCounted": {
     "POST /ai/help/": "web UI helper: the editor's AI text assistant (ChatGPT)",
     "GET /application_connects/": "internal: Hive-to-Hive sync (Hawser)",

@@ -44,6 +44,7 @@ def test_coverage_badge_links_to_the_report_with_history():
     assert badge.endswith(f'/api_coverage_info/{REPORT_NAME})')
     assert '[history.json](history.json)' in report
     assert 'coverage-assets/coverage.svg' not in readme + report
+    assert ('## Not covered yet' in report) == bool(_load('coverage.json')['notCovered'])
 
 
 def test_chart_shows_the_last_ten_versions():

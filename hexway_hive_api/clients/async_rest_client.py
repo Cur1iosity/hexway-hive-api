@@ -631,6 +631,34 @@ class AsyncRestClient:
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/info',
                                           params={'label': label})
 
+    async def get_graph_credentials(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """List the project's stored credential records.
+
+        ``GET /project/{projectId}/graph/nodes/credentials/``. Hive includes the
+        stored ``value`` in each record.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/nodes/credentials/')
+
+    async def create_graph_credentials(self, project_id: Union[str, UUID],
+                                       credentials: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Store credential records in the project graph and return the created records.
+
+        ``POST /project/{projectId}/graph/nodes/credentials/``. Each record uses
+        Hive's fields, including ``type`` and ``value``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/nodes/credentials/',
+                                           json=credentials)
+
+    async def parse_graph_credentials(self, project_id: Union[str, UUID],
+                                      settings: dict[str, Any]) -> list[dict[str, Any]]:
+        """Parse text into credential records for a project import preview.
+
+        ``POST /project/{projectId}/graph/nodes/credentials/custom/parse``. Pass
+        Hive's ``columns``, ``rowSep``, ``columnSep``, ``data`` and ``type`` fields.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/nodes/credentials/custom/parse',
+                                           json=settings)
+
     async def get_graph_apps(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Return the applications of a project's graph.
 
