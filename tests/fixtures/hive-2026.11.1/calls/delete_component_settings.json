@@ -106,6 +106,59 @@
           }
         }
       ]
+    },
+    {
+      "case": "file-owner",
+      "args": [
+        "00000000-0000-4000-8000-000000000104"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000104/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "created": "2026-01-01T00:00:00.000000Z",
+              "description": "Inventory recorded for a fictional project",
+              "fieldsSettings": [
+                {
+                  "allowedValues": [],
+                  "displayName": "Count",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "count",
+                  "required": false,
+                  "type": "INTEGER"
+                },
+                {
+                  "allowedValues": [],
+                  "displayName": "Enabled",
+                  "hidden": false,
+                  "isList": false,
+                  "metadata": {},
+                  "name": "enabled",
+                  "required": false,
+                  "type": "BOOLEAN"
+                }
+              ],
+              "id": "00000000-0000-4000-8000-000000000104",
+              "name": "hc-seed File inventory",
+              "order": [
+                "count",
+                "enabled"
+              ],
+              "technicalName": "hc_seed_file_inventory",
+              "updated": null
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

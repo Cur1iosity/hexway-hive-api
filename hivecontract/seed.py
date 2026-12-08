@@ -324,6 +324,30 @@ async def add_snapshot_host(client: AsyncRestClient, seeded: Seeded) -> None:
     await client.http_client.post(f'{graph_api}/nodes', json=[{'ip': D.SNAPSHOT_ADDED_IP}])
 
 
+async def prepare_issue_move(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Reuse the attachment project's slot for a destination with the default issue schema."""
+    await client.delete_project(seeded.created['attachment_project'])
+    project = await client.create_project({
+        'name': f'{D.PREFIX} Move destination', 'group_id': seeded.groups['red'],
+        'start_date': D.START, 'end_date': D.END,
+    })
+    seeded.created['move_target'] = project['projectId']
+
+
+async def wait_for_issue_move(client: AsyncRestClient, seeded: Seeded) -> None:
+    """Wait for the asynchronous move to reach the destination being recorded."""
+    async with asyncio.timeout(10):
+        while True:
+            try:
+                await client.get_issue(seeded.created['move_target'], seeded.created['issue_to_move'])
+            except HiveRestError as error:
+                if error.status_code != 404:
+                    raise
+                await asyncio.sleep(0.2)
+            else:
+                return
+
+
 async def seed_issue_import_schema(client: AsyncRestClient, seeded: Seeded) -> None:
     """Recreate the source definition removed by the earlier issue schema cases."""
     with ZipFile(io.BytesIO(seeded.artifacts['issues'])) as archive:

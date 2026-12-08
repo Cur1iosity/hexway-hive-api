@@ -788,6 +788,87 @@ class AsyncRestClient:
         """
         return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}')
 
+    async def check_issue_move(self, origin_project_id: Union[str, UUID],
+                               target_project_id: Union[str, UUID]) -> list[str]:
+        """Check whether issues can be moved between the two projects.
+
+        ``GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/moving/issues/origin-project/{origin_project_id}/target-project/{target_project_id}/')
+
+    async def move_issues(self, origin_project_id: Union[str, UUID], target_project_id: Union[str, UUID],
+                          issue_ids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Start moving issues to another project and return the task ID payload.
+
+        ``POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+        The request uses issue UUIDs.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/moving/issues/origin-project/{origin_project_id}/target-project/{target_project_id}/',
+            json=[str(issue_id) for issue_id in issue_ids],
+        )
+
+    async def filter_project_assets(self, project_id: Union[str, UUID], filters: dict[str, Any]) -> dict[str, Any]:
+        """List available asset field values for the supplied graph filters.
+
+        ``POST /project/{projectId}/graph/assets/filter/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/assets/filter/', json=filters)
+
+    async def get_issue_assets(self, project_id: Union[str, UUID], issue_id: Union[str, UUID]) -> list[dict[str, Any]]:
+        """List the stored assets of an issue by issue UUID.
+
+        ``GET /project/{projectId}/graph/issues/{issueId}/assets/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/assets/')
+
+    async def create_issue_assets(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                                  assets: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Add asset records to an issue and return the new records.
+
+        ``POST /project/{projectId}/graph/issues/{issueId}/assets/``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/assets/',
+                                           json=assets)
+
+    async def get_issue_asset(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                              asset_id: Union[str, UUID]) -> dict[str, Any]:
+        """Read an issue's asset by its UUID.
+
+        ``GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/assets/{asset_id}')
+
+    async def update_issue_asset(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                                 asset_id: Union[str, UUID], asset: dict[str, Any]) -> dict[str, Any]:
+        """Replace an issue asset's fields and return the updated record.
+
+        ``PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+        Include the fields you want to keep. Hive 2026.11.1 clears omitted fields.
+        """
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/assets/{asset_id}', json=asset)
+
+    async def delete_issue_asset(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                                 asset_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an issue asset by UUID and return the deleted record.
+
+        ``DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/assets/{asset_id}')
+
+    async def delete_issue_component_value(self, project_id: Union[str, UUID], issue_id: Union[str, UUID],
+                                           value_id: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a component value attached to an issue.
+
+        ``DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/issues/{issue_id}/components/{value_id}/')
+
     async def get_issue_uuids(self, project_id: Union[str, UUID]) -> list[str]:
         """Return the UUIDs of all issues of a project.
 
@@ -2119,6 +2200,42 @@ class AsyncRestClient:
             json={'checklists': list(item_ids)},
         )
 
+    async def link_checklist_nodes(self, project_id: Union[str, UUID], item_uuids: Iterable[Union[str, UUID]],
+                                   node_uuids: Iterable[Union[str, UUID]]) -> None:
+        """Link checklist items to existing graph nodes using their UUIDs.
+
+        ``POST /project/{projectId}/graph/checklist/connections/``.
+        """
+        await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/checklist/connections/',
+            json={'checkmarksUuid': [str(item) for item in item_uuids], 'nodesUuid': [str(node) for node in node_uuids]},
+            expect='empty',
+        )
+
+    async def update_checklist_node_link(self, project_id: Union[str, UUID], item_uuid: Union[str, UUID],
+                                         node_uuid: Union[str, UUID], done: str,
+                                         resolution: Optional[str] = None) -> dict[str, Any]:
+        """Set the completion state and optional resolution of a checklist link.
+
+        ``PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+        """
+        body = {'done': done}
+        if resolution is not None:
+            body['resolution'] = resolution
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/checklist/items/{item_uuid}/connections/{node_uuid}',
+            json=body,
+        )
+
+    async def unlink_checklist_node(self, project_id: Union[str, UUID], item_uuid: Union[str, UUID],
+                                    node_uuid: Union[str, UUID]) -> dict[str, Any]:
+        """Remove a checklist item's link to a graph node and return the item.
+
+        ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/checklist/items/{item_uuid}/connections/{node_uuid}')
+
     async def link_checklist_issues(self, project_id: Union[str, UUID], item_uuids: Iterable[Union[str, UUID]],
                                     issue_uuids: Iterable[Union[str, UUID]]) -> None:
         """Link checklist items to existing issues using their UUIDs.
@@ -2175,6 +2292,33 @@ class AsyncRestClient:
         ``DELETE /settings/components/{componentSettingsId}/``.
         """
         return await self.http_client.delete(f'{self.api_url}/settings/components/{settings_id}/')
+
+    async def upload_component_file(self, settings_id: Union[str, UUID], filename: str, content: bytes,
+                                    content_type: str = 'application/octet-stream') -> dict[str, Any]:
+        """Upload a file for a component definition and return its metadata.
+
+        ``POST /settings/components/{componentSettingsId}/file/``. Use the
+        returned ``id`` to download the file or link it to a value.
+        """
+        form = _shared.make_file_form({}, filename, content, content_type)
+        return await self.http_client.post(f'{self.api_url}/settings/components/{settings_id}/file/', data=form)
+
+    async def get_component_file(self, settings_id: Union[str, UUID], file_id: Union[str, UUID]) -> bytes:
+        """Download a component file as bytes.
+
+        ``GET /settings/components/{componentSettingsId}/file/{fileId}/``.
+        """
+        return await self.http_client.get(f'{self.api_url}/settings/components/{settings_id}/file/{file_id}/',
+                                          expect='bytes')
+
+    async def link_component_file_to_value(self, settings_id: Union[str, UUID], file_id: Union[str, UUID],
+                                           value_id: Union[str, UUID]) -> dict[str, Any]:
+        """Attach an uploaded component file to a saved component value.
+
+        ``PATCH /settings/components/{componentSettingsId}/file/{fileId}/``.
+        """
+        return await self.http_client.patch(f'{self.api_url}/settings/components/{settings_id}/file/{file_id}/',
+                                            json={'componentSettingsValueId': str(value_id)})
 
     async def get_component_values(self, settings_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """List the saved values of a component definition.

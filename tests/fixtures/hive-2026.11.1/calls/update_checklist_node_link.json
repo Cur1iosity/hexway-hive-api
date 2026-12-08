@@ -1,0 +1,93 @@
+{
+  "call": "update_checklist_node_link",
+  "cases": [
+    {
+      "case": "complete",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000103",
+        "00000000-0000-4000-8000-000000000033",
+        "done"
+      ],
+      "kwargs": {
+        "resolution": "Reviewed"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/items/00000000-0000-4000-8000-000000000103/connections/00000000-0000-4000-8000-000000000033",
+            "json": {
+              "done": "done",
+              "resolution": "Reviewed"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "assignee": null,
+              "children": [],
+              "connectedIps": [
+                {
+                  "connectedId": 1019,
+                  "connectedLabels": [
+                    "Ip"
+                  ],
+                  "connectedNode": {
+                    "createTime": "2026-01-01T00:00:00.000000Z",
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "name": "10.20.0.10",
+                    "subnet": "00001010000101000000000000001010",
+                    "uuid": "00000000-0000-4000-8000-000000000033",
+                    "version": 4
+                  },
+                  "connectedUuid": "00000000-0000-4000-8000-000000000033",
+                  "connectionDone": "done",
+                  "connectionResolution": "Reviewed",
+                  "hostnames": [],
+                  "ports": []
+                }
+              ],
+              "connectedIssues": [],
+              "connectedNodes": [
+                {
+                  "connectedId": 1019,
+                  "connectedLabels": [
+                    "Ip"
+                  ],
+                  "connectedNode": {
+                    "createTime": "2026-01-01T00:00:00.000000Z",
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "name": "10.20.0.10",
+                    "subnet": "00001010000101000000000000001010",
+                    "uuid": "00000000-0000-4000-8000-000000000033",
+                    "version": 4
+                  },
+                  "connectedUuid": "00000000-0000-4000-8000-000000000033",
+                  "connectionDone": "done",
+                  "connectionResolution": "Reviewed"
+                }
+              ],
+              "creatorUuid": "00000000-0000-4000-8000-000000000001",
+              "description": "Synthetic",
+              "done": "done",
+              "editorUuid": "00000000-0000-4000-8000-000000000001",
+              "id": 1055,
+              "labels": [
+                "Checkmark"
+              ],
+              "name": "Check scope",
+              "order": 0,
+              "parentId": null,
+              "resolution": "",
+              "status": "indeterminate",
+              "synchronizable": false,
+              "uuid": "00000000-0000-4000-8000-000000000103"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

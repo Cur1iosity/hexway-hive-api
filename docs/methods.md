@@ -49,6 +49,9 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`update_component_settings`](#update_component_settings) | `PATCH /settings/components/{componentSettingsId}/` | ✅ | ✅ |
 | [`delete_component_settings`](#delete_component_settings) | `DELETE /settings/components/{componentSettingsId}/` | ✅ | ✅ |
 | [`get_component_values`](#get_component_values) | `GET /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
+| [`upload_component_file`](#upload_component_file) | `POST /settings/components/{componentSettingsId}/file/` | ✅ | ✅ |
+| [`get_component_file`](#get_component_file) | `GET /settings/components/{componentSettingsId}/file/{fileId}/` | ✅ | ✅ |
+| [`link_component_file_to_value`](#link_component_file_to_value) | `PATCH /settings/components/{componentSettingsId}/file/{fileId}/` | ✅ | ✅ |
 | [`create_component_value`](#create_component_value) | `POST /settings/components/{componentSettingsId}/values/` | ✅ | ✅ |
 | [`update_component_value`](#update_component_value) | `PATCH /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
 | [`delete_component_value`](#delete_component_value) | `DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/` | ✅ | ✅ |
@@ -87,6 +90,18 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_project_fields`](#get_project_fields) | `GET /project/schema/fields/` | ✅ | ✅ |
 | [`get_issues`](#get_issues) | `POST /project/{projectId}/graph/issue_list` | ✅ | ✅ |
 | [`get_issue`](#get_issue) | `GET /project/{projectId}/graph/issues/{issueId}` | ✅ | ✅ |
+| [`filter_project_assets`](#filter_project_assets) | `POST /project/{projectId}/graph/assets/filter/` | ✅ | ✅ |
+| [`check_issue_move`](#check_issue_move) | `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/` | ✅ | ✅ |
+| [`move_issues`](#move_issues) | `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/` | ✅ | ✅ |
+| [`get_issue_assets`](#get_issue_assets) | `GET /project/{projectId}/graph/issues/{issueId}/assets/` | ✅ | ✅ |
+| [`create_issue_assets`](#create_issue_assets) | `POST /project/{projectId}/graph/issues/{issueId}/assets/` | ✅ | ✅ |
+| [`get_issue_asset`](#get_issue_asset) | `GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}` | ✅ | ✅ |
+| [`update_issue_asset`](#update_issue_asset) | `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}` | ✅ | ✅ |
+| [`delete_issue_asset`](#delete_issue_asset) | `DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}` | ✅ | ✅ |
+| [`delete_issue_component_value`](#delete_issue_component_value) | `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/` | ✅ | ✅ |
+| [`link_checklist_nodes`](#link_checklist_nodes) | `POST /project/{projectId}/graph/checklist/connections/` | ✅ | ✅ |
+| [`update_checklist_node_link`](#update_checklist_node_link) | `PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}` | ✅ | ✅ |
+| [`unlink_checklist_node`](#unlink_checklist_node) | `DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}` | ✅ | ✅ |
 | [`get_issue_uuids`](#get_issue_uuids) | `GET /project/{projectId}/graph/issues_uuid_list` | ✅ | ✅ |
 | [`get_issue_ids`](#get_issue_ids) | `GET /project/{projectId}/graph/issues_id_list` | ✅ | ✅ |
 | [`get_all_issues`](#get_all_issues) | `POST /issues_list/` | ✅ | ✅ |
@@ -770,6 +785,87 @@ client.get_issue(project_id, issue_id) -> dict
 project. The fields of [`get_issues`](#get_issues), with `checkmarks` (the linked
 checklist items) and `nodeCreator` instead of `checkmarkCount`, `creatorUuid` and the
 message counts.
+### `check_issue_move`
+
+`GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+checks the projects for an issue move. Hive 2026.11.1 returns a list of messages.
+
+### `move_issues`
+
+`POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
+takes a JSON array of issue UUIDs. The response has `taskId`. Once the move
+completes, look up each issue by its original UUID in the destination project.
+
+### `filter_project_assets`
+
+```python
+client.filter_project_assets(project_id, filters) -> dict
+```
+
+`POST /project/{projectId}/graph/assets/filter/`. Returns available asset field values for the filters,
+including `ips`, `hostnames`, `ports`, `protocols` and `paths`.
+
+
+### `get_issue_assets`
+
+```python
+client.get_issue_assets(project_id, issue_id) -> list
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}/assets/`. Lists asset records for an issue UUID. Each
+asset has a `uuid` for detail, changes and deletion.
+
+
+### `create_issue_assets`
+
+```python
+client.create_issue_assets(project_id, issue_id, assets) -> list
+```
+
+`POST /project/{projectId}/graph/issues/{issueId}/assets/`. Sends a list of asset records and returns
+the newly created records.
+
+
+### `get_issue_asset`
+
+```python
+client.get_issue_asset(project_id, issue_id, asset_id) -> dict
+```
+
+`GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Pass the asset's `uuid`. An unknown
+asset returns HTTP 404.
+
+
+### `update_issue_asset`
+
+```python
+client.update_issue_asset(project_id, issue_id, asset_id, asset) -> dict
+```
+
+`PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Returns the updated record. Hive
+2026.11.1 clears omitted asset fields, so include all values that should be kept.
+
+
+### `delete_issue_asset`
+
+```python
+client.delete_issue_asset(project_id, issue_id, asset_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Deletes the issue asset by UUID
+and returns its last saved fields.
+
+
+### `delete_issue_component_value`
+
+```python
+client.delete_issue_component_value(project_id, issue_id, value_id) -> dict
+```
+
+`DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`. Uses the UUID
+of the component value attached to the issue. Hive 2026.11.1 returned HTTP 500 for an unknown value on
+an existing issue.
+
 
 ### `get_issue_uuids`
 
@@ -2149,6 +2245,36 @@ Takes integer checklist IDs and a user UUID. Returns the updated items.
 `PUT /project/{projectId}/graph/checklist/unset_assignee/`. Clear the assignee of the specified checklist items.
 
 Takes integer checklist IDs and returns the updated items.
+### `link_checklist_nodes`
+
+```python
+client.link_checklist_nodes(project_id, item_uuids, node_uuids) -> None
+```
+
+`POST /project/{projectId}/graph/checklist/connections/`. Links the supplied checklist item UUIDs and
+graph node UUIDs. Hive 2026.11.1 returns an empty response.
+
+
+### `update_checklist_node_link`
+
+```python
+client.update_checklist_node_link(project_id, item_uuid, node_uuid, done, resolution=None) -> dict
+```
+
+`PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`. Sets the link state
+(`done`, `not_done` or `inapplicable`) and the optional resolution. Pass two UUIDs. Hive returns the
+updated checklist item.
+
+
+### `unlink_checklist_node`
+
+```python
+client.unlink_checklist_node(project_id, item_uuid, node_uuid) -> dict
+```
+
+`DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}`. Removes the link
+identified by the item and node UUIDs. Hive returns the checklist item.
+
 
 ### `link_checklist_issues`
 
@@ -2195,6 +2321,22 @@ fields when omitted. Returns the updated definition.
 `DELETE /settings/components/{componentSettingsId}/`. Deletes the definition
 and returns the deleted object. Hive requires its catalog of saved values to
 be empty before deleting the definition.
+
+### `upload_component_file`
+
+`POST /settings/components/{componentSettingsId}/file/` uploads the bytes as a
+multipart `file`. Use the metadata's `id` for subsequent operations.
+
+### `get_component_file`
+
+`GET /settings/components/{componentSettingsId}/file/{fileId}/` returns bytes.
+An unknown file returns HTTP 404. Hive can return HTTP 425 while storage catches up.
+
+### `link_component_file_to_value`
+
+`PATCH /settings/components/{componentSettingsId}/file/{fileId}/` sends the value
+UUID in `componentSettingsValueId` and returns the updated file metadata.
+Deleting the linked value also removes its files.
 
 ### `get_component_values`
 

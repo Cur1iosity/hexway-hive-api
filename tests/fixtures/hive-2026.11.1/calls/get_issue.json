@@ -224,6 +224,107 @@
           }
         }
       ]
+    },
+    {
+      "case": "moved-issue",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        "00000000-0000-4000-8000-000000000107"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/issues/00000000-0000-4000-8000-000000000107"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalFields": {
+                "generalDescription": null,
+                "recommendations": null,
+                "reproduceDescription": null,
+                "risksDescription": null,
+                "technicalDescription": null
+              },
+              "assets": [],
+              "checkmarks": [],
+              "criticalityScore": null,
+              "cvssScore": null,
+              "cvssVector": null,
+              "editTime": "2026-01-01T00:00:00.000000Z",
+              "files": [],
+              "hostnames": [],
+              "id": 1056,
+              "ips": [],
+              "issueSourceType": "Manual",
+              "labels": [
+                "Issue"
+              ],
+              "name": "hc-seed Issue to move",
+              "nodeCreator": {
+                "additionalInfo": null,
+                "lastLoginDate": "2026-01-01T00:00:00.000000Z",
+                "mfaConfirmed": null,
+                "passwordChangeRequired": true,
+                "permissions": [
+                  "ALL"
+                ],
+                "role": "ADMIN",
+                "sessionRefreshDate": "2026-01-01T00:00:00.000000Z",
+                "userCreateDate": "2026-01-01T00:00:00.000000Z",
+                "userEmail": "root@ro.ot",
+                "userId": "00000000-0000-4000-8000-000000000001",
+                "userIsAdmin": true,
+                "userIsConfirmed": true,
+                "userLastConfirmed": "2026-01-01T00:00:00.000000",
+                "userLogin": "root@ro.ot",
+                "userName": "root@ro.ot",
+                "userType": "LOCAL"
+              },
+              "nodeId": null,
+              "notes": [],
+              "parentId": null,
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "probabilityScore": null,
+              "requests": [],
+              "status": "draft",
+              "syncStatus": "new",
+              "totalScore": null,
+              "uuid": "00000000-0000-4000-8000-000000000107",
+              "weaknessType": null
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "moved-from-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000107"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/issues/00000000-0000-4000-8000-000000000107"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "A issue with the specified ID was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
     }
   ]
 }

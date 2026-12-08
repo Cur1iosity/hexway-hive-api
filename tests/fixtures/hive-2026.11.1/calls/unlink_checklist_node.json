@@ -1,0 +1,48 @@
+{
+  "call": "unlink_checklist_node",
+  "cases": [
+    {
+      "case": "host",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000103",
+        "00000000-0000-4000-8000-000000000033"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/items/00000000-0000-4000-8000-000000000103/connections/00000000-0000-4000-8000-000000000033"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "assignee": null,
+              "children": [],
+              "connectedIps": [],
+              "connectedIssues": [],
+              "connectedNodes": [],
+              "creatorUuid": "00000000-0000-4000-8000-000000000001",
+              "description": "Synthetic",
+              "done": "done",
+              "editorUuid": "00000000-0000-4000-8000-000000000001",
+              "id": 1055,
+              "labels": [
+                "Checkmark"
+              ],
+              "name": "Check scope",
+              "order": 0,
+              "parentId": null,
+              "resolution": "",
+              "status": "indeterminate",
+              "synchronizable": false,
+              "uuid": "00000000-0000-4000-8000-000000000103"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,32 +2,32 @@
   "hiveVersion": "2026.11.1",
   "libraryVersion": "0.11.0",
   "total": 245,
-  "covered": 185,
-  "percent": 75.5,
+  "covered": 200,
+  "percent": 81.6,
   "bySection": {
-    "Issue settings & templates": {
+    "Checklists": {
       "covered": 31,
       "total": 31
     },
-    "Checklists": {
-      "covered": 28,
+    "Issue settings & templates": {
+      "covered": 31,
       "total": 31
     },
     "Users & groups": {
       "covered": 27,
       "total": 30
     },
-    "Projects": {
-      "covered": 17,
-      "total": 17
-    },
     "Issues": {
-      "covered": 16,
+      "covered": 25,
       "total": 25
     },
     "Components": {
-      "covered": 15,
+      "covered": 18,
       "total": 18
+    },
+    "Projects": {
+      "covered": 17,
+      "total": 17
     },
     "Graph (hosts, services, apps)": {
       "covered": 9,
@@ -248,6 +248,20 @@
       "section": "Server & administration",
       "calls": [
         "get_license_counters"
+      ]
+    },
+    {
+      "operation": "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "section": "Issues",
+      "calls": [
+        "check_issue_move"
+      ]
+    },
+    {
+      "operation": "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
+      "section": "Issues",
+      "calls": [
+        "move_issues"
       ]
     },
     {
@@ -477,10 +491,24 @@
       ]
     },
     {
+      "operation": "POST /project/{projectId}/graph/assets/filter/",
+      "section": "Issues",
+      "calls": [
+        "filter_project_assets"
+      ]
+    },
+    {
       "operation": "GET /project/{projectId}/graph/checklist",
       "section": "Checklists",
       "calls": [
         "get_project_checklist"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/checklist/connections/",
+      "section": "Checklists",
+      "calls": [
+        "link_checklist_nodes"
       ]
     },
     {
@@ -551,6 +579,20 @@
       "section": "Checklists",
       "calls": [
         "unlink_checklist_issue"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
+      "section": "Checklists",
+      "calls": [
+        "unlink_checklist_node"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
+      "section": "Checklists",
+      "calls": [
+        "update_checklist_node_link"
       ]
     },
     {
@@ -650,6 +692,48 @@
       "section": "Issues",
       "calls": [
         "update_issue"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues/{issueId}/assets/",
+      "section": "Issues",
+      "calls": [
+        "get_issue_assets"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/issues/{issueId}/assets/",
+      "section": "Issues",
+      "calls": [
+        "create_issue_assets"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "section": "Issues",
+      "calls": [
+        "delete_issue_asset"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "section": "Issues",
+      "calls": [
+        "get_issue_asset"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
+      "section": "Issues",
+      "calls": [
+        "update_issue_asset"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/",
+      "section": "Issues",
+      "calls": [
+        "delete_issue_component_value"
       ]
     },
     {
@@ -993,6 +1077,27 @@
       "section": "Components",
       "calls": [
         "export_component_values"
+      ]
+    },
+    {
+      "operation": "POST /settings/components/{componentSettingsId}/file/",
+      "section": "Components",
+      "calls": [
+        "upload_component_file"
+      ]
+    },
+    {
+      "operation": "GET /settings/components/{componentSettingsId}/file/{fileId}/",
+      "section": "Components",
+      "calls": [
+        "get_component_file"
+      ]
+    },
+    {
+      "operation": "PATCH /settings/components/{componentSettingsId}/file/{fileId}/",
+      "section": "Components",
+      "calls": [
+        "link_component_file_to_value"
       ]
     },
     {
@@ -1369,31 +1474,10 @@
     }
   ],
   "notCovered": {
-    "Checklists": [
-      "POST /project/{projectId}/graph/checklist/connections/",
-      "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}",
-      "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}"
-    ],
     "Users & groups": [
       "DELETE /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/",
       "POST /user/{userId}/mfa/confirm/"
-    ],
-    "Issues": [
-      "GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
-      "POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/",
-      "POST /project/{projectId}/graph/assets/filter/",
-      "GET /project/{projectId}/graph/issues/{issueId}/assets/",
-      "POST /project/{projectId}/graph/issues/{issueId}/assets/",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}",
-      "DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/"
-    ],
-    "Components": [
-      "POST /settings/components/{componentSettingsId}/file/",
-      "GET /settings/components/{componentSettingsId}/file/{fileId}/",
-      "PATCH /settings/components/{componentSettingsId}/file/{fileId}/"
     ],
     "Graph (hosts, services, apps)": [
       "DELETE /project/{projectId}/graph",

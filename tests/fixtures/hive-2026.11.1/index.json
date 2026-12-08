@@ -103,7 +103,9 @@
     "get_issue": [
       "by-uuid",
       "by-graph-id",
-      "after-failed-bulk-update"
+      "after-failed-bulk-update",
+      "moved-issue",
+      "moved-from-project"
     ],
     "get_issue_uuids": [
       "three-issues",
@@ -291,7 +293,8 @@
       "after-artifact-import"
     ],
     "create_checklist_items": [
-      "two-items"
+      "two-items",
+      "for-graph-connection"
     ],
     "update_checklist_item": [
       "custom-status",
@@ -355,7 +358,9 @@
       "unknown-project"
     ],
     "create_issue": [
-      "field-not-in-schema"
+      "field-not-in-schema",
+      "for-asset-lifecycle",
+      "for-project-move"
     ],
     "delete_issue": [
       "by-uuid",
@@ -628,7 +633,8 @@
     ],
     "create_component_settings": [
       "integer-and-boolean-fields",
-      "artifact-definition"
+      "artifact-definition",
+      "file-owner"
     ],
     "update_component_settings": [
       "edit-description-keep-fields"
@@ -643,7 +649,8 @@
     "create_component_value": [
       "invalid-integer",
       "integer-and-boolean",
-      "artifact-value"
+      "artifact-value",
+      "file-owner"
     ],
     "update_component_value": [
       "change-saved-fields"
@@ -651,11 +658,13 @@
     "delete_component_value": [
       "created",
       "before-value-import",
-      "after-value-import"
+      "after-value-import",
+      "file-owner"
     ],
     "delete_component_settings": [
       "created",
-      "before-definition-import"
+      "before-definition-import",
+      "file-owner"
     ],
     "delete_project_component_value": [
       "missing-project-value"
@@ -830,6 +839,53 @@
     "delete_project_snapshot": [
       "retest",
       "unknown-snapshot"
+    ],
+    "filter_project_assets": [
+      "asset-facets"
+    ],
+    "get_issue_assets": [
+      "existing"
+    ],
+    "create_issue_assets": [
+      "stored-hostname"
+    ],
+    "get_issue_asset": [
+      "stored-hostname",
+      "deleted"
+    ],
+    "update_issue_asset": [
+      "replace-fields"
+    ],
+    "delete_issue_asset": [
+      "stored-hostname"
+    ],
+    "delete_issue_component_value": [
+      "missing-value"
+    ],
+    "link_checklist_nodes": [
+      "host"
+    ],
+    "update_checklist_node_link": [
+      "complete"
+    ],
+    "unlink_checklist_node": [
+      "host"
+    ],
+    "upload_component_file": [
+      "binary"
+    ],
+    "link_component_file_to_value": [
+      "attach"
+    ],
+    "get_component_file": [
+      "binary",
+      "deleted-with-value"
+    ],
+    "check_issue_move": [
+      "compatible-projects"
+    ],
+    "move_issues": [
+      "one-issue"
     ],
     "disconnect": [
       "logout"

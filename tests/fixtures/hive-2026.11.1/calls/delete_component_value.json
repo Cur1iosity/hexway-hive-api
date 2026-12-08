@@ -90,6 +90,36 @@
           }
         }
       ]
+    },
+    {
+      "case": "file-owner",
+      "args": [
+        "00000000-0000-4000-8000-000000000104",
+        "00000000-0000-4000-8000-000000000105"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000104/values/00000000-0000-4000-8000-000000000105/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "created": "2026-01-01T00:00:00.000000Z",
+              "fieldsValue": {
+                "count": 12,
+                "enabled": true
+              },
+              "id": "00000000-0000-4000-8000-000000000105",
+              "name": "hc-seed Sample inventory",
+              "updated": null
+            },
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }

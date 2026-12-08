@@ -1,0 +1,46 @@
+{
+  "call": "filter_project_assets",
+  "cases": [
+    {
+      "case": "asset-facets",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "ip": "10.20.0.10"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/assets/filter/",
+            "json": {
+              "ip": "10.20.0.10"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hostnames": [],
+              "ips": [
+                "10.20.0.10"
+              ],
+              "paths": [
+                "/search",
+                "/login"
+              ],
+              "ports": [
+                443
+              ],
+              "protocols": [
+                "tcp"
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

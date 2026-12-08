@@ -22,6 +22,10 @@ While the version is below 1.0.0, breaking changes bump the minor version.
 - Create, edit, delete and explicitly restore project graph snapshots.
 - Read server readiness, service and license metadata, system settings, roles and transport protocols.
 - Calculate CVSS scores from vectors.
+- List, filter and manage issue asset records, and delete issue component values.
+- Check whether issues can be moved between projects and start the move.
+- Link checklist items to graph nodes, edit link completion and remove links.
+- Upload and download component files and link them to saved values.
 
 ## [0.10.1] - 2026-12-08
 

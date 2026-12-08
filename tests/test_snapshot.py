@@ -323,6 +323,35 @@ def test_server_metadata_reports_supported_protocols_and_readiness():
     assert _answer('calculate_cvss', 'v3.1')['cvssScore'] == 5.3
 
 
+def test_asset_update_replaces_omitted_fields():
+    created = _answer('create_issue_assets', 'stored-hostname')[0]
+    assert _answer('get_issue_asset', 'stored-hostname') == created
+    updated = _answer('update_issue_asset', 'replace-fields')
+    assert updated['uuid'] == created['uuid'] and updated['path'] == '/index' and updated['hostname'] is None
+    assert _answer('delete_issue_asset', 'stored-hostname') == updated
+
+
+def test_component_file_keeps_its_id_and_bytes_when_linked():
+    uploaded = _answer('upload_component_file', 'binary')
+    linked = _answer('link_component_file_to_value', 'attach')
+    assert linked['id'] == uploaded['id'] and linked['componentSettingsValueId']
+    assert _answer('get_component_file', 'binary') == seed_data.RAW_FILE
+
+
+def test_moved_issue_keeps_its_uuid_and_leaves_the_origin():
+    assert _answer('check_issue_move', 'compatible-projects') == ['Create the issue schema']
+    assert _answer('move_issues', 'one-issue')['taskId']
+    assert _answer('get_issue', 'moved-issue')['uuid'] == _answer('create_issue', 'for-project-move')[0]['uuid']
+    assert _cases('get_issue')['moved-from-project']['exchanges'][-1]['response']['status'] == 404
+
+
+def test_graph_checklist_link_tracks_completion_until_unlinked():
+    updated = _answer('update_checklist_node_link', 'complete')
+    link, = updated['connectedIps']
+    assert link['connectionDone'] == 'done' and link['connectionResolution'] == 'Reviewed'
+    assert _answer('unlink_checklist_node', 'host')['connectedIps'] == []
+
+
 def test_issues_of_all_projects():
     page = _answer('get_all_issues', 'all')
     assert [i['name'] for i in page['items']] == ['Outdated TLS configuration', 'Reflected XSS in search',

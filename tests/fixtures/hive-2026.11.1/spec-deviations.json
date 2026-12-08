@@ -47,6 +47,13 @@
       "expected": "array"
     }
   ],
+  "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
   "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
     {
       "at": "filesize",
@@ -295,6 +302,13 @@
       "expected": "list"
     }
   ],
+  "GET /project/{projectId}/graph/issues/{issueId} 200": [
+    {
+      "at": "totalScore",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
   "GET /project/{projectId}/graph/issues/{issueId}/status_changes 200": [
     {
       "at": "*/oldValue",
@@ -481,6 +495,13 @@
     }
   ],
   "PATCH /project/{projectId}/graph/checklist/items/{itemId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId} 200": [
     {
       "at": "<value>",
       "rule": "type",

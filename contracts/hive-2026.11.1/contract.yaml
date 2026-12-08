@@ -2785,6 +2785,43 @@ paths:
         '404':
           description: A Project with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/connections/:
+    post:
+      tags:
+      - project
+      summary: post connection between array of nodes and array of checkmarks
+      operationId: project_checklist_item_connections_post
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckmarkConnection'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/checklist/items/{itemId}:
     delete:
       tags:
@@ -2850,6 +2887,103 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/CheckmarkInfoPatch'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}:
+    delete:
+      tags:
+      - project
+      summary: delete connection between checkmark and another node
+      operationId: project_checklist_item_connections_node_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        description: checkmark id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: non-checkmark node id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                description: information about created item
+                items:
+                  $ref: '#/components/schemas/ChecklistItem'
+                x-content-type: application/json
+        '404':
+          description: A Project with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: change status of a connection between checkmark and a different node
+      operationId: project_checklist_item_connections_node_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: project id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: itemId
+        in: path
+        description: checkmark id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: nodeId
+        in: path
+        description: non-checkmark node id
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: checklist item to create on a server
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckmarkConnectionPatch'
         required: true
       responses:
         '200':
@@ -3110,6 +3244,237 @@ paths:
           description: Getting statistics of the checklist status is not allowed
         '404':
           description: Project or checklist status not found
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/assets/filter/:
+    post:
+      tags:
+      - project
+      summary: filter assets by ip, hostname, port, protocol
+      operationId: project_project_id_graph_assets_filter_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Asset filter request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetBasicInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFiltersSchema'
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/{issueId}/assets/:
+    get:
+      tags:
+      - project
+      summary: get assets by issue UUID
+      operationId: project_project_id_graph_issues_issue_id_assets_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssetFullInfo'
+                x-content-type: application/json
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    post:
+      tags:
+      - project
+      summary: create assets
+      operationId: project_project_id_graph_issues_issue_id_assets_post
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Create assets request
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/AssetBasicInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AssetFullInfo'
+                x-content-type: application/json
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/{issueId}/assets/{assetId}:
+    get:
+      tags:
+      - project
+      summary: get asset by uuid
+      operationId: project_project_id_graph_issues_issue_id_assets_asset_id_get
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: assetId
+        in: path
+        description: UUID of asset
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFullInfo'
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    delete:
+      tags:
+      - project
+      summary: delete asset by uuid
+      operationId: project_project_id_graph_issues_issue_id_assets_asset_id_delete
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: assetId
+        in: path
+        description: UUID of asset
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFullInfo'
+      x-openapi-router-controller: swagger_server.controllers.project_controller
+    patch:
+      tags:
+      - project
+      summary: patch asset by uuid
+      operationId: project_project_id_graph_issues_issue_id_assets_asset_id_patch
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      - name: assetId
+        in: path
+        description: UUID of asset
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      requestBody:
+        description: Change asset request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetBasicInfo'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssetFullInfo'
+      x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
   /templates/report:
     get:
@@ -3983,6 +4348,47 @@ paths:
         '404':
           description: Issue with the specified ID was not found.
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/:
+    delete:
+      tags:
+      - project
+      summary: Delete a component value in the Issue of Project
+      operationId: project_issue_delete_component_value
+      parameters:
+      - name: projectId
+        in: path
+        description: UUID of a project to get node from.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: issueId
+        in: path
+        description: UUID of issue
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: issueComponentValueId
+        in: path
+        description: Issue's UUID component value of field
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssueInfoPost'
+        '404':
+          description: A Project, issue, field of value with the specified ID was not found.
+      x-openapi-router-controller: swagger_server.controllers.project_controller
   /project/{projectId}/graph/issues/export_items/:
     post:
       tags:
@@ -4051,6 +4457,89 @@ paths:
           description: Unexpected error
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.project_controller
+  /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/:
+    get:
+      tags:
+      - issue
+      summary: Check if it can be moved issues between projects
+      operationId: check_moving_issues_between_projects
+      parameters:
+      - name: originProjectId
+        in: path
+        description: Original project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: targetProjectId
+        in: path
+        description: Target Project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      responses:
+        '200':
+          description: Issue can be moved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '400':
+          description: One of the moving conditions is not correct
+        '401':
+          description: User not authorized
+        '403':
+          description: Impossible to moving issues
+        '404':
+          description: Projects was not found
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
+    post:
+      tags:
+      - issue
+      summary: Moving issues between projects
+      operationId: moving_issues_between_projects
+      parameters:
+      - name: originProjectId
+        in: path
+        description: Original project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: targetProjectId
+        in: path
+        description: Target Project
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ArrayOfUUIDsSchema'
+      responses:
+        '200':
+          description: Moving Issues task started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskId'
+        '400':
+          description: One of the moving conditions is not correct
+        '401':
+          description: User not authorized
+        '403':
+          description: Impossible to moving issues
+        '404':
+          description: Projects or issues was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.issue_controller
   /project/{projectId}/graph/search/paginated/:
     post:
       tags:
@@ -5664,6 +6153,113 @@ paths:
           description: You lack sufficient rights to access this endpoint.
         '404':
           description: Component settings or component value was not found
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/file/:
+    post:
+      tags:
+      - component
+      summary: Upload a file to component settings before creating the component settings value
+      operationId: upload_file_to_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UploadFileToComponentSettingsSchema'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfo'
+        '404':
+          description: Component settings with the specified ID was not found.
+      x-codegen-request-body-name: body
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+  /settings/components/{componentSettingsId}/file/{fileId}/:
+    get:
+      tags:
+      - component
+      summary: Get a file to component settings
+      operationId: get_file_of_component_settings
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: fileId
+        in: path
+        description: UUID of a file to download.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/octet-stream:
+              schema:
+                type: string
+                format: binary
+                x-content-type: application/octet-stream
+        '404':
+          description: Component settings of File with the specified ID was not found
+        '425':
+          description: A file with the specified ID was not found on a disk. Try again later
+      x-openapi-router-controller: swagger_server.controllers.component_controller
+    patch:
+      tags:
+      - component
+      summary: Link a file to specified component settings value
+      operationId: link_file_to_component_settings_value
+      parameters:
+      - name: componentSettingsId
+        in: path
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      - name: fileId
+        in: path
+        description: UUID of a file to download.
+        required: true
+        style: simple
+        explode: false
+        schema:
+          $ref: '#/components/schemas/UUIDSchema'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LinkFileToCompenentSettingsValueSchema'
+        required: true
+      responses:
+        '200':
+          description: File is linked to component settings value successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FileInfo'
+        '404':
+          description: Component settings of File with the specified ID was not found
+        '425':
+          description: A file with the specified ID was not found on a disk. Try again later
       x-codegen-request-body-name: body
       x-openapi-router-controller: swagger_server.controllers.component_controller
   /settings/components/export_items/:
@@ -7624,6 +8220,84 @@ components:
             type: string
             description: asset node uuid
             example: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a874
+    AssetFullInfo:
+      allOf:
+      - $ref: '#/components/schemas/AssetInfo'
+      - type: object
+        properties:
+          parentUuid:
+            type: string
+            description: asset parent node uuid
+            example: 0db24d3f-5c9f-4e39-b852-5f2cc3e3a875
+    AssetFiltersSchema:
+      properties:
+        ips:
+          type: array
+          description: list of ip addresses
+          example:
+          - 1.1.1.1
+          - 2.2.2.2
+          items:
+            type: string
+        hostnames:
+          type: array
+          description: list of hostnames
+          example:
+          - test1.com
+          - test2.com
+          items:
+            type: string
+        ports:
+          type: array
+          description: list of ports
+          example:
+          - 80
+          - 443
+          items:
+            type: integer
+        protocols:
+          type: array
+          description: list of protocols
+          example:
+          - tcp
+          - udp
+          items:
+            type: string
+        paths:
+          type: array
+          description: list of paths
+          example:
+          - /test/test1.php
+          - /test/test2.php
+          items:
+            type: string
+        optionals:
+          type: array
+          description: list of optional strings
+          example:
+          - Android
+          - iOS
+          items:
+            type: string
+      example:
+        paths:
+        - /test/test1.php
+        - /test/test2.php
+        hostnames:
+        - test1.com
+        - test2.com
+        ports:
+        - 80
+        - 443
+        protocols:
+        - tcp
+        - udp
+        optionals:
+        - Android
+        - iOS
+        ips:
+        - 1.1.1.1
+        - 2.2.2.2
     CredentialPost:
       required:
       - type
@@ -9492,6 +10166,19 @@ components:
           items:
             type: string
             format: uuid
+    CheckmarkConnectionPatch:
+      required:
+      - done
+      properties:
+        done:
+          type: string
+          description: done checkmark
+          enum:
+          - done
+          - not_done
+          - inapplicable
+        resolution:
+          type: string
     ChecklistItem:
       required:
       - children
@@ -13152,6 +13839,18 @@ components:
         id: 046b6c7f-0b8a-43b9-b35d-6489e6daee91
         fieldsValue: {}
         updated: updated
+    UploadFileToComponentSettingsSchema:
+      required:
+      - file
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+    LinkFileToCompenentSettingsValueSchema:
+      properties:
+        componentSettingsValueId:
+          $ref: '#/components/schemas/UUIDSchema'
     ArrayOfUUIDsSchema:
       type: array
       items:

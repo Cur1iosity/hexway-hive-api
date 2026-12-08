@@ -1,0 +1,52 @@
+{
+  "call": "get_component_file",
+  "cases": [
+    {
+      "case": "binary",
+      "args": [
+        "00000000-0000-4000-8000-000000000104",
+        "00000000-0000-4000-8000-000000000106"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000104/file/00000000-0000-4000-8000-000000000106/"
+          },
+          "response": {
+            "base64": "AAFIaXZlIGZpeHR1cmX/Cg==",
+            "contentType": "application/octet-stream",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "deleted-with-value",
+      "args": [
+        "00000000-0000-4000-8000-000000000104",
+        "00000000-0000-4000-8000-000000000106"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000104/file/00000000-0000-4000-8000-000000000106/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "ComponentSettingsFile with '00000000-0000-4000-8000-000000000106' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

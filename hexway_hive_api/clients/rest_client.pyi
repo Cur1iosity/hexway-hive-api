@@ -1388,6 +1388,163 @@ class RestClient:
 
     get_issue: __get_issue_spec
 
+    class __check_issue_move_spec(typing_extensions.Protocol):
+        def __call__(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Check whether issues can be moved between the two projects.
+
+            ``GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            """
+            ...
+
+        async def aio(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID]) -> list[str]:
+            """Check whether issues can be moved between the two projects.
+
+            ``GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            """
+            ...
+
+    check_issue_move: __check_issue_move_spec
+
+    class __move_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start moving issues to another project and return the task ID payload.
+
+            ``POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            The request uses issue UUIDs.
+            """
+            ...
+
+        async def aio(self, /, origin_project_id: typing.Union[str, uuid.UUID], target_project_id: typing.Union[str, uuid.UUID], issue_ids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start moving issues to another project and return the task ID payload.
+
+            ``POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/``.
+            The request uses issue UUIDs.
+            """
+            ...
+
+    move_issues: __move_issues_spec
+
+    class __filter_project_assets_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], filters: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """List available asset field values for the supplied graph filters.
+
+            ``POST /project/{projectId}/graph/assets/filter/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], filters: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """List available asset field values for the supplied graph filters.
+
+            ``POST /project/{projectId}/graph/assets/filter/``.
+            """
+            ...
+
+    filter_project_assets: __filter_project_assets_spec
+
+    class __get_issue_assets_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the stored assets of an issue by issue UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """List the stored assets of an issue by issue UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+    get_issue_assets: __get_issue_assets_spec
+
+    class __create_issue_assets_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], assets: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Add asset records to an issue and return the new records.
+
+            ``POST /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], assets: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:
+            """Add asset records to an issue and return the new records.
+
+            ``POST /project/{projectId}/graph/issues/{issueId}/assets/``.
+            """
+            ...
+
+    create_issue_assets: __create_issue_assets_spec
+
+    class __get_issue_asset_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read an issue's asset by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Read an issue's asset by its UUID.
+
+            ``GET /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+    get_issue_asset: __get_issue_asset_spec
+
+    class __update_issue_asset_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID], asset: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Replace an issue asset's fields and return the updated record.
+
+            ``PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            Include the fields you want to keep. Hive 2026.11.1 clears omitted fields.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID], asset: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Replace an issue asset's fields and return the updated record.
+
+            ``PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            Include the fields you want to keep. Hive 2026.11.1 clears omitted fields.
+            """
+            ...
+
+    update_issue_asset: __update_issue_asset_spec
+
+    class __delete_issue_asset_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue asset by UUID and return the deleted record.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], asset_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an issue asset by UUID and return the deleted record.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/assets/{assetId}``.
+            """
+            ...
+
+    delete_issue_asset: __delete_issue_asset_spec
+
+    class __delete_issue_component_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to an issue.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], issue_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a component value attached to an issue.
+
+            ``DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/``.
+            """
+            ...
+
+    delete_issue_component_value: __delete_issue_component_value_spec
+
     class __get_issue_uuids_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[str]:
             """Return the UUIDs of all issues of a project.
@@ -4162,6 +4319,57 @@ class RestClient:
 
     unassign_checklist_items: __unassign_checklist_items_spec
 
+    class __link_checklist_nodes_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], node_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Link checklist items to existing graph nodes using their UUIDs.
+
+            ``POST /project/{projectId}/graph/checklist/connections/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], node_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
+            """Link checklist items to existing graph nodes using their UUIDs.
+
+            ``POST /project/{projectId}/graph/checklist/connections/``.
+            """
+            ...
+
+    link_checklist_nodes: __link_checklist_nodes_spec
+
+    class __update_checklist_node_link_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], done: str, resolution: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Set the completion state and optional resolution of a checklist link.
+
+            ``PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID], done: str, resolution: typing.Optional[str] = None) -> dict[str, typing.Any]:
+            """Set the completion state and optional resolution of a checklist link.
+
+            ``PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+    update_checklist_node_link: __update_checklist_node_link_spec
+
+    class __unlink_checklist_node_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a checklist item's link to a graph node and return the item.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], item_uuid: typing.Union[str, uuid.UUID], node_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Remove a checklist item's link to a graph node and return the item.
+
+            ``DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId}``.
+            """
+            ...
+
+    unlink_checklist_node: __unlink_checklist_node_spec
+
     class __link_checklist_issues_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], item_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> None:
             """Link checklist items to existing issues using their UUIDs.
@@ -4269,6 +4477,59 @@ class RestClient:
             ...
 
     delete_component_settings: __delete_component_settings_spec
+
+    class __upload_component_file_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, content_type: str = 'application/octet-stream') -> dict[str, typing.Any]:
+            """Upload a file for a component definition and return its metadata.
+
+            ``POST /settings/components/{componentSettingsId}/file/``. Use the
+            returned ``id`` to download the file or link it to a value.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], filename: str, content: bytes, content_type: str = 'application/octet-stream') -> dict[str, typing.Any]:
+            """Upload a file for a component definition and return its metadata.
+
+            ``POST /settings/components/{componentSettingsId}/file/``. Use the
+            returned ``id`` to download the file or link it to a value.
+            """
+            ...
+
+    upload_component_file: __upload_component_file_spec
+
+    class __get_component_file_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download a component file as bytes.
+
+            ``GET /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID]) -> bytes:
+            """Download a component file as bytes.
+
+            ``GET /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+    get_component_file: __get_component_file_spec
+
+    class __link_component_file_to_value_spec(typing_extensions.Protocol):
+        def __call__(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Attach an uploaded component file to a saved component value.
+
+            ``PATCH /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+        async def aio(self, /, settings_id: typing.Union[str, uuid.UUID], file_id: typing.Union[str, uuid.UUID], value_id: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Attach an uploaded component file to a saved component value.
+
+            ``PATCH /settings/components/{componentSettingsId}/file/{fileId}/``.
+            """
+            ...
+
+    link_component_file_to_value: __link_component_file_to_value_spec
 
     class __get_component_values_spec(typing_extensions.Protocol):
         def __call__(self, /, settings_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:

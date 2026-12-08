@@ -71,6 +71,148 @@
           }
         }
       ]
+    },
+    {
+      "case": "for-asset-lifecycle",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "assets": [
+            {
+              "ip": "192.0.2.28"
+            }
+          ],
+          "name": "hc-seed Asset inventory"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/issues",
+            "json": [
+              {
+                "assets": [
+                  {
+                    "ip": "192.0.2.28"
+                  }
+                ],
+                "name": "hc-seed Asset inventory"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalFields": {
+                  "effort": null,
+                  "environment": null,
+                  "generalDescription": null,
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": null,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [],
+                "id": 1053,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "hc-seed Asset inventory",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": null,
+                "requests": [],
+                "status": "draft",
+                "syncStatus": "new",
+                "totalScore": null,
+                "uuid": "00000000-0000-4000-8000-000000000101",
+                "weaknessType": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "for-project-move",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        {
+          "name": "hc-seed Issue to move"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/issues",
+            "json": [
+              {
+                "name": "hc-seed Issue to move"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "additionalFields": {
+                  "generalDescription": null,
+                  "recommendations": null,
+                  "reproduceDescription": null,
+                  "risksDescription": null,
+                  "technicalDescription": null
+                },
+                "assets": [],
+                "checkmarks": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": null,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "files": [],
+                "hostnames": [],
+                "id": 1056,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "labels": [
+                  "Issue"
+                ],
+                "name": "hc-seed Issue to move",
+                "nodeId": null,
+                "notes": [],
+                "parentId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": null,
+                "requests": [],
+                "status": "draft",
+                "syncStatus": "new",
+                "totalScore": null,
+                "uuid": "00000000-0000-4000-8000-000000000107",
+                "weaknessType": null
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
     }
   ]
 }
