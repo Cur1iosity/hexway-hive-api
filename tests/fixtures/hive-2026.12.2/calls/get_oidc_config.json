@@ -1,0 +1,30 @@
+{
+  "call": "get_oidc_config",
+  "cases": [
+    {
+      "case": "unknown-config",
+      "args": [
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/service/oidc/00000000-0000-4000-8000-000000000009/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "OIDCConfig with '00000000-0000-4000-8000-000000000009' was not found.",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

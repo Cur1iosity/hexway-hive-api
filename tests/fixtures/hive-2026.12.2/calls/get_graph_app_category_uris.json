@@ -1,0 +1,345 @@
+{
+  "call": "get_graph_app_category_uris",
+  "cases": [
+    {
+      "case": "all",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000117"
+      ],
+      "kwargs": {
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000117/uris/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/payments",
+                  "id": 1057,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/payments",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000115"
+                }
+              ],
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "page-of-1",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000117"
+      ],
+      "kwargs": {
+        "limit": 1,
+        "offset": 0,
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000117/uris/",
+            "query": {
+              "limit": [
+                "1"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": true,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                }
+              ],
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "nested-uris",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000118"
+      ],
+      "kwargs": {
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000118/uris/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices",
+                  "id": 1055,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000113"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices/{id}",
+                  "id": 1056,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/{id}",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000114"
+                }
+              ],
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "by-path",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000117"
+      ],
+      "kwargs": {
+        "filters": {
+          "fullPath": "docs"
+        }
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000117/uris/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {
+              "fullPath": "docs"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                }
+              ],
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000117"
+      ],
+      "kwargs": {
+        "filters": {
+          "findFilter": "no such uri"
+        }
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000117/uris/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {
+              "findFilter": "no such uri"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-category",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000009/uris/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, Application category with 00000000-0000-4000-8000-000000000009 id not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

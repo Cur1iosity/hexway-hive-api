@@ -1,0 +1,50 @@
+{
+  "call": "test_oidc_connection",
+  "cases": [
+    {
+      "case": "loopback-unavailable",
+      "args": [
+        "keycloak",
+        {
+          "realm": "fixture",
+          "url": "http://127.0.0.1:1"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/service/oidc/keycloak/test_connect/",
+            "json": {
+              "realm": "fixture",
+              "url": "http://127.0.0.1:1"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "accessTokenURL": {
+                "available": false,
+                "message": "OIDC: couldn't connect to keycloak URL: http://127.0.0.1:1/realms/fixture/protocol/openid-connect/token | ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\'127.0.0.1\\', port=1): Max retries exceeded with url: /realms/fixture/protocol/openid-connect/token (Caused by NewConnectionError(\"HTTPConnection(host=\\'127.0.0.1\\', port=1): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+              },
+              "authorizeURL": {
+                "available": false,
+                "message": "OIDC: couldn't connect to keycloak URL: http://127.0.0.1:1/realms/fixture/protocol/openid-connect/auth | ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\'127.0.0.1\\', port=1): Max retries exceeded with url: /realms/fixture/protocol/openid-connect/auth (Caused by NewConnectionError(\"HTTPConnection(host=\\'127.0.0.1\\', port=1): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+              },
+              "serverMetadataURL": {
+                "available": false,
+                "message": "OIDC: couldn't connect to keycloak URL: http://127.0.0.1:1/realms/fixture/.well-known/openid-configuration | ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\'127.0.0.1\\', port=1): Max retries exceeded with url: /realms/fixture/.well-known/openid-configuration (Caused by NewConnectionError(\"HTTPConnection(host=\\'127.0.0.1\\', port=1): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+              },
+              "userInfoURL": {
+                "available": false,
+                "message": "OIDC: couldn't connect to keycloak URL: http://127.0.0.1:1/realms/fixture/protocol/openid-connect/userinfo | ConnectionError(MaxRetryError('HTTPConnectionPool(host=\\'127.0.0.1\\', port=1): Max retries exceeded with url: /realms/fixture/protocol/openid-connect/userinfo (Caused by NewConnectionError(\"HTTPConnection(host=\\'127.0.0.1\\', port=1): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+              }
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -573,14 +573,20 @@ class RestClient:
         def __call__(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
             """Create an OpenID Connect configuration and return it.
 
-            ``POST /service/oidc/``.
+            ``POST /service/oidc/``. Hive 2026.12.2 requires ``provider``, ``url``, ``realm``,
+            ``scope``, ``clientID``, ``clientName``, ``clientSecret``, ``loginAttribute``,
+            ``emailAttribute``, ``firstNameAttribute``, ``lastNameAttribute``,
+            ``groupsAttribute`` and ``mappedGroups`` (400 names the first one missing).
             """
             ...
 
         async def aio(self, /, config: dict[str, typing.Any]) -> dict[str, typing.Any]:
             """Create an OpenID Connect configuration and return it.
 
-            ``POST /service/oidc/``.
+            ``POST /service/oidc/``. Hive 2026.12.2 requires ``provider``, ``url``, ``realm``,
+            ``scope``, ``clientID``, ``clientName``, ``clientSecret``, ``loginAttribute``,
+            ``emailAttribute``, ``firstNameAttribute``, ``lastNameAttribute``,
+            ``groupsAttribute`` and ``mappedGroups`` (400 names the first one missing).
             """
             ...
 
@@ -1143,18 +1149,20 @@ class RestClient:
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
             """Return the applications of a project's graph.
 
-            ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+            ``GET /project/{projectId}/graph/apps/``. Each has ``id``, ``uuid``, ``name``,
             ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
-            ``hostnames`` and ``notes``.
+            ``hostnames``, ``creatorUuid`` and ``postTime``. An application created through
+            its own endpoint has ``None`` in ``appType``, ``parentId`` and ``parentPort``.
             """
             ...
 
         async def aio(self, /, project_id: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
             """Return the applications of a project's graph.
 
-            ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+            ``GET /project/{projectId}/graph/apps/``. Each has ``id``, ``uuid``, ``name``,
             ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
-            ``hostnames`` and ``notes``.
+            ``hostnames``, ``creatorUuid`` and ``postTime``. An application created through
+            its own endpoint has ``None`` in ``appType``, ``parentId`` and ``parentPort``.
             """
             ...
 
@@ -1222,6 +1230,627 @@ class RestClient:
             ...
 
     get_graph_app_uri_requests: __get_graph_app_uri_requests_spec
+
+    class __create_graph_app_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Create an application in the project graph and return it.
+
+            ``POST /project/{projectId}/graph/apps/``. The answer holds ``id``,
+            ``uuid``, ``name`` and ``hostnames``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Create an application in the project graph and return it.
+
+            ``POST /project/{projectId}/graph/apps/``. The answer holds ``id``,
+            ``uuid``, ``name`` and ``hostnames``.
+            """
+            ...
+
+    create_graph_app: __create_graph_app_spec
+
+    class __delete_graph_app_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an application by its UUID and return it.
+
+            ``DELETE /project/{projectId}/graph/apps/{appUuid}/``. Its URIs, categories
+            and saved requests go with it, and so do the links between its URIs and the
+            project's checklist items and issues; those stay.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete an application by its UUID and return it.
+
+            ``DELETE /project/{projectId}/graph/apps/{appUuid}/``. Its URIs, categories
+            and saved requests go with it, and so do the links between its URIs and the
+            project's checklist items and issues; those stay.
+            """
+            ...
+
+    delete_graph_app: __delete_graph_app_spec
+
+    class __get_graph_app_categories_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Return the categories of an application as a tree.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/category/``. Top-level
+            categories only, each with its ``children``. A category has ``uuid``,
+            integer ``id``, ``name``, ``postTime``, ``userUuid`` and ``uriCount``.
+
+            Args:
+                project_id: Project UUID.
+                app_uuid: Application UUID (``uuid`` in ``get_graph_apps()``).
+                **params: Query parameters: ``search`` (a part of the name, case-insensitive;
+                    nested categories are found too).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], **params: typing.Any) -> list[dict[str, typing.Any]]:
+            """Return the categories of an application as a tree.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/category/``. Top-level
+            categories only, each with its ``children``. A category has ``uuid``,
+            integer ``id``, ``name``, ``postTime``, ``userUuid`` and ``uriCount``.
+
+            Args:
+                project_id: Project UUID.
+                app_uuid: Application UUID (``uuid`` in ``get_graph_apps()``).
+                **params: Query parameters: ``search`` (a part of the name, case-insensitive;
+                    nested categories are found too).
+            """
+            ...
+
+    get_graph_app_categories: __get_graph_app_categories_spec
+
+    class __create_graph_app_category_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], name: str, *, parent_uuid: typing.Union[str, uuid.UUID, None] = None) -> dict[str, typing.Any]:
+            """Add a category to an application and return it.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/``. Names are
+            unique in the application. Pass ``parent_uuid`` to nest the new category
+            below another one.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], name: str, *, parent_uuid: typing.Union[str, uuid.UUID, None] = None) -> dict[str, typing.Any]:
+            """Add a category to an application and return it.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/``. Names are
+            unique in the application. Pass ``parent_uuid`` to nest the new category
+            below another one.
+            """
+            ...
+
+    create_graph_app_category: __create_graph_app_category_spec
+
+    class __update_graph_app_category_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuid: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Rename a category of an application and return it.
+
+            ``PATCH /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/``.
+            Only the name changes: the category keeps its URIs and its place in the tree.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuid: typing.Union[str, uuid.UUID], name: str) -> dict[str, typing.Any]:
+            """Rename a category of an application and return it.
+
+            ``PATCH /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/``.
+            Only the name changes: the category keeps its URIs and its place in the tree.
+            """
+            ...
+
+    update_graph_app_category: __update_graph_app_category_spec
+
+    class __delete_graph_app_category_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a category of an application and return it.
+
+            ``DELETE /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/``.
+            Categories nested below it are deleted too. The URIs stay, without a category.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a category of an application and return it.
+
+            ``DELETE /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/``.
+            Categories nested below it are deleted too. The URIs stay, without a category.
+            """
+            ...
+
+    delete_graph_app_category: __delete_graph_app_category_spec
+
+    class __link_graph_app_uri_categories_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Link URIs of an application to categories: every URI to every category.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/link/uri/bulk/``.
+            Returns ``{"categoryCount", "uriCount", "relationshipsCount"}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Link URIs of an application to categories: every URI to every category.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/link/uri/bulk/``.
+            Returns ``{"categoryCount", "uriCount", "relationshipsCount"}``.
+            """
+            ...
+
+    link_graph_app_uri_categories: __link_graph_app_uri_categories_spec
+
+    class __unlink_graph_app_uri_categories_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Remove the links between URIs and categories of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/unlink/uri/bulk/``.
+            Returns the same counts as ``link_graph_app_uri_categories()``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Remove the links between URIs and categories of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/unlink/uri/bulk/``.
+            Returns the same counts as ``link_graph_app_uri_categories()``.
+            """
+            ...
+
+    unlink_graph_app_uri_categories: __unlink_graph_app_uri_categories_spec
+
+    class __get_graph_app_category_uris_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuid: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the URIs linked to a category of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/``.
+            The answer is ``{"items", "totalCount", "hasNext"}`` with the items of
+            ``get_graph_app_uris()``.
+
+            Args:
+                offset: Number of URIs to skip.
+                limit: Page size.
+                filters: The filter body of ``get_graph_app_uris()``.
+                **params: More query parameters: ``order`` (a field name, ``-fullPath``
+                    for descending).
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], category_uuid: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the URIs linked to a category of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/``.
+            The answer is ``{"items", "totalCount", "hasNext"}`` with the items of
+            ``get_graph_app_uris()``.
+
+            Args:
+                offset: Number of URIs to skip.
+                limit: Page size.
+                filters: The filter body of ``get_graph_app_uris()``.
+                **params: More query parameters: ``order`` (a field name, ``-fullPath``
+                    for descending).
+            """
+            ...
+
+    get_graph_app_category_uris: __get_graph_app_category_uris_spec
+
+    class __get_graph_app_uris_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the URIs of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/flat/``. The answer is
+            ``{"items", "totalCount", "hasNext"}``. An item has ``uuid``, integer ``id``,
+            ``uri`` (the last path segment), ``fullPath``, ``method``, ``status``,
+            ``source`` (``manually`` or the import tool), ``detail``, ``contentType``,
+            ``postTime``, ``relevant`` and the counts ``checklistCount`` and
+            ``checklistDoneCount``.
+
+            Args:
+                offset: Number of URIs to skip.
+                limit: Page size.
+                filters: Hive's filter body, sent as is: ``findFilter``, ``uri``,
+                    ``fullPath`` and ``detail`` (strings); ``method``, ``status``,
+                    ``source``, ``contentType`` and ``postTime`` (lists); and
+                    ``checklistState``, a string: ``not_assigned`` (no checklist),
+                    ``all_not_done``, ``all_done`` or ``not_all_done``. ``None`` gives all
+                    URIs.
+                **params: More query parameters: ``order`` (a field name, ``-fullPath``
+                    for descending), ``parentUriUuid`` (only the URIs below that URI in
+                    the tree, and that URI) and ``uncategorized``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], offset: int = 0, limit: int = 100, filters: typing.Optional[dict[str, typing.Any]] = None, **params: typing.Any) -> dict[str, typing.Any]:
+            """Return a page of the URIs of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/flat/``. The answer is
+            ``{"items", "totalCount", "hasNext"}``. An item has ``uuid``, integer ``id``,
+            ``uri`` (the last path segment), ``fullPath``, ``method``, ``status``,
+            ``source`` (``manually`` or the import tool), ``detail``, ``contentType``,
+            ``postTime``, ``relevant`` and the counts ``checklistCount`` and
+            ``checklistDoneCount``.
+
+            Args:
+                offset: Number of URIs to skip.
+                limit: Page size.
+                filters: Hive's filter body, sent as is: ``findFilter``, ``uri``,
+                    ``fullPath`` and ``detail`` (strings); ``method``, ``status``,
+                    ``source``, ``contentType`` and ``postTime`` (lists); and
+                    ``checklistState``, a string: ``not_assigned`` (no checklist),
+                    ``all_not_done``, ``all_done`` or ``not_all_done``. ``None`` gives all
+                    URIs.
+                **params: More query parameters: ``order`` (a field name, ``-fullPath``
+                    for descending), ``parentUriUuid`` (only the URIs below that URI in
+                    the tree, and that URI) and ``uncategorized``.
+            """
+            ...
+
+    get_graph_app_uris: __get_graph_app_uris_spec
+
+    class __get_graph_app_uri_tree_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], *, uncategorized_only: bool = False) -> list[dict[str, typing.Any]]:
+            """Return the URIs of an application as a tree of path segments.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uris/tree/``. Each node has
+            the fields of a ``get_graph_app_uris()`` item plus ``children``. There is a
+            node per path segment: ``uri`` is the segment, ``fullPath`` the whole path. A
+            segment that is not a saved URI (``/api`` of ``/api/users``) has ``relevant``
+            false and ``source`` ``None``.
+
+            Args:
+                uncategorized_only: Leave out the URIs that are in a category.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], *, uncategorized_only: bool = False) -> list[dict[str, typing.Any]]:
+            """Return the URIs of an application as a tree of path segments.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uris/tree/``. Each node has
+            the fields of a ``get_graph_app_uris()`` item plus ``children``. There is a
+            node per path segment: ``uri`` is the segment, ``fullPath`` the whole path. A
+            segment that is not a saved URI (``/api`` of ``/api/users``) has ``relevant``
+            false and ``source`` ``None``.
+
+            Args:
+                uncategorized_only: Leave out the URIs that are in a category.
+            """
+            ...
+
+    get_graph_app_uri_tree: __get_graph_app_uri_tree_spec
+
+    class __get_graph_app_uri_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one URI of an application with its saved requests.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/``. Besides
+            the fields of a ``get_graph_app_uris()`` item: the counts ``requestCount``,
+            ``checklistCount``, ``issueCount`` and ``categoryCount``, and ``requests``.
+            A saved request has ``uuid``, ``order``, the ``request`` and ``response``
+            texts and the flags ``requestCutted`` and ``responseCutted``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Return one URI of an application with its saved requests.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/``. Besides
+            the fields of a ``get_graph_app_uris()`` item: the counts ``requestCount``,
+            ``checklistCount``, ``issueCount`` and ``categoryCount``, and ``requests``.
+            A saved request has ``uuid``, ``order``, the ``request`` and ``response``
+            texts and the flags ``requestCutted`` and ``responseCutted``.
+            """
+            ...
+
+    get_graph_app_uri: __get_graph_app_uri_spec
+
+    class __update_graph_app_uri_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Edit a URI of an application and return it.
+
+            ``PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/``.
+            ``changes`` takes ``method``, ``status`` (the response code), ``source``,
+            ``detail`` and ``contentType``; fields left out keep their values. Saved
+            requests are changed with the ``*_graph_app_uri_request`` methods.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], changes: dict[str, typing.Any]) -> dict[str, typing.Any]:
+            """Edit a URI of an application and return it.
+
+            ``PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/``.
+            ``changes`` takes ``method``, ``status`` (the response code), ``source``,
+            ``detail`` and ``contentType``; fields left out keep their values. Saved
+            requests are changed with the ``*_graph_app_uri_request`` methods.
+            """
+            ...
+
+    update_graph_app_uri: __update_graph_app_uri_spec
+
+    class __delete_graph_app_uris_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Delete URIs of an application by their UUIDs and return them.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/delete/bulk/``. The
+            URIs below a deleted one in the tree go with it.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> list[dict[str, typing.Any]]:
+            """Delete URIs of an application by their UUIDs and return them.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/delete/bulk/``. The
+            URIs below a deleted one in the tree go with it.
+            """
+            ...
+
+    delete_graph_app_uris: __delete_graph_app_uris_spec
+
+    class __create_graph_app_uri_request_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], request: str, response: str) -> dict[str, typing.Any]:
+            """Save an HTTP request and its response under a URI of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/``.
+            Pass both as raw text, from the request line or status line to the body.
+            Returns the saved request: ``uuid``, ``order``, ``request``, ``response`` and
+            the flags ``requestCutted`` and ``responseCutted``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], request: str, response: str) -> dict[str, typing.Any]:
+            """Save an HTTP request and its response under a URI of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/``.
+            Pass both as raw text, from the request line or status line to the body.
+            Returns the saved request: ``uuid``, ``order``, ``request``, ``response`` and
+            the flags ``requestCutted`` and ``responseCutted``.
+            """
+            ...
+
+    create_graph_app_uri_request: __create_graph_app_uri_request_spec
+
+    class __update_graph_app_uri_request_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], request_uuid: typing.Union[str, uuid.UUID], request: str, response: str) -> dict[str, typing.Any]:
+            """Replace the texts of a saved request and return it.
+
+            ``PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/``.
+            Both texts are required.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], request_uuid: typing.Union[str, uuid.UUID], request: str, response: str) -> dict[str, typing.Any]:
+            """Replace the texts of a saved request and return it.
+
+            ``PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/``.
+            Both texts are required.
+            """
+            ...
+
+    update_graph_app_uri_request: __update_graph_app_uri_request_spec
+
+    class __delete_graph_app_uri_request_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], request_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved request of a URI and return it.
+
+            ``DELETE /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], request_uuid: typing.Union[str, uuid.UUID]) -> dict[str, typing.Any]:
+            """Delete a saved request of a URI and return it.
+
+            ``DELETE /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/``.
+            """
+            ...
+
+    delete_graph_app_uri_request: __delete_graph_app_uri_request_spec
+
+    class __get_graph_app_uri_categories_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the categories a URI of an application is linked to.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/categories/``.
+            A flat list, nested categories included; ``uriCount`` is ``None`` here.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the categories a URI of an application is linked to.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/categories/``.
+            A flat list, nested categories included; ``uriCount`` is ``None`` here.
+            """
+            ...
+
+    get_graph_app_uri_categories: __get_graph_app_uri_categories_spec
+
+    class __export_graph_app_uris_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start an export of URIs of an application and return its task id.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/export/``. Once the
+            task is ``SUCCESS``, ``get_project_task_result()`` returns a ZIP with
+            ``uris_data.json``: one record per URI with its method, status, detail,
+            content type and saved requests.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Start an export of URIs of an application and return its task id.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/export/``. Once the
+            task is ``SUCCESS``, ``get_project_task_result()`` returns a ZIP with
+            ``uris_data.json``: one record per URI with its method, status, detail,
+            content type and saved requests.
+            """
+            ...
+
+    export_graph_app_uris: __export_graph_app_uris_spec
+
+    class __import_graph_app_uris_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], content: bytes) -> dict[str, typing.Any]:
+            """Import a URI export into an application and return its task id.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/import/``. Pass the
+            bytes of an archive ``export_graph_app_uris()`` produced. The imported URIs
+            are new nodes with new UUIDs; categories and links to checklists and issues
+            are not part of the archive.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], content: bytes) -> dict[str, typing.Any]:
+            """Import a URI export into an application and return its task id.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uris/import/``. Pass the
+            bytes of an archive ``export_graph_app_uris()`` produced. The imported URIs
+            are new nodes with new UUIDs; categories and links to checklists and issues
+            are not part of the archive.
+            """
+            ...
+
+    import_graph_app_uris: __import_graph_app_uris_spec
+
+    class __import_graph_app_uris_from_tool_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], tool: str, filename: str, content: bytes) -> dict[str, typing.Any]:
+            """Import URIs from a file of another tool into an application and return its task id.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/import/``. ``tool`` is
+            ``swagger`` (an OpenAPI 3 document), ``har``, ``burp_suite`` or
+            ``zap_proxy``. An OpenAPI document gives one URI per path and method, with
+            ``source`` set to the tool.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], tool: str, filename: str, content: bytes) -> dict[str, typing.Any]:
+            """Import URIs from a file of another tool into an application and return its task id.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/import/``. ``tool`` is
+            ``swagger`` (an OpenAPI 3 document), ``har``, ``burp_suite`` or
+            ``zap_proxy``. An OpenAPI document gives one URI per path and method, with
+            ``source`` set to the tool.
+            """
+            ...
+
+    import_graph_app_uris_from_tool: __import_graph_app_uris_from_tool_spec
+
+    class __get_graph_app_uri_checklists_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the checklist items linked to a URI of an application.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/checklists/``.
+            A flat checklist record per item, with the state of its link to the URI in
+            ``connectionDone`` and ``connectionResolution``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the checklist items linked to a URI of an application.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/checklists/``.
+            A flat checklist record per item, with the state of its link to the URI in
+            ``connectionDone`` and ``connectionResolution``.
+            """
+            ...
+
+    get_graph_app_uri_checklists: __get_graph_app_uri_checklists_spec
+
+    class __link_graph_app_uri_checklists_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], checklist_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Link checklist items to URIs of an application: every item to every URI.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/link-checklist/bulk/``.
+            Returns ``{"checklistCount", "uriCount", "relationshipsCount"}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], checklist_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Link checklist items to URIs of an application: every item to every URI.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/link-checklist/bulk/``.
+            Returns ``{"checklistCount", "uriCount", "relationshipsCount"}``.
+            """
+            ...
+
+    link_graph_app_uri_checklists: __link_graph_app_uri_checklists_spec
+
+    class __unlink_graph_app_uri_checklists_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], checklist_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Remove the links between checklist items and URIs of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/unlink-checklist/bulk/``.
+            Returns the same counts as ``link_graph_app_uri_checklists()``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], checklist_uuids: typing.Iterable[typing.Union[str, uuid.UUID]], uri_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Remove the links between checklist items and URIs of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/unlink-checklist/bulk/``.
+            Returns the same counts as ``link_graph_app_uri_checklists()``.
+            """
+            ...
+
+    unlink_graph_app_uri_checklists: __unlink_graph_app_uri_checklists_spec
+
+    class __get_graph_app_uri_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the issues linked to a URI of an application.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/issues/``.
+            Short issue records: ``uuid``, integer ``id``, ``name``, ``status``, the
+            scores and ``weaknessType``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID]) -> list[dict[str, typing.Any]]:
+            """Return the issues linked to a URI of an application.
+
+            ``GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/issues/``.
+            Short issue records: ``uuid``, integer ``id``, ``name``, ``status``, the
+            scores and ``weaknessType``.
+            """
+            ...
+
+    get_graph_app_uri_issues: __get_graph_app_uri_issues_spec
+
+    class __link_graph_app_uri_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Link issues to a URI of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/link-issue/bulk/``.
+            Returns ``{"issueCount", "relationshipsCount"}``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Link issues to a URI of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/link-issue/bulk/``.
+            Returns ``{"issueCount", "relationshipsCount"}``.
+            """
+            ...
+
+    link_graph_app_uri_issues: __link_graph_app_uri_issues_spec
+
+    class __unlink_graph_app_uri_issues_spec(typing_extensions.Protocol):
+        def __call__(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Remove the links between issues and a URI of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/unlink-issue/bulk/``.
+            Returns the same counts as ``link_graph_app_uri_issues()``.
+            """
+            ...
+
+        async def aio(self, /, project_id: typing.Union[str, uuid.UUID], app_uuid: typing.Union[str, uuid.UUID], uri_uuid: typing.Union[str, uuid.UUID], issue_uuids: typing.Iterable[typing.Union[str, uuid.UUID]]) -> dict[str, typing.Any]:
+            """Remove the links between issues and a URI of an application.
+
+            ``POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/unlink-issue/bulk/``.
+            Returns the same counts as ``link_graph_app_uri_issues()``.
+            """
+            ...
+
+    unlink_graph_app_uri_issues: __unlink_graph_app_uri_issues_spec
 
     class __create_graph_nodes_spec(typing_extensions.Protocol):
         def __call__(self, /, project_id: typing.Union[str, uuid.UUID], nodes: list[dict[str, typing.Any]]) -> list[dict[str, typing.Any]]:

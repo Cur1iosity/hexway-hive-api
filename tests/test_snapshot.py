@@ -525,7 +525,7 @@ def test_create_issues_on_real_hive():
     assert (fields['generalDescription'], fields['environment'], fields['effort']) == ('Redirects to any URL', 'staging', 1)
     assert _answer('create_issues', 'source-type')[0]['issueSourceType'] == 'Nessus'
     assert 'effort' not in _answer('create_issue', 'field-not-in-schema')[0]['additionalFields']  # not in its schema
-    assert _error('create_issues', 'missing-name')['status'] == 400
+    assert _error('create_issues', 'missing-name')['status'] == 500  # 400 on Hive 2026.11.1, which still required `name`
 
 
 def test_update_issue_changes_only_what_it_sends():
@@ -781,11 +781,12 @@ def test_issue_history_on_real_hive():
     assert newest['fieldsChanges'] == [{'fieldLabel': 'status', 'previousValue': 'hc_seed_accepted_risk',
                                         'nextValue': 'ready'}]
     assert before['fieldsChanges'][0]['nextValue'] == 'hc_seed_accepted_risk'
-    assert oldest['fieldsChanges'] == []  # update_issue of additionalFields only: listed without the change
+    # update_issue of additionalFields only: listed with its change (without it on Hive 2026.11.1)
+    assert oldest['fieldsChanges'] == [{'fieldLabel': 'effort', 'previousValue': 6, 'nextValue': 8}]
     page = _answer('get_issue_history', 'page-of-2')
     assert page['offset'] == 1 and page['items'] == [before, oldest]
-    assert _answer('get_issue_history', 'with-changes')['items'] == [newest, before]
-    assert _answer('get_issue_history', 'without-changes')['items'] == [oldest]
+    assert _answer('get_issue_history', 'with-changes')['items'] == [newest, before, oldest]
+    assert _answer('get_issue_history', 'without-changes')['items'] == []
     assert _answer('get_issue_history', 'created')['countForTheHighestLicense'] == 1
     assert _error('get_issue_history', 'unknown-action')['status'] == 400
     assert _error('get_issue_history', 'unknown-issue')['status'] == 404

@@ -2,11 +2,14 @@
 
 * UUIDs (anywhere in strings: bodies, URL paths, JSON inside form fields) become
   ``00000000-0000-4000-8000-<n>`` in order of first appearance.
-* integer graph ids (keys ending in ``id`` or ``idList``, integer URL path segments and
-  the id in "No node found with <id> id") become 1001, 1002, ... A recycled graph
-  id paired with a new UUID gets a new number.
+* integer graph ids (keys ending in ``id`` or ``idList``, decimal strings under ``id``,
+  ``nodeId`` and ``relatedNode``, integer URL path segments and the id in "No node found
+  with <id> id") become 1001, 1002, ... A recycled graph id paired with a new UUID gets a
+  new number.
 * graph relationship endpoints use the node ID mapping; relationship IDs have
   their own numbering because Hive can reuse the same integer for a node and an edge.
+  A node's flattened relationship (``havedesc._id``, ``haveuri._id``) is numbered per key
+  for the same reason.
 * graph snapshot data uses normalized node IDs in its map keys and stable
   placeholders for storage checksums and subtree hashes.
 * timestamps become 2026-01-01T00:00:00 with the original precision and zone kept,
@@ -34,6 +37,9 @@ UNORDERED_LISTS = frozenset({'permissions'})  # string lists in no stable order
 INT_PATH_SEGMENT_RE = re.compile(r'(?<=/)\d+(?=/|$)')
 # A graph id in Hive's error text: "NotFoundError, No node found with 4001 id ".
 NODE_ID_IN_TEXT_RE = re.compile(r'(?<=No node found with )\d+(?= id)')
+# A node's flattened relationship (`havedesc._id`, `haveuri._id`): Hive numbers it outside the
+# graph, and the same integer is also a node id, so it gets a numbering of its own.
+RELATION_ID_KEY_RE = re.compile(r'[a-z]+\._id')
 TASK_FILE_TIMESTAMP_RE = re.compile(r'(?<=_values-)\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}(?=\.zip$)')
 
 
@@ -45,6 +51,7 @@ class Normalizer:
         self._node_ids: Dict[tuple[int, str], int] = {}
         self._node_uuids: Dict[int, str] = {}
         self._relationship_ids: Dict[int, int] = {}
+        self._relation_ids: Dict[str, Dict[int, int]] = {}
         self._snapshot_digests: Dict[str, int] = {}
         self.keep: Set[str] = set(keep)
 
@@ -123,10 +130,14 @@ class Normalizer:
             return '<redacted>'
         if isinstance(value, int) and key == 'relationshipId':
             return self._relationship_ids.setdefault(value, 1001 + len(self._relationship_ids))
+        if isinstance(value, int) and RELATION_ID_KEY_RE.fullmatch(key):
+            ids = self._relation_ids.setdefault(key, {})
+            return ids.setdefault(value, 1001 + len(ids))
         if isinstance(value, int) and (key.lower().endswith(('id', 'idlist')) or key == 'checklists'):
             return self.int_id(value)
         if isinstance(value, str):
-            if key in ('nodeId', 'relatedNode') and value.isdecimal():
+            # `id` comes as a decimal string for a saved request of an application URI.
+            if key in ('id', 'nodeId', 'relatedNode') and value.isdecimal():
                 return str(self.int_id(int(value)))
             if key == 'filename':
                 value = TASK_FILE_TIMESTAMP_RE.sub('2026-01-01-00-00-00', value)

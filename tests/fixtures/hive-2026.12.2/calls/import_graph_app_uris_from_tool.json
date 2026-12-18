@@ -1,0 +1,80 @@
+{
+  "call": "import_graph_app_uris_from_tool",
+  "cases": [
+    {
+      "case": "openapi",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "swagger",
+        "api.json",
+        {
+          "$bytes": "eyJvcGVuYXBpIjogIjMuMC4zIiwgImluZm8iOiB7InRpdGxlIjogIkJpbGxpbmcgQVBJIiwgInZlcnNpb24iOiAiMS4wIn0sICJwYXRocyI6IHsiL3YxL3JlZnVuZHMiOiB7ImdldCI6IHsicmVzcG9uc2VzIjogeyIyMDAiOiB7ImRlc2NyaXB0aW9uIjogIkxpc3QgcmVmdW5kcyJ9fX0sICJwb3N0IjogeyJyZXNwb25zZXMiOiB7IjIwMSI6IHsiZGVzY3JpcHRpb24iOiAiQ3JlYXRlZCJ9fX19fX0="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/import/",
+            "form": {
+              "importFile": {
+                "base64": "eyJvcGVuYXBpIjogIjMuMC4zIiwgImluZm8iOiB7InRpdGxlIjogIkJpbGxpbmcgQVBJIiwgInZlcnNpb24iOiAiMS4wIn0sICJwYXRocyI6IHsiL3YxL3JlZnVuZHMiOiB7ImdldCI6IHsicmVzcG9uc2VzIjogeyIyMDAiOiB7ImRlc2NyaXB0aW9uIjogIkxpc3QgcmVmdW5kcyJ9fX0sICJwb3N0IjogeyJyZXNwb25zZXMiOiB7IjIwMSI6IHsiZGVzY3JpcHRpb24iOiAiQ3JlYXRlZCJ9fX19fX0=",
+                "contentType": "application/octet-stream",
+                "filename": "api.json"
+              },
+              "toolName": "swagger"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000125"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-tool",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "nope",
+        "api.json",
+        {
+          "$bytes": "eyJvcGVuYXBpIjogIjMuMC4zIiwgImluZm8iOiB7InRpdGxlIjogIkJpbGxpbmcgQVBJIiwgInZlcnNpb24iOiAiMS4wIn0sICJwYXRocyI6IHsiL3YxL3JlZnVuZHMiOiB7ImdldCI6IHsicmVzcG9uc2VzIjogeyIyMDAiOiB7ImRlc2NyaXB0aW9uIjogIkxpc3QgcmVmdW5kcyJ9fX0sICJwb3N0IjogeyJyZXNwb25zZXMiOiB7IjIwMSI6IHsiZGVzY3JpcHRpb24iOiAiQ3JlYXRlZCJ9fX19fX0="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/import/",
+            "form": {
+              "importFile": {
+                "base64": "eyJvcGVuYXBpIjogIjMuMC4zIiwgImluZm8iOiB7InRpdGxlIjogIkJpbGxpbmcgQVBJIiwgInZlcnNpb24iOiAiMS4wIn0sICJwYXRocyI6IHsiL3YxL3JlZnVuZHMiOiB7ImdldCI6IHsicmVzcG9uc2VzIjogeyIyMDAiOiB7ImRlc2NyaXB0aW9uIjogIkxpc3QgcmVmdW5kcyJ9fX0sICJwb3N0IjogeyJyZXNwb25zZXMiOiB7IjIwMSI6IHsiZGVzY3JpcHRpb24iOiAiQ3JlYXRlZCJ9fX19fX0=",
+                "contentType": "application/octet-stream",
+                "filename": "api.json"
+              },
+              "toolName": "nope"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'nope' is not one of ['swagger', 'har', 'burp_suite', 'zap_proxy'] - 'toolName'",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

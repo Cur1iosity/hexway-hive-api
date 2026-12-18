@@ -1,0 +1,173 @@
+{
+  "call": "create_graph_relationships",
+  "cases": [
+    {
+      "case": "hostname-to-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "hostnameId": 1068,
+            "ipId": 1067
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/relationships",
+            "json": [
+              {
+                "hostnameId": 1068,
+                "ipId": 1067
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "applications": [],
+                "checkmarks": [],
+                "connectedIssues": [],
+                "count": 1,
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "credentials": [],
+                "files": [],
+                "hostname": "inventory.example.test",
+                "id": 1068,
+                "ips": [
+                  {
+                    "id": 1067,
+                    "ip": "192.0.2.61",
+                    "ports": null,
+                    "tags": null,
+                    "uuid": "00000000-0000-4000-8000-000000000128"
+                  }
+                ],
+                "labels": [
+                  "Hostname"
+                ],
+                "notes": null,
+                "records": {},
+                "sources": [
+                  {
+                    "comment": null,
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "filename": null,
+                    "id": 1073,
+                    "importStatus": "Success",
+                    "labels": [
+                      "Datasource"
+                    ],
+                    "name": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "type": "Manual",
+                    "uuid": "00000000-0000-4000-8000-000000000134"
+                  }
+                ],
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000130"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "relink-hostname-to-ip",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "hostnameId": 1068,
+            "ipId": 1067
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/relationships",
+            "json": [
+              {
+                "hostnameId": 1068,
+                "ipId": 1067
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "applications": [],
+                "checkmarks": [],
+                "connectedIssues": [],
+                "count": 1,
+                "createTime": "2026-01-01T00:00:00.000000Z",
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "credentials": [],
+                "files": [],
+                "hostname": "inventory.example.test",
+                "id": 1068,
+                "ips": [
+                  {
+                    "id": 1067,
+                    "ip": "192.0.2.61",
+                    "ports": null,
+                    "tags": null,
+                    "uuid": "00000000-0000-4000-8000-000000000128"
+                  }
+                ],
+                "labels": [
+                  "Hostname"
+                ],
+                "notes": null,
+                "records": {},
+                "sources": [
+                  {
+                    "comment": null,
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "filename": null,
+                    "id": 1074,
+                    "importStatus": "Success",
+                    "labels": [
+                      "Datasource"
+                    ],
+                    "name": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "type": "Manual",
+                    "uuid": "00000000-0000-4000-8000-000000000135"
+                  },
+                  {
+                    "comment": null,
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "filename": null,
+                    "id": 1073,
+                    "importStatus": "Success",
+                    "labels": [
+                      "Datasource"
+                    ],
+                    "name": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "type": "Manual",
+                    "uuid": "00000000-0000-4000-8000-000000000134"
+                  }
+                ],
+                "tags": [],
+                "uuid": "00000000-0000-4000-8000-000000000130"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

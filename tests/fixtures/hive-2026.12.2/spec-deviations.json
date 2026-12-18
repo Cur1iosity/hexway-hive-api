@@ -1,0 +1,1113 @@
+{
+  "DELETE /groups/{groupId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "DELETE /project/{projectId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/apps/{appUuid}/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/ 200": [
+    {
+      "at": "id",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/checklist/items/{itemId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/issues/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/nodes/port/ 200": [
+    {
+      "at": "*",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/relationships/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "DELETE /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "DELETE /project/{projectId}/settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "DELETE /project/{projectId}/users/{userId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /settings/components/{componentSettingsId}/ 200": [
+    {
+      "at": "updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /settings/components/{componentSettingsId}/values/{componentSettingsValueId}/ 200": [
+    {
+      "at": "updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "DELETE /settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "DELETE /user/{userId}/ 200": [
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "GET /filters/{filterId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "GET /groups/ 200": [
+    {
+      "at": "parentId",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /groups/{groupId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "GET /issues/export/csv/meta/ 200": [
+    {
+      "at": "dialectsSettings/*/escapeChar",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /license/ 200": [
+    {
+      "at": "startDate",
+      "rule": "format",
+      "expected": "date"
+    }
+  ],
+  "GET /project/templates/ 200": [
+    {
+      "at": "items/*/defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    }
+  ],
+  "GET /project/templates/{projectTemplateID}/ 200": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    },
+    {
+      "at": "projectSchema/created",
+      "rule": "format",
+      "expected": "date-time"
+    },
+    {
+      "at": "projectSchema/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "issueSettings",
+      "rule": "type",
+      "expected": "object"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectDescription",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectSchema/created",
+      "rule": "format",
+      "expected": "date-time"
+    },
+    {
+      "at": "projectSchema/updated",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/checklists/{checklistId}/history/ 200": [
+    {
+      "at": "items/*/fieldsChanges/*/nextValue",
+      "rule": "anyOf",
+      "expected": "list"
+    },
+    {
+      "at": "items/*/fieldsChanges/*/previousValue",
+      "rule": "anyOf",
+      "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/feed 200": [
+    {
+      "at": "*/parentData",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/parentType",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/parentUuid",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/ 200": [
+    {
+      "at": "*/appType",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/parentId",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/{appId}/requests 200": [
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/responseCode",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests 200": [
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/responseCode",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/{appUuid}/uris/tree/ 200": [
+    {
+      "at": "*/contentType",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/detail",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/source",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/status",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/categories/ 200": [
+    {
+      "at": "*/uriCount",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/checklist 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/graph/issues/{issueId} 200": [
+    {
+      "at": "totalScore",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/issues/{issueId}/status_changes 200": [
+    {
+      "at": "*/oldValue",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/graph/nodes/info 200": [
+    {
+      "at": "*/label",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /project/{projectId}/graph/nodes/uuid/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/graph/nodes/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/graph/paginated/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "GET /project/{projectId}/graph/snapshots/ 200": [
+    {
+      "at": "*/filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "GET /project/{projectId}/settings/issues/statuses/ 200": [
+    {
+      "at": "*/syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "GET /project/{projectId}/wiki_pages/{wikiPageId}/history/ 200": [
+    {
+      "at": "items/*/fieldsChanges/*/previousValue",
+      "rule": "anyOf",
+      "expected": "list"
+    }
+  ],
+  "GET /settings/components/ 200": [
+    {
+      "at": "*/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /settings/components/{componentSettingsId}/values/ 200": [
+    {
+      "at": "*/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /settings/issues/statuses/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "object"
+    }
+  ],
+  "GET /settings/system/ 200": [
+    {
+      "at": "maintenanceText",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /templates/checklists/{templateId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "GET /templates/issues 200": [
+    {
+      "at": "*/keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "GET /user/ 200": [
+    {
+      "at": "*/additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/mfaConfirmed",
+      "rule": "type",
+      "expected": "boolean"
+    },
+    {
+      "at": "*/sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "GET /user/me/ 200": [
+    {
+      "at": "additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "mfaConfirmed",
+      "rule": "type",
+      "expected": "boolean"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "GET /user/{userId}/ 200": [
+    {
+      "at": "additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "PATCH /groups/{groupId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/templates/{projectTemplateID}/ 200": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/checklist/items/{itemId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/checklist/items/{itemId}/connections/{nodeId} 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PATCH /project/{projectId}/graph/snapshots/{snapshotId}/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "PATCH /project/{projectId}/settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "PATCH /project/{projectId}/users/{userId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PATCH /settings/issues/statuses/{statusName} 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "PATCH /settings/system/ 200": [
+    {
+      "at": "maintenanceText",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PATCH /user/{userId}/ 200": [
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "POST /project 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /project/filter/ 200": [
+    {
+      "at": "items/*/connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/projectDescription",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "items/*/projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /project/templates/ 201": [
+    {
+      "at": "checklists",
+      "rule": "type",
+      "expected": "array"
+    },
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    }
+  ],
+  "POST /project/templates/import/ 200": [
+    {
+      "at": "defaultIssueSchemaID",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "isDefault",
+      "rule": "writeOnly",
+      "expected": "True"
+    },
+    {
+      "at": "projectSchema/created",
+      "rule": "format",
+      "expected": "date-time"
+    },
+    {
+      "at": "projectSchema/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /project/{projectId}/graph/apps/{appId}/uris 200": [
+    {
+      "at": "*/contentType",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/detail",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/source",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/status",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /project/{projectId}/graph/apps/{appUuid}/category/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "POST /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "POST /project/{projectId}/graph/apps/{appUuid}/uri/link-checklist/bulk/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "POST /project/{projectId}/graph/apps/{appUuid}/uris/delete/bulk/ 200": [
+    {
+      "at": "*/contentType",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/detail",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/method",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "*/status",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /project/{projectId}/graph/apps/{appUuid}/uris/flat/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "POST /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/ 200": [
+    {
+      "at": "id",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "POST /project/{projectId}/graph/issue_list 200": [
+    {
+      "at": "items/*/totalScore",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "POST /project/{projectId}/graph/issues 200": [
+    {
+      "at": "*/totalScore",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes/get-multiple/ 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/nodes/tag/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "object"
+    }
+  ],
+  "POST /project/{projectId}/graph/relationships 200": [
+    {
+      "at": "*",
+      "rule": "oneOf",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/graph/search/paginated/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "POST /project/{projectId}/graph/snapshots/ 200": [
+    {
+      "at": "filesize",
+      "rule": "type",
+      "expected": "integer"
+    }
+  ],
+  "POST /project/{projectId}/settings/issues/statuses/ 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "POST /project/{projectId}/users 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /settings/components/ 200": [
+    {
+      "at": "updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /settings/components/import_items/ 200": [
+    {
+      "at": "*/updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /settings/components/{componentSettingsId}/values/ 200": [
+    {
+      "at": "updated",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /settings/issues/statuses/ 200": [
+    {
+      "at": "syncing",
+      "rule": "enum",
+      "expected": "list"
+    }
+  ],
+  "POST /templates/issues 200": [
+    {
+      "at": "keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /templates/issues/packs/{packId} 200": [
+    {
+      "at": "keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "POST /user/ 200": [
+    {
+      "at": "additionalInfo",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ],
+  "POST /user/{userId}/feed/ 200": [
+    {
+      "at": "<value>",
+      "rule": "type",
+      "expected": "array"
+    }
+  ],
+  "PUT /project/{projectId} 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PUT /project/{projectId}/archive 200": [
+    {
+      "at": "connectionName",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "group/description",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastIncomingPong",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "lastOutgoingPing",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectArchiveDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "projectScope",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PUT /templates/issues/packs/{packId}/{templateId} 200": [
+    {
+      "at": "keyWords",
+      "rule": "type",
+      "expected": "string"
+    }
+  ],
+  "PUT /user/{userId}/confirm 200": [
+    {
+      "at": "sessionRefreshDate",
+      "rule": "type",
+      "expected": "string"
+    },
+    {
+      "at": "userLastConfirmed",
+      "rule": "format",
+      "expected": "date-time"
+    }
+  ]
+}

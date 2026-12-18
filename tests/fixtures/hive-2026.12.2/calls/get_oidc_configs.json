@@ -1,0 +1,23 @@
+{
+  "call": "get_oidc_configs",
+  "cases": [
+    {
+      "case": "unconfigured",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/service/oidc/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "call": "delete_graph_app_uris",
+  "cases": [
+    {
+      "case": "exported-uris",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        [
+          "00000000-0000-4000-8000-000000000113",
+          "00000000-0000-4000-8000-000000000115"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/delete/bulk/",
+            "json": [
+              "00000000-0000-4000-8000-000000000113",
+              "00000000-0000-4000-8000-000000000115"
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "children": [],
+                "contentType": "application/json",
+                "detail": "Creates an invoice",
+                "fullPath": "/v1/invoices",
+                "id": 1055,
+                "method": "POST",
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "relevant": true,
+                "source": "manually",
+                "status": 201,
+                "uri": "/invoices",
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000113"
+              },
+              {
+                "children": [],
+                "contentType": null,
+                "detail": null,
+                "fullPath": "/v1/payments",
+                "id": 1057,
+                "method": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "relevant": true,
+                "source": "manually",
+                "status": null,
+                "uri": "/payments",
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000115"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

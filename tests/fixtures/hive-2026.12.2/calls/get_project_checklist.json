@@ -1,0 +1,295 @@
+{
+  "call": "get_project_checklist",
+  "cases": [
+    {
+      "case": "empty-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/checklist"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "object-view",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "objView": true
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist",
+            "query": {
+              "objView": [
+                "true"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-issue-link",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": null,
+                "children": [],
+                "connectedIps": [],
+                "connectedIssues": [
+                  {
+                    "additionalFields": {
+                      "effort": null,
+                      "environment": null,
+                      "generalDescription": null,
+                      "recommendations": null,
+                      "reproduceDescription": null,
+                      "risksDescription": null,
+                      "technicalDescription": null
+                    },
+                    "assets": [],
+                    "criticalityScore": null,
+                    "cvssScore": null,
+                    "cvssVector": null,
+                    "hostnames": [],
+                    "ips": [],
+                    "nodeId": null,
+                    "probabilityScore": null,
+                    "status": "draft",
+                    "totalScore": null,
+                    "weaknessType": null
+                  }
+                ],
+                "connectedNodes": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Scope confirmed",
+                "done": "done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1026,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Check scope",
+                "order": 0,
+                "parentId": null,
+                "resolution": "",
+                "status": "done",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000041"
+              },
+              {
+                "assignee": null,
+                "children": [],
+                "connectedIps": [],
+                "connectedIssues": [],
+                "connectedNodes": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Synthetic",
+                "done": "not_done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1027,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Confirm evidence",
+                "order": 1,
+                "parentId": null,
+                "resolution": "",
+                "status": "indeterminate",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000042"
+              },
+              {
+                "assignee": null,
+                "children": [
+                  {
+                    "assignee": null,
+                    "children": [],
+                    "connectedIps": [],
+                    "connectedIssues": [],
+                    "connectedNodes": [],
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "description": "",
+                    "done": "not_done",
+                    "editorUuid": "00000000-0000-4000-8000-000000000001",
+                    "id": 1028,
+                    "labels": [
+                      "Checkmark"
+                    ],
+                    "name": "Subdomain enumeration",
+                    "order": 0,
+                    "parentId": 1029,
+                    "resolution": "",
+                    "status": "indeterminate",
+                    "synchronizable": false,
+                    "uuid": "00000000-0000-4000-8000-000000000043"
+                  },
+                  {
+                    "assignee": null,
+                    "children": [],
+                    "connectedIps": [],
+                    "connectedIssues": [],
+                    "connectedNodes": [],
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "description": "",
+                    "done": "not_done",
+                    "editorUuid": "00000000-0000-4000-8000-000000000001",
+                    "id": 1030,
+                    "labels": [
+                      "Checkmark"
+                    ],
+                    "name": "Port scan",
+                    "order": 1,
+                    "parentId": 1029,
+                    "resolution": "",
+                    "status": "indeterminate",
+                    "synchronizable": false,
+                    "uuid": "00000000-0000-4000-8000-000000000044"
+                  }
+                ],
+                "connectedIps": [],
+                "connectedIssues": [],
+                "connectedNodes": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Initial reconnaissance",
+                "done": "not_done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1029,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Recon",
+                "order": 1,
+                "parentId": null,
+                "resolution": "",
+                "status": "indeterminate",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000045"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-artifact-import",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/checklist"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": null,
+                "children": [
+                  {
+                    "assignee": null,
+                    "children": [],
+                    "connectedIps": [],
+                    "connectedIssues": [],
+                    "connectedNodes": [],
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "description": "",
+                    "done": "not_done",
+                    "editorUuid": "00000000-0000-4000-8000-000000000001",
+                    "id": 1044,
+                    "labels": [
+                      "Checkmark"
+                    ],
+                    "name": "Subdomain enumeration",
+                    "order": 0,
+                    "parentId": 1045,
+                    "resolution": "",
+                    "status": "indeterminate",
+                    "synchronizable": false,
+                    "uuid": "00000000-0000-4000-8000-000000000091"
+                  },
+                  {
+                    "assignee": null,
+                    "children": [],
+                    "connectedIps": [],
+                    "connectedIssues": [],
+                    "connectedNodes": [],
+                    "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                    "description": "",
+                    "done": "not_done",
+                    "editorUuid": "00000000-0000-4000-8000-000000000001",
+                    "id": 1046,
+                    "labels": [
+                      "Checkmark"
+                    ],
+                    "name": "Port scan",
+                    "order": 1,
+                    "parentId": 1045,
+                    "resolution": "",
+                    "status": "indeterminate",
+                    "synchronizable": false,
+                    "uuid": "00000000-0000-4000-8000-000000000092"
+                  }
+                ],
+                "connectedIps": [],
+                "connectedIssues": [],
+                "connectedNodes": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Initial reconnaissance",
+                "done": "not_done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1045,
+                "labels": [
+                  "Checkmark"
+                ],
+                "name": "Recon",
+                "order": 1,
+                "parentId": null,
+                "resolution": "",
+                "status": "indeterminate",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000093"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

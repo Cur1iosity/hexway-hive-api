@@ -1,0 +1,52 @@
+{
+  "call": "create_graph_node_tags",
+  "cases": [
+    {
+      "case": "inventory-tag",
+      "args": [
+        "00000000-0000-4000-8000-000000000108",
+        [
+          {
+            "parentNodeUuid": "00000000-0000-4000-8000-000000000128",
+            "tag": "Reviewed"
+          }
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000108/graph/nodes/tag/",
+            "json": [
+              {
+                "parentNodeUuid": "00000000-0000-4000-8000-000000000128",
+                "tag": "Reviewed"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "baseNodeId": 1067,
+                "baseNodeUuid": "00000000-0000-4000-8000-000000000128",
+                "id": 1075,
+                "labels": [
+                  "Tag"
+                ],
+                "name": "Reviewed",
+                "parentId": 1067,
+                "parentLabels": [
+                  "Ip"
+                ],
+                "uuid": "00000000-0000-4000-8000-000000000136"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

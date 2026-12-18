@@ -1,0 +1,46 @@
+{
+  "call": "export_issue_template_pack",
+  "cases": [
+    {
+      "case": "one-template",
+      "args": [
+        {
+          "id": "00000000-0000-4000-8000-000000000086",
+          "name": "hc-seed Archive examples",
+          "templates": [
+            {
+              "id": "00000000-0000-4000-8000-000000000087",
+              "packId": "00000000-0000-4000-8000-000000000086"
+            }
+          ],
+          "version": "1.0.0"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/templates/issues/packs/export/",
+            "json": {
+              "id": "00000000-0000-4000-8000-000000000086",
+              "name": "hc-seed Archive examples",
+              "templates": [
+                {
+                  "id": "00000000-0000-4000-8000-000000000087",
+                  "packId": "00000000-0000-4000-8000-000000000086"
+                }
+              ],
+              "version": "1.0.0"
+            }
+          },
+          "response": {
+            "base64": "UEsDBBQAAAAIAAAAIQBNyb/FfQAAAK0AAAAJAAAAZGF0YS5qc29ui65WykxRslJQMoACXTBhAiIsYFwIsDBX0lFQyk6tDM8vSikG6skrzckBiuQl5qaCTMhI1i1OTU1RcCxKzsgsS1VIrUjMLchJBWkqSQWyEktS3TJTc8Baq+G63DKTSzLz8xJzFNIy81Iy89KVapE0BCdnpOYmgjTU1sZyAQBQSwMEFAAAAAgAAAAhABVCWl+rAAAA8wAAAA0AAABtYW5pZmVzdC5qc29uNU89C8IwEN39FSGzLWkRKZ3s0EFQEFIXlxKSkwbbJiRpUcT/bi/Wx+PgfQ33pmIKnXG0JNQZEw7OpCbQLaEKvHTaBm1GDNG6GzeIsKh8EVqhzVYk8ezwFH/5Q1HgtBc+tJNVIgDOcpbvE5YtbBgrI2+xZqToY2MaH2iMYoiyk4kHUKRystMzEHiKwfbgsRNeNnaOnF9r3jb1+XKqmppjNoPz6wdZylJGP5svUEsBAhQAFAAAAAgAAAAhAE3Jv8V9AAAArQAAAAkAAAAAAAAAAAAAAIABAAAAAGRhdGEuanNvblBLAQIUABQAAAAIAAAAIQAVQlpfqwAAAPMAAAANAAAAAAAAAAAAAACAAaQAAABtYW5pZmVzdC5qc29uUEsFBgAAAAACAAIAcgAAAHoBAAAAAA==",
+            "contentType": "application/zip",
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

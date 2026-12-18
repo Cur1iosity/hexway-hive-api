@@ -1,0 +1,28 @@
+{
+  "call": "get_ldap_settings",
+  "cases": [
+    {
+      "case": "unconfigured",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/service/ldap/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "LDAP authentication is not configured.",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}
