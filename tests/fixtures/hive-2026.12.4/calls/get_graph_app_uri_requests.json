@@ -1,0 +1,38 @@
+{
+  "call": "get_graph_app_uri_requests",
+  "cases": [
+    {
+      "case": "uri-without-requests",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        1018,
+        1052
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/1018/uris/1052/requests"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "fullPath": "/inventory",
+                "hasNotes": false,
+                "hasRequests": false,
+                "method": null,
+                "requestId": null,
+                "responseCode": null,
+                "uri": "/inventory",
+                "uriId": 1052
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "call": "create_project_checklist_status",
+  "cases": [
+    {
+      "case": "custom",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        {
+          "color": "#aabbcc",
+          "displayName": "hc-seed Review",
+          "icon": "circle",
+          "listOrder": 2
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/checklist/statuses/",
+            "json": {
+              "color": "#aabbcc",
+              "displayName": "hc-seed Review",
+              "icon": "circle",
+              "listOrder": 2
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "color": "#aabbcc",
+              "displayName": "hc-seed Review",
+              "icon": "circle",
+              "listOrder": 2,
+              "name": "hc-seed_review",
+              "system": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

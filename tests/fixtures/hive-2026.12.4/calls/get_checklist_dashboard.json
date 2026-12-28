@@ -1,0 +1,39 @@
+{
+  "call": "get_checklist_dashboard",
+  "cases": [
+    {
+      "case": "fixed-period",
+      "args": [
+        "00000000-0000-4000-8000-000000000006"
+      ],
+      "kwargs": {
+        "dayNumber": 2,
+        "endDate": "2020-06-15"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/checklist/dashboard/",
+            "query": {
+              "dayNumber": [
+                "2"
+              ],
+              "endDate": [
+                "2020-06-15"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              null,
+              null
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

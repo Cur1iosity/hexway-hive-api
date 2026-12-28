@@ -1,0 +1,35 @@
+{
+  "call": "import_graph_app_uris",
+  "cases": [
+    {
+      "case": "exported-archive",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        {
+          "$bytes": "UEsDBBQAAAAIAAAAIQChtnaIOgEAAC4CAAAOAAAAdXJpc19kYXRhLmpzb26NUMFKAzEQvfsVIcfS7iarWNmbFLHgoQXXi10PcXe0kWyybibFUvrvZtIuFE8OycDLe5mXvM2BN84iWKz2PfCScdX3RjcKtbP5l3eWTxlvAZU2xC4GUAieKcu03TndAPEf2oCP9OaNQDBmrXBL8nwn87POk7AD3LqWmPXquaKT3nmsdJesC1HczoSMqxKiTCsTqV5JOoCBnbIYpTgESCffATwm68OIaNLjQ8UuvfM5W1bVOpeZrIfaLqNpyd61Mdp+ZvCjut5AFv+FxN43DfSRn+QTgrRP9r531qeXjsNYIQRbPZFkcYpxRjmW7G+K46BDzXVbxxHzKau56lywSFCKIz9Set6FoUkenbJBGbMnb48KA32zEDLCMOiU7mW0wcPwEnQKV5xrltoNtbsRnkumO//VS3kdn3f1C1BLAQIUABQAAAAIAAAAIQChtnaIOgEAAC4CAAAOAAAAAAAAAAAAAACAAQAAAAB1cmlzX2RhdGEuanNvblBLBQYAAAAAAQABADwAAABmAQAAAAA="
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/import/",
+            "body": {
+              "base64": "UEsDBBQAAAAIAAAAIQChtnaIOgEAAC4CAAAOAAAAdXJpc19kYXRhLmpzb26NUMFKAzEQvfsVIcfS7iarWNmbFLHgoQXXi10PcXe0kWyybibFUvrvZtIuFE8OycDLe5mXvM2BN84iWKz2PfCScdX3RjcKtbP5l3eWTxlvAZU2xC4GUAieKcu03TndAPEf2oCP9OaNQDBmrXBL8nwn87POk7AD3LqWmPXquaKT3nmsdJesC1HczoSMqxKiTCsTqV5JOoCBnbIYpTgESCffATwm68OIaNLjQ8UuvfM5W1bVOpeZrIfaLqNpyd61Mdp+ZvCjut5AFv+FxN43DfSRn+QTgrRP9r531qeXjsNYIQRbPZFkcYpxRjmW7G+K46BDzXVbxxHzKau56lywSFCKIz9Set6FoUkenbJBGbMnb48KA32zEDLCMOiU7mW0wcPwEnQKV5xrltoNtbsRnkumO//VS3kdn3f1C1BLAQIUABQAAAAIAAAAIQChtnaIOgEAAC4CAAAOAAAAAAAAAAAAAACAAQAAAAB1cmlzX2RhdGEuanNvblBLBQYAAAAAAQABADwAAABmAQAAAAA=",
+              "contentType": "application/octet-stream"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000122"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

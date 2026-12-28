@@ -1,0 +1,174 @@
+{
+  "call": "get_graph_app_uri_tree",
+  "cases": [
+    {
+      "case": "uncategorized",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/tree/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "children": [],
+                "contentType": null,
+                "detail": null,
+                "fullPath": "/docs",
+                "id": 1058,
+                "method": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "relevant": true,
+                "source": "manually",
+                "status": null,
+                "uri": "/docs",
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000116"
+              },
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [],
+                        "contentType": null,
+                        "detail": null,
+                        "fullPath": "/v1/invoices/{id}",
+                        "id": 1056,
+                        "method": null,
+                        "postTime": "2026-01-01T00:00:00.000000Z",
+                        "relevant": true,
+                        "source": "manually",
+                        "status": null,
+                        "uri": "/{id}",
+                        "userUuid": "00000000-0000-4000-8000-000000000001",
+                        "uuid": "00000000-0000-4000-8000-000000000114"
+                      }
+                    ],
+                    "contentType": null,
+                    "detail": null,
+                    "fullPath": "/v1/invoices",
+                    "id": 1055,
+                    "method": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "relevant": true,
+                    "source": "manually",
+                    "status": null,
+                    "uri": "/invoices",
+                    "userUuid": "00000000-0000-4000-8000-000000000001",
+                    "uuid": "00000000-0000-4000-8000-000000000113"
+                  },
+                  {
+                    "children": [],
+                    "contentType": null,
+                    "detail": null,
+                    "fullPath": "/v1/payments",
+                    "id": 1057,
+                    "method": null,
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "relevant": true,
+                    "source": "manually",
+                    "status": null,
+                    "uri": "/payments",
+                    "userUuid": "00000000-0000-4000-8000-000000000001",
+                    "uuid": "00000000-0000-4000-8000-000000000115"
+                  }
+                ],
+                "contentType": null,
+                "detail": null,
+                "fullPath": "/v1",
+                "id": 1054,
+                "method": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "relevant": false,
+                "source": null,
+                "status": null,
+                "uri": "/v1",
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000112"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-app",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000009/uris/tree/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No node found with 00000000-0000-4000-8000-000000000009 id ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "only-uncategorized",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "uncategorized_only": true
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/tree/",
+            "query": {
+              "showUncategorized": [
+                "true"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "children": [],
+                "contentType": null,
+                "detail": null,
+                "fullPath": "/v1",
+                "id": 1054,
+                "method": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "relevant": false,
+                "source": null,
+                "status": null,
+                "uri": "/v1",
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000112"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

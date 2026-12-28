@@ -1,0 +1,1172 @@
+{
+  "format": 1,
+  "hiveVersion": "2026.12.4",
+  "generatedBy": "python -m hivecontract snapshot (do not edit by hand; see docs/testing.md)",
+  "seed": {
+    "groups": {
+      "red": "00000000-0000-4000-8000-000000000002",
+      "blue": "00000000-0000-4000-8000-000000000004",
+      "spare": "00000000-0000-4000-8000-000000000026"
+    },
+    "template": "00000000-0000-4000-8000-000000000024",
+    "issueSchema": "00000000-0000-4000-8000-000000000007",
+    "users": {
+      "analyst": "00000000-0000-4000-8000-000000000022"
+    },
+    "me": "00000000-0000-4000-8000-000000000001",
+    "projects": {
+      "web": "00000000-0000-4000-8000-000000000006",
+      "internal": "00000000-0000-4000-8000-000000000005",
+      "archived": "00000000-0000-4000-8000-000000000003"
+    },
+    "issues": {
+      "sqli": {
+        "uuid": "00000000-0000-4000-8000-000000000014",
+        "id": 1004
+      },
+      "xss": {
+        "uuid": "00000000-0000-4000-8000-000000000016",
+        "id": 1006
+      },
+      "tls": {
+        "uuid": "00000000-0000-4000-8000-000000000018",
+        "id": 1008
+      },
+      "smb": {
+        "uuid": "00000000-0000-4000-8000-000000000020",
+        "id": 1010
+      }
+    },
+    "files": {
+      "sqli": "00000000-0000-4000-8000-000000000013"
+    }
+  },
+  "calls": {
+    "connect": [
+      "login"
+    ],
+    "get_projects": [
+      "all",
+      "page-of-2",
+      "search",
+      "archived-in-group",
+      "name-and-custom-data",
+      "started-since",
+      "no-match"
+    ],
+    "get_project": [
+      "with-schema-and-data",
+      "archived",
+      "not-found"
+    ],
+    "ping": [
+      "server"
+    ],
+    "get_server_health": [
+      "server"
+    ],
+    "get_service_info": [
+      "server"
+    ],
+    "get_user_roles": [
+      "server"
+    ],
+    "get_transport_protocols": [
+      "server"
+    ],
+    "get_system_settings": [
+      "server"
+    ],
+    "get_license_info": [
+      "server"
+    ],
+    "get_license_counters": [
+      "server"
+    ],
+    "calculate_cvss": [
+      "v3.1",
+      "invalid-vector"
+    ],
+    "get_issues": [
+      "three-issues",
+      "page-of-1",
+      "project-without-schema",
+      "by-status",
+      "find-and-order",
+      "by-asset-ip",
+      "no-match",
+      "unknown-project",
+      "after-deletes",
+      "other-project-kept",
+      "after-artifact-import"
+    ],
+    "get_issue": [
+      "by-uuid",
+      "by-graph-id",
+      "after-failed-bulk-update",
+      "moved-issue",
+      "moved-from-project"
+    ],
+    "get_issue_uuids": [
+      "three-issues",
+      "no-issues",
+      "unknown-project"
+    ],
+    "get_issue_ids": [
+      "three-issues",
+      "no-issues",
+      "unknown-project"
+    ],
+    "get_issue_schemas": [
+      "default-and-seed"
+    ],
+    "get_issue_schema": [
+      "seed",
+      "not-found"
+    ],
+    "get_issue_fields": [
+      "all-schemas"
+    ],
+    "get_project_issue_schema": [
+      "seed-schema",
+      "default"
+    ],
+    "get_project_statuses": [
+      "defaults",
+      "project-created-before",
+      "with-custom",
+      "other-project"
+    ],
+    "get_all_issues": [
+      "all",
+      "by-status",
+      "page-of-2"
+    ],
+    "get_users": [
+      "all",
+      "search",
+      "admins",
+      "unconfirmed"
+    ],
+    "get_user": [
+      "seed-user",
+      "not-found",
+      "blocked"
+    ],
+    "get_me": [
+      "root"
+    ],
+    "get_project_templates": [
+      "all",
+      "search",
+      "page-of-1",
+      "no-match"
+    ],
+    "get_project_template": [
+      "with-schema",
+      "not-found",
+      "updated-draft",
+      "deleted-draft"
+    ],
+    "get_project_fields": [
+      "seed-template"
+    ],
+    "get_groups": [
+      "tree"
+    ],
+    "get_group": [
+      "with-member",
+      "not-found"
+    ],
+    "get_group_users": [
+      "with-member",
+      "not-found"
+    ],
+    "get_project_users": [
+      "group-member-not-listed",
+      "unknown-project",
+      "with-added-member",
+      "no-members-left"
+    ],
+    "get_issue_status_changes": [
+      "created-verified",
+      "unknown-issue",
+      "after-status-change"
+    ],
+    "get_statuses": [
+      "defaults",
+      "with-custom"
+    ],
+    "get_file": [
+      "issue-evidence",
+      "uploaded-json"
+    ],
+    "get_project_pages_metadata": [
+      "template-wiki"
+    ],
+    "get_project_page_metadata": [
+      "issue-node",
+      "wiki-page"
+    ],
+    "get_graph_hosts": [
+      "ip-and-hostname",
+      "first-host",
+      "empty-project",
+      "imported-inventory",
+      "after-clear"
+    ],
+    "search_graph_hosts": [
+      "network-and-port",
+      "no-match",
+      "invalid-syntax"
+    ],
+    "get_graph_nodes": [
+      "mixed-node-types",
+      "empty-list",
+      "unknown-node"
+    ],
+    "get_graph_node_neighbors": [
+      "host-with-neighbors",
+      "host-only",
+      "unsupported-app-node"
+    ],
+    "get_graph_apps": [
+      "one-app",
+      "no-apps",
+      "after-app-delete"
+    ],
+    "get_graph_app_requests": [
+      "uri-with-and-without-requests"
+    ],
+    "get_graph_node_by_uuid": [
+      "issue",
+      "application",
+      "unknown-node"
+    ],
+    "get_graph_node_counts": [
+      "ports",
+      "ips-with-node-ids",
+      "no-closed-ports",
+      "unknown-label"
+    ],
+    "get_checklist_templates": [
+      "empty",
+      "one-template"
+    ],
+    "create_checklist_template": [
+      "with-children"
+    ],
+    "get_checklist_template": [
+      "with-children",
+      "not-found"
+    ],
+    "update_checklist_template": [
+      "edit-description"
+    ],
+    "delete_checklist_template": [
+      "created"
+    ],
+    "get_checklist_status_templates": [
+      "defaults",
+      "with-custom"
+    ],
+    "create_checklist_status_template": [
+      "custom"
+    ],
+    "update_checklist_status_template": [
+      "rename"
+    ],
+    "delete_checklist_status_template": [
+      "custom"
+    ],
+    "get_project_checklist_statuses": [
+      "defaults",
+      "with-custom"
+    ],
+    "create_project_checklist_status": [
+      "custom"
+    ],
+    "update_project_checklist_status": [
+      "rename"
+    ],
+    "get_project_checklist": [
+      "empty-project",
+      "object-view",
+      "with-issue-link",
+      "after-artifact-import"
+    ],
+    "create_checklist_items": [
+      "two-items",
+      "for-graph-connection",
+      "for-bulk-inventory"
+    ],
+    "update_checklist_item": [
+      "custom-status",
+      "complete"
+    ],
+    "get_project_checklist_status_statistics": [
+      "with-assigned-status"
+    ],
+    "update_checklist_items": [
+      "edit-description"
+    ],
+    "link_checklist_issues": [
+      "one-issue"
+    ],
+    "unlink_checklist_issue": [
+      "one-issue"
+    ],
+    "assign_checklist_items": [
+      "to-owner"
+    ],
+    "unassign_checklist_items": [
+      "from-owner"
+    ],
+    "get_checklist_history": [
+      "page-of-two",
+      "not-found"
+    ],
+    "get_checklist_dashboard": [
+      "fixed-period"
+    ],
+    "delete_checklist_item": [
+      "created"
+    ],
+    "delete_checklist_items": [
+      "created"
+    ],
+    "delete_project_checklist_status": [
+      "custom"
+    ],
+    "update_project": [
+      "rename-and-merge-data",
+      "project-without-schema",
+      "set-scope"
+    ],
+    "update_issue": [
+      "rename-and-rescore",
+      "status-and-description",
+      "one-custom-field",
+      "project-status",
+      "status-not-in-project",
+      "back-to-ready"
+    ],
+    "update_issues": [
+      "two-issues",
+      "stops-at-unknown-uuid"
+    ],
+    "create_issues": [
+      "two-with-fields",
+      "source-type",
+      "missing-name",
+      "unknown-project"
+    ],
+    "create_issue": [
+      "field-not-in-schema",
+      "for-asset-lifecycle",
+      "for-project-move"
+    ],
+    "delete_issue": [
+      "by-uuid",
+      "by-graph-id"
+    ],
+    "delete_issues": [
+      "by-graph-id",
+      "uuid-instead-of-id",
+      "issue-of-another-project"
+    ],
+    "archive_project": [
+      "internal"
+    ],
+    "activate_project": [
+      "internal"
+    ],
+    "set_project_issue_schema": [
+      "project-with-issues",
+      "project-without-issues"
+    ],
+    "update_issue_schema": [
+      "rename"
+    ],
+    "create_issue_schema": [
+      "minimal"
+    ],
+    "delete_issue_schema": [
+      "seed",
+      "not-found"
+    ],
+    "create_group": [
+      "subgroup",
+      "unknown-parent"
+    ],
+    "update_group": [
+      "rename-and-describe",
+      "move",
+      "not-found"
+    ],
+    "delete_group": [
+      "empty",
+      "with-projects",
+      "not-found"
+    ],
+    "add_group_users": [
+      "edit-becomes-readonly",
+      "unknown-user"
+    ],
+    "update_group_user": [
+      "to-edit",
+      "not-a-member"
+    ],
+    "remove_group_user": [
+      "member",
+      "not-a-member"
+    ],
+    "add_project_users": [
+      "analyst-edit",
+      "bad-permission"
+    ],
+    "update_project_user": [
+      "to-owner"
+    ],
+    "remove_project_user": [
+      "member",
+      "group-member-only",
+      "last-owner"
+    ],
+    "move_projects": [
+      "internal-to-red",
+      "unknown-project"
+    ],
+    "delete_project": [
+      "archived",
+      "not-found"
+    ],
+    "create_project": [
+      "data-without-template",
+      "from-template-with-data"
+    ],
+    "add_user_to_projects": [
+      "analyst-to-two",
+      "changes-permission",
+      "unknown-project"
+    ],
+    "get_user_projects": [
+      "member-of-two",
+      "not-found"
+    ],
+    "remove_user_from_projects": [
+      "from-internal",
+      "not-a-member",
+      "owner",
+      "last-owner"
+    ],
+    "add_users_to_projects": [
+      "two-users",
+      "unknown-user"
+    ],
+    "create_user": [
+      "without-role",
+      "edition-limit",
+      "bad-email"
+    ],
+    "update_user": [
+      "rename-and-role",
+      "email-taken",
+      "unknown-field",
+      "not-found"
+    ],
+    "confirm_user": [
+      "revoke",
+      "confirm",
+      "not-found"
+    ],
+    "block_users": [
+      "one",
+      "already-blocked",
+      "unknown-user"
+    ],
+    "unblock_users": [
+      "one",
+      "already-active"
+    ],
+    "delete_user": [
+      "created",
+      "not-found"
+    ],
+    "get_saved_filters": [
+      "none-yet",
+      "library-and-user",
+      "with-project",
+      "project-only",
+      "other-project",
+      "project-kind-without-project",
+      "after-deletes"
+    ],
+    "create_saved_filter": [
+      "user",
+      "library-and-project",
+      "no-kind",
+      "project-without-id",
+      "unknown-project",
+      "without-name"
+    ],
+    "get_saved_filter": [
+      "user",
+      "project",
+      "not-found"
+    ],
+    "update_saved_filter": [
+      "rename",
+      "text",
+      "unknown-key",
+      "not-found"
+    ],
+    "delete_saved_filter": [
+      "user",
+      "library",
+      "project",
+      "not-found"
+    ],
+    "create_status": [
+      "custom",
+      "name-taken",
+      "bad-values",
+      "without-name"
+    ],
+    "update_status": [
+      "rename-and-move",
+      "system",
+      "not-found"
+    ],
+    "delete_status": [
+      "custom",
+      "system",
+      "not-found"
+    ],
+    "create_project_status": [
+      "custom",
+      "name-taken",
+      "unknown-project"
+    ],
+    "update_project_status": [
+      "recolor",
+      "not-found"
+    ],
+    "delete_project_status": [
+      "in-use",
+      "custom",
+      "system"
+    ],
+    "get_issue_template_packs": [
+      "default-only",
+      "with-created"
+    ],
+    "get_issue_templates": [
+      "none-yet",
+      "two-packs"
+    ],
+    "create_issue_template_pack": [
+      "minimal",
+      "name-taken",
+      "with-details",
+      "without-name",
+      "artifact-pack"
+    ],
+    "get_issue_template_pack": [
+      "created",
+      "not-found"
+    ],
+    "update_issue_template_pack": [
+      "rename-and-version",
+      "not-found"
+    ],
+    "create_pack_issue_template": [
+      "with-custom-field",
+      "schema-field-without-value",
+      "bad-field-type",
+      "unknown-pack",
+      "artifact-template"
+    ],
+    "create_issue_template": [
+      "default-pack",
+      "without-fields"
+    ],
+    "get_pack_issue_templates": [
+      "created-pack",
+      "empty-pack",
+      "not-found"
+    ],
+    "get_issue_template": [
+      "in-pack",
+      "other-pack",
+      "pack-deleted"
+    ],
+    "get_issue_template_fields": [
+      "custom-field"
+    ],
+    "update_issue_template": [
+      "rename-and-keywords",
+      "clear-keywords",
+      "not-found"
+    ],
+    "delete_issue_template": [
+      "default-pack",
+      "not-found"
+    ],
+    "delete_issue_template_pack": [
+      "with-template",
+      "name-taken",
+      "with-details",
+      "default",
+      "not-found",
+      "artifact-pack"
+    ],
+    "get_issue_history": [
+      "all",
+      "page-of-2",
+      "created",
+      "with-changes",
+      "without-changes",
+      "unknown-action",
+      "unknown-issue",
+      "unknown-project"
+    ],
+    "get_component_settings": [
+      "empty",
+      "with-custom-definition"
+    ],
+    "create_component_settings": [
+      "integer-and-boolean-fields",
+      "artifact-definition",
+      "file-owner"
+    ],
+    "update_component_settings": [
+      "edit-description-keep-fields"
+    ],
+    "get_component_values": [
+      "empty",
+      "scoped-to-definition",
+      "unknown-definition",
+      "after-delete",
+      "after-artifact-import"
+    ],
+    "create_component_value": [
+      "invalid-integer",
+      "integer-and-boolean",
+      "artifact-value",
+      "file-owner"
+    ],
+    "update_component_value": [
+      "change-saved-fields"
+    ],
+    "delete_component_value": [
+      "created",
+      "before-value-import",
+      "after-value-import",
+      "file-owner"
+    ],
+    "delete_component_settings": [
+      "created",
+      "before-definition-import",
+      "file-owner"
+    ],
+    "delete_project_component_value": [
+      "missing-project-value"
+    ],
+    "get_project_pages": [
+      "all",
+      "first-page",
+      "second-page",
+      "by-child-name",
+      "by-page-text",
+      "no-match",
+      "unknown-project"
+    ],
+    "get_wiki_page_history": [
+      "first-page",
+      "second-page",
+      "created",
+      "without-changes",
+      "unknown-page"
+    ],
+    "get_project_dashboard": [
+      "seed-issues",
+      "unknown-project"
+    ],
+    "get_project_feed": [
+      "issue-activity",
+      "second-page",
+      "unknown-project"
+    ],
+    "get_project_tasks": [
+      "saved-task",
+      "no-tasks"
+    ],
+    "get_project_task": [
+      "saved-task",
+      "unknown-task",
+      "different-existing-schema"
+    ],
+    "get_project_users_timeline": [
+      "membership-events",
+      "no-members"
+    ],
+    "get_user_feed": [
+      "filtered-page",
+      "no-match"
+    ],
+    "get_notifications": [
+      "empty"
+    ],
+    "mark_notification_read": [
+      "unknown-notification"
+    ],
+    "get_notification_settings": [
+      "current"
+    ],
+    "update_notification_settings": [
+      "keep-current-enabled"
+    ],
+    "get_project_attachment": [
+      "from-file-field",
+      "missing-attachment"
+    ],
+    "upload_file": [
+      "raw-bytes"
+    ],
+    "upload_file_node": [
+      "json-file"
+    ],
+    "export_component_values": [
+      "one-value"
+    ],
+    "upload_report_template": [
+      "fictional-docx"
+    ],
+    "get_report_templates": [
+      "with-uploaded-template"
+    ],
+    "get_report_template": [
+      "fictional-docx",
+      "missing-template"
+    ],
+    "delete_report_template": [
+      "fictional-docx"
+    ],
+    "get_issues_csv_metadata": [
+      "dialects"
+    ],
+    "export_issues_csv": [
+      "one-issue"
+    ],
+    "export_issues": [
+      "one-issue"
+    ],
+    "get_project_task_result": [
+      "issue-archive",
+      "missing-task",
+      "app-uri-export"
+    ],
+    "import_issues": [
+      "round-trip",
+      "different-existing-schema"
+    ],
+    "export_checklist_items": [
+      "seed-tree"
+    ],
+    "import_checklist_items": [
+      "round-trip"
+    ],
+    "export_issue_template_pack": [
+      "one-template"
+    ],
+    "import_issue_template_pack": [
+      "round-trip"
+    ],
+    "get_component_task": [
+      "value-export"
+    ],
+    "get_component_task_result": [
+      "value-archive",
+      "missing-task"
+    ],
+    "import_component_values": [
+      "round-trip"
+    ],
+    "export_component_settings": [
+      "one-definition"
+    ],
+    "import_component_settings": [
+      "round-trip"
+    ],
+    "export_project_template": [
+      "seed-template"
+    ],
+    "create_project_template": [
+      "draft"
+    ],
+    "update_project_template": [
+      "edit-description",
+      "unknown-template"
+    ],
+    "delete_project_template": [
+      "draft",
+      "unknown-template"
+    ],
+    "import_project_template": [
+      "round-trip"
+    ],
+    "get_project_snapshots": [
+      "empty",
+      "saved-snapshots",
+      "after-delete"
+    ],
+    "create_project_snapshot": [
+      "baseline",
+      "retest"
+    ],
+    "get_project_snapshot": [
+      "baseline",
+      "unknown-snapshot"
+    ],
+    "compare_project_snapshots": [
+      "saved-states",
+      "current-graph",
+      "unknown-baseline",
+      "after-restore"
+    ],
+    "update_project_snapshot": [
+      "edit-description"
+    ],
+    "restore_project_snapshot": [
+      "baseline"
+    ],
+    "delete_project_snapshot": [
+      "retest",
+      "unknown-snapshot"
+    ],
+    "filter_project_assets": [
+      "asset-facets"
+    ],
+    "get_issue_assets": [
+      "existing"
+    ],
+    "create_issue_assets": [
+      "stored-hostname"
+    ],
+    "get_issue_asset": [
+      "stored-hostname",
+      "deleted"
+    ],
+    "update_issue_asset": [
+      "replace-fields"
+    ],
+    "delete_issue_asset": [
+      "stored-hostname"
+    ],
+    "delete_issue_component_value": [
+      "missing-value"
+    ],
+    "link_checklist_nodes": [
+      "host"
+    ],
+    "update_checklist_node_link": [
+      "complete"
+    ],
+    "unlink_checklist_node": [
+      "host"
+    ],
+    "upload_component_file": [
+      "binary"
+    ],
+    "link_component_file_to_value": [
+      "attach"
+    ],
+    "get_component_file": [
+      "binary",
+      "deleted-with-value"
+    ],
+    "check_issue_move": [
+      "compatible-projects"
+    ],
+    "move_issues": [
+      "one-issue"
+    ],
+    "get_file_by_id": [
+      "file-node-by-uuid"
+    ],
+    "create_graph_app_uris": [
+      "saved-uri",
+      "billing-api"
+    ],
+    "get_graph_app_uri_requests": [
+      "uri-without-requests"
+    ],
+    "create_graph_app": [
+      "billing-api",
+      "unknown-project"
+    ],
+    "get_graph_app_uri_tree": [
+      "uncategorized",
+      "unknown-app",
+      "only-uncategorized"
+    ],
+    "get_graph_app_uris": [
+      "all",
+      "page-of-1",
+      "under-branch",
+      "without-checklists",
+      "unknown-filter",
+      "unknown-app",
+      "only-uncategorized",
+      "by-method",
+      "find",
+      "with-checklists",
+      "after-delete",
+      "after-import",
+      "after-tool-import"
+    ],
+    "get_graph_app_uri": [
+      "new-uri",
+      "unknown-uri",
+      "categorized",
+      "with-requests",
+      "request-deleted",
+      "edited",
+      "deleted",
+      "imported",
+      "old-uuid-after-import"
+    ],
+    "get_graph_app_categories": [
+      "none",
+      "tree",
+      "search",
+      "no-match",
+      "linked",
+      "after-delete"
+    ],
+    "get_graph_app_uri_categories": [
+      "uncategorized",
+      "linked",
+      "unknown-uri",
+      "after-unlink"
+    ],
+    "get_graph_app_uri_checklists": [
+      "none",
+      "linked",
+      "unknown-uri",
+      "after-unlink"
+    ],
+    "get_graph_app_uri_issues": [
+      "none",
+      "linked",
+      "unknown-uri",
+      "after-unlink"
+    ],
+    "create_graph_app_category": [
+      "top-level",
+      "nested",
+      "duplicate-name"
+    ],
+    "link_graph_app_uri_categories": [
+      "top-level-category",
+      "nested-category",
+      "unknown-uri"
+    ],
+    "get_graph_app_category_uris": [
+      "all",
+      "page-of-1",
+      "nested-uris",
+      "by-path",
+      "no-match",
+      "unknown-category"
+    ],
+    "update_graph_app_category": [
+      "rename",
+      "unknown-category"
+    ],
+    "create_graph_app_uri_request": [
+      "post-invoice",
+      "get-invoice",
+      "unknown-uri"
+    ],
+    "update_graph_app_uri_request": [
+      "replace-texts",
+      "unknown-request"
+    ],
+    "delete_graph_app_uri_request": [
+      "first",
+      "deleted"
+    ],
+    "update_graph_app_uri": [
+      "method-status-and-detail",
+      "unknown-uri"
+    ],
+    "link_graph_app_uri_checklists": [
+      "one-item-two-uris",
+      "unknown-item"
+    ],
+    "unlink_graph_app_uri_checklists": [
+      "one-item"
+    ],
+    "link_graph_app_uri_issues": [
+      "seed-issue",
+      "unknown-issue"
+    ],
+    "unlink_graph_app_uri_issues": [
+      "seed-issue"
+    ],
+    "export_graph_app_uris": [
+      "one-uri"
+    ],
+    "delete_graph_app_uris": [
+      "exported-uris"
+    ],
+    "import_graph_app_uris": [
+      "exported-archive"
+    ],
+    "import_graph_app_uris_from_tool": [
+      "openapi",
+      "unknown-tool"
+    ],
+    "unlink_graph_app_uri_categories": [
+      "top-level-category"
+    ],
+    "delete_graph_app_category": [
+      "nested",
+      "deleted"
+    ],
+    "delete_graph_app": [
+      "billing-api",
+      "deleted"
+    ],
+    "create_graph_nodes": [
+      "inventory",
+      "inventory-port",
+      "inventory-note"
+    ],
+    "update_graph_node": [
+      "edit-note"
+    ],
+    "delete_graph_node": [
+      "remove-note"
+    ],
+    "create_graph_relationships": [
+      "hostname-to-ip",
+      "relink-hostname-to-ip"
+    ],
+    "delete_graph_relationship": [
+      "hostname-to-ip"
+    ],
+    "delete_graph_hostname_ip_links": [
+      "hostname-to-ip"
+    ],
+    "create_graph_node_tags": [
+      "inventory-tag"
+    ],
+    "delete_graph_tag": [
+      "inventory-tag"
+    ],
+    "attach_checklists_to_graph_search": [
+      "match-one-ip"
+    ],
+    "tag_graph_search_matches": [
+      "match-one-ip"
+    ],
+    "delete_graph_search_matches": [
+      "delete-second-ip"
+    ],
+    "delete_graph_ports": [
+      "one-port"
+    ],
+    "delete_graph_hostnames": [
+      "one-hostname"
+    ],
+    "delete_graph_ips": [
+      "one-ip"
+    ],
+    "parse_project_graph_rows": [
+      "csv-inventory"
+    ],
+    "import_project_graph_rows_direct": [
+      "one-ip"
+    ],
+    "import_project_graph_rows": [
+      "one-ip"
+    ],
+    "import_parsed_project_graph": [
+      "one-ip"
+    ],
+    "import_project_graph": [
+      "inventory-file"
+    ],
+    "clear_project_graph": [
+      "inventory"
+    ],
+    "get_graph_credentials": [
+      "empty",
+      "after-preview"
+    ],
+    "create_graph_credentials": [
+      "stored-artifact"
+    ],
+    "parse_graph_credentials": [
+      "preview"
+    ],
+    "get_expired_license_counters": [
+      "community"
+    ],
+    "update_system_settings": [
+      "reapply-defaults"
+    ],
+    "get_ldap_settings": [
+      "unconfigured"
+    ],
+    "create_ldap_settings": [
+      "license-required"
+    ],
+    "update_ldap_settings": [
+      "license-required"
+    ],
+    "test_ldap_connection": [
+      "license-required"
+    ],
+    "delete_ldap_settings": [
+      "unconfigured"
+    ],
+    "get_oidc_configs": [
+      "unconfigured"
+    ],
+    "get_oidc_defaults": [
+      "keycloak"
+    ],
+    "test_oidc_connection": [
+      "loopback-unavailable"
+    ],
+    "create_oidc_config": [
+      "missing-required-fields",
+      "license-required"
+    ],
+    "get_oidc_config": [
+      "unknown-config"
+    ],
+    "update_oidc_config": [
+      "unknown-config"
+    ],
+    "delete_oidc_config": [
+      "unknown-config"
+    ],
+    "enroll_user_mfa": [
+      "license-required"
+    ],
+    "confirm_user_mfa": [
+      "not-enrolled"
+    ],
+    "remove_user_mfa": [
+      "not-enrolled"
+    ],
+    "disconnect": [
+      "logout"
+    ]
+  }
+}

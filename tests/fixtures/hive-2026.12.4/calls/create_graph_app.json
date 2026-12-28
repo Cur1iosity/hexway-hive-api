@@ -1,0 +1,63 @@
+{
+  "call": "create_graph_app",
+  "cases": [
+    {
+      "case": "billing-api",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "Billing API"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/",
+            "json": {
+              "name": "Billing API"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hostnames": [],
+              "id": 1053,
+              "name": "Billing API",
+              "uuid": "00000000-0000-4000-8000-000000000111"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-project",
+      "args": [
+        "00000000-0000-4000-8000-000000000009",
+        "Billing API"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000009/graph/apps/",
+            "json": {
+              "name": "Billing API"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "No project with such id found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

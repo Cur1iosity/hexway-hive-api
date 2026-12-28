@@ -1,0 +1,64 @@
+{
+  "call": "delete_graph_app_uri_request",
+  "cases": [
+    {
+      "case": "first",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113",
+        "00000000-0000-4000-8000-000000000119"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/requests/00000000-0000-4000-8000-000000000119/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "id": "1061",
+              "order": 1,
+              "request": "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+              "requestCutted": false,
+              "response": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}",
+              "responseCutted": false,
+              "uuid": "00000000-0000-4000-8000-000000000119"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "deleted",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113",
+        "00000000-0000-4000-8000-000000000119"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/requests/00000000-0000-4000-8000-000000000119/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No node found with 00000000-0000-4000-8000-000000000119 id ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}
