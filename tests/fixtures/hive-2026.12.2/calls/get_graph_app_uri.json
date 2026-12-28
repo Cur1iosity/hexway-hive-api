@@ -1,0 +1,387 @@
+{
+  "call": "get_graph_app_uri",
+  "cases": [
+    {
+      "case": "new-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "categoryCount": 0,
+              "checklistCount": 0,
+              "contentType": null,
+              "detail": null,
+              "features": [],
+              "fullPath": "/v1/invoices",
+              "id": 1055,
+              "issueCount": 0,
+              "method": null,
+              "notes": [],
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "relevant": true,
+              "requestCount": 0,
+              "requests": [],
+              "source": "manually",
+              "status": null,
+              "uri": "/invoices",
+              "userUuid": null,
+              "uuid": "00000000-0000-4000-8000-000000000113"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000009/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, URI node `00000000-0000-4000-8000-000000000009` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "categorized",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "categoryCount": 1,
+              "checklistCount": 0,
+              "contentType": null,
+              "detail": null,
+              "features": [],
+              "fullPath": "/v1/invoices",
+              "id": 1055,
+              "issueCount": 0,
+              "method": null,
+              "notes": [],
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "relevant": true,
+              "requestCount": 0,
+              "requests": [],
+              "source": "manually",
+              "status": null,
+              "uri": "/invoices",
+              "userUuid": null,
+              "uuid": "00000000-0000-4000-8000-000000000113"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-requests",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "categoryCount": 1,
+              "checklistCount": 0,
+              "contentType": null,
+              "detail": null,
+              "features": [],
+              "fullPath": "/v1/invoices",
+              "id": 1055,
+              "issueCount": 0,
+              "method": null,
+              "notes": [],
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "relevant": true,
+              "requestCount": 2,
+              "requests": [
+                {
+                  "id": "1062",
+                  "order": 2,
+                  "request": "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+                  "requestCutted": false,
+                  "response": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}",
+                  "responseCutted": false,
+                  "uuid": "00000000-0000-4000-8000-000000000120"
+                },
+                {
+                  "id": "1061",
+                  "order": 1,
+                  "request": "POST /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nContent-Type: application/json\r\nAccept: */*\r\n\r\n{\"amount\": 10}",
+                  "requestCutted": false,
+                  "response": "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n{\"id\": 7}",
+                  "responseCutted": false,
+                  "uuid": "00000000-0000-4000-8000-000000000119"
+                }
+              ],
+              "source": "manually",
+              "status": null,
+              "uri": "/invoices",
+              "userUuid": null,
+              "uuid": "00000000-0000-4000-8000-000000000113"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "request-deleted",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "categoryCount": 1,
+              "checklistCount": 0,
+              "contentType": null,
+              "detail": null,
+              "features": [],
+              "fullPath": "/v1/invoices",
+              "id": 1055,
+              "issueCount": 0,
+              "method": null,
+              "notes": [],
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "relevant": true,
+              "requestCount": 1,
+              "requests": [
+                {
+                  "id": "1062",
+                  "order": 2,
+                  "request": "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+                  "requestCutted": false,
+                  "response": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}",
+                  "responseCutted": false,
+                  "uuid": "00000000-0000-4000-8000-000000000120"
+                }
+              ],
+              "source": "manually",
+              "status": null,
+              "uri": "/invoices",
+              "userUuid": null,
+              "uuid": "00000000-0000-4000-8000-000000000113"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "edited",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "categoryCount": 1,
+              "checklistCount": 0,
+              "contentType": "application/json",
+              "detail": "Creates an invoice",
+              "features": [],
+              "fullPath": "/v1/invoices",
+              "id": 1055,
+              "issueCount": 0,
+              "method": "POST",
+              "notes": [],
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "relevant": true,
+              "requestCount": 1,
+              "requests": [
+                {
+                  "id": "1062",
+                  "order": 2,
+                  "request": "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+                  "requestCutted": false,
+                  "response": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}",
+                  "responseCutted": false,
+                  "uuid": "00000000-0000-4000-8000-000000000120"
+                }
+              ],
+              "source": "manually",
+              "status": 201,
+              "uri": "/invoices",
+              "userUuid": null,
+              "uuid": "00000000-0000-4000-8000-000000000113"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "deleted",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, URI node `00000000-0000-4000-8000-000000000113` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "imported",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000123"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000123/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "categoryCount": 0,
+              "checklistCount": 0,
+              "contentType": "application/json",
+              "detail": "Creates an invoice",
+              "features": [],
+              "fullPath": "/v1/invoices",
+              "id": 1063,
+              "issueCount": 0,
+              "method": "POST",
+              "notes": [],
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "relevant": true,
+              "requestCount": 1,
+              "requests": [
+                {
+                  "id": "1064",
+                  "order": 1,
+                  "request": "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+                  "requestCutted": false,
+                  "response": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}",
+                  "responseCutted": false,
+                  "uuid": "00000000-0000-4000-8000-000000000124"
+                }
+              ],
+              "source": "manually",
+              "status": 201,
+              "uri": "/invoices",
+              "userUuid": null,
+              "uuid": "00000000-0000-4000-8000-000000000123"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "old-uuid-after-import",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, URI node `00000000-0000-4000-8000-000000000113` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

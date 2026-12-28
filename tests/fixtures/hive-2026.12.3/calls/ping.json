@@ -1,0 +1,23 @@
+{
+  "call": "ping",
+  "cases": [
+    {
+      "case": "server",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/ping"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": "pong",
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

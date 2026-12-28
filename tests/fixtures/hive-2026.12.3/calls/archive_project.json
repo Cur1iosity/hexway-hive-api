@@ -1,0 +1,56 @@
+{
+  "call": "archive_project",
+  "cases": [
+    {
+      "case": "internal",
+      "args": [
+        "00000000-0000-4000-8000-000000000005"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PUT",
+            "path": "/project/00000000-0000-4000-8000-000000000005/archive",
+            "json": {
+              "archived": true
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "applicationConnect": null,
+              "connectionName": null,
+              "data": {},
+              "defaultReportTemplateName": "",
+              "group": {
+                "description": null,
+                "fullSlug": "/default/hc-seed-blue-team",
+                "id": "00000000-0000-4000-8000-000000000004",
+                "name": "hc-seed Blue Team",
+                "slug": "hc-seed-blue-team"
+              },
+              "lastIncomingPong": null,
+              "lastOutgoingPing": null,
+              "projectArchiveDate": "2026-01-01T00:00:00.000000Z",
+              "projectConnectionId": null,
+              "projectCreateDate": "2026-01-01T00:00:00.000000Z",
+              "projectDescription": "Internal network, phase 2",
+              "projectEndDate": "2026-02-27T00:00:00.000000Z",
+              "projectFullSlug": "/default/hc-seed-blue-team/hc-seed-internal-network",
+              "projectId": "00000000-0000-4000-8000-000000000005",
+              "projectIsArchived": true,
+              "projectName": "hc-seed Internal network",
+              "projectPermission": "OWNER",
+              "projectScope": null,
+              "projectSlug": "hc-seed-internal-network",
+              "projectStartDate": "2026-01-12T00:00:00.000000Z",
+              "projectUpdateDate": "2026-01-01T00:00:00.000000Z"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

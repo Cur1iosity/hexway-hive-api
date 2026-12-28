@@ -1,0 +1,110 @@
+{
+  "call": "create_graph_app_uri_request",
+  "cases": [
+    {
+      "case": "post-invoice",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113",
+        "POST /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nContent-Type: application/json\r\nAccept: */*\r\n\r\n{\"amount\": 10}",
+        "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n{\"id\": 7}"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/requests/",
+            "json": {
+              "request": "POST /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nContent-Type: application/json\r\nAccept: */*\r\n\r\n{\"amount\": 10}",
+              "response": "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n{\"id\": 7}"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "id": "1061",
+              "order": 1,
+              "request": "POST /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nContent-Type: application/json\r\nAccept: */*\r\n\r\n{\"amount\": 10}",
+              "requestCutted": false,
+              "response": "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n{\"id\": 7}",
+              "responseCutted": false,
+              "uuid": "00000000-0000-4000-8000-000000000119"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "get-invoice",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113",
+        "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+        "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/requests/",
+            "json": {
+              "request": "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+              "response": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "id": "1062",
+              "order": 2,
+              "request": "GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n",
+              "requestCutted": false,
+              "response": "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{\"id\": 7, \"amount\": 10}",
+              "responseCutted": false,
+              "uuid": "00000000-0000-4000-8000-000000000120"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000009",
+        "POST /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nContent-Type: application/json\r\nAccept: */*\r\n\r\n{\"amount\": 10}",
+        "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n{\"id\": 7}"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000009/requests/",
+            "json": {
+              "request": "POST /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nContent-Type: application/json\r\nAccept: */*\r\n\r\n{\"amount\": 10}",
+              "response": "HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n{\"id\": 7}"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, URI node `00000000-0000-4000-8000-000000000009` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

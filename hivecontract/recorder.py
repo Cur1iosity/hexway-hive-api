@@ -29,6 +29,7 @@ import aiohttp
 
 from hexway_hive_api import AsyncRestClient, RestClient
 from hexway_hive_api.clients.rest_client import _async_client_of
+from hivecontract import seed_data as D
 from hivecontract.spec import Operation
 
 SERVER = 'https://hive.invalid'  # .invalid is reserved and never resolves
@@ -52,6 +53,12 @@ USER_ID = '9b8a7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d'
 FILTER_ID = '4d6f8a0c-2e4a-4c6e-8a0c-2e4a6c8e0a2c'
 PACK_ID = '8e0a2c4e-6a8c-4e0a-9c4e-6a8c0e2a4c6e'
 ISSUE_TEMPLATE_ID = '1a3c5e7a-9c1e-4a5c-8e1a-3c5e7a9c1e3a'
+APP_UUID = '4c5d6e7f-8a9b-4c0d-9e1f-2a3b4c5d6e7f'
+CATEGORY_UUID = '5d6e7f8a-9b0c-4d1e-8f2a-3b4c5d6e7f8a'
+URI_UUID = '6e7f8a9b-9c0d-4e2f-9a3b-4c5d6e7f8a9b'
+REQUEST_UUID = '7f8a9b9c-8d0e-4f3a-8b4c-5d6e7f8a9b0c'
+HTTP_REQUEST = 'GET /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n'
+HTTP_RESPONSE = 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n[]'
 COMPONENT_ID = '3ca4e762-d460-4419-9e03-11d66d9e5753'
 COMPONENT_VALUE_ID = 'afc3960e-584b-4ebe-9bf7-42481026b80a'
 COMPONENT_SETTINGS = {
@@ -246,7 +253,7 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'delete_ldap_settings': ((), {}),
     'test_ldap_connection': (({'protocol': 'ldap', 'host': '127.0.0.1', 'baseDN': 'dc=example,dc=test', 'adminLogin': 'fixture', 'adminPassword': 'fixture-password', 'enabled': False},), {}),
     'get_oidc_configs': ((), {}),
-    'create_oidc_config': (({'provider': 'keycloak', 'url': 'http://127.0.0.1:1', 'realm': 'fixture', 'enabled': False},), {}),
+    'create_oidc_config': ((D.OIDC_TEST_CONFIG,), {}),
     'get_oidc_config': ((TEMPLATE_ID,), {}),
     'update_oidc_config': ((TEMPLATE_ID, {'provider': 'keycloak', 'url': 'http://127.0.0.1:1', 'realm': 'fixture', 'enabled': False}), {}),
     'delete_oidc_config': ((TEMPLATE_ID,), {}),
@@ -272,6 +279,37 @@ SCENARIOS: Dict[str, Tuple[tuple, dict]] = {
     'get_file_by_id': ((FILE_ID,), {}),
     'create_graph_app_uris': ((PROJECT_ID, NODE_ID, ['/inventory']), {}),
     'get_graph_app_uri_requests': ((PROJECT_ID, NODE_ID, NODE_ID), {}),
+    'create_graph_app': ((PROJECT_ID, 'Billing API'), {}),
+    'delete_graph_app': ((PROJECT_ID, APP_UUID), {}),
+    'get_graph_app_categories': ((PROJECT_ID, APP_UUID), {'search': 'invoice'}),
+    'create_graph_app_category': ((PROJECT_ID, APP_UUID, 'Invoices'), {'parent_uuid': CATEGORY_UUID}),
+    'update_graph_app_category': ((PROJECT_ID, APP_UUID, CATEGORY_UUID, 'Invoices and payments'), {}),
+    'delete_graph_app_category': ((PROJECT_ID, APP_UUID, CATEGORY_UUID), {}),
+    'link_graph_app_uri_categories': ((PROJECT_ID, APP_UUID, [CATEGORY_UUID], [URI_UUID, ISSUE_ID]), {}),
+    'unlink_graph_app_uri_categories': ((PROJECT_ID, APP_UUID, [CATEGORY_UUID], [URI_UUID]), {}),
+    'get_graph_app_category_uris': ((PROJECT_ID, APP_UUID, CATEGORY_UUID, 0, 100, {'fullPath': 'invoice'}),
+                                    {'order': '-fullPath'}),
+    'get_graph_app_uris': ((PROJECT_ID, APP_UUID, 1, 25, {'findFilter': 'invoice', 'method': ['GET']}),
+                           {'order': ['fullPath', '-method'], 'parentUriUuid': URI_UUID, 'uncategorized': True}),
+    'get_graph_app_uri_tree': ((PROJECT_ID, APP_UUID), {'uncategorized_only': True}),
+    'get_graph_app_uri': ((PROJECT_ID, APP_UUID, URI_UUID), {}),
+    'update_graph_app_uri': ((PROJECT_ID, APP_UUID, URI_UUID,
+                              {'method': 'POST', 'status': 201, 'detail': 'Creates an invoice'}), {}),
+    'delete_graph_app_uris': ((PROJECT_ID, APP_UUID, [URI_UUID]), {}),
+    'create_graph_app_uri_request': ((PROJECT_ID, APP_UUID, URI_UUID, HTTP_REQUEST, HTTP_RESPONSE), {}),
+    'update_graph_app_uri_request': ((PROJECT_ID, APP_UUID, URI_UUID, REQUEST_UUID, HTTP_REQUEST, HTTP_RESPONSE),
+                                     {}),
+    'delete_graph_app_uri_request': ((PROJECT_ID, APP_UUID, URI_UUID, REQUEST_UUID), {}),
+    'get_graph_app_uri_categories': ((PROJECT_ID, APP_UUID, URI_UUID), {}),
+    'export_graph_app_uris': ((PROJECT_ID, APP_UUID, [URI_UUID]), {}),
+    'import_graph_app_uris': ((PROJECT_ID, APP_UUID, ARTIFACT), {}),
+    'import_graph_app_uris_from_tool': ((PROJECT_ID, APP_UUID, 'swagger', 'api.json', ARTIFACT), {}),
+    'get_graph_app_uri_checklists': ((PROJECT_ID, APP_UUID, URI_UUID), {}),
+    'link_graph_app_uri_checklists': ((PROJECT_ID, APP_UUID, [ISSUE_ID], [URI_UUID]), {}),
+    'unlink_graph_app_uri_checklists': ((PROJECT_ID, APP_UUID, [ISSUE_ID], [URI_UUID]), {}),
+    'get_graph_app_uri_issues': ((PROJECT_ID, APP_UUID, URI_UUID), {}),
+    'link_graph_app_uri_issues': ((PROJECT_ID, APP_UUID, URI_UUID, [ISSUE_ID]), {}),
+    'unlink_graph_app_uri_issues': ((PROJECT_ID, APP_UUID, URI_UUID, [ISSUE_ID]), {}),
     'create_graph_nodes': ((PROJECT_ID, [{'ip': '192.0.2.61'}]), {}),
     'update_graph_node': ((PROJECT_ID, NODE_ID, {'text': 'Reviewed note'}), {}),
     'delete_graph_node': ((PROJECT_ID, NODE_ID), {}),

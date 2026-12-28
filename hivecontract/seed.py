@@ -184,15 +184,14 @@ def _template_body() -> Dict[str, Any]:
 
 async def _seed_app(client: AsyncRestClient, pid: str, app: Dict[str, Any], nodes: List[Dict[str, Any]],
                     out: Dict[str, Dict[str, Any]]) -> None:
-    """Seed a port on the first host, with an application and saved URI and request records."""
+    """Seed a port on the first host and an application with saved URI and request records."""
     http = client.http_client
     nodes_api = _api(client, f'/project/{pid}/graph/nodes')
     port = (await http.post(nodes_api, json=[
         {'port': app['port'], 'parentId': nodes[0]['id'], 'state': 'open', 'protocol': 'tcp',
          'service': {'name': 'https', 'cpelist': '', 'product': '', 'version': ''}}]))[0]
     out['port'] = {k: port[k] for k in ('id', 'uuid')}
-    application = (await http.post(nodes_api, json=[
-        {'name': app['name'], 'appType': 'web', 'nodeId': port['id']}]))[0]
+    application = await http.post(_api(client, f'/project/{pid}/graph/apps/'), json={'name': app['name']})
     out['app'] = {k: application[k] for k in ('id', 'uuid')}
     for uri in app['uris']:
         node = (await http.post(_api(client, f'/project/{pid}/graph/apps/{application["id"]}/uris'),
@@ -351,6 +350,17 @@ async def wait_for_issue_move(client: AsyncRestClient, seeded: Seeded) -> None:
 async def wait_for_inventory_task(client: AsyncRestClient, seeded: Seeded, task: str) -> None:
     await wait_for_task(lambda: client.get_project_task(seeded.created['move_target'], seeded.created[task]),
                         retry_not_found=True)
+
+
+async def wait_for_app_task(client: AsyncRestClient, seeded: Seeded, task: str) -> None:
+    await wait_for_task(lambda: client.get_project_task(seeded.projects['web'], seeded.created[task]),
+                        retry_not_found=True)
+
+
+async def keep_imported_app_uri(client: AsyncRestClient, seeded: Seeded, path: str) -> None:
+    """Keep the UUID an import gave a URI: imports create new nodes."""
+    page = await client.get_graph_app_uris(seeded.projects['web'], seeded.created['app_uuid'], order='fullPath')
+    seeded.created['app_uri_imported'] = next(item['uuid'] for item in page['items'] if item['fullPath'] == path)
 
 
 async def require_default_system_settings(client: AsyncRestClient, _: Seeded) -> None:

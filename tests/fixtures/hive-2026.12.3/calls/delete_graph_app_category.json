@@ -1,0 +1,62 @@
+{
+  "call": "delete_graph_app_category",
+  "cases": [
+    {
+      "case": "nested",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000118"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000118/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [],
+              "id": 1060,
+              "name": "Invoices and payments",
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "uriCount": 0,
+              "userUuid": "00000000-0000-4000-8000-000000000001",
+              "uuid": "00000000-0000-4000-8000-000000000118"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "deleted",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000118"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/00000000-0000-4000-8000-000000000118/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, Application category with 00000000-0000-4000-8000-000000000118 id not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

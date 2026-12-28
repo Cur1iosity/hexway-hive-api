@@ -77,6 +77,16 @@ NOT_COUNTED: Dict[str, str] = {
     'GET /issues_schema/': 'web UI helper: all issue schemas merged into one for the list of all issues',
     'GET /info/issues/score_methods': 'web UI helper: a fixed list of score methods (SIMPLE, CVSS)',
     'GET /info/issues/scores': 'web UI helper: fixed names of scores 1-3 (low, medium, high)',
+    'GET /project/{projectId}/graph/apps/{appUuid}/uris/filters/':
+        "web UI helper: values for the filters of the application's URI table",
+    'GET /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/filters/':
+        'web UI helper: the values of GET .../uris/filters/; the category is ignored',
+    'GET /project/{projectId}/graph/apps/{appUuid}/uris/info/':
+        'duplicate: the totalCount of POST .../uris/flat/ (get_graph_app_uris)',
+    'POST /project/{projectId}/graph/apps/{appUuid}/uri/linked-checklists/':
+        'duplicate: GET .../uri/{uriUuid}/checklists/ (get_graph_app_uri_checklists) of several URIs in one list',
+    'POST /project/{projectId}/graph/apps/{appUuid}/uris/categories/':
+        'duplicate: GET .../uris/{uriUuid}/categories/ (get_graph_app_uri_categories) of several URIs merged',
     'PATCH /project/{projectId}': 'deprecated in the spec',
     'GET /project/{projectId}/graph': 'deprecated in the spec',
     'POST /project/{projectId}/graph/search': 'deprecated in the spec',

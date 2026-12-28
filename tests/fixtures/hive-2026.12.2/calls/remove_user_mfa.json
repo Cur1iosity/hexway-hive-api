@@ -1,0 +1,25 @@
+{
+  "call": "remove_user_mfa",
+  "cases": [
+    {
+      "case": "not-enrolled",
+      "args": [
+        "00000000-0000-4000-8000-000000000022"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/user/00000000-0000-4000-8000-000000000022/mfa/"
+          },
+          "response": {
+            "contentType": "text/html",
+            "status": 200,
+            "text": "OK"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "call": "get_checklist_status_templates",
+  "cases": [
+    {
+      "case": "defaults",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/checklist/statuses/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "color": "#78909C",
+                "displayName": "Indeterminate",
+                "icon": "$common-ghost",
+                "listOrder": 1,
+                "name": "indeterminate",
+                "system": true
+              },
+              {
+                "color": "#FF8A80",
+                "displayName": "Undone",
+                "icon": "$common-sad-face",
+                "listOrder": 2,
+                "name": "undone",
+                "system": true
+              },
+              {
+                "color": "#CC72EC",
+                "displayName": "In progress",
+                "icon": "$common-confused",
+                "listOrder": 3,
+                "name": "in_progress",
+                "system": true
+              },
+              {
+                "color": "#3DC28F",
+                "displayName": "Done",
+                "icon": "$common-happy-face",
+                "listOrder": 4,
+                "name": "done",
+                "system": true
+              },
+              {
+                "color": "#78909C",
+                "displayName": "On hold",
+                "icon": "$common-ghost",
+                "listOrder": 5,
+                "name": "on_hold",
+                "system": true
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-custom",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/checklist/statuses/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "color": "#78909C",
+                "displayName": "Indeterminate",
+                "icon": "$common-ghost",
+                "listOrder": 1,
+                "name": "indeterminate",
+                "system": true
+              },
+              {
+                "color": "#aabbcc",
+                "displayName": "hc-seed Verified",
+                "icon": "circle",
+                "listOrder": 2,
+                "name": "hc-seed_review",
+                "system": false
+              },
+              {
+                "color": "#FF8A80",
+                "displayName": "Undone",
+                "icon": "$common-sad-face",
+                "listOrder": 3,
+                "name": "undone",
+                "system": true
+              },
+              {
+                "color": "#CC72EC",
+                "displayName": "In progress",
+                "icon": "$common-confused",
+                "listOrder": 4,
+                "name": "in_progress",
+                "system": true
+              },
+              {
+                "color": "#3DC28F",
+                "displayName": "Done",
+                "icon": "$common-happy-face",
+                "listOrder": 5,
+                "name": "done",
+                "system": true
+              },
+              {
+                "color": "#78909C",
+                "displayName": "On hold",
+                "icon": "$common-ghost",
+                "listOrder": 6,
+                "name": "on_hold",
+                "system": true
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

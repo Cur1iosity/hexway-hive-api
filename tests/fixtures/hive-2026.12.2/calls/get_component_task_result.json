@@ -1,0 +1,52 @@
+{
+  "call": "get_component_task_result",
+  "cases": [
+    {
+      "case": "value-archive",
+      "args": [
+        "00000000-0000-4000-8000-000000000078",
+        "00000000-0000-4000-8000-000000000080"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000078/task/00000000-0000-4000-8000-000000000080/result/"
+          },
+          "response": {
+            "base64": "UEsDBBQAAAAIAAAAIQBgs6CwHgEAAFECAAAfAAAAY29tcG9uZW50X3NldHRpbmdzX3NjaGVtYXMuanNvbqVSUUsDMQx+91eUPntyDtGxN5VDBuMGOnxQZMQ25yJde7Y95Rj77zZ1t+1JBEMoJE2+70vTjVQeIaKWEyFH5eiyKM+TL8pykv2szPYkT4XUGJSnNpKzXD21n2ij873wqJzXqEXjvADRkOIaMKL17h1V5OaG0OjwgDGSfQup/3kjwRj3hfoRTIc59cIsFFoDfQ1rZJZb19kMsCKtkYkbMAFTgsKMQjxKrDGChggptdmm2O4g1ADh8aMjn2cdemLf5pppvajuqnuZ+v6mq7LwahLUv5ThAeQXbTfz+ay6ruWWZVDeVLmzIh8XfIyH8MeuxvKIaKWKgGlB+53xJe/M83iHFxoEMVNEtbKkwNR7kCWDLOkYpGv17vvYzpjtyTdQSwMEFAAAAAgAAAAhAHak92yQAAAAzAAAAB4AAABjb21wb25lbnRfc2V0dGluZ3NfdmFsdWVzLmpzb241TtsKwjAMffcrSp+tdEO87DcmPjj2UNeIhawbvQgi+3fTOA+HkENOctJ95BDAJLCyEbLW9UHpinjRumHuNOMmt0I+HKCNV4MZyE2bU/aJuqqmIXhzRz6TQoaF7QiRdNeTcBygVygu+1JOf/nD8VySvBlLhHwOKgJY0ZpxRhDOv8CnKbyLJ892/dtnxKXffAFQSwECFAAUAAAACAAAACEAYLOgsB4BAABRAgAAHwAAAAAAAAAAAAAAgAEAAAAAY29tcG9uZW50X3NldHRpbmdzX3NjaGVtYXMuanNvblBLAQIUABQAAAAIAAAAIQB2pPdskAAAAMwAAAAeAAAAAAAAAAAAAACAAVsBAABjb21wb25lbnRfc2V0dGluZ3NfdmFsdWVzLmpzb25QSwUGAAAAAAIAAgCZAAAAJwIAAAAA",
+            "contentType": "applicaiton/zip",
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "missing-task",
+      "args": [
+        "00000000-0000-4000-8000-000000000078",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/components/00000000-0000-4000-8000-000000000078/task/00000000-0000-4000-8000-000000000009/result/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Task '00000000-0000-4000-8000-000000000009' not found",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "call": "get_system_settings",
+  "cases": [
+    {
+      "case": "server",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/settings/system/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "maintenanceMode": false,
+              "maintenanceText": null,
+              "mfaRequired": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

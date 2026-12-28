@@ -1,0 +1,98 @@
+{
+  "call": "create_oidc_config",
+  "cases": [
+    {
+      "case": "missing-required-fields",
+      "args": [
+        {
+          "provider": "keycloak",
+          "realm": "fixture",
+          "url": "http://127.0.0.1:1"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/service/oidc/",
+            "json": {
+              "provider": "keycloak",
+              "realm": "fixture",
+              "url": "http://127.0.0.1:1"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "'clientID' is a required property",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "license-required",
+      "args": [
+        {
+          "clientID": "hiveapi-fixture",
+          "clientName": "hc-seed identity fixture",
+          "clientSecret": "<redacted>",
+          "emailAttribute": "email",
+          "enabled": false,
+          "firstNameAttribute": "given_name",
+          "groupsAttribute": "groups",
+          "lastNameAttribute": "family_name",
+          "loginAttribute": "preferred_username",
+          "mappedGroups": {
+            "ADMIN": [
+              "hive-admins"
+            ]
+          },
+          "provider": "keycloak",
+          "realm": "fixture",
+          "scope": "openid email profile",
+          "url": "http://127.0.0.1:1"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/service/oidc/",
+            "json": {
+              "clientID": "hiveapi-fixture",
+              "clientName": "hc-seed identity fixture",
+              "clientSecret": "<redacted>",
+              "emailAttribute": "email",
+              "enabled": false,
+              "firstNameAttribute": "given_name",
+              "groupsAttribute": "groups",
+              "lastNameAttribute": "family_name",
+              "loginAttribute": "preferred_username",
+              "mappedGroups": {
+                "ADMIN": [
+                  "hive-admins"
+                ]
+              },
+              "provider": "keycloak",
+              "realm": "fixture",
+              "scope": "openid email profile",
+              "url": "http://127.0.0.1:1"
+            }
+          },
+          "response": {
+            "contentType": "text/plain",
+            "status": 461,
+            "text": "Your license does not support OIDC configuration."
+          }
+        }
+      ]
+    }
+  ]
+}

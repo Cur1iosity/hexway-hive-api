@@ -1,0 +1,25 @@
+{
+  "call": "enroll_user_mfa",
+  "cases": [
+    {
+      "case": "license-required",
+      "args": [
+        "00000000-0000-4000-8000-000000000022"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/user/00000000-0000-4000-8000-000000000022/mfa/"
+          },
+          "response": {
+            "contentType": "text/plain",
+            "status": 461,
+            "text": "Your license does not support MFA configuration."
+          }
+        }
+      ]
+    }
+  ]
+}

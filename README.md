@@ -23,7 +23,7 @@ methods.
 pip install hexway-hive-api
 ```
 
-Requires Python 3.11 or newer. Tested with Hexway Hive 2026.11.1.
+Requires Python 3.11 or newer. Tested with Hexway Hive 2026.12.3.
 
 ## Quick Start
 
@@ -67,6 +67,7 @@ asyncio.run(main())
 ```
 
 Methods, their arguments and Hive's answers are described in [docs/methods.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/methods.md).
+Which Hive version a release works with: [docs/compatibility.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/docs/compatibility.md).
 Release notes are in [CHANGELOG.md](https://github.com/Cur1iosity/hexway-hive-api/blob/main/CHANGELOG.md).
 
 ## Development

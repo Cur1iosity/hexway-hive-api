@@ -389,7 +389,10 @@ class AsyncRestClient:
     async def create_oidc_config(self, config: dict[str, Any]) -> dict[str, Any]:
         """Create an OpenID Connect configuration and return it.
 
-        ``POST /service/oidc/``.
+        ``POST /service/oidc/``. Hive 2026.12.2 and newer require ``provider``, ``url``, ``realm``,
+        ``scope``, ``clientID``, ``clientName``, ``clientSecret``, ``loginAttribute``,
+        ``emailAttribute``, ``firstNameAttribute``, ``lastNameAttribute``,
+        ``groupsAttribute`` and ``mappedGroups`` (400 names the first one missing).
         """
         return await self.http_client.post(f'{self.api_url}/service/oidc/', json=config)
 
@@ -662,11 +665,12 @@ class AsyncRestClient:
     async def get_graph_apps(self, project_id: Union[str, UUID]) -> list[dict[str, Any]]:
         """Return the applications of a project's graph.
 
-        ``GET /project/{projectId}/graph/apps``. Each has ``id``, ``uuid``, ``name``,
+        ``GET /project/{projectId}/graph/apps/``. Each has ``id``, ``uuid``, ``name``,
         ``appType``, ``parentId`` (the port node it runs on), ``parentPort``,
-        ``hostnames`` and ``notes``.
+        ``hostnames``, ``creatorUuid`` and ``postTime``. An application created through
+        its own endpoint has ``None`` in ``appType``, ``parentId`` and ``parentPort``.
         """
-        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps')
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps/')
 
     async def get_graph_app_requests(self, project_id: Union[str, UUID], app_id: int) -> list[dict[str, Any]]:
         """Return the URIs of an application with their requests.
@@ -709,6 +713,361 @@ class AsyncRestClient:
         return await self.http_client.get(
             f'{self.api_url}/project/{project_id}/graph/apps/{app_id}/uris/{uri_id}/requests',
         )
+
+    async def create_graph_app(self, project_id: Union[str, UUID], name: str) -> dict[str, Any]:
+        """Create an application in the project graph and return it.
+
+        ``POST /project/{projectId}/graph/apps/``. The answer holds ``id``,
+        ``uuid``, ``name`` and ``hostnames``.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/apps/', json={'name': name})
+
+    async def delete_graph_app(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID]) -> dict[str, Any]:
+        """Delete an application by its UUID and return it.
+
+        ``DELETE /project/{projectId}/graph/apps/{appUuid}/``. Its URIs, categories
+        and saved requests go with it, and so do the links between its URIs and the
+        project's checklist items and issues; those stay.
+        """
+        return await self.http_client.delete(f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/')
+
+    async def get_graph_app_categories(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                       **params: Any) -> list[dict[str, Any]]:
+        """Return the categories of an application as a tree.
+
+        ``GET /project/{projectId}/graph/apps/{appUuid}/category/``. Top-level
+        categories only, each with its ``children``. A category has ``uuid``,
+        integer ``id``, ``name``, ``postTime``, ``userUuid`` and ``uriCount``.
+
+        Args:
+            project_id: Project UUID.
+            app_uuid: Application UUID (``uuid`` in ``get_graph_apps()``).
+            **params: Query parameters: ``search`` (a part of the name, case-insensitive;
+                nested categories are found too).
+        """
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/category/',
+                                          params=_shared.query_params(params))
+
+    async def create_graph_app_category(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                        name: str, *, parent_uuid: Optional[Union[str, UUID]] = None) -> dict[str, Any]:
+        """Add a category to an application and return it.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/category/``. Names are
+        unique in the application. Pass ``parent_uuid`` to nest the new category
+        below another one.
+        """
+        body: dict[str, Any] = {'name': name}
+        if parent_uuid is not None:
+            body['parentCategoryUuid'] = str(parent_uuid)
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/category/',
+                                           json=body)
+
+    async def update_graph_app_category(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                        category_uuid: Union[str, UUID], name: str) -> dict[str, Any]:
+        """Rename a category of an application and return it.
+
+        ``PATCH /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/``.
+        Only the name changes: the category keeps its URIs and its place in the tree.
+        """
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/category/{category_uuid}/',
+            json={'name': name})
+
+    async def delete_graph_app_category(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                        category_uuid: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a category of an application and return it.
+
+        ``DELETE /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/``.
+        Categories nested below it are deleted too. The URIs stay, without a category.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/category/{category_uuid}/')
+
+    async def link_graph_app_uri_categories(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                            category_uuids: Iterable[Union[str, UUID]],
+                                            uri_uuids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Link URIs of an application to categories: every URI to every category.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/category/link/uri/bulk/``.
+        Returns ``{"categoryCount", "uriCount", "relationshipsCount"}``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/category/link/uri/bulk/',
+            json={'categoryUuids': [str(uuid) for uuid in category_uuids],
+                  'uriUuids': [str(uuid) for uuid in uri_uuids]})
+
+    async def unlink_graph_app_uri_categories(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                              category_uuids: Iterable[Union[str, UUID]],
+                                              uri_uuids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Remove the links between URIs and categories of an application.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/category/unlink/uri/bulk/``.
+        Returns the same counts as ``link_graph_app_uri_categories()``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/category/unlink/uri/bulk/',
+            json={'categoryUuids': [str(uuid) for uuid in category_uuids],
+                  'uriUuids': [str(uuid) for uuid in uri_uuids]})
+
+    async def get_graph_app_category_uris(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                          category_uuid: Union[str, UUID], offset: int = 0, limit: int = 100,
+                                          filters: Optional[dict[str, Any]] = None,
+                                          **params: Any) -> dict[str, Any]:
+        """Return a page of the URIs linked to a category of an application.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/``.
+        The answer is ``{"items", "totalCount", "hasNext"}`` with the items of
+        ``get_graph_app_uris()``.
+
+        Args:
+            offset: Number of URIs to skip.
+            limit: Page size.
+            filters: The filter body of ``get_graph_app_uris()``.
+            **params: More query parameters: ``order`` (a field name, ``-fullPath``
+                for descending).
+        """
+        query = _shared.query_params({'offset': offset, 'limit': limit, **params})
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/category/{category_uuid}/uris/',
+            params=query, json=dict(filters or {}))
+
+    async def get_graph_app_uris(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID], offset: int = 0,
+                                 limit: int = 100, filters: Optional[dict[str, Any]] = None,
+                                 **params: Any) -> dict[str, Any]:
+        """Return a page of the URIs of an application.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uris/flat/``. The answer is
+        ``{"items", "totalCount", "hasNext"}``. An item has ``uuid``, integer ``id``,
+        ``uri`` (the last path segment), ``fullPath``, ``method``, ``status``,
+        ``source`` (``manually`` or the import tool), ``detail``, ``contentType``,
+        ``postTime``, ``relevant`` and the counts ``checklistCount`` and
+        ``checklistDoneCount``.
+
+        Args:
+            offset: Number of URIs to skip.
+            limit: Page size.
+            filters: Hive's filter body, sent as is: ``findFilter``, ``uri``,
+                ``fullPath`` and ``detail`` (strings); ``method``, ``status``,
+                ``source``, ``contentType`` and ``postTime`` (lists); and
+                ``checklistState``, a string: ``not_assigned`` (no checklist),
+                ``all_not_done``, ``all_done`` or ``not_all_done``. ``None`` gives all
+                URIs.
+            **params: More query parameters: ``order`` (a field name, ``-fullPath``
+                for descending), ``parentUriUuid`` (only the URIs below that URI in
+                the tree, and that URI) and ``uncategorized``.
+        """
+        query = _shared.query_params({'offset': offset, 'limit': limit, **params})
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/flat/',
+                                           params=query, json=dict(filters or {}))
+
+    async def get_graph_app_uri_tree(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID], *,
+                                     uncategorized_only: bool = False) -> list[dict[str, Any]]:
+        """Return the URIs of an application as a tree of path segments.
+
+        ``GET /project/{projectId}/graph/apps/{appUuid}/uris/tree/``. Each node has
+        the fields of a ``get_graph_app_uris()`` item plus ``children``. There is a
+        node per path segment: ``uri`` is the segment, ``fullPath`` the whole path. A
+        segment that is not a saved URI (``/api`` of ``/api/users``) has ``relevant``
+        false and ``source`` ``None``.
+
+        Args:
+            uncategorized_only: Leave out the URIs that are in a category.
+        """
+        params = _shared.query_params({'showUncategorized': True} if uncategorized_only else {})
+        return await self.http_client.get(f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/tree/',
+                                          params=params)
+
+    async def get_graph_app_uri(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                uri_uuid: Union[str, UUID]) -> dict[str, Any]:
+        """Return one URI of an application with its saved requests.
+
+        ``GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/``. Besides
+        the fields of a ``get_graph_app_uris()`` item: the counts ``requestCount``,
+        ``checklistCount``, ``issueCount`` and ``categoryCount``, and ``requests``.
+        A saved request has ``uuid``, ``order``, the ``request`` and ``response``
+        texts and the flags ``requestCutted`` and ``responseCutted``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/{uri_uuid}/')
+
+    async def update_graph_app_uri(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                   uri_uuid: Union[str, UUID], changes: dict[str, Any]) -> dict[str, Any]:
+        """Edit a URI of an application and return it.
+
+        ``PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/``.
+        ``changes`` takes ``method``, ``status`` (the response code), ``source``,
+        ``detail`` and ``contentType``; fields left out keep their values. Saved
+        requests are changed with the ``*_graph_app_uri_request`` methods.
+        """
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/{uri_uuid}/', json=changes)
+
+    async def delete_graph_app_uris(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                    uri_uuids: Iterable[Union[str, UUID]]) -> list[dict[str, Any]]:
+        """Delete URIs of an application by their UUIDs and return them.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uris/delete/bulk/``. The
+        URIs below a deleted one in the tree go with it.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/delete/bulk/',
+            json=[str(uuid) for uuid in uri_uuids])
+
+    async def create_graph_app_uri_request(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                           uri_uuid: Union[str, UUID], request: str, response: str) -> dict[str, Any]:
+        """Save an HTTP request and its response under a URI of an application.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/``.
+        Pass both as raw text, from the request line or status line to the body.
+        Returns the saved request: ``uuid``, ``order``, ``request``, ``response`` and
+        the flags ``requestCutted`` and ``responseCutted``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/{uri_uuid}/requests/',
+            json={'request': request, 'response': response})
+
+    async def update_graph_app_uri_request(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                           uri_uuid: Union[str, UUID], request_uuid: Union[str, UUID],
+                                           request: str, response: str) -> dict[str, Any]:
+        """Replace the texts of a saved request and return it.
+
+        ``PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/``.
+        Both texts are required.
+        """
+        return await self.http_client.patch(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/{uri_uuid}/requests/{request_uuid}/',
+            json={'request': request, 'response': response})
+
+    async def delete_graph_app_uri_request(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                           uri_uuid: Union[str, UUID],
+                                           request_uuid: Union[str, UUID]) -> dict[str, Any]:
+        """Delete a saved request of a URI and return it.
+
+        ``DELETE /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/``.
+        """
+        return await self.http_client.delete(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/{uri_uuid}/requests/{request_uuid}/')
+
+    async def get_graph_app_uri_categories(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                           uri_uuid: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the categories a URI of an application is linked to.
+
+        ``GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/categories/``.
+        A flat list, nested categories included; ``uriCount`` is ``None`` here.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/{uri_uuid}/categories/')
+
+    async def export_graph_app_uris(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                    uri_uuids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Start an export of URIs of an application and return its task id.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uris/export/``. Once the
+        task is ``SUCCESS``, ``get_project_task_result()`` returns a ZIP with
+        ``uris_data.json``: one record per URI with its method, status, detail,
+        content type and saved requests.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/export/',
+            json=[str(uuid) for uuid in uri_uuids])
+
+    async def import_graph_app_uris(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                    content: bytes) -> dict[str, Any]:
+        """Import a URI export into an application and return its task id.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uris/import/``. Pass the
+        bytes of an archive ``export_graph_app_uris()`` produced. The imported URIs
+        are new nodes with new UUIDs; categories and links to checklists and issues
+        are not part of the archive.
+        """
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uris/import/',
+                                           data=content, headers={'Content-Type': 'application/octet-stream'})
+
+    async def import_graph_app_uris_from_tool(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                              tool: str, filename: str, content: bytes) -> dict[str, Any]:
+        """Import URIs from a file of another tool into an application and return its task id.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uri/import/``. ``tool`` is
+        ``swagger`` (an OpenAPI 3 document), ``har``, ``burp_suite`` or
+        ``zap_proxy``. An OpenAPI document gives one URI per path and method, with
+        ``source`` set to the tool.
+        """
+        form = _shared.make_file_form({'toolName': tool}, filename, content, 'application/octet-stream',
+                                      field_name='importFile')
+        return await self.http_client.post(f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uri/import/',
+                                           data=form)
+
+    async def get_graph_app_uri_checklists(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                           uri_uuid: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the checklist items linked to a URI of an application.
+
+        ``GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/checklists/``.
+        A flat checklist record per item, with the state of its link to the URI in
+        ``connectionDone`` and ``connectionResolution``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uri/{uri_uuid}/checklists/')
+
+    async def link_graph_app_uri_checklists(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                            checklist_uuids: Iterable[Union[str, UUID]],
+                                            uri_uuids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Link checklist items to URIs of an application: every item to every URI.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uri/link-checklist/bulk/``.
+        Returns ``{"checklistCount", "uriCount", "relationshipsCount"}``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uri/link-checklist/bulk/',
+            json={'checklistUuids': [str(uuid) for uuid in checklist_uuids],
+                  'uriUuids': [str(uuid) for uuid in uri_uuids]})
+
+    async def unlink_graph_app_uri_checklists(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                              checklist_uuids: Iterable[Union[str, UUID]],
+                                              uri_uuids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Remove the links between checklist items and URIs of an application.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uri/unlink-checklist/bulk/``.
+        Returns the same counts as ``link_graph_app_uri_checklists()``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uri/unlink-checklist/bulk/',
+            json={'checklistUuids': [str(uuid) for uuid in checklist_uuids],
+                  'uriUuids': [str(uuid) for uuid in uri_uuids]})
+
+    async def get_graph_app_uri_issues(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                       uri_uuid: Union[str, UUID]) -> list[dict[str, Any]]:
+        """Return the issues linked to a URI of an application.
+
+        ``GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/issues/``.
+        Short issue records: ``uuid``, integer ``id``, ``name``, ``status``, the
+        scores and ``weaknessType``.
+        """
+        return await self.http_client.get(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uri/{uri_uuid}/issues/')
+
+    async def link_graph_app_uri_issues(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                        uri_uuid: Union[str, UUID],
+                                        issue_uuids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Link issues to a URI of an application.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/link-issue/bulk/``.
+        Returns ``{"issueCount", "relationshipsCount"}``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uri/{uri_uuid}/link-issue/bulk/',
+            json={'issueUuids': [str(uuid) for uuid in issue_uuids]})
+
+    async def unlink_graph_app_uri_issues(self, project_id: Union[str, UUID], app_uuid: Union[str, UUID],
+                                          uri_uuid: Union[str, UUID],
+                                          issue_uuids: Iterable[Union[str, UUID]]) -> dict[str, Any]:
+        """Remove the links between issues and a URI of an application.
+
+        ``POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/unlink-issue/bulk/``.
+        Returns the same counts as ``link_graph_app_uri_issues()``.
+        """
+        return await self.http_client.post(
+            f'{self.api_url}/project/{project_id}/graph/apps/{app_uuid}/uri/{uri_uuid}/unlink-issue/bulk/',
+            json={'issueUuids': [str(uuid) for uuid in issue_uuids]})
 
     async def create_graph_nodes(
         self,

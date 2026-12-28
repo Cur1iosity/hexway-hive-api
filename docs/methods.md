@@ -8,8 +8,8 @@ A `RestClient` runs its requests on an event loop in a background thread and blo
 until each answer is there; each client has its own HTTP session.
 
 Return values are Hive's JSON as Python `dict`/`list` (or `bytes` for files).
-The shapes below are what Hive 2026.11.1 returns; real recorded answers are in
-[`tests/fixtures/hive-2026.11.1/calls/`](../tests/fixtures/hive-2026.11.1/calls/).
+The shapes below are what Hive 2026.12.3 returns; real recorded answers are in
+[`tests/fixtures/hive-2026.12.3/calls/`](../tests/fixtures/hive-2026.12.3/calls/).
 What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE.md);
 what it leaves out on purpose, and what to use instead: [Not wrapped on purpose](#not-wrapped-on-purpose).
 
@@ -211,10 +211,37 @@ what it leaves out on purpose, and what to use instead: [Not wrapped on purpose]
 | [`get_graph_credentials`](#get_graph_credentials) | `GET /project/{projectId}/graph/nodes/credentials/` | ✅ | ✅ |
 | [`create_graph_credentials`](#create_graph_credentials) | `POST /project/{projectId}/graph/nodes/credentials/` | ✅ | ✅ |
 | [`parse_graph_credentials`](#parse_graph_credentials) | `POST /project/{projectId}/graph/nodes/credentials/custom/parse` | ✅ | ✅ |
-| [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps` | ✅ | ✅ |
+| [`get_graph_apps`](#get_graph_apps) | `GET /project/{projectId}/graph/apps/` | ✅ | ✅ |
 | [`get_graph_app_requests`](#get_graph_app_requests) | `GET /project/{projectId}/graph/apps/{appId}/requests` | ✅ | ✅ |
 | [`create_graph_app_uris`](#create_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appId}/uris` | ✅ | ✅ |
 | [`get_graph_app_uri_requests`](#get_graph_app_uri_requests) | `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests` | ✅ | ✅ |
+| [`create_graph_app`](#create_graph_app) | `POST /project/{projectId}/graph/apps/` | ✅ | ✅ |
+| [`delete_graph_app`](#delete_graph_app) | `DELETE /project/{projectId}/graph/apps/{appUuid}/` | ✅ | ✅ |
+| [`get_graph_app_categories`](#get_graph_app_categories) | `GET /project/{projectId}/graph/apps/{appUuid}/category/` | ✅ | ✅ |
+| [`create_graph_app_category`](#create_graph_app_category) | `POST /project/{projectId}/graph/apps/{appUuid}/category/` | ✅ | ✅ |
+| [`update_graph_app_category`](#update_graph_app_category) | `PATCH /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/` | ✅ | ✅ |
+| [`delete_graph_app_category`](#delete_graph_app_category) | `DELETE /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/` | ✅ | ✅ |
+| [`link_graph_app_uri_categories`](#link_graph_app_uri_categories) | `POST /project/{projectId}/graph/apps/{appUuid}/category/link/uri/bulk/` | ✅ | ✅ |
+| [`unlink_graph_app_uri_categories`](#unlink_graph_app_uri_categories) | `POST /project/{projectId}/graph/apps/{appUuid}/category/unlink/uri/bulk/` | ✅ | ✅ |
+| [`get_graph_app_category_uris`](#get_graph_app_category_uris) | `POST /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/` | ✅ | ✅ |
+| [`get_graph_app_uris`](#get_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appUuid}/uris/flat/` | ✅ | ✅ |
+| [`get_graph_app_uri_tree`](#get_graph_app_uri_tree) | `GET /project/{projectId}/graph/apps/{appUuid}/uris/tree/` | ✅ | ✅ |
+| [`get_graph_app_uri`](#get_graph_app_uri) | `GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/` | ✅ | ✅ |
+| [`update_graph_app_uri`](#update_graph_app_uri) | `PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/` | ✅ | ✅ |
+| [`delete_graph_app_uris`](#delete_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appUuid}/uris/delete/bulk/` | ✅ | ✅ |
+| [`create_graph_app_uri_request`](#create_graph_app_uri_request) | `POST /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/` | ✅ | ✅ |
+| [`update_graph_app_uri_request`](#update_graph_app_uri_request) | `PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/` | ✅ | ✅ |
+| [`delete_graph_app_uri_request`](#delete_graph_app_uri_request) | `DELETE /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/` | ✅ | ✅ |
+| [`get_graph_app_uri_categories`](#get_graph_app_uri_categories) | `GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/categories/` | ✅ | ✅ |
+| [`export_graph_app_uris`](#export_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appUuid}/uris/export/` | ✅ | ✅ |
+| [`import_graph_app_uris`](#import_graph_app_uris) | `POST /project/{projectId}/graph/apps/{appUuid}/uris/import/` | ✅ | ✅ |
+| [`import_graph_app_uris_from_tool`](#import_graph_app_uris_from_tool) | `POST /project/{projectId}/graph/apps/{appUuid}/uri/import/` | ✅ | ✅ |
+| [`get_graph_app_uri_checklists`](#get_graph_app_uri_checklists) | `GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/checklists/` | ✅ | ✅ |
+| [`link_graph_app_uri_checklists`](#link_graph_app_uri_checklists) | `POST /project/{projectId}/graph/apps/{appUuid}/uri/link-checklist/bulk/` | ✅ | ✅ |
+| [`unlink_graph_app_uri_checklists`](#unlink_graph_app_uri_checklists) | `POST /project/{projectId}/graph/apps/{appUuid}/uri/unlink-checklist/bulk/` | ✅ | ✅ |
+| [`get_graph_app_uri_issues`](#get_graph_app_uri_issues) | `GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/issues/` | ✅ | ✅ |
+| [`link_graph_app_uri_issues`](#link_graph_app_uri_issues) | `POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/link-issue/bulk/` | ✅ | ✅ |
+| [`unlink_graph_app_uri_issues`](#unlink_graph_app_uri_issues) | `POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/unlink-issue/bulk/` | ✅ | ✅ |
 | [`create_graph_nodes`](#create_graph_nodes) | `POST /project/{projectId}/graph/nodes` | ✅ | ✅ |
 | [`update_graph_node`](#update_graph_node) | `PATCH /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
 | [`delete_graph_node`](#delete_graph_node) | `DELETE /project/{projectId}/graph/nodes/{nodeId}` | ✅ | ✅ |
@@ -538,7 +565,7 @@ by workflow status and weakness type. An unknown project is a 404.
 as the offset and `number` as the page size. Filters include `entityUuid`,
 `entityId`, `parentUuid`, and lists for `userId`, `action` and `entityType`.
 Events include `action`, `entityType`, `userId`, `timestamp` and entity data.
-On Hive 2026.11.1 an unknown project returns an empty list.
+On Hive 2026.12.3 an unknown project returns an empty list.
 
 ### `get_project_tasks`
 
@@ -595,7 +622,7 @@ client.update_project_user(project_id, user_id, permission) -> dict
 ```
 
 `PATCH /project/{projectId}/users/{userId}` with `{"permissionType": permission}`.
-Returns the project. A user who is not a member is a 500 on Hive 2026.11.1, not a
+Returns the project. A user who is not a member is a 500 on Hive 2026.12.3, not a
 404.
 
 ### `remove_project_user`
@@ -623,7 +650,7 @@ the whole group tree of [`get_groups`](#get_groups) with every project in the
 `children` of its group (a project has `projectId`, a group has `id`). Each project
 has `userTeamLevel`: the user's permission as a member of the project (`OWNER`,
 `EDIT`, `READONLY`), or `None`. Group membership does not count here. The spec
-describes a paginated list; Hive 2026.11.1 returns the tree. An unknown user is a
+describes a paginated list; Hive 2026.12.3 returns the tree. An unknown user is a
 404.
 
 ```python
@@ -796,7 +823,7 @@ is a 404.
 | `ips`, `hostnames` | with an asset on one of these IPs / hostnames |
 
 Several keys must all match. An unknown key is a 400 ("Invalid filter or order field").
-The spec lists only `findFilter`; the other keys were checked on Hive 2026.11.1.
+The spec lists only `findFilter`; the other keys were checked on Hive 2026.12.3.
 
 | `params` | |
 |---|---|
@@ -833,13 +860,14 @@ message counts.
 ### `check_issue_move`
 
 `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
-checks the projects for an issue move. Hive 2026.11.1 returns a list of messages.
+checks the projects for an issue move. Hive 2026.12.3 returns a list of messages.
 
 ### `move_issues`
 
 `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
-takes a JSON array of issue UUIDs. The response has `taskId`. Once the move
-completes, look up each issue by its original UUID in the destination project.
+takes a JSON array of issue UUIDs; it must have at least one (400 for an empty
+list, 415 without a body on Hive 2026.12.3). The response has `taskId`. Once the
+move completes, look up each issue by its original UUID in the destination project.
 
 ### `filter_project_assets`
 
@@ -888,7 +916,7 @@ client.update_issue_asset(project_id, issue_id, asset_id, asset) -> dict
 ```
 
 `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Returns the updated record. Hive
-2026.11.1 clears omitted asset fields, so include all values that should be kept.
+2026.12.3 clears omitted asset fields, so include all values that should be kept.
 
 
 ### `delete_issue_asset`
@@ -908,7 +936,7 @@ client.delete_issue_component_value(project_id, issue_id, value_id) -> dict
 ```
 
 `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`. Uses the UUID
-of the component value attached to the issue. Hive 2026.11.1 returned HTTP 500 for an unknown value on
+of the component value attached to the issue. Hive 2026.12.3 returned HTTP 500 for an unknown value on
 an existing issue.
 
 
@@ -1009,9 +1037,9 @@ client.create_issues(project_id, issues, **params) -> list
 
 `POST /project/{projectId}/graph/issues` with the list of issues as JSON, one request
 for all; returns the new issues in the same order, with their `uuid` and `id`. An
-issue takes the fields of [`update_issue`](#update_issue): `name` is required (400
-without it), `status` defaults to `draft`. `assets` are ignored here too. An unknown
-project is a 404.
+issue takes the fields of [`update_issue`](#update_issue): always send `name` (Hive
+2026.12.3 fails with 500 without it, Hive 2026.11.1 answered 400), `status` defaults
+to `draft`. `assets` are ignored here too. An unknown project is a 404.
 
 `params` go to the query string: `sourceType` is stored as the issues'
 `issueSourceType`, as given (`Nessus`); without it, `Manual`.
@@ -1067,7 +1095,7 @@ client.get_issue_status_changes(project_id, issue_id) -> list
 
 `GET /project/{projectId}/graph/issues/{issueId}/status_changes`: the status history
 of an issue (by `uuid`), newest first. Each entry: `newValue` (the status set),
-`oldValue` (`null` on Hive 2026.11.1), `author` (the login), `datetime`, `source`
+`oldValue` (`null` on Hive 2026.12.3), `author` (the login), `datetime`, `source`
 (`local`), `issueId`, `projectId`. The status an issue was created with is the first
 entry. An unknown issue gives `[]`, not a 404.
 
@@ -1097,10 +1125,11 @@ issue (by `uuid`), newest first:
 only those without).
 
 - The Hive edition limits the history: `totalCount` counts the entries this edition
-  shows, `countForTheHighestLicense` all of them. On the test stand (Hive 2026.11.1)
+  shows, `countForTheHighestLicense` all of them. On the test stand (Hive 2026.12.3)
   only the 3 newest of 6 were returned.
-- Changes of `additionalFields` are not listed: an [`update_issue`](#update_issue)
-  that changes only them leaves an `EDIT` entry with empty `fieldsChanges`.
+- Changes of `additionalFields` are listed: an [`update_issue`](#update_issue)
+  that changes only them leaves an `EDIT` entry with that change (`fieldLabel`,
+  `previousValue`, `nextValue`). On Hive 2026.11.1 the entry had empty `fieldsChanges`.
 - An unknown issue or project is a 404 ("NotFoundError, No node found with <id> id",
   "No project with such id found").
 
@@ -1265,7 +1294,7 @@ client.get_project_issue_schema(project_id) -> dict
 
 `GET /project/{projectId}/settings/issues/`: the project's copy of its issue schema,
 with the `id` and `name` of the schema it was made from. An unknown project id is a
-500 on Hive 2026.11.1, not a 404.
+500 on Hive 2026.12.3, not a 404.
 
 ### `set_project_issue_schema`
 
@@ -1336,7 +1365,7 @@ must all match. No match gives `[]`.
 | `createDateGte`, `createDateLte`, `loginDateGte`, `loginDateLte`, `sessionRefreshDateGte`, `sessionRefreshDateLte` | created / last logged in / last active in the range; dates as `2026-01-12T00:00:00.000000Z` (other forms are a 400) |
 | `order` | sorted by a field, e.g. `userName`; `-userName` for descending |
 
-`mfaConfirmed` is in the spec, but Hive 2026.11.1 rejects it with 400 ("Unknown field").
+`mfaConfirmed` is in the spec, but Hive 2026.12.3 rejects it with 400 ("Unknown field").
 
 Each user: `userId`, `userName`, `userLogin` (the e-mail for users created in Hive),
 `userEmail`, `role`, `userIsAdmin`, `permissions` (`["ALL"]` for admins, else the
@@ -1407,8 +1436,9 @@ client.delete_user(user_id) -> dict
 ```
 
 `DELETE /user/{userId}/`; returns the deleted user. Admins only. An unknown id is a
-404. Hive 2026.11.1 refused (403 "Impossible delete user") to delete the only
-`OWNER` of a project that had other members; the spec also names the last admin.
+404. Hive 2026.12.3 also deletes the only `OWNER` of a project that has other
+members (Hive 2026.11.1 refused with 403 "Impossible delete user"); the spec also names
+the last admin.
 
 ### `confirm_user`
 
@@ -1492,7 +1522,7 @@ client.create_group(fields: dict) -> dict
 group's id is `client.get_groups()["id"]`), `description` and `slug` are optional
 (the slug is made from the name). Returns the new group, in the format of
 [`get_groups`](#get_groups); the user who creates it is its `OWNER`. An unknown
-`parentId` is a 500 on Hive 2026.11.1, not a 404.
+`parentId` is a 500 on Hive 2026.12.3, not a 404.
 
 ```python
 team = client.create_group({"name": "Web team", "parentId": client.get_groups()["id"]})
@@ -1508,7 +1538,7 @@ client.update_group(group_id, changes: dict) -> dict
 `parentId` (moves the group). Other keys are ignored;
 renaming keeps the slug. Returns the group (a `dict`, although the spec says a
 list). An unknown id is a 404; moving a group into its own subgroup is a 500 on
-Hive 2026.11.1.
+Hive 2026.12.3.
 
 ### `delete_group`
 
@@ -1537,7 +1567,7 @@ client.add_group_users(group_id, users) -> dict
 ```
 
 `POST /groups/{groupId}/users/` with `[{"userId", "permissionType"}]`. Returns the
-group with its `users`. **Hive 2026.11.1 adds every new member as `READONLY`,
+group with its `users`. **Hive 2026.12.3 adds every new member as `READONLY`,
 whatever `permissionType` says**; set the permission with
 [`update_group_user`](#update_group_user) afterwards. A user who is a member already
 keeps their permission. An unknown user is a 404 ("No user with such id found"); a
@@ -1567,7 +1597,7 @@ client.remove_group_user(group_id, user_id) -> dict
 `DELETE /groups/{groupId}/users/{userId}`. Returns the group with its `users`. A
 user who is not a member is a 404 (the message of
 [`update_group_user`](#update_group_user)). Removing the only `OWNER` of a group is
-a 500 on Hive 2026.11.1 (the spec says 409).
+a 403 `NotAllowedError` on Hive 2026.12.3 (a 500 on Hive 2026.11.1; the spec says 409).
 
 ## Issue statuses
 
@@ -2088,7 +2118,7 @@ client.parse_graph_credentials(project_id, settings) -> list
 
 `POST /project/{projectId}/graph/nodes/credentials/custom/parse` accepts
 `columns`, `rowSep`, `columnSep`, `data` and `type`, plus optional
-`excludeHeaders` and `description`. Hive 2026.11.1 returns a list of parsed
+`excludeHeaders` and `description`. Hive 2026.12.3 returns a list of parsed
 records. The call previews the import and leaves stored records unchanged.
 
 ### `get_graph_apps`
@@ -2097,9 +2127,13 @@ records. The call previews the import and leaves stored records unchanged.
 client.get_graph_apps(project_id) -> list
 ```
 
-`GET /project/{projectId}/graph/apps` lists saved applications. Each application
-has an integer `id`, a `uuid`, a `name`, an `appType`, and information about its
-parent port in `parentId` and `parentPort`. A project with no apps returns `[]`.
+`GET /project/{projectId}/graph/apps/` lists saved applications. Hive 2026.12.3
+answers this path directly and redirects the one without the trailing slash to it
+(Hive 2026.11.1 does it the other way round), so both work on both versions. Each
+application has an integer `id`, a `uuid`, a `name`, an `appType`, `parentId` and
+`parentPort` (the port it runs on), `hostnames`, `creatorUuid` and `postTime`. An
+application created through its own endpoint has `null` in `appType`, `parentId`
+and `parentPort`. A project with no apps returns `[]`.
 
 ### `get_graph_app_requests`
 
@@ -2120,7 +2154,12 @@ client.create_graph_app_uris(project_id, app_id, uris) -> list
 ```
 
 `POST /project/{projectId}/graph/apps/{appId}/uris`.
-Add URI records to the application identified by its integer graph ID.
+Add URI records to the application identified by its integer graph ID. Returns the
+new URI records: `id`, `uuid`, `uri`, `fullPath`, `baseNodeId` (the application),
+`source` (`manually`), the counts `requestCount`, `checklistCount`, `issueCount`
+and `categoryCount`, and since Hive 2026.12.2 also `method`, `status`, `detail`,
+`contentType` and `postTime` (`null` for a new URI, except the time), next to
+`requests`, `notes`, `tags`, `features`, `files`, `queries`, `labels` and `relevant`.
 
 ### `get_graph_app_uri_requests`
 
@@ -2131,6 +2170,345 @@ client.get_graph_app_uri_requests(project_id, app_id, uri_id) -> list
 `GET /project/{projectId}/graph/apps/{appId}/uris/{uriId}/requests`.
 List stored request summaries for one URI. Use the integer application and URI IDs.
 
+The methods from here to `unlink_graph_app_uri_issues` need Hive 2026.12.2 or
+newer. They address an application by its `uuid` (from
+[`get_graph_apps`](#get_graph_apps)), not by its integer `id`, and its URIs,
+categories and saved requests by their `uuid` too. New URIs still come from
+[`create_graph_app_uris`](#create_graph_app_uris), an import, or both.
+
+### `create_graph_app`
+
+```python
+client.create_graph_app(project_id, name) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/`. Create an application and return it:
+`id`, `uuid`, `name` and `hostnames` (empty). Hive does not check the name: an
+empty one is accepted.
+
+### `delete_graph_app`
+
+```python
+client.delete_graph_app(project_id, app_uuid) -> dict
+```
+
+`DELETE /project/{projectId}/graph/apps/{appUuid}/`. Delete an application and
+return it: `id`, `name` and `uuid` (the contract lists all the applications of
+the project). Its URIs, categories and saved requests go with it, and so do the
+links between its URIs and the project's checklist items and issues. The
+checklist items and the issues stay. A second call answers 404.
+
+### `get_graph_app_categories`
+
+```python
+client.get_graph_app_categories(project_id, **params) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appUuid}/category/`. The categories of an
+application as a tree: the top-level categories, each with its `children`. A
+category has `uuid`, an integer `id`, `name`, `postTime`, `userUuid` and
+`uriCount`. Without categories the answer is `[]`.
+
+`uriCount` is not always the number of linked URIs: Hive counts a URI once more
+when a URI above it is linked to the same category (`/v1/invoices` and
+`/v1/invoices/{id}` linked give 3).
+
+Query parameter `search` returns the categories whose name contains the text in
+any case; a nested category is found too.
+
+### `create_graph_app_category`
+
+```python
+client.create_graph_app_category(project_id, app_uuid, name, parent_uuid=None) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/category/`. Add a category and
+return it, with `uriCount` 0. Names are unique in the whole application, nested
+categories included: a name that is already used answers 400
+(`NotUniqueNodeError`). With `parent_uuid` the category is nested below another
+one and appears in its `children`.
+
+### `update_graph_app_category`
+
+```python
+client.update_graph_app_category(project_id, app_uuid, category_uuid, name) -> dict
+```
+
+`PATCH /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/`.
+Rename a category and return it (the contract lists an array). Only the name
+changes: the category keeps its URIs and its place in the tree. A name that
+another category has answers 500, and so does a body with
+`parentCategoryUuid`: a category cannot be moved.
+
+### `delete_graph_app_category`
+
+```python
+client.delete_graph_app_category(project_id, app_uuid, category_uuid) -> dict
+```
+
+`DELETE /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/`.
+Delete a category and return it. Categories nested below it are deleted too. The
+URIs stay, without a category.
+
+### `link_graph_app_uri_categories`
+
+```python
+client.link_graph_app_uri_categories(project_id, app_uuid, category_uuids, uri_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/category/link/uri/bulk/`. Link
+every URI of the list to every category of the other list. The answer counts the
+distinct categories, the distinct URIs and the links made: `categoryCount`,
+`uriCount` and `relationshipsCount`. An unknown UUID answers 404, an empty list
+400.
+
+### `unlink_graph_app_uri_categories`
+
+```python
+client.unlink_graph_app_uri_categories(project_id, app_uuid, category_uuids, uri_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/category/unlink/uri/bulk/`.
+Remove the links between the URIs and the categories, with the same counts. A
+URI that is not in the category answers 404.
+
+### `get_graph_app_category_uris`
+
+```python
+client.get_graph_app_category_uris(project_id, app_uuid, category_uuid, offset=0, limit=100, filters=None, **params) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/`.
+A page of the URIs linked to a category: `{"items", "totalCount", "hasNext"}`
+(the contract lists a bare array), with the items of
+[`get_graph_app_uris`](#get_graph_app_uris). The filter body and the query
+parameters `offset`, `limit` and `order` work the same; `fullPath` and
+`findFilter` match a part of the path. An unknown category answers 404.
+
+### `get_graph_app_uris`
+
+```python
+client.get_graph_app_uris(project_id, app_uuid, offset=0, limit=100, filters=None, **params) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uris/flat/`. A page of the URIs
+of an application: `{"items", "totalCount", "hasNext"}` (the contract lists a
+bare array). An item has `uuid`, an integer `id`, `uri` (the last path segment),
+`fullPath`, `method`, `status`, `source` (`manually` or the import tool),
+`detail`, `contentType`, `postTime`, `relevant`, `userUuid` and the counts
+`checklistCount` and `checklistDoneCount`.
+
+- A JSON body is required, `{}` at least: without one Hive answers 415.
+- `filters` is Hive's filter body. `findFilter`, `uri`, `fullPath` and `detail`
+  are strings, `method`, `status`, `source`, `contentType` and `postTime` are
+  lists. An unknown field answers 400 (`Filter field 'nope' not allowed`).
+- `filters["checklistState"]` is a string, not in the contract:
+  `not_assigned` (no checklist), `all_not_done` (linked checklists, none done),
+  `all_done`, `not_all_done`. A list answers 400.
+- The order is arbitrary unless `order` is given (`fullPath`, `-fullPath`). URIs that
+  share a path (one per method, from an OpenAPI import) need a list of fields:
+  `order=['fullPath', 'method']`.
+- Query parameter `parentUriUuid` returns a URI of the tree and the URIs below
+  it; `uncategorized=True` only the URIs without a category.
+- An unknown application or project answers 404.
+
+### `get_graph_app_uri_tree`
+
+```python
+client.get_graph_app_uri_tree(project_id, app_uuid, uncategorized_only=False) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appUuid}/uris/tree/`. The URIs of an
+application as a tree of path segments: `/v1/invoices/{id}` hangs below
+`/v1/invoices`. A node has the fields of a [`get_graph_app_uris`](#get_graph_app_uris)
+item plus `children`; `uri` is the segment and `fullPath` the whole path. A
+segment that is not a saved URI (`/v1`) has `relevant` false and `source` null.
+All URIs are shown by default; with `uncategorized_only=True`
+(`showUncategorized`) only those without a category. A branch (`/v1`) is still
+listed when all the URIs below it are in a category, with empty `children`. The
+order is arbitrary.
+
+### `get_graph_app_uri`
+
+```python
+client.get_graph_app_uri(project_id, app_uuid, uri_uuid) -> dict
+```
+
+`GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/`. One URI as an
+object (the contract lists an array). Besides the fields of a
+[`get_graph_app_uris`](#get_graph_app_uris) item (with `userUuid` null): the
+counts `requestCount`, `checklistCount`, `issueCount` and `categoryCount`, and
+`requests`. A saved request has `uuid`, `order`, the `request` and `response`
+texts and the flags `requestCutted` and `responseCutted`. An unknown URI answers
+404.
+
+### `update_graph_app_uri`
+
+```python
+client.update_graph_app_uri(project_id, app_uuid, uri_uuid, changes) -> dict
+```
+
+`PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/`. Edit a URI
+and return it as one record (the contract lists an array). `changes` takes
+`method`, `status` (the response code), `source`, `detail` and `contentType`;
+fields left out keep their values. Saved requests are changed with the
+`*_graph_app_uri_request` methods; a new request in a `requests` field of the
+body answers 500.
+
+### `delete_graph_app_uris`
+
+```python
+client.delete_graph_app_uris(project_id, app_uuid, uri_uuids) -> list
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uris/delete/bulk/`. Delete URIs
+and return their records. The URIs below a deleted one in the tree go with it.
+An unknown UUID answers 404, an empty list 400.
+
+### `create_graph_app_uri_request`
+
+```python
+client.create_graph_app_uri_request(project_id, app_uuid, uri_uuid, request, response) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/`. Save
+a raw HTTP request and its response under a URI and return the saved request:
+`uuid`, `order` (1 for the first), `request`, `response`, `requestCutted` and
+`responseCutted`; `id` is a string here. The `method` and `status` of the URI do
+not change. An unknown URI answers 404.
+
+### `update_graph_app_uri_request`
+
+```python
+client.update_graph_app_uri_request(project_id, app_uuid, uri_uuid, request_uuid, request, response) -> dict
+```
+
+`PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/`.
+Replace both texts of a saved request and return it, without `order` (the
+contract lists the URI record). Both are required: one alone answers 400. An
+unknown request answers 404.
+
+### `delete_graph_app_uri_request`
+
+```python
+client.delete_graph_app_uri_request(project_id, app_uuid, uri_uuid, request_uuid) -> dict
+```
+
+`DELETE /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/`.
+Delete a saved request and return it, with `order`. A second call answers 404.
+
+### `get_graph_app_uri_categories`
+
+```python
+client.get_graph_app_uri_categories(project_id, app_uuid, uri_uuid) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/categories/`. The
+categories a URI is linked to, as a flat list; a nested category is listed on its
+own. `uriCount` is null here. An unknown URI answers 404.
+
+### `export_graph_app_uris`
+
+```python
+client.export_graph_app_uris(project_id, app_uuid, uri_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uris/export/`. Start the export
+of URIs and return `{"taskId"}`. When [`get_project_task`](#get_project_task)
+reports `SUCCESS`, [`get_project_task_result`](#get_project_task_result) returns
+a ZIP with one file, `uris_data.json`: a record per URI with `fullPath`,
+`method`, `status`, `detail`, `contentType`, `source` and the saved `requests`.
+Categories and the links to checklists and issues are not part of it. An empty
+list answers 400.
+
+### `import_graph_app_uris`
+
+```python
+client.import_graph_app_uris(project_id, app_uuid, content) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uris/import/`. Import an archive
+of [`export_graph_app_uris`](#export_graph_app_uris) into an application (pass
+its bytes) and return `{"taskId"}`. The task has no result. The imported URIs
+are new nodes: new `uuid`, `id` and `postTime`, with the `method`, `status`,
+`detail`, `contentType`, `source` and saved requests of the archive.
+
+### `import_graph_app_uris_from_tool`
+
+```python
+client.import_graph_app_uris_from_tool(project_id, app_uuid, tool, filename, content) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uri/import/`. Import URIs from a
+file of another tool and return `{"taskId"}`; the task has no result. `tool` is
+`swagger`, `har`, `burp_suite` or `zap_proxy`; another name answers 400. Only
+`swagger` was tried: it takes an OpenAPI 3 JSON document and creates one URI per
+path and method, with `source` `swagger` and `status` set to the response code of
+the documented answer. A Swagger 2.0 document ends in a `FAILED` task.
+
+### `get_graph_app_uri_checklists`
+
+```python
+client.get_graph_app_uri_checklists(project_id, app_uuid, uri_uuid) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/checklists/`. The
+checklist items linked to a URI, one flat record per item (`uuid`, integer `id`,
+`name`, `description`, `done`, `order`, ...), with the state of the link in
+`connectionDone` and `connectionResolution`. An unknown URI answers 404.
+
+### `link_graph_app_uri_checklists`
+
+```python
+client.link_graph_app_uri_checklists(project_id, app_uuid, checklist_uuids, uri_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uri/link-checklist/bulk/`. Link
+every checklist item of the list to every URI of the other list. The answer
+counts the distinct items, the distinct URIs and the links made:
+`checklistCount`, `uriCount` and `relationshipsCount` (the contract lists an
+array). An unknown UUID answers 404, an empty list 400.
+
+### `unlink_graph_app_uri_checklists`
+
+```python
+client.unlink_graph_app_uri_checklists(project_id, app_uuid, checklist_uuids, uri_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uri/unlink-checklist/bulk/`.
+Remove the links between the checklist items and the URIs, with the same counts.
+
+### `get_graph_app_uri_issues`
+
+```python
+client.get_graph_app_uri_issues(project_id, app_uuid, uri_uuid) -> list
+```
+
+`GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/issues/`. The
+issues linked to a URI, as short issue records: `uuid`, integer `id`, `name`,
+`status`, `postTime`, `editTime`, the scores, `weaknessType` and `syncStatus`.
+An unknown URI answers 404.
+
+### `link_graph_app_uri_issues`
+
+```python
+client.link_graph_app_uri_issues(project_id, app_uuid, uri_uuid, issue_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/link-issue/bulk/`.
+Link the issues to a URI. The answer counts the distinct issues and the links
+made: `issueCount` and `relationshipsCount`. An unknown UUID answers 404, an
+empty list 400.
+
+### `unlink_graph_app_uri_issues`
+
+```python
+client.unlink_graph_app_uri_issues(project_id, app_uuid, uri_uuid, issue_uuids) -> dict
+```
+
+`POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/unlink-issue/bulk/`.
+Remove the links between the issues and the URI, with the same counts.
+
 ### `create_graph_nodes`
 
 ```python
@@ -2139,6 +2517,9 @@ client.create_graph_nodes(project_id, nodes) -> list
 
 `POST /project/{projectId}/graph/nodes`.
 Create stored graph nodes from a list of Hive records. The fields depend on the node type.
+Hive 2026.12.2 no longer accepts an application record (`name`, `appType`, `nodeId`;
+400 "not valid under any of the given schemas"): applications are created with
+`POST /project/{projectId}/graph/apps/` and the body `{"name": ...}`.
 
 ### `update_graph_node`
 
@@ -2221,6 +2602,7 @@ client.create_graph_node_tags(project_id, tags) -> list
 
 `POST /project/{projectId}/graph/nodes/tag/`.
 Attach tags to existing nodes. Pass `parentNodeUuid` and `tag` in each record.
+The body is a list: a single record is a 400 ("is not of type 'array'").
 
 ### `delete_graph_tag`
 
@@ -2285,8 +2667,8 @@ client.import_parsed_project_graph(project_id, rows, import_type=None, source_ty
 
 `POST /project/{projectId}/graph/api`.
 Start importing already parsed inventory records and return `taskId`.
-Hive 2026.11.1 expects the `ipv6` key in each row even for IPv4 inventory. Pass
-`ipv6: null` for a row with no IPv6 address.
+Hive 2026.12.3 accepts a row without `ipv6`. Hive 2026.11.1 required the key even for
+IPv4 inventory, so pass `ipv6: null` for a row with no IPv6 address to work on both.
 
 ### `import_project_graph_rows`
 
@@ -2326,8 +2708,9 @@ client.get_project_snapshots(project_id) -> list
 
 `GET /project/{projectId}/graph/snapshots/` lists saved graph snapshots, with the
 snapshot `id` (UUID), `name`, `description`, `timestamp`, `checksum`, `filesize`
-and `mimetype`. Hive 2026.11.1 sends `filesize` as a floating-point number in
-both the list and the detail. A project with no snapshots returns `[]`.
+and `mimetype`. Hive 2026.12.3 sends `filesize` as a floating-point number in
+both the list and the detail (the recorded answers hold `0.0` there: the size
+follows the graph ids of the Hive server). A project with no snapshots returns `[]`.
 
 ### `get_project_snapshot`
 
@@ -2540,7 +2923,7 @@ client.link_checklist_nodes(project_id, item_uuids, node_uuids) -> None
 ```
 
 `POST /project/{projectId}/graph/checklist/connections/`. Links the supplied checklist item UUIDs and
-graph node UUIDs. Hive 2026.11.1 returns an empty response.
+graph node UUIDs. Hive 2026.12.3 returns an empty response.
 
 
 ### `update_checklist_node_link`
@@ -2735,7 +3118,7 @@ the selected checklist items. Pass their UUIDs.
 ### `import_checklist_items`
 
 `POST /project/{projectId}/graph/checklist/import_items/` takes ZIP bytes.
-Hive 2026.11.1 returns `{"taskId": ...}`.
+Hive 2026.12.3 returns `{"taskId": ...}`.
 
 ### `get_project_task_result`
 
@@ -2784,7 +3167,7 @@ replay tests alongside OpenAPI request validation.
 client.ping() -> str
 ```
 
-`GET /ping` returns `pong` on Hive 2026.11.1.
+`GET /ping` returns `pong` on Hive 2026.12.3.
 
 ### `get_server_health`
 
@@ -2943,7 +3326,14 @@ client.create_oidc_config(config) -> dict
 ```
 
 `POST /service/oidc/`.
-Create an OpenID Connect configuration and return it.
+Create an OpenID Connect configuration and return it. Hive 2026.12.3 validates the
+body first and requires `provider`, `url`, `realm`, `scope`, `clientID`,
+`clientName`, `clientSecret`, `loginAttribute`, `emailAttribute`,
+`firstNameAttribute`, `lastNameAttribute`, `groupsAttribute` and `mappedGroups`
+(roles to group names): a missing one is a 400 naming the first of them (Hive
+2026.11.1 required none of them). [`get_oidc_defaults`](#get_oidc_defaults) gives the
+usual attribute names and URLs. On the Community Edition a valid configuration is
+not saved: the answer is an empty HTTP 461.
 
 ### `get_oidc_config`
 
@@ -3089,5 +3479,10 @@ the [API coverage](../api_coverage_info/COVERAGE.md) either (the list is
 | `GET`, `POST /application_connects/`, `PATCH`, `DELETE /application_connects/{applicationConnectID}/`, `GET`, `POST /application_connects/{applicationConnectID}/projects/` | Hive-to-Hive: application connects (a `PRIMARY` or `SECONDARY` Hive) and the projects made through them | — |
 | `GET /application_connects/{applicationConnectID}/resources/groups/`, `GET /application_connects/{applicationConnectID}/resources/statuses/`, `GET /application_connects/{applicationConnectID}/resources/users/` | Hive-to-Hive: groups, issue statuses and users of the other Hive | — |
 | `PATCH /project/{projectId}` | deprecated in the spec | [`update_project`](#update_project) |
+| `GET /project/{projectId}/graph/apps/{appUuid}/uris/filters/` | possible values of the URI table's filters, for the web UI | [`get_graph_app_uris`](#get_graph_app_uris): the `method`, `status`, `source`, `contentType` and `detail` of its items (`checklistState` has four fixed values, see there) |
+| `GET /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/filters/` | the same values as the operation above: Hive ignores the category | [`get_graph_app_uris`](#get_graph_app_uris) |
+| `GET /project/{projectId}/graph/apps/{appUuid}/uris/info/` | the counts of `POST .../uris/flat/` | [`get_graph_app_uris`](#get_graph_app_uris): `totalCount`, with and without `uncategorized=True` |
+| `POST /project/{projectId}/graph/apps/{appUuid}/uri/linked-checklists/` | the checklists of several URIs in one list, with repeats and without the URI | [`get_graph_app_uri_checklists`](#get_graph_app_uri_checklists) per URI |
+| `POST /project/{projectId}/graph/apps/{appUuid}/uris/categories/` | the categories of several URIs merged | [`get_graph_app_uri_categories`](#get_graph_app_uri_categories) per URI |
 | `GET /project/{projectId}/graph`, `POST /project/{projectId}/graph/search` | deprecated in the spec | — |
 | `PUT /user/{userId}/admin-status` | deprecated in the spec; `{"isAdmin": true}` / `false` sets the role `ADMIN` / `EDITOR` | [`update_user`](#update_user) with `{"role": "ADMIN"}` |

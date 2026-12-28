@@ -1,0 +1,44 @@
+{
+  "call": "unlink_graph_app_uri_categories",
+  "cases": [
+    {
+      "case": "top-level-category",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        [
+          "00000000-0000-4000-8000-000000000117"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000116"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/unlink/uri/bulk/",
+            "json": {
+              "categoryUuids": [
+                "00000000-0000-4000-8000-000000000117"
+              ],
+              "uriUuids": [
+                "00000000-0000-4000-8000-000000000116"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "categoryCount": 1,
+              "relationshipsCount": 1,
+              "uriCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

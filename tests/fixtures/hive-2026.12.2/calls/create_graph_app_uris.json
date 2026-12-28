@@ -1,0 +1,329 @@
+{
+  "call": "create_graph_app_uris",
+  "cases": [
+    {
+      "case": "saved-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        1018,
+        [
+          "/inventory"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/1018/uris",
+            "json": [
+              {
+                "uri": "/inventory"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "baseNodeId": 1018,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/inventory",
+                "id": 1052,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": true,
+                "requestCount": 0,
+                "requests": [],
+                "source": "manually",
+                "status": null,
+                "tags": [],
+                "uri": "/inventory",
+                "uuid": "00000000-0000-4000-8000-000000000110"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "billing-api",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        1053,
+        [
+          "/v1/invoices",
+          "/v1/invoices/{id}",
+          "/v1/payments",
+          "/docs"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/1053/uris",
+            "json": [
+              {
+                "uri": "/v1/invoices"
+              },
+              {
+                "uri": "/v1/invoices/{id}"
+              },
+              {
+                "uri": "/v1/payments"
+              },
+              {
+                "uri": "/docs"
+              }
+            ]
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/v1",
+                "id": 1054,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": null,
+                "requestCount": 0,
+                "requests": [],
+                "source": null,
+                "status": null,
+                "tags": [],
+                "uri": "/v1",
+                "uuid": "00000000-0000-4000-8000-000000000112"
+              },
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/v1/invoices",
+                "id": 1055,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": true,
+                "requestCount": 0,
+                "requests": [],
+                "source": "manually",
+                "status": null,
+                "tags": [],
+                "uri": "/invoices",
+                "uuid": "00000000-0000-4000-8000-000000000113"
+              },
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/v1",
+                "id": 1054,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": null,
+                "requestCount": 0,
+                "requests": [],
+                "source": null,
+                "status": null,
+                "tags": [],
+                "uri": "/v1",
+                "uuid": "00000000-0000-4000-8000-000000000112"
+              },
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/v1/invoices",
+                "id": 1055,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": true,
+                "requestCount": 0,
+                "requests": [],
+                "source": "manually",
+                "status": null,
+                "tags": [],
+                "uri": "/invoices",
+                "uuid": "00000000-0000-4000-8000-000000000113"
+              },
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/v1/invoices/{id}",
+                "id": 1056,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": true,
+                "requestCount": 0,
+                "requests": [],
+                "source": "manually",
+                "status": null,
+                "tags": [],
+                "uri": "/{id}",
+                "uuid": "00000000-0000-4000-8000-000000000114"
+              },
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/v1",
+                "id": 1054,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": null,
+                "requestCount": 0,
+                "requests": [],
+                "source": null,
+                "status": null,
+                "tags": [],
+                "uri": "/v1",
+                "uuid": "00000000-0000-4000-8000-000000000112"
+              },
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/v1/payments",
+                "id": 1057,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": true,
+                "requestCount": 0,
+                "requests": [],
+                "source": "manually",
+                "status": null,
+                "tags": [],
+                "uri": "/payments",
+                "uuid": "00000000-0000-4000-8000-000000000115"
+              },
+              {
+                "baseNodeId": 1053,
+                "categoryCount": 0,
+                "checklistCount": 0,
+                "contentType": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "detail": null,
+                "features": [],
+                "files": [],
+                "fullPath": "/docs",
+                "id": 1058,
+                "issueCount": 0,
+                "labels": [
+                  "Uri"
+                ],
+                "method": null,
+                "notes": [],
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "queries": [],
+                "relevant": true,
+                "requestCount": 0,
+                "requests": [],
+                "source": "manually",
+                "status": null,
+                "tags": [],
+                "uri": "/docs",
+                "uuid": "00000000-0000-4000-8000-000000000116"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

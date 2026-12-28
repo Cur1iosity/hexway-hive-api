@@ -1,0 +1,73 @@
+{
+  "call": "get_issue_fields",
+  "cases": [
+    {
+      "case": "all-schemas",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/customization/issues/fields/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "allowedValues": [],
+                "isList": false,
+                "name": "generalDescription",
+                "type": "TEXT_MD"
+              },
+              {
+                "allowedValues": [],
+                "isList": false,
+                "name": "risksDescription",
+                "type": "TEXT_MD"
+              },
+              {
+                "allowedValues": [],
+                "isList": false,
+                "name": "technicalDescription",
+                "type": "TEXT_MD"
+              },
+              {
+                "allowedValues": [],
+                "isList": false,
+                "name": "recommendations",
+                "type": "TEXT_MD"
+              },
+              {
+                "allowedValues": [],
+                "isList": false,
+                "name": "reproduceDescription",
+                "type": "TEXT_MD"
+              },
+              {
+                "allowedValues": [
+                  {
+                    "value": "production"
+                  },
+                  {
+                    "value": "staging"
+                  }
+                ],
+                "isList": false,
+                "name": "environment",
+                "type": "TEXT"
+              },
+              {
+                "allowedValues": [],
+                "isList": false,
+                "name": "effort",
+                "type": "INTEGER"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

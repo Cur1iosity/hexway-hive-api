@@ -1,0 +1,121 @@
+{
+  "call": "get_graph_app_uri_issues",
+  "cases": [
+    {
+      "case": "none",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000113/issues/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "linked",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000113/issues/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assets": [],
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "criticalityScore": 3,
+                "cvssScore": null,
+                "cvssVector": null,
+                "editTime": "2026-01-01T00:00:00.000000Z",
+                "hostnames": [],
+                "id": 1004,
+                "ips": [],
+                "issueSourceType": "Manual",
+                "name": "SQL injection in login form (confirmed)",
+                "nodeId": null,
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "probabilityScore": 3,
+                "requests": [],
+                "status": "ready",
+                "syncStatus": "new",
+                "totalScore": 3,
+                "uuid": "00000000-0000-4000-8000-000000000014",
+                "weaknessType": "CWE-89"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000009/issues/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, URI node `00000000-0000-4000-8000-000000000009` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-unlink",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000113/issues/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

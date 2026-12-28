@@ -6,6 +6,26 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
+## [1.1.0] - 2026-12-28
+
+### Added
+
+- Create and delete the applications of a project by UUID (`create_graph_app`, `delete_graph_app`).
+- Manage the categories of an application: read the tree, create, rename and delete categories, link
+  and unlink URIs, and list the URIs of a category.
+- Read the URIs of an application as a page or as a tree, read and edit one URI, delete URIs in bulk,
+  and list the categories of a URI.
+- Save, replace and delete the raw requests of a URI.
+- Export URIs to an archive, import such an archive, and import URIs from an OpenAPI 3 document,
+  completing coverage of the 272 counted Hive 2026.12.3 REST operations.
+- Link checklist items and issues to a URI, read the links and remove them.
+
+### Changed
+
+- Tested with Hexway Hive 2026.12.3: the API contract and the recorded answers come from it. The new
+  methods need Hive 2026.12.2 or newer, the rest works with 2026.11.1 too
+  ([docs/compatibility.md](docs/compatibility.md)).
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
@@ -373,6 +393,7 @@ Both clients now run on one asynchronous implementation: `AsyncRestClient`
 
 - First release: the blocking `RestClient` for projects, issues and files.
 
+[1.1.0]: https://pypi.org/project/hexway-hive-api/1.1.0/
 [1.0.0]: https://pypi.org/project/hexway-hive-api/1.0.0/
 [0.10.1]: https://pypi.org/project/hexway-hive-api/0.10.1/
 [0.10.0]: https://pypi.org/project/hexway-hive-api/0.10.0/

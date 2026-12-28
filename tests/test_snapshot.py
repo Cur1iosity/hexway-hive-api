@@ -497,6 +497,36 @@ def test_permissions_are_recorded_sorted():
     assert len(permissions) > 1 and permissions == sorted(permissions)
 
 
+def test_project_users_are_recorded_sorted():
+    # Hive keeps them as a set: `update_project_user` answers in another order now and then.
+    users = _answer('update_project_user', 'to-owner')['projectUsers']
+    assert len(users) > 1 and users == sorted(users, key=lambda user: user['userEmail'])
+
+
+def test_graph_snapshot_filesize_is_normalized():
+    # The size of the snapshot file follows the graph ids of the stand, so it is a placeholder.
+    record = {'checksum': 'sha256:' + 'a' * 64, 'filesize': 234.0, 'id': 'uuid'}
+    placeholder = {'checksum': 'sha256:' + '0' * 63 + '1', 'filesize': 0.0, 'id': 'uuid'}
+    assert Normalizer().graph_snapshot(record) == placeholder
+
+
+def test_saved_request_id_is_not_shared_with_a_recycled_graph_id():
+    # Hive hands the graph id of a deleted request to the next new node: each gets its own number.
+    norm = Normalizer()
+    assert norm.value({'id': '7'}) == {'id': '1001'}
+    node = norm.value({'id': 7, 'uuid': '00000000-0000-4000-8000-0000000000cd'})
+    assert node['id'] == 1002 and norm.value({'id': '7'}) == {'id': '1001'}
+
+
+def test_recording_day_is_normalized():
+    norm = Normalizer()
+    norm.today = '2026-12-28'
+    answer = norm.value({'projectStartDate': '2026-01-12', 'projectUpdateDate': '2026-12-28T10:11:12.000Z',
+                         'date': '2026-12-28', 'filename': 'pentest_2026-12-28_issues.zip'})
+    assert answer == {'projectStartDate': '2026-01-12', 'projectUpdateDate': '2026-01-01T00:00:00.000Z',
+                      'date': '2026-01-01', 'filename': 'pentest_2026-01-01_issues.zip'}
+
+
 def test_group_tree_and_detail():
     root = _answer('get_groups', 'tree')
     assert root['name'] == 'default' and root['parentId'] is None
@@ -525,7 +555,7 @@ def test_create_issues_on_real_hive():
     assert (fields['generalDescription'], fields['environment'], fields['effort']) == ('Redirects to any URL', 'staging', 1)
     assert _answer('create_issues', 'source-type')[0]['issueSourceType'] == 'Nessus'
     assert 'effort' not in _answer('create_issue', 'field-not-in-schema')[0]['additionalFields']  # not in its schema
-    assert _error('create_issues', 'missing-name')['status'] == 400
+    assert _error('create_issues', 'missing-name')['status'] == 500  # 400 on Hive 2026.11.1, which still required `name`
 
 
 def test_update_issue_changes_only_what_it_sends():
@@ -781,11 +811,12 @@ def test_issue_history_on_real_hive():
     assert newest['fieldsChanges'] == [{'fieldLabel': 'status', 'previousValue': 'hc_seed_accepted_risk',
                                         'nextValue': 'ready'}]
     assert before['fieldsChanges'][0]['nextValue'] == 'hc_seed_accepted_risk'
-    assert oldest['fieldsChanges'] == []  # update_issue of additionalFields only: listed without the change
+    # update_issue of additionalFields only: listed with its change (without it on Hive 2026.11.1)
+    assert oldest['fieldsChanges'] == [{'fieldLabel': 'effort', 'previousValue': 6, 'nextValue': 8}]
     page = _answer('get_issue_history', 'page-of-2')
     assert page['offset'] == 1 and page['items'] == [before, oldest]
-    assert _answer('get_issue_history', 'with-changes')['items'] == [newest, before]
-    assert _answer('get_issue_history', 'without-changes')['items'] == [oldest]
+    assert _answer('get_issue_history', 'with-changes')['items'] == [newest, before, oldest]
+    assert _answer('get_issue_history', 'without-changes')['items'] == []
     assert _answer('get_issue_history', 'created')['countForTheHighestLicense'] == 1
     assert _error('get_issue_history', 'unknown-action')['status'] == 400
     assert _error('get_issue_history', 'unknown-issue')['status'] == 404

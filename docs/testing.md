@@ -225,10 +225,12 @@ synthetic exchanges in `tests/test_snapshot.py` to preserve the installed licens
    with `AsyncHTTPClient.exchange` tapped to record each request and answer.
 3. **Normalize** - `hivecontract/normalize.py` replaces what changes between runs:
    UUIDs -> `00000000-0000-4000-8000-<n>`, integer graph ids -> 1001, 1002..., timestamps ->
-   `2026-01-01T00:00:00` (precision and zone kept), secrets -> `<redacted>`. Seed-set
+   `2026-01-01T00:00:00` (precision and zone kept), the recording day -> `2026-01-01`,
+   secrets -> `<redacted>`, lists Hive keeps as sets -> sorted. Seed-set
    values (project dates) are kept. For generated artifacts, the snapshot also
    normalizes ZIP entry timestamps and JSON contents, and volatile IDs and timestamps
-   in CSV. `--check` records twice on freshly seeded data and fails if anything differs.
+   in CSV. `--check` records twice on freshly seeded data and fails if anything differs
+   (both runs are then saved to `.hive/snapshot-diff/1` and `2` for a diff).
 4. **Unseed** and write the files. The stand must hold nothing but seed data, or the
    snapshot refuses to run (it would otherwise leak other data into the repository).
 
@@ -398,9 +400,13 @@ python -m mypy --follow-imports=silent tests/typing/consumer.py   # what users' 
    ([Refreshing them](#refreshing-them)) and update the coverage report
    (`python -m hivecontract coverage --public`). Read the diff of
    `spec-deviations.json`: it shows how real answers changed.
-5. Fix the library if needed, update "Tested on Hive ..." in `README.md`, and
-   commit `contracts/hive-<version>/`, `tests/fixtures/hive-<version>/` and
+5. Fix the library if needed, update "Tested with Hexway Hive ..." in `README.md`,
+   and commit `contracts/hive-<version>/`, `tests/fixtures/hive-<version>/` and
    `api_coverage_info/` together with the fixes.
+6. Add the upgrade to "Upgrading Hive" in [compatibility](compatibility.md): did
+   Hive's REST API change (step 2), is there a regression for the library (compare the
+   recorded answers of both versions with `git diff --no-index`), is a new
+   `hexway-hive-api` version needed.
 
 Old contract directories can stay as history or be deleted. Only the newest one
 is tested.

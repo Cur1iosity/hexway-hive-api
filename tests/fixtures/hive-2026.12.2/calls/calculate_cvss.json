@@ -1,0 +1,59 @@
+{
+  "call": "calculate_cvss",
+  "cases": [
+    {
+      "case": "v3.1",
+      "args": [
+        "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/cvss",
+            "json": {
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "cvssScore": 5.3,
+              "totalScore": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "invalid-vector",
+      "args": [
+        "not a CVSS vector"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/cvss",
+            "json": {
+              "vector": "not a CVSS vector"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "CvssError, Bad vector, valid vector example: 'CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N' ",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,13 +1,13 @@
 {
-  "hiveVersion": "2026.11.1",
-  "libraryVersion": "1.0.0",
-  "total": 245,
-  "covered": 245,
+  "hiveVersion": "2026.12.3",
+  "libraryVersion": "1.1.0",
+  "total": 272,
+  "covered": 272,
   "percent": 100.0,
   "bySection": {
     "Graph (hosts, services, apps)": {
-      "covered": 34,
-      "total": 34
+      "covered": 61,
+      "total": 61
     },
     "Checklists": {
       "covered": 31,
@@ -526,10 +526,17 @@
       ]
     },
     {
-      "operation": "GET /project/{projectId}/graph/apps",
+      "operation": "GET /project/{projectId}/graph/apps/",
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_graph_apps"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_app"
       ]
     },
     {
@@ -551,6 +558,188 @@
       "section": "Graph (hosts, services, apps)",
       "calls": [
         "get_graph_app_uri_requests"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/apps/{appUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_app"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appUuid}/category/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_categories"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/category/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_app_category"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/category/link/uri/bulk/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "link_graph_app_uri_categories"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/category/unlink/uri/bulk/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "unlink_graph_app_uri_categories"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_app_category"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "update_graph_app_category"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_category_uris"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uri/import/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_graph_app_uris_from_tool"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uri/link-checklist/bulk/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "link_graph_app_uri_checklists"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uri/unlink-checklist/bulk/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "unlink_graph_app_uri_checklists"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/checklists/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uri_checklists"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/issues/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uri_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/link-issue/bulk/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "link_graph_app_uri_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uri/{uriUuid}/unlink-issue/bulk/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "unlink_graph_app_uri_issues"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uris/delete/bulk/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_app_uris"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uris/export/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "export_graph_app_uris"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uris/flat/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uris"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uris/import/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "import_graph_app_uris"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appUuid}/uris/tree/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uri_tree"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uri"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "update_graph_app_uri"
+      ]
+    },
+    {
+      "operation": "GET /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/categories/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "get_graph_app_uri_categories"
+      ]
+    },
+    {
+      "operation": "POST /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "create_graph_app_uri_request"
+      ]
+    },
+    {
+      "operation": "DELETE /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "delete_graph_app_uri_request"
+      ]
+    },
+    {
+      "operation": "PATCH /project/{projectId}/graph/apps/{appUuid}/uris/{uriUuid}/requests/{requestUuid}/",
+      "section": "Graph (hosts, services, apps)",
+      "calls": [
+        "update_graph_app_uri_request"
       ]
     },
     {
@@ -1824,6 +2013,11 @@
     "GET /project/{projectId}/connections/status/": "internal: Hive-to-Hive sync (Hawser)",
     "HEAD /project/{projectId}/feed": "HEAD only duplicates a GET",
     "GET /project/{projectId}/graph": "deprecated in the spec",
+    "GET /project/{projectId}/graph/apps/{appUuid}/category/{categoryUuid}/uris/filters/": "web UI helper: the values of GET .../uris/filters/; the category is ignored",
+    "POST /project/{projectId}/graph/apps/{appUuid}/uri/linked-checklists/": "duplicate: GET .../uri/{uriUuid}/checklists/ (get_graph_app_uri_checklists) of several URIs in one list",
+    "POST /project/{projectId}/graph/apps/{appUuid}/uris/categories/": "duplicate: GET .../uris/{uriUuid}/categories/ (get_graph_app_uri_categories) of several URIs merged",
+    "GET /project/{projectId}/graph/apps/{appUuid}/uris/filters/": "web UI helper: values for the filters of the application's URI table",
+    "GET /project/{projectId}/graph/apps/{appUuid}/uris/info/": "duplicate: the totalCount of POST .../uris/flat/ (get_graph_app_uris)",
     "POST /project/{projectId}/graph/checklist/send": "internal: Hive-to-Hive sync (Hawser)",
     "GET /project/{projectId}/graph/issues/sources/": "duplicate: issueSourceType of the issues of get_issues, counted",
     "GET /project/{projectId}/graph/issues/{issueId}/messages": "internal: Hive-to-Hive sync (Hawser)",

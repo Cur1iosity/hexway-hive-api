@@ -27,8 +27,9 @@ Hive rules this data follows (found on Hive 2026.11.1):
   ``GET /project/{id}/users`` lists the project's own members, not its group's.
 * issue ``assets`` are ignored by ``POST``/``PATCH .../graph/issues``: they are added
   with ``POST .../issues/{uuid}/assets/``.
-* Hive refused (403 "Impossible delete user") to delete the only owner of a project
-  that had other members, so ``unseed`` deletes projects first.
+* Hive 2026.11.1 refused (403 "Impossible delete user") to delete the only owner of a
+  project that had other members (Hive 2026.12.2 deletes the user), so ``unseed``
+  deletes projects first.
 * the stand's edition allows 3 users (root, the analyst and one the snapshot creates);
   one more is a 500 LimitExceededError.
 * blocking a user (``PATCH /users/block/``) clears ``userIsConfirmed``, the flag
@@ -36,12 +37,17 @@ Hive rules this data follows (found on Hive 2026.11.1):
 * a project gets a copy of the global issue statuses when it is created; later
   changes of the global statuses do not reach it. An issue's status must be one of
   its project's statuses (403 "Such status is not supported").
-* an application is a node on a port of a host (``POST /graph/nodes`` with
-  ``AppInfoPost``), its URIs go through ``POST .../graph/apps/{id}/uris``, and a
-  request is a node on a URI (``RequestInfoPost``): Hive takes the method and the
-  status code from the raw HTTP text.
+* an application is created with ``POST .../graph/apps/`` (the body ``{"name": ...}``;
+  on Hive 2026.11.1 it was a node on a port of a host, ``AppInfoPost``), its URIs go
+  through ``POST .../graph/apps/{id}/uris``, and a request is a node on a URI: Hive
+  takes the method and the status code from the raw HTTP text.
+* the stand's edition allowed three checklist items in a project: with three there and
+  none elsewhere, a fourth was a 400 LimitExceededError. The snapshot cases link
+  application URIs to items that exist instead of creating more.
 * ``POST .../graph/relationships`` (``hostnameId`` and ``appId``) answers 500, so the
   seed application has no hostname.
+* Hive 2026.12.2 validates a new OIDC configuration before the license check: 13 fields are
+  required (400 naming the first missing one), then the Community Edition answers 461.
 """
 
 import io
@@ -110,6 +116,21 @@ APP_REQUESTS = {
          'response': 'HTTP/1.1 200 OK\r\nContent-Type: text/html\r\n\r\n<html><body>Login form</body></html>'},
     ],
 }
+
+# Application the snapshot cases create in the web project for the application
+# endpoints (categories, requests, checklists, issues, export and import).
+APP_NAME = 'Billing API'
+APP_URIS = {'invoices': '/v1/invoices', 'invoice': '/v1/invoices/{id}', 'payments': '/v1/payments', 'docs': '/docs'}
+APP_HTTP = [
+    ('POST /v1/invoices HTTP/1.1\r\nHost: billing.example.test\r\nContent-Type: application/json\r\n'
+     'Accept: */*\r\n\r\n{"amount": 10}',
+     'HTTP/1.1 201 Created\r\nContent-Type: application/json\r\n\r\n{"id": 7}'),
+    ('GET /v1/invoices/7 HTTP/1.1\r\nHost: billing.example.test\r\nAccept: */*\r\n\r\n',
+     'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n\r\n{"id": 7, "amount": 10}'),
+]
+APP_OPENAPI = (b'{"openapi": "3.0.3", "info": {"title": "Billing API", "version": "1.0"}, "paths": {'
+                b'"/v1/refunds": {"get": {"responses": {"200": {"description": "List refunds"}}}, '
+                b'"post": {"responses": {"201": {"description": "Created"}}}}}}')
 
 PROJECT_TEMPLATE_DRAFT = {'name': f'{PREFIX} Draft project template', 'description': 'Initial description'}
 
@@ -257,7 +278,10 @@ LDAP_TEST_CONFIG = {
 }
 OIDC_TEST_CONFIG = {
     'provider': 'keycloak', 'url': 'http://127.0.0.1:1', 'realm': 'fixture', 'enabled': False,
+    'scope': 'openid email profile',
     'clientName': f'{PREFIX} identity fixture', 'clientID': 'hiveapi-fixture', 'clientSecret': 'fixture-placeholder',
+    'loginAttribute': 'preferred_username', 'emailAttribute': 'email', 'firstNameAttribute': 'given_name',
+    'lastNameAttribute': 'family_name', 'groupsAttribute': 'groups', 'mappedGroups': {'ADMIN': ['hive-admins']},
 }
 ARTIFACT_PACK = {'name': f'{PREFIX} Archive examples', 'version': '1.0.0'}
 

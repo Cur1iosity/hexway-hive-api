@@ -1,0 +1,27 @@
+{
+  "call": "get_report_templates",
+  "cases": [
+    {
+      "case": "with-uploaded-template",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/templates/report"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              "hc-seed report.docx",
+              "universal-template.docx",
+              "template.docx"
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

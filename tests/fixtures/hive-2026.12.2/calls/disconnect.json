@@ -1,0 +1,25 @@
+{
+  "call": "disconnect",
+  "cases": [
+    {
+      "case": "logout",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "DELETE",
+            "path": "/session"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Successfully logged-out"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}
