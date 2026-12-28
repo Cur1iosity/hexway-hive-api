@@ -497,6 +497,31 @@ def test_permissions_are_recorded_sorted():
     assert len(permissions) > 1 and permissions == sorted(permissions)
 
 
+
+def test_graph_snapshot_filesize_is_normalized():
+    # The size of the snapshot file follows the graph ids of the stand, so it is a placeholder.
+    record = {'checksum': 'sha256:' + 'a' * 64, 'filesize': 234.0, 'id': 'uuid'}
+    placeholder = {'checksum': 'sha256:' + '0' * 63 + '1', 'filesize': 0.0, 'id': 'uuid'}
+    assert Normalizer().graph_snapshot(record) == placeholder
+
+
+def test_saved_request_id_is_not_shared_with_a_recycled_graph_id():
+    # Hive hands the graph id of a deleted request to the next new node: each gets its own number.
+    norm = Normalizer()
+    assert norm.value({'id': '7'}) == {'id': '1001'}
+    node = norm.value({'id': 7, 'uuid': '00000000-0000-4000-8000-0000000000cd'})
+    assert node['id'] == 1002 and norm.value({'id': '7'}) == {'id': '1001'}
+
+
+def test_recording_day_is_normalized():
+    norm = Normalizer()
+    norm.today = '2026-12-28'
+    answer = norm.value({'projectStartDate': '2026-01-12', 'projectUpdateDate': '2026-12-28T10:11:12.000Z',
+                         'date': '2026-12-28', 'filename': 'pentest_2026-12-28_issues.zip'})
+    assert answer == {'projectStartDate': '2026-01-12', 'projectUpdateDate': '2026-01-01T00:00:00.000Z',
+                      'date': '2026-01-01', 'filename': 'pentest_2026-01-01_issues.zip'}
+
+
 def test_group_tree_and_detail():
     root = _answer('get_groups', 'tree')
     assert root['name'] == 'default' and root['parentId'] is None

@@ -17,6 +17,7 @@ import asyncio
 import json
 import os
 import re
+import shutil
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set
@@ -231,7 +232,9 @@ def cmd_snapshot(args: argparse.Namespace) -> None:
         built.append(snapshot.build_fixtures(recording, seeded, contract, version))
     if args.check and built[0] != built[1]:
         changed = sorted(k for k in built[0] if built[0][k] != built[1].get(k))
-        sys.exit(f'two snapshots differ, the normalization misses something volatile: {changed}')
+        kept = _keep_differing_runs(built, version)
+        sys.exit(f'two snapshots differ, the normalization misses something volatile: {changed}\n'
+                 f'both runs are saved under {kept.parent}:  git diff --no-index {kept / "1"} {kept / "2"}')
 
     target = args.out / f'hive-{version}'
     snapshot.write_fixtures(built[-1], target)
@@ -240,6 +243,17 @@ def cmd_snapshot(args: argparse.Namespace) -> None:
           f'({len(built[-1]) - 2} calls, {sum(len(c["cases"]) for k, c in built[-1].items() if k.startswith("calls/"))} cases)')
     print(f'spec deviations: {sum(len(v) for v in devs.values())} in {len(devs)} operation(s)'
           + (' - identical across both runs' if args.check else ''))
+
+
+def _keep_differing_runs(built: List[Dict[str, Any]], version: str) -> Path:
+    """Save both recordings of a failed check under .hive/snapshot-diff/<1, 2>/ for a diff."""
+    from hivecontract import snapshot
+
+    kept = LOCAL_DIR / 'snapshot-diff'
+    shutil.rmtree(kept, ignore_errors=True)
+    for number, files in enumerate(built, 1):
+        snapshot.write_fixtures(files, kept / str(number) / f'hive-{version}')
+    return kept
 
 
 def _live_args(parser: argparse.ArgumentParser) -> None:
