@@ -400,8 +400,8 @@ python -m mypy --follow-imports=silent tests/typing/consumer.py   # what users' 
    ([Refreshing them](#refreshing-them)) and update the coverage report
    (`python -m hivecontract coverage --public`). Read the diff of
    `spec-deviations.json`: it shows how real answers changed.
-5. Fix the library if needed, update "Tested on Hive ..." in `README.md`, and
-   commit `contracts/hive-<version>/`, `tests/fixtures/hive-<version>/` and
+5. Fix the library if needed, update "Tested with Hexway Hive ..." in `README.md`,
+   and commit `contracts/hive-<version>/`, `tests/fixtures/hive-<version>/` and
    `api_coverage_info/` together with the fixes.
 6. Add the upgrade to "Upgrading Hive" in [compatibility](compatibility.md): did
    Hive's REST API change (step 2), is there a regression for the library (compare the

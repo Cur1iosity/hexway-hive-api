@@ -1,0 +1,73 @@
+{
+  "call": "update_project_status",
+  "cases": [
+    {
+      "case": "recolor",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "hc_seed_accepted_risk",
+        {
+          "color": "#6D4C41"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/settings/issues/statuses/hc_seed_accepted_risk",
+            "json": {
+              "color": "#6D4C41"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "author": "root@ro.ot",
+              "color": "#6D4C41",
+              "displayName": "Accepted risk",
+              "icon": "$common-cool-face",
+              "listOrder": 6,
+              "name": "hc_seed_accepted_risk",
+              "syncing": "NO",
+              "system": false
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "not-found",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "hc_seed_missing",
+        {
+          "displayName": "Missing"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/settings/issues/statuses/hc_seed_missing",
+            "json": {
+              "displayName": "Missing"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotAllowedError, hc_seed_missing status template was not found.",
+              "status": 403,
+              "title": "Forbidden",
+              "type": "about:blank"
+            },
+            "status": 403
+          }
+        }
+      ]
+    }
+  ]
+}

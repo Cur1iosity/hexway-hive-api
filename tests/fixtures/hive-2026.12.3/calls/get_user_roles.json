@@ -1,0 +1,70 @@
+{
+  "call": "get_user_roles",
+  "cases": [
+    {
+      "case": "server",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/service/user_roles/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "displayName": "Admin",
+                "isSystem": true,
+                "name": "ADMIN",
+                "permissions": [
+                  "ALL"
+                ]
+              },
+              {
+                "displayName": "Editor",
+                "isSystem": true,
+                "name": "EDITOR",
+                "permissions": [
+                  "COMPONENT_READ",
+                  "ISSUE_SCHEMA_WRITE",
+                  "ISSUE_TEMPLATE_WRITE",
+                  "KNOWLEDGE_BASE_WRITE",
+                  "PROJECT_APP_READ",
+                  "PROJECT_APP_WRITE",
+                  "PROJECT_CHECKLIST_READ",
+                  "PROJECT_CHECKLIST_WRITE",
+                  "PROJECT_CREATE",
+                  "PROJECT_CREDENTIALS_READ",
+                  "PROJECT_CREDENTIALS_WRITE",
+                  "PROJECT_DATA_READ",
+                  "PROJECT_DATA_WRITE",
+                  "PROJECT_GROUP_CREATE",
+                  "PROJECT_ISSUES_READ",
+                  "PROJECT_ISSUES_WRITE",
+                  "PROJECT_WIKI_READ",
+                  "PROJECT_WIKI_WRITE"
+                ]
+              },
+              {
+                "displayName": "Readonly",
+                "isSystem": true,
+                "name": "READONLY",
+                "permissions": [
+                  "PROJECT_APP_READ",
+                  "PROJECT_CHECKLIST_READ",
+                  "PROJECT_CREDENTIALS_READ",
+                  "PROJECT_DATA_READ",
+                  "PROJECT_ISSUES_READ",
+                  "PROJECT_WIKI_READ"
+                ]
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "call": "connect",
+  "cases": [
+    {
+      "case": "login",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/session",
+            "json": {
+              "userLogin": "root@ro.ot",
+              "userPassword": "<redacted>"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "additionalInfo": null,
+              "lastLoginDate": "2026-01-01T00:00:00.000000Z",
+              "mfaConfirmed": null,
+              "passwordChangeRequired": true,
+              "permissions": [
+                "ALL"
+              ],
+              "role": "ADMIN",
+              "sessionRefreshDate": "2026-01-01T00:00:00.000000Z",
+              "userCreateDate": "2026-01-01T00:00:00.000000Z",
+              "userEmail": "root@ro.ot",
+              "userId": "00000000-0000-4000-8000-000000000001",
+              "userIsAdmin": true,
+              "userIsConfirmed": true,
+              "userLastConfirmed": "2026-01-01T00:00:00.000000",
+              "userLogin": "root@ro.ot",
+              "userName": "root@ro.ot",
+              "userType": "LOCAL"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

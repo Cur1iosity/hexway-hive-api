@@ -1,0 +1,116 @@
+{
+  "call": "get_graph_app_uri_checklists",
+  "cases": [
+    {
+      "case": "none",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000113/checklists/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "linked",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000113/checklists/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "assignee": null,
+                "children": [],
+                "connectionDone": "not_done",
+                "connectionResolution": null,
+                "creatorUuid": "00000000-0000-4000-8000-000000000001",
+                "description": "Synthetic",
+                "done": "not_done",
+                "editorUuid": "00000000-0000-4000-8000-000000000001",
+                "id": 1050,
+                "name": "Check scope",
+                "order": 0,
+                "resolution": "",
+                "status": "indeterminate",
+                "synchronizable": false,
+                "uuid": "00000000-0000-4000-8000-000000000103"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000009/checklists/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, URI node `00000000-0000-4000-8000-000000000009` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-unlink",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000113/checklists/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

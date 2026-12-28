@@ -1,0 +1,906 @@
+{
+  "call": "get_graph_app_uris",
+  "cases": [
+    {
+      "case": "all",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices",
+                  "id": 1055,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000113"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices/{id}",
+                  "id": 1056,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/{id}",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000114"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/payments",
+                  "id": 1057,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/payments",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000115"
+                }
+              ],
+              "totalCount": 4
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "page-of-1",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "limit": 1,
+        "offset": 1,
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "1"
+              ],
+              "offset": [
+                "1"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": true,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices",
+                  "id": 1055,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000113"
+                }
+              ],
+              "totalCount": 4
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "under-branch",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "order": "fullPath",
+        "parentUriUuid": "00000000-0000-4000-8000-000000000113"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ],
+              "parentUriUuid": [
+                "00000000-0000-4000-8000-000000000113"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices",
+                  "id": 1055,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000113"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices/{id}",
+                  "id": 1056,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/{id}",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000114"
+                }
+              ],
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "without-checklists",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "filters": {
+          "checklistState": "not_assigned"
+        },
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {
+              "checklistState": "not_assigned"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices",
+                  "id": 1055,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000113"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/invoices/{id}",
+                  "id": 1056,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/{id}",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000114"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/payments",
+                  "id": 1057,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/payments",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000115"
+                }
+              ],
+              "totalCount": 4
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-filter",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "filters": {
+          "nope": "x"
+        }
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {
+              "nope": "x"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "Filter field `nope` not allowed",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-app",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000009"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000009/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, No node found with 00000000-0000-4000-8000-000000000009 id ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "case": "only-uncategorized",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "order": "fullPath",
+        "uncategorized": true
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ],
+              "uncategorized": [
+                "true"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [],
+              "totalCount": 0
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "by-method",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "filters": {
+          "method": [
+            "POST"
+          ]
+        },
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {
+              "method": [
+                "POST"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": "application/json",
+                  "detail": "Creates an invoice",
+                  "fullPath": "/v1/invoices",
+                  "id": 1055,
+                  "method": "POST",
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": 201,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000113"
+                }
+              ],
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "find",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "filters": {
+          "findFilter": "docs"
+        }
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ]
+            },
+            "json": {
+              "findFilter": "docs"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                }
+              ],
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "with-checklists",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "filters": {
+          "checklistState": "all_not_done"
+        },
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {
+              "checklistState": "all_not_done"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 1,
+                  "checklistDoneCount": 0,
+                  "contentType": "application/json",
+                  "detail": "Creates an invoice",
+                  "fullPath": "/v1/invoices",
+                  "id": 1055,
+                  "method": "POST",
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": 201,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000113"
+                },
+                {
+                  "checklistCount": 1,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/payments",
+                  "id": 1057,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/payments",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000115"
+                }
+              ],
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-delete",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                }
+              ],
+              "totalCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-import",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "order": "fullPath"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": "application/json",
+                  "detail": "Creates an invoice",
+                  "fullPath": "/v1/invoices",
+                  "id": 1063,
+                  "method": "POST",
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": 201,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000123"
+                }
+              ],
+              "totalCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-tool-import",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "order": [
+          "fullPath",
+          "method"
+        ]
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/flat/",
+            "query": {
+              "limit": [
+                "100"
+              ],
+              "offset": [
+                "0"
+              ],
+              "order": [
+                "fullPath",
+                "method"
+              ]
+            },
+            "json": {}
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "hasNext": false,
+              "items": [
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/docs",
+                  "id": 1058,
+                  "method": null,
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": null,
+                  "uri": "/docs",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000116"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": "application/json",
+                  "detail": "Creates an invoice",
+                  "fullPath": "/v1/invoices",
+                  "id": 1063,
+                  "method": "POST",
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "manually",
+                  "status": 201,
+                  "uri": "/invoices",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000123"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/refunds",
+                  "id": 1065,
+                  "method": "GET",
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "swagger",
+                  "status": 200,
+                  "uri": "/refunds",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000126"
+                },
+                {
+                  "checklistCount": 0,
+                  "checklistDoneCount": 0,
+                  "contentType": null,
+                  "detail": null,
+                  "fullPath": "/v1/refunds",
+                  "id": 1066,
+                  "method": "POST",
+                  "postTime": "2026-01-01T00:00:00.000000Z",
+                  "relevant": true,
+                  "source": "swagger",
+                  "status": 201,
+                  "uri": "/refunds",
+                  "userUuid": "00000000-0000-4000-8000-000000000001",
+                  "uuid": "00000000-0000-4000-8000-000000000127"
+                }
+              ],
+              "totalCount": 4
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "call": "update_graph_app_uri",
+  "cases": [
+    {
+      "case": "method-status-and-detail",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113",
+        {
+          "contentType": "application/json",
+          "detail": "Creates an invoice",
+          "method": "POST",
+          "status": 201
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000113/",
+            "json": {
+              "contentType": "application/json",
+              "detail": "Creates an invoice",
+              "method": "POST",
+              "status": 201
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [],
+              "contentType": "application/json",
+              "detail": "Creates an invoice",
+              "fullPath": "/v1/invoices",
+              "id": 1055,
+              "method": "POST",
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "relevant": true,
+              "source": "manually",
+              "status": 201,
+              "uri": "/invoices",
+              "userUuid": "00000000-0000-4000-8000-000000000001",
+              "uuid": "00000000-0000-4000-8000-000000000113"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-uri",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000009",
+        {
+          "method": "GET"
+        }
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "PATCH",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uris/00000000-0000-4000-8000-000000000009/",
+            "json": {
+              "method": "GET"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, URI node `00000000-0000-4000-8000-000000000009` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

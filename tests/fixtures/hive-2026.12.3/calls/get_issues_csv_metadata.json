@@ -1,0 +1,51 @@
+{
+  "call": "get_issues_csv_metadata",
+  "cases": [
+    {
+      "case": "dialects",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/issues/export/csv/meta/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "dialectsSettings": [
+                {
+                  "delimiter": "COMMA",
+                  "dialect": "EXCEL",
+                  "dialectDisplayName": "MS Excel",
+                  "doubleQuote": true,
+                  "encoding": "UTF-8",
+                  "escapeChar": null,
+                  "lineTerminator": "\r\n",
+                  "quoteChar": "\"",
+                  "quotingFields": "QUOTE_MINIMAL"
+                },
+                {
+                  "delimiter": "COMMA",
+                  "dialect": "GOOGLE_DOCS",
+                  "dialectDisplayName": "Google Docs",
+                  "doubleQuote": true,
+                  "encoding": "UTF-8",
+                  "escapeChar": null,
+                  "lineTerminator": "\n",
+                  "quoteChar": "\"",
+                  "quotingFields": "QUOTE_ALL"
+                }
+              ],
+              "supportedEncodings": [
+                "UTF-8"
+              ]
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

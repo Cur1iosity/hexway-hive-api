@@ -1,0 +1,86 @@
+{
+  "call": "link_graph_app_uri_checklists",
+  "cases": [
+    {
+      "case": "one-item-two-uris",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        [
+          "00000000-0000-4000-8000-000000000103"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000113",
+          "00000000-0000-4000-8000-000000000115"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/link-checklist/bulk/",
+            "json": {
+              "checklistUuids": [
+                "00000000-0000-4000-8000-000000000103"
+              ],
+              "uriUuids": [
+                "00000000-0000-4000-8000-000000000113",
+                "00000000-0000-4000-8000-000000000115"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checklistCount": 1,
+              "relationshipsCount": 2,
+              "uriCount": 2
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "unknown-item",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        [
+          "00000000-0000-4000-8000-000000000009"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000113"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/link-checklist/bulk/",
+            "json": {
+              "checklistUuids": [
+                "00000000-0000-4000-8000-000000000009"
+              ],
+              "uriUuids": [
+                "00000000-0000-4000-8000-000000000113"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotFoundError, Checklists `00000000-0000-4000-8000-000000000009` not found ",
+              "status": 404,
+              "title": "Not Found",
+              "type": "about:blank"
+            },
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

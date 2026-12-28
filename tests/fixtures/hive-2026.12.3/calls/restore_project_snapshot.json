@@ -1,0 +1,28 @@
+{
+  "call": "restore_project_snapshot",
+  "cases": [
+    {
+      "case": "baseline",
+      "args": [
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000098"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000005/graph/snapshots/00000000-0000-4000-8000-000000000098/restore/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "taskId": "00000000-0000-4000-8000-000000000100"
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

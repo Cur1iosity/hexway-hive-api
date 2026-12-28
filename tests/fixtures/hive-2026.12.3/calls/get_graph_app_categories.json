@@ -1,0 +1,205 @@
+{
+  "call": "get_graph_app_categories",
+  "cases": [
+    {
+      "case": "none",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "tree",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "id": 1060,
+                    "name": "Invoices",
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "uriCount": 0,
+                    "userUuid": "00000000-0000-4000-8000-000000000001",
+                    "uuid": "00000000-0000-4000-8000-000000000118"
+                  }
+                ],
+                "id": 1059,
+                "name": "Public",
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "uriCount": 0,
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000117"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "search",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "search": "INV"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/",
+            "query": {
+              "search": [
+                "INV"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "children": [],
+                "id": 1060,
+                "name": "Invoices",
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "uriCount": 0,
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000118"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "no-match",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {
+        "search": "no such category"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/",
+            "query": {
+              "search": [
+                "no such category"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "linked",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "children": [
+                  {
+                    "children": [],
+                    "id": 1060,
+                    "name": "Invoices",
+                    "postTime": "2026-01-01T00:00:00.000000Z",
+                    "uriCount": 3,
+                    "userUuid": "00000000-0000-4000-8000-000000000001",
+                    "uuid": "00000000-0000-4000-8000-000000000118"
+                  }
+                ],
+                "id": 1059,
+                "name": "Public",
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "uriCount": 2,
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000117"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "after-delete",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": [
+              {
+                "children": [],
+                "id": 1059,
+                "name": "Public",
+                "postTime": "2026-01-01T00:00:00.000000Z",
+                "uriCount": 0,
+                "userUuid": "00000000-0000-4000-8000-000000000001",
+                "uuid": "00000000-0000-4000-8000-000000000117"
+              }
+            ],
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

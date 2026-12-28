@@ -8,8 +8,8 @@ A `RestClient` runs its requests on an event loop in a background thread and blo
 until each answer is there; each client has its own HTTP session.
 
 Return values are Hive's JSON as Python `dict`/`list` (or `bytes` for files).
-The shapes below are what Hive 2026.12.2 returns; real recorded answers are in
-[`tests/fixtures/hive-2026.12.2/calls/`](../tests/fixtures/hive-2026.12.2/calls/).
+The shapes below are what Hive 2026.12.3 returns; real recorded answers are in
+[`tests/fixtures/hive-2026.12.3/calls/`](../tests/fixtures/hive-2026.12.3/calls/).
 What the library does not wrap yet: [API coverage](../api_coverage_info/COVERAGE.md);
 what it leaves out on purpose, and what to use instead: [Not wrapped on purpose](#not-wrapped-on-purpose).
 
@@ -565,7 +565,7 @@ by workflow status and weakness type. An unknown project is a 404.
 as the offset and `number` as the page size. Filters include `entityUuid`,
 `entityId`, `parentUuid`, and lists for `userId`, `action` and `entityType`.
 Events include `action`, `entityType`, `userId`, `timestamp` and entity data.
-On Hive 2026.12.2 an unknown project returns an empty list.
+On Hive 2026.12.3 an unknown project returns an empty list.
 
 ### `get_project_tasks`
 
@@ -622,7 +622,7 @@ client.update_project_user(project_id, user_id, permission) -> dict
 ```
 
 `PATCH /project/{projectId}/users/{userId}` with `{"permissionType": permission}`.
-Returns the project. A user who is not a member is a 500 on Hive 2026.12.2, not a
+Returns the project. A user who is not a member is a 500 on Hive 2026.12.3, not a
 404.
 
 ### `remove_project_user`
@@ -650,7 +650,7 @@ the whole group tree of [`get_groups`](#get_groups) with every project in the
 `children` of its group (a project has `projectId`, a group has `id`). Each project
 has `userTeamLevel`: the user's permission as a member of the project (`OWNER`,
 `EDIT`, `READONLY`), or `None`. Group membership does not count here. The spec
-describes a paginated list; Hive 2026.12.2 returns the tree. An unknown user is a
+describes a paginated list; Hive 2026.12.3 returns the tree. An unknown user is a
 404.
 
 ```python
@@ -823,7 +823,7 @@ is a 404.
 | `ips`, `hostnames` | with an asset on one of these IPs / hostnames |
 
 Several keys must all match. An unknown key is a 400 ("Invalid filter or order field").
-The spec lists only `findFilter`; the other keys were checked on Hive 2026.12.2.
+The spec lists only `findFilter`; the other keys were checked on Hive 2026.12.3.
 
 | `params` | |
 |---|---|
@@ -860,13 +860,13 @@ message counts.
 ### `check_issue_move`
 
 `GET /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
-checks the projects for an issue move. Hive 2026.12.2 returns a list of messages.
+checks the projects for an issue move. Hive 2026.12.3 returns a list of messages.
 
 ### `move_issues`
 
 `POST /moving/issues/origin-project/{originProjectId}/target-project/{targetProjectId}/`
 takes a JSON array of issue UUIDs; it must have at least one (400 for an empty
-list, 415 without a body on Hive 2026.12.2). The response has `taskId`. Once the
+list, 415 without a body on Hive 2026.12.3). The response has `taskId`. Once the
 move completes, look up each issue by its original UUID in the destination project.
 
 ### `filter_project_assets`
@@ -916,7 +916,7 @@ client.update_issue_asset(project_id, issue_id, asset_id, asset) -> dict
 ```
 
 `PATCH /project/{projectId}/graph/issues/{issueId}/assets/{assetId}`. Returns the updated record. Hive
-2026.12.2 clears omitted asset fields, so include all values that should be kept.
+2026.12.3 clears omitted asset fields, so include all values that should be kept.
 
 
 ### `delete_issue_asset`
@@ -936,7 +936,7 @@ client.delete_issue_component_value(project_id, issue_id, value_id) -> dict
 ```
 
 `DELETE /project/{projectId}/graph/issues/{issueId}/components/{issueComponentValueId}/`. Uses the UUID
-of the component value attached to the issue. Hive 2026.12.2 returned HTTP 500 for an unknown value on
+of the component value attached to the issue. Hive 2026.12.3 returned HTTP 500 for an unknown value on
 an existing issue.
 
 
@@ -1038,7 +1038,7 @@ client.create_issues(project_id, issues, **params) -> list
 `POST /project/{projectId}/graph/issues` with the list of issues as JSON, one request
 for all; returns the new issues in the same order, with their `uuid` and `id`. An
 issue takes the fields of [`update_issue`](#update_issue): always send `name` (Hive
-2026.12.2 fails with 500 without it, Hive 2026.11.1 answered 400), `status` defaults
+2026.12.3 fails with 500 without it, Hive 2026.11.1 answered 400), `status` defaults
 to `draft`. `assets` are ignored here too. An unknown project is a 404.
 
 `params` go to the query string: `sourceType` is stored as the issues'
@@ -1095,7 +1095,7 @@ client.get_issue_status_changes(project_id, issue_id) -> list
 
 `GET /project/{projectId}/graph/issues/{issueId}/status_changes`: the status history
 of an issue (by `uuid`), newest first. Each entry: `newValue` (the status set),
-`oldValue` (`null` on Hive 2026.12.2), `author` (the login), `datetime`, `source`
+`oldValue` (`null` on Hive 2026.12.3), `author` (the login), `datetime`, `source`
 (`local`), `issueId`, `projectId`. The status an issue was created with is the first
 entry. An unknown issue gives `[]`, not a 404.
 
@@ -1125,7 +1125,7 @@ issue (by `uuid`), newest first:
 only those without).
 
 - The Hive edition limits the history: `totalCount` counts the entries this edition
-  shows, `countForTheHighestLicense` all of them. On the test stand (Hive 2026.12.2)
+  shows, `countForTheHighestLicense` all of them. On the test stand (Hive 2026.12.3)
   only the 3 newest of 6 were returned.
 - Changes of `additionalFields` are listed: an [`update_issue`](#update_issue)
   that changes only them leaves an `EDIT` entry with that change (`fieldLabel`,
@@ -1294,7 +1294,7 @@ client.get_project_issue_schema(project_id) -> dict
 
 `GET /project/{projectId}/settings/issues/`: the project's copy of its issue schema,
 with the `id` and `name` of the schema it was made from. An unknown project id is a
-500 on Hive 2026.12.2, not a 404.
+500 on Hive 2026.12.3, not a 404.
 
 ### `set_project_issue_schema`
 
@@ -1365,7 +1365,7 @@ must all match. No match gives `[]`.
 | `createDateGte`, `createDateLte`, `loginDateGte`, `loginDateLte`, `sessionRefreshDateGte`, `sessionRefreshDateLte` | created / last logged in / last active in the range; dates as `2026-01-12T00:00:00.000000Z` (other forms are a 400) |
 | `order` | sorted by a field, e.g. `userName`; `-userName` for descending |
 
-`mfaConfirmed` is in the spec, but Hive 2026.12.2 rejects it with 400 ("Unknown field").
+`mfaConfirmed` is in the spec, but Hive 2026.12.3 rejects it with 400 ("Unknown field").
 
 Each user: `userId`, `userName`, `userLogin` (the e-mail for users created in Hive),
 `userEmail`, `role`, `userIsAdmin`, `permissions` (`["ALL"]` for admins, else the
@@ -1436,7 +1436,7 @@ client.delete_user(user_id) -> dict
 ```
 
 `DELETE /user/{userId}/`; returns the deleted user. Admins only. An unknown id is a
-404. Hive 2026.12.2 also deletes the only `OWNER` of a project that has other
+404. Hive 2026.12.3 also deletes the only `OWNER` of a project that has other
 members (Hive 2026.11.1 refused with 403 "Impossible delete user"); the spec also names
 the last admin.
 
@@ -1522,7 +1522,7 @@ client.create_group(fields: dict) -> dict
 group's id is `client.get_groups()["id"]`), `description` and `slug` are optional
 (the slug is made from the name). Returns the new group, in the format of
 [`get_groups`](#get_groups); the user who creates it is its `OWNER`. An unknown
-`parentId` is a 500 on Hive 2026.12.2, not a 404.
+`parentId` is a 500 on Hive 2026.12.3, not a 404.
 
 ```python
 team = client.create_group({"name": "Web team", "parentId": client.get_groups()["id"]})
@@ -1538,7 +1538,7 @@ client.update_group(group_id, changes: dict) -> dict
 `parentId` (moves the group). Other keys are ignored;
 renaming keeps the slug. Returns the group (a `dict`, although the spec says a
 list). An unknown id is a 404; moving a group into its own subgroup is a 500 on
-Hive 2026.12.2.
+Hive 2026.12.3.
 
 ### `delete_group`
 
@@ -1567,7 +1567,7 @@ client.add_group_users(group_id, users) -> dict
 ```
 
 `POST /groups/{groupId}/users/` with `[{"userId", "permissionType"}]`. Returns the
-group with its `users`. **Hive 2026.12.2 adds every new member as `READONLY`,
+group with its `users`. **Hive 2026.12.3 adds every new member as `READONLY`,
 whatever `permissionType` says**; set the permission with
 [`update_group_user`](#update_group_user) afterwards. A user who is a member already
 keeps their permission. An unknown user is a 404 ("No user with such id found"); a
@@ -1597,7 +1597,7 @@ client.remove_group_user(group_id, user_id) -> dict
 `DELETE /groups/{groupId}/users/{userId}`. Returns the group with its `users`. A
 user who is not a member is a 404 (the message of
 [`update_group_user`](#update_group_user)). Removing the only `OWNER` of a group is
-a 403 `NotAllowedError` on Hive 2026.12.2 (a 500 on Hive 2026.11.1; the spec says 409).
+a 403 `NotAllowedError` on Hive 2026.12.3 (a 500 on Hive 2026.11.1; the spec says 409).
 
 ## Issue statuses
 
@@ -2118,7 +2118,7 @@ client.parse_graph_credentials(project_id, settings) -> list
 
 `POST /project/{projectId}/graph/nodes/credentials/custom/parse` accepts
 `columns`, `rowSep`, `columnSep`, `data` and `type`, plus optional
-`excludeHeaders` and `description`. Hive 2026.12.2 returns a list of parsed
+`excludeHeaders` and `description`. Hive 2026.12.3 returns a list of parsed
 records. The call previews the import and leaves stored records unchanged.
 
 ### `get_graph_apps`
@@ -2127,7 +2127,7 @@ records. The call previews the import and leaves stored records unchanged.
 client.get_graph_apps(project_id) -> list
 ```
 
-`GET /project/{projectId}/graph/apps/` lists saved applications. Hive 2026.12.2
+`GET /project/{projectId}/graph/apps/` lists saved applications. Hive 2026.12.3
 answers this path directly and redirects the one without the trailing slash to it
 (Hive 2026.11.1 does it the other way round), so both work on both versions. Each
 application has an integer `id`, a `uuid`, a `name`, an `appType`, `parentId` and
@@ -2667,7 +2667,7 @@ client.import_parsed_project_graph(project_id, rows, import_type=None, source_ty
 
 `POST /project/{projectId}/graph/api`.
 Start importing already parsed inventory records and return `taskId`.
-Hive 2026.12.2 accepts a row without `ipv6`. Hive 2026.11.1 required the key even for
+Hive 2026.12.3 accepts a row without `ipv6`. Hive 2026.11.1 required the key even for
 IPv4 inventory, so pass `ipv6: null` for a row with no IPv6 address to work on both.
 
 ### `import_project_graph_rows`
@@ -2708,8 +2708,9 @@ client.get_project_snapshots(project_id) -> list
 
 `GET /project/{projectId}/graph/snapshots/` lists saved graph snapshots, with the
 snapshot `id` (UUID), `name`, `description`, `timestamp`, `checksum`, `filesize`
-and `mimetype`. Hive 2026.12.2 sends `filesize` as a floating-point number in
-both the list and the detail. A project with no snapshots returns `[]`.
+and `mimetype`. Hive 2026.12.3 sends `filesize` as a floating-point number in
+both the list and the detail (the recorded answers hold `0.0` there: the size
+follows the graph ids of the Hive server). A project with no snapshots returns `[]`.
 
 ### `get_project_snapshot`
 
@@ -2922,7 +2923,7 @@ client.link_checklist_nodes(project_id, item_uuids, node_uuids) -> None
 ```
 
 `POST /project/{projectId}/graph/checklist/connections/`. Links the supplied checklist item UUIDs and
-graph node UUIDs. Hive 2026.12.2 returns an empty response.
+graph node UUIDs. Hive 2026.12.3 returns an empty response.
 
 
 ### `update_checklist_node_link`
@@ -3117,7 +3118,7 @@ the selected checklist items. Pass their UUIDs.
 ### `import_checklist_items`
 
 `POST /project/{projectId}/graph/checklist/import_items/` takes ZIP bytes.
-Hive 2026.12.2 returns `{"taskId": ...}`.
+Hive 2026.12.3 returns `{"taskId": ...}`.
 
 ### `get_project_task_result`
 
@@ -3166,7 +3167,7 @@ replay tests alongside OpenAPI request validation.
 client.ping() -> str
 ```
 
-`GET /ping` returns `pong` on Hive 2026.12.2.
+`GET /ping` returns `pong` on Hive 2026.12.3.
 
 ### `get_server_health`
 
@@ -3325,7 +3326,7 @@ client.create_oidc_config(config) -> dict
 ```
 
 `POST /service/oidc/`.
-Create an OpenID Connect configuration and return it. Hive 2026.12.2 validates the
+Create an OpenID Connect configuration and return it. Hive 2026.12.3 validates the
 body first and requires `provider`, `url`, `realm`, `scope`, `clientID`,
 `clientName`, `clientSecret`, `loginAttribute`, `emailAttribute`,
 `firstNameAttribute`, `lastNameAttribute`, `groupsAttribute` and `mappedGroups`

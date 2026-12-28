@@ -1,0 +1,104 @@
+{
+  "call": "create_graph_app_category",
+  "cases": [
+    {
+      "case": "top-level",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "Public"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/",
+            "json": {
+              "name": "Public"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [],
+              "id": 1059,
+              "name": "Public",
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "uriCount": 0,
+              "userUuid": "00000000-0000-4000-8000-000000000001",
+              "uuid": "00000000-0000-4000-8000-000000000117"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "nested",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "Invoices"
+      ],
+      "kwargs": {
+        "parent_uuid": "00000000-0000-4000-8000-000000000117"
+      },
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/",
+            "json": {
+              "name": "Invoices",
+              "parentCategoryUuid": "00000000-0000-4000-8000-000000000117"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "children": [],
+              "id": 1060,
+              "name": "Invoices",
+              "postTime": "2026-01-01T00:00:00.000000Z",
+              "uriCount": 0,
+              "userUuid": "00000000-0000-4000-8000-000000000001",
+              "uuid": "00000000-0000-4000-8000-000000000118"
+            },
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "case": "duplicate-name",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "Public"
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/category/",
+            "json": {
+              "name": "Public"
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "detail": "NotUniqueNodeError, Application category with name `Public` already exists. ",
+              "status": 400,
+              "title": "Bad Request",
+              "type": "about:blank"
+            },
+            "status": 400
+          }
+        }
+      ]
+    }
+  ]
+}

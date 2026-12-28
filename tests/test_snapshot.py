@@ -497,6 +497,11 @@ def test_permissions_are_recorded_sorted():
     assert len(permissions) > 1 and permissions == sorted(permissions)
 
 
+def test_project_users_are_recorded_sorted():
+    # Hive keeps them as a set: `update_project_user` answers in another order now and then.
+    users = _answer('update_project_user', 'to-owner')['projectUsers']
+    assert len(users) > 1 and users == sorted(users, key=lambda user: user['userEmail'])
+
 
 def test_graph_snapshot_filesize_is_normalized():
     # The size of the snapshot file follows the graph ids of the stand, so it is a placeholder.

@@ -1,0 +1,38 @@
+{
+  "call": "unlink_graph_app_uri_issues",
+  "cases": [
+    {
+      "case": "seed-issue",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        "00000000-0000-4000-8000-000000000113",
+        [
+          "00000000-0000-4000-8000-000000000014"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/00000000-0000-4000-8000-000000000113/unlink-issue/bulk/",
+            "json": {
+              "issueUuids": [
+                "00000000-0000-4000-8000-000000000014"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "issueCount": 1,
+              "relationshipsCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

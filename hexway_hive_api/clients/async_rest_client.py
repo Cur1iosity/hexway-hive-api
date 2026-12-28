@@ -389,7 +389,7 @@ class AsyncRestClient:
     async def create_oidc_config(self, config: dict[str, Any]) -> dict[str, Any]:
         """Create an OpenID Connect configuration and return it.
 
-        ``POST /service/oidc/``. Hive 2026.12.2 requires ``provider``, ``url``, ``realm``,
+        ``POST /service/oidc/``. Hive 2026.12.2 and newer require ``provider``, ``url``, ``realm``,
         ``scope``, ``clientID``, ``clientName``, ``clientSecret``, ``loginAttribute``,
         ``emailAttribute``, ``firstNameAttribute``, ``lastNameAttribute``,
         ``groupsAttribute`` and ``mappedGroups`` (400 names the first one missing).

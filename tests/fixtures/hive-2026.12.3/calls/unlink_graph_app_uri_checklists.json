@@ -1,0 +1,44 @@
+{
+  "call": "unlink_graph_app_uri_checklists",
+  "cases": [
+    {
+      "case": "one-item",
+      "args": [
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000111",
+        [
+          "00000000-0000-4000-8000-000000000103"
+        ],
+        [
+          "00000000-0000-4000-8000-000000000113"
+        ]
+      ],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "POST",
+            "path": "/project/00000000-0000-4000-8000-000000000006/graph/apps/00000000-0000-4000-8000-000000000111/uri/unlink-checklist/bulk/",
+            "json": {
+              "checklistUuids": [
+                "00000000-0000-4000-8000-000000000103"
+              ],
+              "uriUuids": [
+                "00000000-0000-4000-8000-000000000113"
+              ]
+            }
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "checklistCount": 1,
+              "relationshipsCount": 1,
+              "uriCount": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

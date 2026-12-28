@@ -1,0 +1,46 @@
+{
+  "call": "get_license_info",
+  "cases": [
+    {
+      "case": "server",
+      "args": [],
+      "kwargs": {},
+      "exchanges": [
+        {
+          "request": {
+            "method": "GET",
+            "path": "/license/"
+          },
+          "response": {
+            "contentType": "application/json",
+            "json": {
+              "customerName": "Customer",
+              "endDate": null,
+              "id": "00000000-0000-4000-8000-000000000010",
+              "isNotExpired": true,
+              "isValid": false,
+              "licenseType": "community",
+              "plan": {
+                "applicationConnect": false,
+                "applicationCount": 5,
+                "checklistCount": 3,
+                "credentialsCount": 10,
+                "licenseType": "community",
+                "projectCount": 3,
+                "projectTemplateCount": 2,
+                "snapshotCount": 20,
+                "userCount": 3
+              },
+              "productName": "Hive",
+              "projectCount": 3,
+              "startDate": "2026-01-01T00:00:00.000000+00:00",
+              "userCount": 3,
+              "version": 1
+            },
+            "status": 200
+          }
+        }
+      ]
+    }
+  ]
+}

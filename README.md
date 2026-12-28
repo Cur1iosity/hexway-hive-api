@@ -23,7 +23,7 @@ methods.
 pip install hexway-hive-api
 ```
 
-Requires Python 3.11 or newer. Tested with Hexway Hive 2026.12.2.
+Requires Python 3.11 or newer. Tested with Hexway Hive 2026.12.3.
 
 ## Quick Start
 

@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 While the version is below 1.0.0, breaking changes bump the minor version.
 
-## [1.1.0] - 2026-12-18
+## [1.1.0] - 2026-12-28
 
 ### Added
 
@@ -17,13 +17,13 @@ While the version is below 1.0.0, breaking changes bump the minor version.
   and list the categories of a URI.
 - Save, replace and delete the raw requests of a URI.
 - Export URIs to an archive, import such an archive, and import URIs from an OpenAPI 3 document,
-  completing coverage of the 272 counted Hive 2026.12.2 REST operations.
+  completing coverage of the 272 counted Hive 2026.12.3 REST operations.
 - Link checklist items and issues to a URI, read the links and remove them.
 
 ### Changed
 
-- Tested with Hexway Hive 2026.12.2: the API contract and the recorded answers come from it. The new
-  methods need this version, the rest works with 2026.11.1 too
+- Tested with Hexway Hive 2026.12.3: the API contract and the recorded answers come from it. The new
+  methods need Hive 2026.12.2 or newer, the rest works with 2026.11.1 too
   ([docs/compatibility.md](docs/compatibility.md)).
 
 ## [1.0.0] - 2026-12-09
